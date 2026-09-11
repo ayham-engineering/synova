@@ -58,3 +58,4 @@ intended for source code). You are free to use, modify, and distribute this soft
 provided you keep the license and attribution notices. If you prefer different terms
 for your own tool, you may replace this license, but it must remain an
 [OSI-approved open-source license](https://opensource.org/licenses).
+
