@@ -16,7 +16,12 @@ from engine2.precomputed import (
     implied_test_group,
     parse_wide_multicontrast_input,
 )
-from engine2.raw_counts import parse_clean_standard_input, run_raw_counts_deseq2
+from engine2.raw_counts import (
+    RawCountsValidationError,
+    parse_clean_standard_input,
+    run_raw_counts_deseq2,
+    validate_sample_roles,
+)
 from engine2.rendering import (
     render_checklist_html,
     render_confirm_reference_html,
@@ -56,7 +61,10 @@ def layers_stub(result: NormalizedResult) -> NormalizedResult:
 
 @app.post("/uploads/raw-counts", status_code=201)
 async def upload_raw_counts(file: UploadFile) -> dict[str, Any]:
-    counts = parse_clean_standard_input(await file.read())
+    try:
+        counts = parse_clean_standard_input(await file.read())
+    except RawCountsValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     samples = list(counts.columns)
     upload_id = uploads.put({"kind": InputPath.RAW_COUNTS, "counts": counts})
     return {"upload_id": upload_id, "samples": samples}
@@ -76,6 +84,11 @@ def submit_roles(upload_id: str, roles: dict[str, SampleRole]) -> str:
     payload = uploads.get(upload_id)
     if payload is None or payload.get("kind") != InputPath.RAW_COUNTS:
         raise HTTPException(status_code=404, detail="unknown upload id")
+
+    try:
+        validate_sample_roles(list(payload["counts"].columns), roles)
+    except RawCountsValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     result = run_raw_counts_deseq2(payload["counts"], roles)
     return render_result_html(result)

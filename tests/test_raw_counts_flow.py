@@ -1,10 +1,13 @@
 from pathlib import Path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "clean_standard_input_200x6.csv"
+DUPLICATE_IDS_FIXTURE = Path(__file__).parent / "fixtures" / "duplicate_sample_ids_2x3.csv"
+NON_INTEGER_FIXTURE = Path(__file__).parent / "fixtures" / "non_integer_counts_2x2.csv"
+LEGACY_FORMAT_FIXTURE = Path(__file__).parent / "fixtures" / "legacy_group_hint_2x3.csv"
 
 
-def _upload_fixture(client):
-    with FIXTURE.open("rb") as f:
+def _upload_fixture(client, fixture: Path = FIXTURE):
+    with fixture.open("rb") as f:
         return client.post(
             "/uploads/raw-counts",
             files={"file": ("counts.csv", f, "text/csv")},
@@ -106,3 +109,78 @@ def test_submitting_to_an_unknown_upload_id_is_a_404(client):
     )
 
     assert response.status_code == 404
+
+
+def test_uploading_non_integer_counts_is_rejected_naming_the_column(client):
+    response = _upload_fixture(client, NON_INTEGER_FIXTURE)
+
+    assert response.status_code == 400
+    assert "s1" in response.json()["detail"]
+
+
+def test_uploading_duplicate_sample_ids_is_rejected_naming_the_duplicate(client):
+    response = _upload_fixture(client, DUPLICATE_IDS_FIXTURE)
+
+    assert response.status_code == 400
+    assert "s1" in response.json()["detail"]
+
+
+def test_uploading_a_legacy_format_file_is_rejected_with_a_clear_message(client):
+    response = _upload_fixture(client, LEGACY_FORMAT_FIXTURE)
+
+    assert response.status_code == 400
+    assert "not accepted" in response.json()["detail"]
+
+
+def test_submitting_the_checklist_with_an_unassigned_sample_is_rejected(client):
+    upload_id = _upload_fixture(client).json()["upload_id"]
+
+    roles = {
+        "s1": "reference",
+        "s2": "reference",
+        "s3": "test",
+        "s4": "test",
+        "s5": "test",
+        # s6 left unassigned
+    }
+
+    response = client.post(f"/uploads/{upload_id}/roles", json=roles)
+
+    assert response.status_code == 400
+    assert "s6" in response.json()["detail"]
+
+
+def test_submitting_a_checklist_with_an_undersized_reference_group_is_rejected(client):
+    upload_id = _upload_fixture(client).json()["upload_id"]
+
+    roles = {
+        "s1": "reference",
+        "s2": "excluded",
+        "s3": "excluded",
+        "s4": "test",
+        "s5": "test",
+        "s6": "test",
+    }
+
+    response = client.post(f"/uploads/{upload_id}/roles", json=roles)
+
+    assert response.status_code == 400
+    assert "reference" in response.json()["detail"].lower()
+
+
+def test_submitting_a_checklist_with_an_undersized_test_group_is_rejected(client):
+    upload_id = _upload_fixture(client).json()["upload_id"]
+
+    roles = {
+        "s1": "reference",
+        "s2": "reference",
+        "s3": "reference",
+        "s4": "test",
+        "s5": "excluded",
+        "s6": "excluded",
+    }
+
+    response = client.post(f"/uploads/{upload_id}/roles", json=roles)
+
+    assert response.status_code == 400
+    assert "test" in response.json()["detail"].lower()

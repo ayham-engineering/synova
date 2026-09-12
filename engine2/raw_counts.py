@@ -1,15 +1,17 @@
 """Raw-counts input path: clean standard input parsing and the pydeseq2 run.
 
-Golden path only (GitLab issue #3, "Raw-counts happy path"): that issue
-explicitly defers validation and rejection of malformed input (non-integer
-counts, duplicate IDs, unassigned samples, undersized groups) to a
-follow-on ticket so this one stays reviewable in a single pass. See
-ADR-0001 and docs/ARCHITECTURE.md ("Input handling") for what full
-validation will eventually enforce.
+Validates the clean-standard-input shape and the confirmed group
+assignment before anything reaches pydeseq2 (GitLab issue #5): non-integer
+counts, duplicate sample IDs, a legacy group-hint-row shape, unassigned
+samples, and undersized groups are all rejected outright, each naming the
+specific column, sample, or group at fault. See ADR-0001 and
+docs/ARCHITECTURE.md ("Input handling") / docs/CONTEXT.md ("Clean
+standard input") for what this enforces and why.
 """
 
 from __future__ import annotations
 
+import csv
 import io
 
 import pandas as pd
@@ -21,12 +23,72 @@ from engine2.schemas import DERow, InputPath, NormalizedResult, ProvenanceRecord
 LOW_COUNT_THRESHOLD = 10
 
 
+class RawCountsValidationError(ValueError):
+    """A clean-standard-input or checklist violation, message is user-facing."""
+
+
 def parse_clean_standard_input(raw_csv: bytes) -> pd.DataFrame:
-    """Parse a clean-standard-input counts matrix into a genes-x-samples frame.
+    """Parse and validate a clean-standard-input counts matrix into a genes-x-samples frame.
 
     `Geneid` plus one column per bare sample ID (docs/ARCHITECTURE.md).
+    Rejects a legacy-format file (e.g. a merged group-hint row above the
+    header, which shifts "Geneid" out of the header entirely) rather than
+    letting pandas fail on it downstream with a confusing error, rejects
+    duplicate sample IDs outright, and rejects non-integer count values
+    (TPM/FPKM would otherwise silently run through a statistical test that
+    assumes raw counts).
     """
-    return pd.read_csv(io.BytesIO(raw_csv), index_col="Geneid")
+    text = raw_csv.decode("utf-8-sig")
+    header = next(csv.reader(io.StringIO(text)), [])
+
+    if not header or header[0] != "Geneid":
+        raise RawCountsValidationError(
+            "file format not accepted: expected clean standard input (a "
+            "'Geneid' column followed by bare sample IDs) - this looks "
+            "like a legacy file, such as one with a group-hint row above "
+            "the header"
+        )
+
+    sample_ids = header[1:]
+    seen: set[str] = set()
+    for sample_id in sample_ids:
+        if sample_id in seen:
+            raise RawCountsValidationError(f"duplicate sample ID: '{sample_id}'")
+        seen.add(sample_id)
+
+    counts = pd.read_csv(io.StringIO(text), index_col="Geneid")
+
+    for column in counts.columns:
+        numeric = pd.to_numeric(counts[column], errors="coerce")
+        if numeric.isna().any() or not (numeric == numeric.astype("int64")).all():
+            raise RawCountsValidationError(f"non-integer counts in column '{column}'")
+
+    return counts.astype("int64")
+
+
+def validate_sample_roles(samples: list[str], sample_roles: dict[str, SampleRole]) -> None:
+    """Validate a submitted checklist before running pydeseq2.
+
+    Every sample must have an assigned role - there is no default state,
+    so a sample missing from `sample_roles` blocks submission - and each
+    of the two groups needs at least two samples for pydeseq2 to estimate
+    dispersion (docs/ARCHITECTURE.md, "Group confirmation").
+    """
+    for sample in samples:
+        if sample not in sample_roles:
+            raise RawCountsValidationError(f"sample '{sample}' has no assigned role")
+
+    reference_count = sum(1 for role in sample_roles.values() if role == SampleRole.REFERENCE)
+    test_count = sum(1 for role in sample_roles.values() if role == SampleRole.TEST)
+
+    if reference_count < 2:
+        raise RawCountsValidationError(
+            f"reference/control group has fewer than two samples ({reference_count})"
+        )
+    if test_count < 2:
+        raise RawCountsValidationError(
+            f"test/treatment group has fewer than two samples ({test_count})"
+        )
 
 
 def run_raw_counts_deseq2(
