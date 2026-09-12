@@ -16,6 +16,20 @@ repository will be automatically deleted by the end of the season.
 
 > **AI use disclosure:** Parts of Engine 2's code and documentation were drafted with the help of Claude Code (Anthropic), reviewed and edited by the team before being committed. No AI model is used at runtime by the tool itself — differential expression is computed by [pydeseq2](https://pydeseq2.readthedocs.io/), a deterministic statistical package, not a machine-learning model. Limitations: AI-assisted contributions were not independently re-derived from first principles and are subject to the same review as any other change.
 
+## Tools and Data Sources
+
+- **Claude Code** (Anthropic) — used to help implement Engine 2's code, tests, and documentation. Every change is reviewed by the team before being committed; see the AI use disclosure above and [.claude/RESPONSIBLE_AI_USE.md](.claude/RESPONSIBLE_AI_USE.md). Not used at runtime by the tool itself.
+- **[pydeseq2](https://pydeseq2.readthedocs.io/)** — deterministic differential-expression statistics package. Runs the raw-counts input path's DESeq2 analysis (fold change, p-value, adjusted p-value); not a machine-learning model.
+- **SGD Gene Ontology annotation file (`sgd.gaf`)** — Saccharomyces Genome Database gene association file, used for GO-term matching (Layer 3). Downloaded from the [Saccharomyces Genome Database](https://www.yeastgenome.org/) / Gene Ontology Consortium on 2026-05-21.
+- **R64 genome annotation (`R64.csv`)** — S. cerevisiae reference genome annotation (gene IDs, names, descriptions, types), sourced from SGD via Ensembl Fungi's R64 release. Used to translate gene IDs into names and annotations throughout the pipeline.
+- **Literature gene catalogue** — a hand-built, 18-gene catalogue of genes with a published, measured ethanol/stress-tolerance effect (Engine 2 Layer 4), drawn from three papers:
+  - Chen et al. 2025, *Biotechnol Biofuels Bioprod* 18:50 — DOI: [10.1186/s13068-025-02653-2](https://doi.org/10.1186/s13068-025-02653-2)
+  - Wang et al. 2022, *Biotechnol Biofuels Bioprod* 15:11 — DOI: [10.1186/s13068-022-02109-x](https://doi.org/10.1186/s13068-022-02109-x)
+  - Tsegaye et al. 2024, *Front Bioeng Biotechnol* 12:1466644 — DOI: [10.3389/fbioe.2024.1466644](https://doi.org/10.3389/fbioe.2024.1466644)
+- **Colab notebooks (`experiments/`)** — exploratory data analysis notebooks (`experiment_2_data_eda.ipynb`, `experiment_3_engine2.ipynb`, `experiment_4_standarizing.ipynb`), originally run in Google Colab against data in a Drive folder. Used for early EDA, DE/annotation merging, and cross-study normalization ahead of Engine 2's implementation; see [docs/DATA.md](docs/DATA.md) for the pipeline they form.
+
+All data files above are kept out of git per this repo's size/data constraints (see [CLAUDE.md](CLAUDE.md)) and are not yet archived on Zenodo.
+
 ## Description
 Let people know what your project can do specifically. Provide context and add a link to any reference visitors might
 be unfamiliar with (for example your team wiki). A list of Features or a Background subsection can also be added here.
