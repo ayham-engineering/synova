@@ -53,3 +53,16 @@ class NormalizedResult(BaseModel):
 
     de_table: list[DERow]
     provenance: ProvenanceRecord
+
+
+class ContrastSelection(BaseModel):
+    """Body of a contrast-selection request."""
+
+    contrast: str
+
+
+class ContrastConfirmation(BaseModel):
+    """Body of a reference-group confirmation request."""
+
+    contrast: str
+    confirmed: bool = False

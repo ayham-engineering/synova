@@ -14,6 +14,8 @@ repository will be automatically deleted by the end of the season.
 
 > **Using an AI assistant (e.g. Claude Code)?** Please read [.claude/RESPONSIBLE_AI_USE.md](.claude/RESPONSIBLE_AI_USE.md) first. You remain fully responsible for everything you commit: don't misrepresent what your tool does, never commit secrets, and review every change.
 
+> **AI use disclosure:** Parts of Engine 2's code and documentation were drafted with the help of Claude Code (Anthropic), reviewed and edited by the team before being committed. No AI model is used at runtime by the tool itself — differential expression is computed by [pydeseq2](https://pydeseq2.readthedocs.io/), a deterministic statistical package, not a machine-learning model. Limitations: AI-assisted contributions were not independently re-derived from first principles and are subject to the same review as any other change.
+
 ## Description
 Let people know what your project can do specifically. Provide context and add a link to any reference visitors might
 be unfamiliar with (for example your team wiki). A list of Features or a Background subsection can also be added here.

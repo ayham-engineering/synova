@@ -30,7 +30,13 @@ from engine2.rendering import (
     render_contrasts_html,
     render_result_html,
 )
-from engine2.schemas import InputPath, NormalizedResult, SampleRole
+from engine2.schemas import (
+    ContrastConfirmation,
+    ContrastSelection,
+    InputPath,
+    NormalizedResult,
+    SampleRole,
+)
 from engine2.store import UploadStore
 
 app = FastAPI(title="Engine 2")
@@ -125,10 +131,10 @@ def get_contrasts(upload_id: str) -> str:
 
 
 @app.post("/uploads/{upload_id}/contrast", response_class=HTMLResponse)
-def select_contrast(upload_id: str, selection: dict[str, str]) -> str:
+def select_contrast(upload_id: str, selection: ContrastSelection) -> str:
     payload = _get_precomputed_upload(upload_id)
 
-    contrast = selection["contrast"]
+    contrast = selection.contrast
     if contrast not in enumerate_contrasts(payload["table"]):
         raise HTTPException(status_code=400, detail="unknown contrast")
 
@@ -138,13 +144,13 @@ def select_contrast(upload_id: str, selection: dict[str, str]) -> str:
 
 
 @app.post("/uploads/{upload_id}/contrast/confirm", response_class=HTMLResponse)
-def confirm_contrast(upload_id: str, confirmation: dict[str, Any]) -> str:
+def confirm_contrast(upload_id: str, confirmation: ContrastConfirmation) -> str:
     payload = _get_precomputed_upload(upload_id)
 
-    contrast = confirmation.get("contrast")
+    contrast = confirmation.contrast
     if contrast not in enumerate_contrasts(payload["table"]):
         raise HTTPException(status_code=400, detail="unknown contrast")
-    if confirmation.get("confirmed") is not True:
+    if not confirmation.confirmed:
         raise HTTPException(status_code=400, detail="reference group not confirmed")
 
     result = extract_contrast(payload["table"], contrast, implied_reference_group(contrast))

@@ -59,6 +59,9 @@ def validate_contrasts_found(contrasts: list[str]) -> None:
 
 def implied_reference_group(contrast: str) -> str:
     """The reference group implied by an `X_vs_Y` contrast label: `Y`."""
+    # Splits on the last "_vs_", which assumes group names never contain
+    # "_vs_" themselves. Group naming isn't constrained upstream, so this
+    # is an unverified assumption about the convention, not a guarantee.
     return contrast.rsplit("_vs_", 1)[1]
 
 

@@ -171,3 +171,14 @@ def test_precomputed_and_raw_counts_results_share_the_same_output_shape(client):
     html = response.text
     assert "Input path: precomputed" in html
     assert "Filters applied by us: " in html
+
+
+def test_result_states_the_filters_unknown_upstream(client):
+    upload_id = _upload_fixture(client).json()["upload_id"]
+
+    response = client.post(
+        f"/uploads/{upload_id}/contrast/confirm",
+        json={"contrast": "WY23_vs_LAB", "confirmed": True},
+    )
+
+    assert "Filters unknown upstream: low_count_drop" in response.text

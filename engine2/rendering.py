@@ -139,6 +139,8 @@ def render_result_html(result: NormalizedResult) -> str:
 <p>Contrast: {escape(provenance.contrast_label)}</p>
 <p>Excluded samples: {escape(", ".join(excluded)) if excluded else "none"}</p>
 <p>Filters applied by us: {escape(", ".join(provenance.filters_applied_by_us))}</p>
+<p>Filters unknown upstream: \
+{escape(", ".join(provenance.filters_unknown_upstream)) if provenance.filters_unknown_upstream else "none"}</p>
 </section>
 <table id="de-table">
 <thead><tr><th>Geneid</th><th>log2FoldChange</th><th>padj</th></tr></thead>
