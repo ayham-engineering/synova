@@ -41,6 +41,12 @@ Run the test suite with:
 pytest
 ```
 
+Type-check `engine2/` with:
+
+```
+mypy
+```
+
 ## Documentation
 `docs/` holds the project's working design documentation — architecture,
 domain glossary, ADRs, specs, and engineering log. These are **working
