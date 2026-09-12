@@ -10,11 +10,13 @@ from fastapi.responses import HTMLResponse
 
 from engine2.layers import stub_boundary
 from engine2.precomputed import (
+    PrecomputedValidationError,
     enumerate_contrasts,
     extract_contrast,
     implied_reference_group,
     implied_test_group,
     parse_wide_multicontrast_input,
+    validate_contrasts_found,
 )
 from engine2.raw_counts import (
     RawCountsValidationError,
@@ -98,6 +100,10 @@ def submit_roles(upload_id: str, roles: dict[str, SampleRole]) -> str:
 async def upload_precomputed(file: UploadFile) -> dict[str, Any]:
     table = parse_wide_multicontrast_input(await file.read())
     contrasts = enumerate_contrasts(table)
+    try:
+        validate_contrasts_found(contrasts)
+    except PrecomputedValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     upload_id = uploads.put({"kind": InputPath.PRECOMPUTED, "table": table})
     return {"upload_id": upload_id, "contrasts": contrasts}
 

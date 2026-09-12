@@ -1,8 +1,8 @@
 """Pre-computed DESeq2 results input path: wide multi-contrast parsing.
 
-Golden path only (GitLab issue #4, "Pre-computed happy path"): that issue
-explicitly defers the no-recognisable-contrasts rejection to a follow-on
-ticket, so this one stays reviewable in a single pass. See ADR-0003 and
+Golden path from GitLab issue #4 ("Pre-computed happy path"), extended by
+issue #6 to reject an upload with no recognisable contrast columns rather
+than letting it through as an empty contrast list. See ADR-0003 and
 docs/ARCHITECTURE.md ("Input") for the `log2FC_<X>_vs_<Y>` /
 `padj_<X>_vs_<Y>` column-suffix convention.
 """
@@ -17,6 +17,10 @@ from engine2.schemas import DERow, InputPath, NormalizedResult, ProvenanceRecord
 
 _LOG2FC_PREFIX = "log2FC_"
 _PADJ_PREFIX = "padj_"
+
+
+class PrecomputedValidationError(ValueError):
+    """A pre-computed-input violation, message is user-facing."""
 
 
 def parse_wide_multicontrast_input(raw_csv: bytes) -> pd.DataFrame:
@@ -37,6 +41,20 @@ def enumerate_contrasts(table: pd.DataFrame) -> list[str]:
         col[len(_PADJ_PREFIX) :] for col in table.columns if col.startswith(_PADJ_PREFIX)
     }
     return sorted(log2fc_labels & padj_labels)
+
+
+def validate_contrasts_found(contrasts: list[str]) -> None:
+    """Reject an upload with no recognisable `X_vs_Y` contrast columns.
+
+    An empty contrast list must fail visibly at upload time (GitLab issue
+    #6) rather than being silently accepted and only surfacing later as an
+    empty contrast-selection page or an "unknown contrast" rejection.
+    """
+    if not contrasts:
+        raise PrecomputedValidationError(
+            "no contrasts found: no columns matched the "
+            "'log2FC_<X>_vs_<Y>' / 'padj_<X>_vs_<Y>' naming convention"
+        )
 
 
 def implied_reference_group(contrast: str) -> str:

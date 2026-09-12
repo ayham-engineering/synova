@@ -1,10 +1,11 @@
 from pathlib import Path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "wide_multicontrast_5x2.csv"
+NO_CONTRASTS_FIXTURE = Path(__file__).parent / "fixtures" / "no_recognisable_contrasts.csv"
 
 
-def _upload_fixture(client):
-    with FIXTURE.open("rb") as f:
+def _upload_fixture(client, fixture: Path = FIXTURE):
+    with fixture.open("rb") as f:
         return client.post(
             "/uploads/precomputed",
             files={"file": ("results.csv", f, "text/csv")},
@@ -18,6 +19,13 @@ def test_uploading_precomputed_results_returns_upload_id_and_contrasts_found(cli
     body = response.json()
     assert "upload_id" in body
     assert body["contrasts"] == ["WY15_vs_LAB", "WY23_vs_LAB"]
+
+
+def test_uploading_a_file_with_no_recognisable_contrasts_is_rejected(client):
+    response = _upload_fixture(client, NO_CONTRASTS_FIXTURE)
+
+    assert response.status_code == 400
+    assert "no contrasts found" in response.json()["detail"]
 
 
 def test_contrasts_page_lists_every_contrast_with_its_implied_reference(client):
