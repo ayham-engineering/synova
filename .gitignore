@@ -1,7 +1,6 @@
 Data/
 venv/
 docs/
-.claude/workflow.md
 __pycache__/
 *.pyc
 .pytest_cache/
