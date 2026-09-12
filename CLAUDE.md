@@ -11,6 +11,9 @@ how to install/use the tool, and the license.
 - [docs/DATA.md](docs/DATA.md) — data layout, file descriptions, pipeline notes
 - [docs/adr/](docs/adr/) — architecture decision records
 
+## Agent workflow
+@.claude/workflow.md
+
 ## Hard constraints (never violate)
 - All source code lives in this repo's main branch on iGEM GitLab.
 - Data files, model weights, and large artifacts never go into git — see
