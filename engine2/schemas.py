@@ -69,6 +69,27 @@ class ResolutionKind(str, Enum):
     UNRESOLVED = "unresolved"
 
 
+class GoTermDefinition(BaseModel):
+    """One of the project's fixed, stated set of GO terms checked in
+    Layer 3, held as inspectable data rather than a scattered literal."""
+
+    name: str
+    go_id: str
+    caveat: str | None = None
+
+
+class GoMatch(BaseModel):
+    """A gene's match against one of the project's chosen GO terms.
+
+    `caveat` travels with the match itself (rather than being looked up
+    separately) so it appears wherever the match is shown.
+    """
+
+    name: str
+    go_id: str
+    caveat: str | None = None
+
+
 class RankedGeneRow(BaseModel):
     """A significant gene's row in the Layer 0/1/2 output.
 
@@ -91,6 +112,7 @@ class RankedGeneRow(BaseModel):
     common_name: str | None = None
     description: str | None = None
     resolution: ResolutionKind = ResolutionKind.UNRESOLVED
+    go_matches: list[GoMatch] = Field(default_factory=list)
 
 
 class LayerNotes(BaseModel):
@@ -102,6 +124,8 @@ class LayerNotes(BaseModel):
     tested_count: int
     not_testable_count: int
     passed_count: int
+    go_terms_checked: list[GoTermDefinition] = Field(default_factory=list)
+    go_scope_note: str = ""
 
 
 class AnalysisResult(BaseModel):

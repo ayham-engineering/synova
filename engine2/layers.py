@@ -1,15 +1,24 @@
-"""Layers 0, 1 and 2: significance filtering, identifier translation and
-fold-change ranking.
+"""Layers 0, 1, 2 and 3: significance filtering, identifier translation,
+fold-change ranking and GO-term matching.
 
 Consumes the `NormalizedResult` seam the input stage produces and returns
 the annotated gene table plus run-level layer notes plus the unchanged
 provenance record. See docs/specs/spec-layers-0-4.md.
 """
 
-from engine2.annotation import load_r64, r64_path, resolve_gene
+from engine2.annotation import (
+    gaf_path,
+    is_negating_qualifier,
+    load_gaf,
+    load_r64,
+    r64_path,
+    resolve_gene,
+)
 from engine2.schemas import (
     AnalysisResult,
     Direction,
+    GoMatch,
+    GoTermDefinition,
     LayerNotes,
     NormalizedResult,
     RankedGeneRow,
@@ -21,6 +30,34 @@ THRESHOLD_RATIONALE = (
     "padj < 0.05 and |log2FoldChange| > 1: the project's fixed significance "
     "rule for calling a gene a responder, chosen so that a candidate is both "
     "statistically supported and biologically meaningful in magnitude."
+)
+
+OSMOTIC_STRESS_CAVEAT = (
+    "This term covers both salt and high-sugar (osmotic) stress and does "
+    "not distinguish them - a match here must not be read as evidence "
+    "specific to high-sugar fermentation."
+)
+
+GO_TERMS: list[GoTermDefinition] = [
+    GoTermDefinition(name="Ethanol metabolic process", go_id="GO:0006067"),
+    GoTermDefinition(name="Cellular response to ethanol", go_id="GO:0071361"),
+    GoTermDefinition(name="Response to heat", go_id="GO:0009408"),
+    GoTermDefinition(name="Hexose transport", go_id="GO:0008645"),
+    GoTermDefinition(name="Hexose metabolic process", go_id="GO:0019318"),
+    GoTermDefinition(
+        name="Response to osmotic stress",
+        go_id="GO:0006970",
+        caveat=OSMOTIC_STRESS_CAVEAT,
+    ),
+]
+
+GO_SCOPE_NOTE = (
+    "This list is deliberately narrow and curated for date-waste "
+    "fermentation, not copied from a lignocellulosic paper: terms for "
+    "pretreatment-inhibitor tolerance and pentose/xylose metabolism are "
+    "excluded, since date-waste fermentation needs no pretreatment step "
+    "and uses hexose sugars. This is per-gene term matching against a "
+    "fixed set of terms, not a genome-wide GO enrichment analysis."
 )
 
 
@@ -83,10 +120,40 @@ def _rank_by_fold_change_magnitude(rows: list[RankedGeneRow]) -> list[RankedGene
     return ranked
 
 
+def _match_go_terms(rows: list[RankedGeneRow]) -> list[RankedGeneRow]:
+    """Layer 3: flag each gene against the project's fixed six-term GO
+    list, joined on the systematic name Layer 1 resolved.
+
+    A gene with no systematic name (unresolved by Layer 1) or with no hit
+    among the six terms keeps an empty `go_matches` list - an absence of
+    evidence, never a claim that the gene is irrelevant. A GAF row whose
+    qualifier carries a negating "NOT" is not counted as a match.
+    """
+    terms_by_id = {term.go_id: term for term in GO_TERMS}
+    gaf = load_gaf(gaf_path())
+
+    for row in rows:
+        if row.systematic_name is None:
+            continue
+
+        for annotation in gaf.by_systematic_name.get(row.systematic_name, []):
+            term = terms_by_id.get(annotation.go_id)
+            if term is None:
+                continue
+            if is_negating_qualifier(annotation.qualifier):
+                continue
+            row.go_matches.append(
+                GoMatch(name=term.name, go_id=term.go_id, caveat=term.caveat)
+            )
+
+    return rows
+
+
 def analyze(result: NormalizedResult) -> AnalysisResult:
     significant_rows, tested_count, not_testable_count = _filter_significant(result)
     translated_rows = _translate_identifiers(significant_rows)
     ranked_rows = _rank_by_fold_change_magnitude(translated_rows)
+    annotated_rows = _match_go_terms(ranked_rows)
 
     layer_notes = LayerNotes(
         padj_threshold=PADJ_THRESHOLD,
@@ -94,11 +161,13 @@ def analyze(result: NormalizedResult) -> AnalysisResult:
         rationale=THRESHOLD_RATIONALE,
         tested_count=tested_count,
         not_testable_count=not_testable_count,
-        passed_count=len(ranked_rows),
+        passed_count=len(annotated_rows),
+        go_terms_checked=GO_TERMS,
+        go_scope_note=GO_SCOPE_NOTE,
     )
 
     return AnalysisResult(
-        rows=ranked_rows,
+        rows=annotated_rows,
         layer_notes=layer_notes,
         provenance=result.provenance,
     )

@@ -232,3 +232,85 @@ def test_sample_role_must_be_one_of_the_three_canonical_states(client):
     response = client.post("/layers", json=payload)
 
     assert response.status_code == 422
+
+
+def test_go_match_names_the_specific_term_and_its_id(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["go_matches"] == [
+        {"name": "Ethanol metabolic process", "go_id": "GO:0006067", "caveat": None}
+    ]
+
+
+def test_osmotic_stress_match_carries_its_caveat(client):
+    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert len(row["go_matches"]) == 1
+    match = row["go_matches"][0]
+    assert match["go_id"] == "GO:0006970"
+    assert match["caveat"]
+    assert "salt" in match["caveat"] and "sugar" in match["caveat"]
+
+
+def test_negating_gaf_qualifier_is_not_counted_as_a_match(client):
+    payload = _result([{"Geneid": "YAL003C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["go_matches"] == []
+
+
+def test_unmatched_gene_is_expressed_as_no_match_not_irrelevant(client):
+    payload = _result([{"Geneid": "Q0045", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["go_matches"] == []
+
+
+def test_layer_notes_list_all_terms_checked_with_go_ids(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    terms = response.json()["layer_notes"]["go_terms_checked"]
+    assert {"name": "Ethanol metabolic process", "go_id": "GO:0006067", "caveat": None} in terms
+    assert {
+        "name": "Response to osmotic stress",
+        "go_id": "GO:0006970",
+        "caveat": None,
+    } not in terms
+    osmotic = next(t for t in terms if t["go_id"] == "GO:0006970")
+    assert osmotic["caveat"]
+    assert len(terms) == 6
+
+
+def test_layer_notes_state_the_list_is_narrow_and_why(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    scope_note = response.json()["layer_notes"]["go_scope_note"]
+    assert "narrow" in scope_note
+    assert "pretreatment" in scope_note
+    assert "pentose" in scope_note or "xylose" in scope_note
+
+
+def test_missing_gaf_file_fails_loudly_naming_the_file(client, monkeypatch):
+    monkeypatch.setenv("ENGINE2_GAF_PATH", "/nonexistent/sgd.gaf")
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    assert response.status_code == 500
+    detail = response.json()["detail"]
+    assert "/nonexistent/sgd.gaf" in detail
+    assert "local-only" in detail

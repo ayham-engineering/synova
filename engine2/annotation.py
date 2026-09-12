@@ -1,11 +1,11 @@
-"""Layer 1: translating gene identifiers via the R64 genome annotation.
+"""Layers 1 and 3: translating gene identifiers via the R64 genome
+annotation, and loading SGD's GO annotation file (GAF) for term matching.
 
 Reference data lives outside git under the gitignored `Data/` directory
-(docs/DATA.md). Its location is configurable via `ENGINE2_R64_PATH` so
-tests can point at a synthetic fixture instead. The file is parsed once
-per path and cached for the process (the real file is small, but this is
-also where the GAF and catalogue loaders will eventually live, and the
-GAF is ~139k lines). See docs/specs/spec-layers-0-4.md.
+(docs/DATA.md). Their location is configurable via `ENGINE2_R64_PATH` and
+`ENGINE2_GAF_PATH` so tests can point at synthetic fixtures instead. Each
+file is parsed once per path and cached for the process - the GAF is
+~139k lines. See docs/specs/spec-layers-0-4.md.
 """
 
 from __future__ import annotations
@@ -113,3 +113,81 @@ def resolve_gene(
         return systematic_hit, ResolutionKind.SYSTEMATIC_NAME
 
     return None, ResolutionKind.UNRESOLVED
+
+
+GAF_PATH_ENV = "ENGINE2_GAF_PATH"
+DEFAULT_GAF_PATH = "Data/sgd.gaf"
+
+
+def gaf_path() -> str:
+    return os.environ.get(GAF_PATH_ENV, DEFAULT_GAF_PATH)
+
+
+@dataclass(frozen=True)
+class GafAnnotation:
+    """One GAF row's GO annotation, kept minimal to what Layer 3 needs."""
+
+    go_id: str
+    qualifier: str
+
+
+@dataclass(frozen=True)
+class GafTable:
+    by_systematic_name: dict[str, list[GafAnnotation]]
+
+
+def is_negating_qualifier(qualifier: str) -> bool:
+    """A GAF qualifier column can carry a pipe-separated set of relation
+    words; a "NOT" among them negates the annotation - the row asserts
+    the gene does *not* have that function/process/location, not that it
+    does."""
+    return "NOT" in qualifier.split("|")
+
+
+@lru_cache(maxsize=None)
+def load_gaf(path: str | None = None) -> GafTable:
+    """Load and cache SGD's GO annotation file (GAF format), indexed by
+    systematic name.
+
+    A GAF row's "DB Object Synonym" column (index 10) carries the gene's
+    systematic name among its pipe-separated synonyms - the GAF's own
+    "DB Object ID" is an SGDID, not a systematic name - so the join keys
+    off that synonym column. Comment lines (starting with "!") are
+    skipped, as required by the GAF format.
+    """
+    resolved_path = path or gaf_path()
+
+    if not os.path.isfile(resolved_path):
+        raise ReferenceDataError(
+            f"reference file not found: '{resolved_path}' - the SGD GO "
+            f"annotation file (GAF) is expected there. This file is "
+            f"local-only (never committed to git); set {GAF_PATH_ENV} to "
+            f"its location."
+        )
+
+    by_systematic_name: dict[str, list[GafAnnotation]] = {}
+
+    try:
+        with open(resolved_path, newline="", encoding="utf-8") as fh:
+            for line in fh:
+                if not line.strip() or line.startswith("!"):
+                    continue
+                fields = line.rstrip("\n").split("\t")
+                qualifier = fields[3]
+                go_id = fields[4]
+                synonyms = fields[10].split("|") if len(fields) > 10 else []
+
+                annotation = GafAnnotation(go_id=go_id, qualifier=qualifier)
+                for synonym in synonyms:
+                    if not synonym:
+                        continue
+                    by_systematic_name.setdefault(synonym, []).append(annotation)
+    except OSError as exc:
+        raise ReferenceDataError(
+            f"reference file could not be read: '{resolved_path}' - the "
+            f"SGD GO annotation file (GAF) is expected there. This file "
+            f"is local-only (never committed to git); set {GAF_PATH_ENV} "
+            f"to its location."
+        ) from exc
+
+    return GafTable(by_systematic_name=by_systematic_name)
