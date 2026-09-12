@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 
-from engine2.layers import stub_boundary
+from engine2.layers import analyze
 from engine2.precomputed import (
     PrecomputedValidationError,
     enumerate_contrasts,
@@ -31,6 +31,7 @@ from engine2.rendering import (
     render_result_html,
 )
 from engine2.schemas import (
+    AnalysisResult,
     ContrastConfirmation,
     ContrastSelection,
     InputPath,
@@ -62,9 +63,9 @@ def get_upload(upload_id: str) -> dict[str, Any]:
     return payload
 
 
-@app.post("/layers/stub", response_model=NormalizedResult)
-def layers_stub(result: NormalizedResult) -> NormalizedResult:
-    return stub_boundary(result)
+@app.post("/layers", response_model=AnalysisResult)
+def layers(result: NormalizedResult) -> AnalysisResult:
+    return analyze(result)
 
 
 @app.post("/uploads/raw-counts", status_code=201)

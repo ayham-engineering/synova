@@ -55,6 +55,47 @@ class NormalizedResult(BaseModel):
     provenance: ProvenanceRecord
 
 
+class Direction(str, Enum):
+    UP = "up"
+    DOWN = "down"
+
+
+class RankedGeneRow(BaseModel):
+    """A significant gene's row in the Layer 0/2 output.
+
+    `testable` is `False` for a `None` padj (DESeq2's NA for
+    independent-filtered/outlier genes) - such a gene never reaches this
+    table, but the field travels with the row so later layers and callers
+    can tell a genuine non-significant result from an untestable one.
+    """
+
+    Geneid: str
+    log2FoldChange: float
+    direction: Direction
+    padj: float
+    testable: bool = True
+    rank: int
+
+
+class LayerNotes(BaseModel):
+    """Run-level notes: the significance rule and how many genes it touched."""
+
+    padj_threshold: float
+    log2fc_threshold: float
+    rationale: str
+    tested_count: int
+    not_testable_count: int
+    passed_count: int
+
+
+class AnalysisResult(BaseModel):
+    """What the `/layers` endpoint returns: ranked genes, layer notes, provenance."""
+
+    rows: list[RankedGeneRow]
+    layer_notes: LayerNotes
+    provenance: ProvenanceRecord
+
+
 class ContrastSelection(BaseModel):
     """Body of a contrast-selection request."""
 
