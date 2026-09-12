@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 
+from engine2.annotation import ReferenceDataError
 from engine2.layers import analyze
 from engine2.precomputed import (
     PrecomputedValidationError,
@@ -65,7 +66,10 @@ def get_upload(upload_id: str) -> dict[str, Any]:
 
 @app.post("/layers", response_model=AnalysisResult)
 def layers(result: NormalizedResult) -> AnalysisResult:
-    return analyze(result)
+    try:
+        return analyze(result)
+    except ReferenceDataError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.post("/uploads/raw-counts", status_code=201)

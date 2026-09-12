@@ -142,6 +142,81 @@ def test_empty_result_when_nothing_passes_states_counts_and_threshold(client):
     assert notes["padj_threshold"] == 0.05
 
 
+def test_refseq_accession_is_translated_to_name_and_description(client):
+    payload = _result([{"Geneid": "NM_000001.1", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["systematic_name"] == "YAL001C"
+    assert row["common_name"] == "TFC3"
+    assert row["description"] == "Test gene one description"
+    assert row["resolution"] == "accession"
+
+
+def test_accession_translation_ignores_version_suffix(client):
+    payload = _result([{"Geneid": "NM_000002.9", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["systematic_name"] == "YAL002W"
+    assert row["common_name"] is None
+    assert row["resolution"] == "accession"
+
+
+def test_systematic_name_geneid_passes_through_with_resolution_recorded(client):
+    payload = _result([{"Geneid": "YAL003C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["systematic_name"] == "YAL003C"
+    assert row["common_name"] == "EFB1"
+    assert row["resolution"] == "systematic_name"
+
+
+def test_unresolved_identifier_stays_in_table_unannotated(client):
+    payload = _result([{"Geneid": "NOT_A_REAL_ID", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["resolution"] == "unresolved"
+    assert row["systematic_name"] is None
+    assert row["common_name"] is None
+    assert row["description"] is None
+
+
+def test_shared_mitochondrial_accession_does_not_inflate_row_count(client):
+    payload = _result(
+        [
+            {"Geneid": "NC_001224.1", "log2FoldChange": 2.0, "padj": 0.001},
+            {"Geneid": "YAL001C", "log2FoldChange": 3.0, "padj": 0.001},
+        ]
+    )
+
+    response = client.post("/layers", json=payload)
+
+    rows = response.json()["rows"]
+    assert len(rows) == 2
+    mito_row = next(row for row in rows if row["Geneid"] == "NC_001224.1")
+    assert mito_row["resolution"] == "accession"
+    assert mito_row["systematic_name"] in {"Q0045", "Q0080", "Q0250"}
+
+
+def test_missing_reference_file_fails_loudly_naming_the_file(client, monkeypatch):
+    monkeypatch.setenv("ENGINE2_R64_PATH", "/nonexistent/R64.csv")
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    assert response.status_code == 500
+    detail = response.json()["detail"]
+    assert "/nonexistent/R64.csv" in detail
+    assert "local-only" in detail
+
+
 def test_de_table_row_requires_log2fc_and_geneid(client):
     payload = _result([{"Geneid": "YAL001C"}])
 

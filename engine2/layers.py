@@ -1,10 +1,12 @@
-"""Layers 0 and 2: significance filtering and fold-change ranking.
+"""Layers 0, 1 and 2: significance filtering, identifier translation and
+fold-change ranking.
 
 Consumes the `NormalizedResult` seam the input stage produces and returns
 the annotated gene table plus run-level layer notes plus the unchanged
 provenance record. See docs/specs/spec-layers-0-4.md.
 """
 
+from engine2.annotation import load_r64, r64_path, resolve_gene
 from engine2.schemas import (
     AnalysisResult,
     Direction,
@@ -55,6 +57,24 @@ def _filter_significant(result: NormalizedResult) -> tuple[list[RankedGeneRow], 
     return rows, tested_count, not_testable_count
 
 
+def _translate_identifiers(rows: list[RankedGeneRow]) -> list[RankedGeneRow]:
+    """Layer 1: translate each Geneid to systematic name, common name and
+    description, recording how (or whether) resolution happened.
+
+    Row count is preserved: an identifier that resolves to neither form
+    stays in the table, unannotated, rather than being dropped.
+    """
+    table = load_r64(r64_path())
+    for row in rows:
+        annotation, resolution = resolve_gene(row.Geneid, table)
+        row.resolution = resolution
+        if annotation is not None:
+            row.systematic_name = annotation.systematic_name
+            row.common_name = annotation.common_name
+            row.description = annotation.description
+    return rows
+
+
 def _rank_by_fold_change_magnitude(rows: list[RankedGeneRow]) -> list[RankedGeneRow]:
     """Layer 2: order strongest responder first, assigning each row its rank."""
     ranked = sorted(rows, key=lambda row: abs(row.log2FoldChange), reverse=True)
@@ -65,7 +85,8 @@ def _rank_by_fold_change_magnitude(rows: list[RankedGeneRow]) -> list[RankedGene
 
 def analyze(result: NormalizedResult) -> AnalysisResult:
     significant_rows, tested_count, not_testable_count = _filter_significant(result)
-    ranked_rows = _rank_by_fold_change_magnitude(significant_rows)
+    translated_rows = _translate_identifiers(significant_rows)
+    ranked_rows = _rank_by_fold_change_magnitude(translated_rows)
 
     layer_notes = LayerNotes(
         padj_threshold=PADJ_THRESHOLD,

@@ -60,13 +60,25 @@ class Direction(str, Enum):
     DOWN = "down"
 
 
+class ResolutionKind(str, Enum):
+    """How Layer 1 translated a Geneid, so a real hit is distinguishable
+    from a pass-through or a failure to resolve."""
+
+    ACCESSION = "accession"
+    SYSTEMATIC_NAME = "systematic_name"
+    UNRESOLVED = "unresolved"
+
+
 class RankedGeneRow(BaseModel):
-    """A significant gene's row in the Layer 0/2 output.
+    """A significant gene's row in the Layer 0/1/2 output.
 
     `testable` is `False` for a `None` padj (DESeq2's NA for
     independent-filtered/outlier genes) - such a gene never reaches this
     table, but the field travels with the row so later layers and callers
     can tell a genuine non-significant result from an untestable one.
+
+    The translation fields are `None` when `resolution` is `UNRESOLVED` -
+    translation failure shrinks annotation, never the result set.
     """
 
     Geneid: str
@@ -75,6 +87,10 @@ class RankedGeneRow(BaseModel):
     padj: float
     testable: bool = True
     rank: int
+    systematic_name: str | None = None
+    common_name: str | None = None
+    description: str | None = None
+    resolution: ResolutionKind = ResolutionKind.UNRESOLVED
 
 
 class LayerNotes(BaseModel):
