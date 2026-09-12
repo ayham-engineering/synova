@@ -1,0 +1,3 @@
+gene,systematic_name,gene_type,intervention,effect_summary,quantified_effect,stress_context,source_paper,source_type,doi
+CRZ1,YAL001C,transcription factor,overexpression,Overexpression increased ethanol tolerance,+9.58% ethanol conc. vs control at 43C,heat stress,Test et al. 2025 Test Journal 1:1,primary (demonstrated in paper),10.1000/test.primary
+DAL80,YAL002W,transcription factor,knockout,Knockout reported to improve thermotolerance,+16.67% ethanol conc. vs control,heat stress,Test et al. 2024 Test Journal 2:2,secondary (review citing Someone et al. 2020) - NEEDS PRIMARY VERIFICATION,10.1000/test.secondary

@@ -7,8 +7,10 @@ provenance record. See docs/specs/spec-layers-0-4.md.
 """
 
 from engine2.annotation import (
+    catalog_path,
     gaf_path,
     is_negating_qualifier,
+    load_catalog,
     load_gaf,
     load_r64,
     r64_path,
@@ -16,6 +18,7 @@ from engine2.annotation import (
 )
 from engine2.schemas import (
     AnalysisResult,
+    CatalogHit,
     Direction,
     GoMatch,
     GoTermDefinition,
@@ -50,6 +53,11 @@ GO_TERMS: list[GoTermDefinition] = [
         caveat=OSMOTIC_STRESS_CAVEAT,
     ),
 ]
+
+CATALOG_INCLUSION_BAR = (
+    "a published experiment manipulating the gene with a measured, cited "
+    "outcome"
+)
 
 GO_SCOPE_NOTE = (
     "This list is deliberately narrow and curated for date-waste "
@@ -149,11 +157,48 @@ def _match_go_terms(rows: list[RankedGeneRow]) -> list[RankedGeneRow]:
     return rows
 
 
+def _cross_reference_catalog(
+    rows: list[RankedGeneRow],
+) -> tuple[list[RankedGeneRow], int]:
+    """Layer 4: attach a verified-catalogue hit, joined on the systematic
+    name Layer 1 resolved, when the gene is one of the catalogue's small,
+    hand-built set of entries.
+
+    A gene not in the catalogue keeps `catalog_hit=None` - an absence
+    from an 18-entry list, never a claim that the gene is unstudied.
+    Every field on a hit is copied verbatim from the catalogue; nothing
+    here paraphrases or recomputes the quantified effect, and this
+    evidence never feeds the ranking. Returns the catalogue's size
+    alongside the rows so the layer notes can state it.
+    """
+    catalog = load_catalog(catalog_path())
+
+    for row in rows:
+        if row.systematic_name is None:
+            continue
+
+        entry = catalog.by_systematic_name.get(row.systematic_name)
+        if entry is None:
+            continue
+
+        row.catalog_hit = CatalogHit(
+            intervention=entry.intervention,
+            quantified_effect=entry.quantified_effect,
+            condition=entry.condition,
+            source=entry.source,
+            doi=entry.doi,
+            status=entry.status,
+        )
+
+    return rows, len(catalog.by_systematic_name)
+
+
 def analyze(result: NormalizedResult) -> AnalysisResult:
     significant_rows, tested_count, not_testable_count = _filter_significant(result)
     translated_rows = _translate_identifiers(significant_rows)
     ranked_rows = _rank_by_fold_change_magnitude(translated_rows)
-    annotated_rows = _match_go_terms(ranked_rows)
+    go_annotated_rows = _match_go_terms(ranked_rows)
+    annotated_rows, catalog_size = _cross_reference_catalog(go_annotated_rows)
 
     layer_notes = LayerNotes(
         padj_threshold=PADJ_THRESHOLD,
@@ -164,6 +209,8 @@ def analyze(result: NormalizedResult) -> AnalysisResult:
         passed_count=len(annotated_rows),
         go_terms_checked=GO_TERMS,
         go_scope_note=GO_SCOPE_NOTE,
+        catalog_size=catalog_size,
+        catalog_inclusion_bar=CATALOG_INCLUSION_BAR,
     )
 
     return AnalysisResult(

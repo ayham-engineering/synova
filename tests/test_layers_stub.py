@@ -314,3 +314,60 @@ def test_missing_gaf_file_fails_loudly_naming_the_file(client, monkeypatch):
     detail = response.json()["detail"]
     assert "/nonexistent/sgd.gaf" in detail
     assert "local-only" in detail
+
+
+def test_catalog_hit_carries_all_its_fields_verbatim(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    hit = response.json()["rows"][0]["catalog_hit"]
+    assert hit == {
+        "intervention": "overexpression",
+        "quantified_effect": "+9.58% ethanol conc. vs control at 43C",
+        "condition": "heat stress",
+        "source": "Test et al. 2025 Test Journal 1:1",
+        "doi": "10.1000/test.primary",
+        "status": "primary",
+    }
+
+
+def test_catalog_hit_status_distinguishes_primary_from_secondary(client):
+    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    hit = response.json()["rows"][0]["catalog_hit"]
+    assert hit["status"] == "secondary"
+
+
+def test_gene_absent_from_catalog_has_no_hit(client):
+    payload = _result([{"Geneid": "YAL003C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["catalog_hit"] is None
+
+
+def test_layer_notes_state_catalog_size_and_inclusion_bar(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    notes = response.json()["layer_notes"]
+    assert notes["catalog_size"] == 2
+    assert "published experiment" in notes["catalog_inclusion_bar"]
+    assert "measured" in notes["catalog_inclusion_bar"]
+
+
+def test_missing_catalog_file_fails_loudly_naming_the_file(client, monkeypatch):
+    monkeypatch.setenv("ENGINE2_CATALOG_PATH", "/nonexistent/catalog.csv")
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    assert response.status_code == 500
+    detail = response.json()["detail"]
+    assert "/nonexistent/catalog.csv" in detail
+    assert "local-only" in detail

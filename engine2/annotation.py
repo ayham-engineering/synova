@@ -1,11 +1,13 @@
-"""Layers 1 and 3: translating gene identifiers via the R64 genome
-annotation, and loading SGD's GO annotation file (GAF) for term matching.
+"""Layers 1, 3 and 4: translating gene identifiers via the R64 genome
+annotation, loading SGD's GO annotation file (GAF) for term matching,
+and loading the hand-built verified catalogue for literature
+cross-reference.
 
 Reference data lives outside git under the gitignored `Data/` directory
-(docs/DATA.md). Their location is configurable via `ENGINE2_R64_PATH` and
-`ENGINE2_GAF_PATH` so tests can point at synthetic fixtures instead. Each
-file is parsed once per path and cached for the process - the GAF is
-~139k lines. See docs/specs/spec-layers-0-4.md.
+(docs/DATA.md). Their location is configurable via `ENGINE2_R64_PATH`,
+`ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH` so tests can point at
+synthetic fixtures instead. Each file is parsed once per path and cached
+for the process - the GAF is ~139k lines. See docs/specs/spec-layers-0-4.md.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 
-from engine2.schemas import ResolutionKind
+from engine2.schemas import CatalogStatus, ResolutionKind
 
 R64_PATH_ENV = "ENGINE2_R64_PATH"
 DEFAULT_R64_PATH = "Data/R64.csv"
@@ -191,3 +193,80 @@ def load_gaf(path: str | None = None) -> GafTable:
         ) from exc
 
     return GafTable(by_systematic_name=by_systematic_name)
+
+
+CATALOG_PATH_ENV = "ENGINE2_CATALOG_PATH"
+DEFAULT_CATALOG_PATH = "Data/literature_gene_catalog (2).csv"
+
+
+def catalog_path() -> str:
+    return os.environ.get(CATALOG_PATH_ENV, DEFAULT_CATALOG_PATH)
+
+
+@dataclass(frozen=True)
+class CatalogEntry:
+    """One verified-catalogue row, carried through verbatim - the
+    quantified effect is quoted, never paraphrased or recomputed."""
+
+    intervention: str
+    quantified_effect: str
+    condition: str
+    source: str
+    doi: str
+    status: CatalogStatus
+
+
+@dataclass(frozen=True)
+class CatalogTable:
+    by_systematic_name: dict[str, CatalogEntry]
+
+
+def _parse_status(source_type: str) -> CatalogStatus:
+    if source_type.startswith("primary"):
+        return CatalogStatus.PRIMARY
+    return CatalogStatus.SECONDARY
+
+
+@lru_cache(maxsize=None)
+def load_catalog(path: str | None = None) -> CatalogTable:
+    """Load and cache the hand-built verified catalogue, indexed by
+    systematic name.
+
+    `source_type` carries a longer note alongside the primary/secondary
+    label (e.g. "secondary (review citing ...) - NEEDS PRIMARY
+    VERIFICATION"); only the leading word decides the status, the rest
+    is not currently surfaced.
+    """
+    resolved_path = path or catalog_path()
+
+    if not os.path.isfile(resolved_path):
+        raise ReferenceDataError(
+            f"reference file not found: '{resolved_path}' - the verified "
+            f"literature catalogue is expected there. This file is "
+            f"local-only (never committed to git); set {CATALOG_PATH_ENV} "
+            f"to its location."
+        )
+
+    by_systematic_name: dict[str, CatalogEntry] = {}
+
+    try:
+        with open(resolved_path, newline="", encoding="utf-8") as fh:
+            reader = csv.DictReader(fh)
+            for row in reader:
+                by_systematic_name[row["systematic_name"]] = CatalogEntry(
+                    intervention=row["intervention"],
+                    quantified_effect=row["quantified_effect"],
+                    condition=row["stress_context"],
+                    source=row["source_paper"],
+                    doi=row["doi"],
+                    status=_parse_status(row["source_type"]),
+                )
+    except OSError as exc:
+        raise ReferenceDataError(
+            f"reference file could not be read: '{resolved_path}' - the "
+            f"verified literature catalogue is expected there. This file "
+            f"is local-only (never committed to git); set "
+            f"{CATALOG_PATH_ENV} to its location."
+        ) from exc
+
+    return CatalogTable(by_systematic_name=by_systematic_name)

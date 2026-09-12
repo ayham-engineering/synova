@@ -69,6 +69,30 @@ class ResolutionKind(str, Enum):
     UNRESOLVED = "unresolved"
 
 
+class CatalogStatus(str, Enum):
+    """Whether a catalogue entry's effect was verified directly against
+    the paper's own tables, or is reported by a review pending that
+    direct verification."""
+
+    PRIMARY = "primary"
+    SECONDARY = "secondary"
+
+
+class CatalogHit(BaseModel):
+    """A gene's match against the hand-built verified catalogue.
+
+    Fields are carried through verbatim from the catalogue - the
+    quantified effect is quoted, never paraphrased or recomputed.
+    """
+
+    intervention: str
+    quantified_effect: str
+    condition: str
+    source: str
+    doi: str
+    status: CatalogStatus
+
+
 class GoTermDefinition(BaseModel):
     """One of the project's fixed, stated set of GO terms checked in
     Layer 3, held as inspectable data rather than a scattered literal."""
@@ -113,6 +137,7 @@ class RankedGeneRow(BaseModel):
     description: str | None = None
     resolution: ResolutionKind = ResolutionKind.UNRESOLVED
     go_matches: list[GoMatch] = Field(default_factory=list)
+    catalog_hit: CatalogHit | None = None
 
 
 class LayerNotes(BaseModel):
@@ -126,6 +151,8 @@ class LayerNotes(BaseModel):
     passed_count: int
     go_terms_checked: list[GoTermDefinition] = Field(default_factory=list)
     go_scope_note: str = ""
+    catalog_size: int = 0
+    catalog_inclusion_bar: str = ""
 
 
 class AnalysisResult(BaseModel):
