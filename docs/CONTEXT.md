@@ -10,6 +10,24 @@ The measured-evidence gene-candidate-discovery tool. Every claim it makes traces
 **Engine 1**
 The predicted/simulated-evidence counterpart to Engine 2: the mechanistic yield model (conditions-side) and yeast-GEM genome-scale simulation (genotype-side, e.g. knockout growth/flux prediction). Kept strictly separate from Engine 2 so measured and simulated evidence are never blurred into one number.
 
+**Mechanistic yield model**
+Engine 1's conditions-side model: a dynamic description of a batch fermentation's biomass, sugar and ethanol over time, with growth limited by sugar and inhibited by the ethanol it produces. Being dynamic rather than a closed-form yield formula is the point — it can express a fermentation that stalls before the sugar is used up, which a formula mapping conditions straight to a final number cannot. Every parameter is taken from a published source and cited individually; none is fitted to this project's own measurements, which span studies too different in substrate, strain and temperature to be pooled.
+
+**Conditions optimizer**
+The search over fermentation conditions — temperature, initial sugar concentration and inoculum size — for the conditions predicted to give the highest ethanol titer, with the yield and productivity that choice costs reported alongside rather than folded in. It searches conditions only: a predicted genotype effect from yeast-GEM is never fused into what the optimizer is maximising, so no reported number mixes a simulated flux with the kinetic model (ADR-0004). The three quantities stay three quantities, for the same reason Engine 2's three evidence kinds stay three columns.
+
+**Cited measurement range**
+The bounds on each of the optimizer's conditions, set to the range over which the cited parameters were actually measured. The optimizer searches inside those bounds and declines to report an optimum outside them, rather than reporting one with a warning attached. An extrapolation beyond a model's validated condition is a known hazard in this project — it is already stated for yeast-GEM's ethanol flux — and the optimizer is not permitted to reintroduce it.
+
+**Relative ranking**
+The form Engine 1's optimizer states its answer in: which conditions are better than which, not what absolute ethanol titer to expect. Every available parameter set comes from a different strain than this project's, so an absolute predicted titer inherits a strain-level error that cannot be quantified, while the ordering of conditions largely survives it. The strain mismatch is stated as a standing limitation wherever a result is shown. This mirrors Engine 2's refusal to output a yield number: both engines report what they can defend, not the most impressive-looking quantity they could compute.
+
+**Lumped total sugar**
+Engine 1's treatment of the fermentable sugars as one pooled substrate, rather than tracking date sugars' roughly equal glucose and fructose separately. A deliberate simplification with a stated cost: *S. cerevisiae* consumes glucose preferentially and ferments fructose more slowly, and a residue of unfermented fructose is a documented cause of stuck high-sugar fermentations. Under this simplification a stall in the model can only ever mean ethanol inhibition, so the model cannot represent the fructose-residual mechanism at all — an absence to state, never a claim that the mechanism does not occur.
+
+**Date-waste validation target**
+The published date-palm-waste fermentation optimum (roughly 30 °C, pH 4.5, 36–72 h, high sugar load, large inoculum) that Engine 1's optimizer is checked against: an independent result on the right substrate that the predicted optimum should land near, and which falsifies the parameter set if it does not. It is the Engine 1 counterpart of validating a contrast's direction against a gene known to be deleted — this project's standing practice of testing a pipeline against a known answer before trusting an unknown one.
+
 **Clean standard input**
 The only raw-counts file shape Engine 2 accepts: a `Geneid` column plus one column per sample, bare sample IDs, with **no group-hint row or prefix**. Counts must be integers — normalised values (TPM, FPKM) are rejected, since they yield a statistically invalid result that still looks plausible. Duplicate sample IDs are rejected. Distinct from the project's legacy raw-count files (`exp*.xlsx` etc.), which encode group hints inconsistently (a merged-cell row above the header, sometimes absent, sometimes only a single group) and are out of scope for auto-detection — converting them is a separate task.
 

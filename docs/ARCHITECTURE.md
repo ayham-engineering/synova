@@ -1,4 +1,7 @@
-# SYNOVA — Engine 2 Architecture
+# SYNOVA — Architecture
+
+Engine 2 (measured evidence) first, then Engine 1 (predicted evidence).
+
 
 Engine 2 answers one question: **given yeast gene-expression data, which
 genes are worth investigating for future strain engineering?** Its output
@@ -182,6 +185,133 @@ shows - to avoid being a redundant copy, it always foregrounds Engine
   (yeast-GEM) is a *predicted* consequence of a gene edit, independent
   of measured expression data, and belongs in Engine 1 instead - see
   below.
+
+---
+
+## Engine 1: the mechanistic yield model and conditions optimizer
+
+Engine 1 is the predicted-evidence counterpart to Engine 2. Where Engine
+2 reports what was measured, Engine 1 reports what a model computes. It
+has two sides: a **conditions side** (this section) and a **genotype
+side** (yeast-GEM, below). They are never combined into one number - see
+ADR-0004.
+
+### The mechanistic yield model
+
+A batch fermentation is described dynamically: biomass, sugar and
+ethanol over time, with Monod-type growth limited by sugar and inhibited
+by the ethanol the culture produces, and ethanol formed by a
+Luedeking-Piret relation. The inhibition form is **Ghose-Tyagi** - linear
+ethanol inhibition shutting off at a critical ethanol concentration -
+chosen because it is the form the nearest-substrate published work (date
+syrup fermentation) reported fitting, and because it carries the fewest
+parameters that must be separately sourced and defended.
+
+Being dynamic is the point. Date-waste fermentation is high-sugar, and
+the failure that matters there is a fermentation that stalls before the
+sugar is used up. A closed-form expression mapping conditions to a final
+yield cannot represent a stall at all; it would be a curve fit wearing a
+mechanism's clothes.
+
+**Parameters are cited, never fitted.** Every kinetic parameter comes
+from a published source, cited individually. They are deliberately *not*
+fitted to this project's own yield measurements: `ethanol yeild (3).xlsx`
+spans independent studies differing in substrate, strain and temperature
+simultaneously (grape juice at 25 C with allele swaps; wheat straw at
+30 C with adaptive strains), and inhibition constants fitted across that
+would describe no real fermentation. A cited parameter with a stated
+source is defensible in a way such a fit is not.
+
+Temperature is a decision variable, but published parameter sets are
+measured at a single temperature. We searched for a multi-temperature
+kinetic dataset on date substrate and found none. The closest candidates
+are on cane molasses (Phisalaphong et al. 2006, 12 parameters with
+Arrhenius and polynomial temperature relations) and on sugarcane under
+very-high-gravity conditions. We **declined** to adopt either wholesale:
+doing so would mean replacing Ghose-Tyagi with a different model form and
+inheriting a dozen parameters - including polynomial inhibition fits -
+from a single paper on a single flocculating industrial strain. Instead
+the maximum specific growth rate is made temperature-dependent through a
+cardinal-temperature relation with cited cardinal values, and the
+inhibition parameters are held temperature-independent. That last point
+is a real limitation, stated in the output wherever a result is shown:
+the molasses work found ethanol and sugar inhibition both *strengthen*
+with temperature, so this model understates inhibition at the warm end of
+its range.
+
+**Sugars are lumped.** Date sugars are roughly half glucose and half
+fructose, and are modelled as one pooled substrate. *S. cerevisiae* is
+glucophilic - it takes glucose preferentially and ferments fructose more
+slowly, and residual unfermented fructose is a documented cause of stuck
+high-sugar fermentations. Under the lumped treatment a stall in the model
+can only mean ethanol inhibition, so this mechanism is outside what the
+model can express. Stated as an absence, never as a claim that it does
+not occur.
+
+### The conditions optimizer
+
+Three decision variables - temperature, initial sugar concentration and
+inoculum size - the three knobs a date-waste process can realistically
+set. The objective is ethanol **titer**, with **yield** (g ethanol per g
+sugar) and **productivity** (g/L/h) reported alongside as what that
+choice costs. They are not scalarized into one weighted objective: the
+trade-off between them is precisely what a reader needs to see, and
+collapsing it hides the question rather than answering it.
+
+The search is a **dense grid sweep**. The space is three bounded
+dimensions and one ODE solve is cheap, so the evaluation cost that
+justifies a gradient-free or Bayesian search does not exist here. A grid
+is deterministic, reproducible, introduces no hyperparameters of its own
+to defend, and returns the full response *surface* rather than a lone
+argmax - how flat or sharp the optimum is, is more informative than where
+it is. A Bayesian alternative would additionally emit an uncertainty
+estimate describing a surrogate's ignorance rather than the biology's: a
+number that reads as confidence while measuring nothing of the kind.
+
+**Fermentation duration is a fixed horizon, not a fourth variable.**
+Titer is monotonic in time until the fermentation stalls, so searching
+over duration would drive the optimizer to its upper bound every run and
+teach you only where that bound was set. The full time-course is reported
+instead, putting the titer-versus-productivity stopping decision in front
+of the user as a curve.
+
+**The search is hard-bounded to the cited measurement range.** Each
+variable is confined to the range over which its parameters were actually
+measured, and an optimum outside those bounds is not reported at all -
+not reported with a warning. Extrapolation past a model's validated
+condition is a hazard this architecture already names for yeast-GEM's
+ethanol flux; Engine 1 does not get to reintroduce it.
+
+**Results are stated as relative rankings, not absolute titers.** Every
+available parameter set comes from a different strain than this
+project's: molasses work from a flocculating industrial strain, cardinal
+temperatures from wine strains, the validation target from its own
+isolate. An absolute predicted g/L inherits a strain-level error nobody
+can quantify, while the *ordering* of conditions largely survives it. The
+strain mismatch is stated as a standing limitation wherever a result is
+shown. This is the same restraint that makes Engine 2 produce a candidate
+list rather than a yield prediction.
+
+### Validation
+
+The optimizer is checked against an independent published date-palm-waste
+fermentation optimum (roughly 30 C, pH 4.5, 36-72 h, high sugar load,
+large inoculum). The predicted optimum should land near it; if it does
+not, the parameter set is wrong. 30 C sits inside the temperature range
+where the cited Arrhenius behaviour holds, so the check is run where the
+model is entitled to speak. This is the Engine 1 counterpart of
+validating a contrast's direction against a gene known to be deleted
+(ENGINEERING_v2.md, cycle 11) - test the pipeline against a known answer
+before trusting it on an unknown one.
+
+### Shape
+
+Engine 1 is a separate `engine1/` package with its own HTTP endpoints,
+tested through that seam exactly as Engine 2 is - no test names an
+internal module, so the ODE, the solver and the sweep stay free to
+change. It is deliberately not folded into `engine2/`: the two engines
+being separately labelled is what the whole architecture rests on, and a
+shared package invites exactly the fusion ADR-0004 forbids.
 
 ---
 
