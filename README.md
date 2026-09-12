@@ -41,6 +41,11 @@ Run the test suite with:
 pytest
 ```
 
+## Documentation
+`docs/` holds the project's working design documentation — architecture,
+domain glossary, ADRs, specs, and engineering log. These are **working
+drafts**, updated as Engine 2 evolves, not a finished or stable reference.
+
 ## Data and large files
 Keep this repository for **source code**. For datasets, machine-learning model weights, large media, and other heavy
 artifacts, use [Zenodo](https://teams.igem.org/go/deliverables/software/zenodo) — it gives each upload a citable DOI and

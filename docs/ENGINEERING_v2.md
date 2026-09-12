@@ -1,0 +1,150 @@
+# SYNOVA — Engineering Cycle & Lessons Learned (continued)
+
+This document continues the Design → Build → Test → Learn record from the
+first nine cycles (data exploration and the initial Engine 2 pipeline
+build), covering the work standardizing the pipeline across experiments
+and deciding how to extend it.
+
+---
+
+## 10. Standardizing significance criteria across experiments (Experiment 4)
+
+**Design.** Engine 2 had been validated on a single experiment (MED15)
+using padj < 0.05 alone. To run it on a second, independent experiment
+(exp6, a CRISPR-edited comparison) and compare results meaningfully, both
+had to be filtered the same way.
+
+**Build.** We adopted the criterion already used by a teammate's
+independent DESeq2 re-run: padj < 0.05 **and** |log2FoldChange| > 1 (at
+least a two-fold change), plus dropping genes with fewer than 10 total
+reads across all samples. We re-applied this to both MED15 and exp6.
+
+**Test.** Under the stricter criterion, MED15's significant gene count
+dropped from 2,418 (padj-only) to 669, and its catalogue matches from 11
+to 4. We verified this was the fold-change threshold at work, not a
+matching failure: 17 of our 18 catalogue genes are present in the exp6
+data, but only 2 pass the stricter filter. The one catalogue gene absent
+from the data entirely, ASP3, is a four-copy gene cluster — reads cannot
+be assigned to a single copy, so read-counting pipelines routinely drop
+it. This is expected for a multi-copy gene, not a fault in our pipeline.
+
+**Learn.** The stricter, dual-criterion filter is the correct standard —
+it matches common practice and it is what let us directly compare across
+experiments. The catalogue's small size (18 genes), not its ID matching,
+is the limiting factor in match rate.
+
+---
+
+## 11. Validating direction and detecting a sign convention change
+
+**Design.** MED15 was known to be deleted in the mutant strain. If the
+pipeline and contrast direction were correct, MED15 itself should appear
+as a strongly significant, negative fold-change gene in its own
+experiment (lower in the mutant that lacks it).
+
+**Build.** We looked up MED15 (also called GAL11) in the re-processed
+MED15 results.
+
+**Test.** MED15/GAL11 showed log2FoldChange = -6.58, padj about 7x10^-296
+- an extremely strong, negative, and correctly signed result, confirming
+the pipeline correctly detects the known perturbation. We also noticed
+that several catalogue genes' signs (DAL80, MIG1, CRZ1) had flipped
+relative to an earlier run. This was traced to the two DESeq2 runs using
+opposite reference groups (contrast=["condition","MT","WT"] vs the
+reverse) - not an error, but a reminder that fold-change sign is
+meaningless without knowing which group is the reference.
+
+**Learn.** Always verify direction against a known ground truth (a
+deleted or edited gene) before interpreting sign, and always record which
+group is the reference for every contrast used.
+
+---
+
+## 12. Cross-experiment convergence
+
+**Design.** With two independently processed experiments (MED15 deletion,
+exp6 CRISPR edit) under the same criteria, we could ask which genes
+respond significantly in both - a form of internal replication that
+needs no external data.
+
+**Build.** We computed the overlap between the two significant-gene sets
+and compared it to the overlap expected by chance, given the size of each
+set and the number of genes testable in both.
+
+**Test.** 83 genes were significant in both experiments, against 41.8
+expected by chance - a 1.99x enrichment. This is a real, moderate signal,
+not noise. Breaking the 83 down further: 52 (63%) changed in the same
+direction in both experiments (a generic, shared stress-response
+component), while 31 (37%) changed in opposite directions - including
+ENA1, the only gene supported by both experiments *and* the literature
+catalogue.
+
+**Learn.** Convergence is a legitimate, data-generated form of evidence
+distinct from literature matching, and it can decompose into "generic
+stress response" versus "perturbation-specific response," which is
+itself biologically informative. Before trusting the opposite-direction
+result for ENA1 as real, we tested whether it indicated a contrast-
+direction bug: if it were a bug, most of the 83 shared genes would
+disagree in direction. Only 37% did, consistent with genuine
+perturbation-specific biology rather than an error.
+
+---
+
+## 13. The literature catalogue is too small to be the primary evidence layer
+
+**Design.** The catalogue was originally intended as Engine 2's central
+prioritisation mechanism.
+
+**Build/Test.** With only 18 genes against roughly 6,000 in the genome,
+most candidates are marked "not in catalogue" - which means "not
+checked," not "unstudied." The catalogue's composition was also the
+accidental union of three papers we happened to read, not a
+systematically searched set.
+
+**Learn.** We restructured Engine 2 into layers rather than treating the
+catalogue as the backbone (see ARCHITECTURE.md). The catalogue remains
+valuable as a small, hand-verified, high-confidence layer, but broad
+coverage now comes from SGD's Gene Ontology annotations, matched against
+a deliberately chosen and cited set of GO terms (ethanol metabolism, heat
+response, hexose transport/metabolism, osmotic stress) rather than a
+fixed gene list. We explicitly rejected using an AI model to "reason"
+about which genes are relevant from retrieved annotations - GO terms and
+phenotype records do not encode an ethanol-effect measurement, and asking
+a model to infer one would produce plausible-sounding but ungrounded
+output. Any AI use in this layer is limited to summarising real,
+retrieved annotation text, never judging relevance from nothing.
+
+---
+
+## 14. Positioning yeast-GEM: prediction belongs in Engine 1, not Engine 2
+
+**Design.** We considered adding a genome-scale metabolic model
+(yeast-GEM, a community-curated, continuously validated reconstruction of
+S. cerevisiae metabolism) as a further Engine 2 layer.
+
+**Test.** Every existing Engine 2 output traces to *measured* data - a
+real DESeq2 result from a real experiment. A metabolic model's output is
+a *simulation*: a predicted consequence of a gene knockout, computed from
+stoichiometry, requiring no expression data at all.
+
+**Learn.** Mixing measured and simulated evidence in one engine would
+blur the measured-versus-predicted distinction this project has relied
+on throughout. Yeast-GEM belongs in Engine 1 (prediction), as a
+genotype-side counterpart to the mechanistic yield model's
+conditions-side prediction. The two engines compose naturally: Engine 2
+discovers candidate genes from real data; Engine 1's yeast-GEM layer can
+then simulate the predicted metabolic consequence of editing a specific
+candidate. See ARCHITECTURE.md for the three ways this will be used.
+
+---
+
+## Summary of this phase
+
+Engine 2's methodology is now standardized, validated against known
+biology, tested for internal replication across independent experiments,
+and honest about the limits of its literature-matching layer. The next
+phase of work separates measured evidence (Engine 2) from predicted or
+simulated evidence (Engine 1's mechanistic and genome-scale-model
+layers), and lowers the barrier to using Engine 2 by accepting raw counts
+with a confirm-your-groups step rather than requiring a pre-computed
+DESeq2 file.
