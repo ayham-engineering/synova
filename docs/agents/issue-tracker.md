@@ -4,9 +4,6 @@ Issues and specs for this repo live as GitLab issues on iGEM GitLab
 (`gitlab.igem.org/2026/software/al-nahrain-iraq/synova`). Use the
 [`glab`](https://gitlab.com/gitlab-org/cli) CLI for all operations.
 
-> **Note:** `glab` is not currently installed on this machine. Install it before
-> the issue-writing skills (`/to-spec`, `/to-tickets`, `/triage`) can run.
-
 ## Conventions
 
 - **Create an issue**: `glab issue create --title "..." --description "..."`. Use a heredoc for multi-line descriptions. Pass `--description -` to open an editor.
