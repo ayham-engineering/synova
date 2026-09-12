@@ -205,6 +205,22 @@ def test_shared_mitochondrial_accession_does_not_inflate_row_count(client):
     assert mito_row["systematic_name"] in {"Q0045", "Q0080", "Q0250"}
 
 
+def test_layer_notes_restate_the_comparison_and_what_direction_means(client):
+    payload = _result(
+        [{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}],
+        reference_group="WT",
+        test_group="MUT",
+    )
+
+    response = client.post("/layers", json=payload)
+
+    note = response.json()["layer_notes"]["comparison_note"]
+    assert note == (
+        "Test: MUT, Reference: WT — positive log2FoldChange means higher "
+        "in MUT, negative means higher in WT."
+    )
+
+
 def test_missing_reference_file_fails_loudly_naming_the_file(client, monkeypatch):
     monkeypatch.setenv("ENGINE2_R64_PATH", "/nonexistent/R64.csv")
     payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
@@ -274,6 +290,60 @@ def test_unmatched_gene_is_expressed_as_no_match_not_irrelevant(client):
 
     row = response.json()["rows"][0]
     assert row["go_matches"] == []
+    assert row["go_match_note"] == "no match among the terms checked"
+
+
+def test_gene_with_go_match_carries_no_absence_note(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["go_match_note"] is None
+
+
+def test_duplicate_evidence_for_the_same_go_term_counts_as_one_match(client):
+    # The fixture GAF carries two rows for YAL001C's GO:0006067 (two
+    # evidence codes) - the gene must not be credited with the match twice.
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["go_matches"] == [
+        {"name": "Ethanol metabolic process", "go_id": "GO:0006067", "caveat": None}
+    ]
+
+
+def test_gaf_row_with_an_ambiguous_synonym_list_is_not_joined(client):
+    # The fixture GAF carries a row (S000000099) whose synonym list has two
+    # systematic-name-shaped entries, including YAL002W - a former
+    # systematic name retained as an alias. It must not be indexed under
+    # YAL002W, or that gene's real GO matches would be contaminated by an
+    # unrelated gene's annotation.
+    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert len(row["go_matches"]) == 1
+    match = row["go_matches"][0]
+    assert match["go_id"] == "GO:0006970"
+    assert "salt" in match["caveat"] and "sugar" in match["caveat"]
+
+
+def test_layer_notes_state_how_many_gaf_rows_were_unindexable(client):
+    # The fixture GAF carries one row (S000000099) whose synonym list is
+    # ambiguous. Skipping it is right, but a skipped row costs a gene
+    # annotations it really has, so the count is stated rather than
+    # silently absorbed into "no match among the terms checked".
+    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    note = response.json()["layer_notes"]["go_unindexable_note"]
+    assert note.startswith("1 GAF rows were not indexed")
+    assert "unambiguous systematic name" in note
 
 
 def test_layer_notes_list_all_terms_checked_with_go_ids(client):
@@ -348,6 +418,16 @@ def test_gene_absent_from_catalog_has_no_hit(client):
 
     row = response.json()["rows"][0]
     assert row["catalog_hit"] is None
+    assert row["catalog_note"] == "absent from the verified catalogue (2-entry list)"
+
+
+def test_gene_with_catalog_hit_carries_no_absence_note(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["catalog_note"] is None
 
 
 def test_layer_notes_state_catalog_size_and_inclusion_bar(client):

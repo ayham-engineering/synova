@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import os
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -136,6 +137,12 @@ class GafAnnotation:
 @dataclass(frozen=True)
 class GafTable:
     by_systematic_name: dict[str, list[GafAnnotation]]
+    # How many GAF rows were skipped because their synonym list held no
+    # unambiguous systematic name. A skipped row's gene loses annotations
+    # it really has, so the count is carried out to the layer notes rather
+    # than dropped silently - an unindexable gene must not be reported as
+    # simply having no match.
+    ambiguous_rows_skipped: int = 0
 
 
 def is_negating_qualifier(qualifier: str) -> bool:
@@ -146,6 +153,27 @@ def is_negating_qualifier(qualifier: str) -> bool:
     return "NOT" in qualifier.split("|")
 
 
+# A yeast systematic name: a nuclear ORF (e.g. YAL001C, with an optional
+# -A/-B suffix for a dubious/overlapping ORF) or a mitochondrial gene
+# (e.g. Q0045). Used to pick the one true systematic name out of a GAF
+# row's pipe-separated synonym list - see `_systematic_name_from_synonyms`.
+_SYSTEMATIC_NAME_RE = re.compile(r"^(Y[A-P][LR]\d{3}[WC](-[A-Z])?|Q\d{4})$")
+
+
+def _systematic_name_from_synonyms(synonyms: list[str]) -> str | None:
+    """Pick the systematic name out of a GAF row's synonym list.
+
+    The synonym column mixes the systematic name in with human-readable
+    aliases (gene names, historical names). Only a synonym shaped like a
+    systematic name is a candidate; if none or more than one match
+    (e.g. a listed former systematic name from a rename), the row is
+    ambiguous and is not indexed - joining on the wrong one silently
+    mismatches a gene, which is worse than dropping the row.
+    """
+    candidates = [s for s in synonyms if _SYSTEMATIC_NAME_RE.match(s)]
+    return candidates[0] if len(candidates) == 1 else None
+
+
 @lru_cache(maxsize=None)
 def load_gaf(path: str | None = None) -> GafTable:
     """Load and cache SGD's GO annotation file (GAF format), indexed by
@@ -154,8 +182,12 @@ def load_gaf(path: str | None = None) -> GafTable:
     A GAF row's "DB Object Synonym" column (index 10) carries the gene's
     systematic name among its pipe-separated synonyms - the GAF's own
     "DB Object ID" is an SGDID, not a systematic name - so the join keys
-    off that synonym column. Comment lines (starting with "!") are
-    skipped, as required by the GAF format.
+    off that column, but only the one entry in it that is actually
+    shaped like a systematic name (see `_systematic_name_from_synonyms`);
+    the other, human-readable synonyms are not indexed, so a row is never
+    joined under an alias that happens to collide with another gene's
+    systematic name. Comment lines (starting with "!") are skipped, as
+    required by the GAF format.
     """
     resolved_path = path or gaf_path()
 
@@ -168,6 +200,7 @@ def load_gaf(path: str | None = None) -> GafTable:
         )
 
     by_systematic_name: dict[str, list[GafAnnotation]] = {}
+    ambiguous_rows_skipped = 0
 
     try:
         with open(resolved_path, newline="", encoding="utf-8") as fh:
@@ -179,11 +212,13 @@ def load_gaf(path: str | None = None) -> GafTable:
                 go_id = fields[4]
                 synonyms = fields[10].split("|") if len(fields) > 10 else []
 
+                systematic_name = _systematic_name_from_synonyms(synonyms)
+                if systematic_name is None:
+                    ambiguous_rows_skipped += 1
+                    continue
+
                 annotation = GafAnnotation(go_id=go_id, qualifier=qualifier)
-                for synonym in synonyms:
-                    if not synonym:
-                        continue
-                    by_systematic_name.setdefault(synonym, []).append(annotation)
+                by_systematic_name.setdefault(systematic_name, []).append(annotation)
     except OSError as exc:
         raise ReferenceDataError(
             f"reference file could not be read: '{resolved_path}' - the "
@@ -192,7 +227,10 @@ def load_gaf(path: str | None = None) -> GafTable:
             f"to its location."
         ) from exc
 
-    return GafTable(by_systematic_name=by_systematic_name)
+    return GafTable(
+        by_systematic_name=by_systematic_name,
+        ambiguous_rows_skipped=ambiguous_rows_skipped,
+    )
 
 
 CATALOG_PATH_ENV = "ENGINE2_CATALOG_PATH"

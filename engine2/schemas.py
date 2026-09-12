@@ -137,7 +137,9 @@ class RankedGeneRow(BaseModel):
     description: str | None = None
     resolution: ResolutionKind = ResolutionKind.UNRESOLVED
     go_matches: list[GoMatch] = Field(default_factory=list)
+    go_match_note: str | None = None
     catalog_hit: CatalogHit | None = None
+    catalog_note: str | None = None
 
 
 class LayerNotes(BaseModel):
@@ -151,8 +153,10 @@ class LayerNotes(BaseModel):
     passed_count: int
     go_terms_checked: list[GoTermDefinition] = Field(default_factory=list)
     go_scope_note: str = ""
+    go_unindexable_note: str = ""
     catalog_size: int = 0
     catalog_inclusion_bar: str = ""
+    comparison_note: str = ""
 
 
 class AnalysisResult(BaseModel):

@@ -1,5 +1,5 @@
-"""Layers 0, 1, 2 and 3: significance filtering, identifier translation,
-fold-change ranking and GO-term matching.
+"""Layers 0-4: significance filtering, identifier translation, fold-change
+ranking, GO-term matching and verified-catalogue cross-reference.
 
 Consumes the `NormalizedResult` seam the input stage produces and returns
 the annotated gene table plus run-level layer notes plus the unchanged
@@ -24,15 +24,20 @@ from engine2.schemas import (
     GoTermDefinition,
     LayerNotes,
     NormalizedResult,
+    ProvenanceRecord,
     RankedGeneRow,
 )
 
 PADJ_THRESHOLD = 0.05
 LOG2FC_THRESHOLD = 1.0
 THRESHOLD_RATIONALE = (
-    "padj < 0.05 and |log2FoldChange| > 1: the project's fixed significance "
-    "rule for calling a gene a responder, chosen so that a candidate is both "
-    "statistically supported and biologically meaningful in magnitude."
+    "padj < 0.05 and |log2FoldChange| > 1: padj < 0.05 caps the expected "
+    "share of false positives among calls at 5%, the field's conventional "
+    "false-discovery-rate cutoff; |log2FoldChange| > 1 additionally requires "
+    "at least a two-fold change, since a statistically detectable but tiny "
+    "shift in expression is unlikely to produce a phenotype worth building "
+    "on. The two together separate a real, sizeable responder from noise or "
+    "a technically significant but negligible change."
 )
 
 OSMOTIC_STRESS_CAVEAT = (
@@ -128,33 +133,59 @@ def _rank_by_fold_change_magnitude(rows: list[RankedGeneRow]) -> list[RankedGene
     return ranked
 
 
-def _match_go_terms(rows: list[RankedGeneRow]) -> list[RankedGeneRow]:
+def _match_go_terms(rows: list[RankedGeneRow]) -> tuple[list[RankedGeneRow], str]:
     """Layer 3: flag each gene against the project's fixed six-term GO
     list, joined on the systematic name Layer 1 resolved.
 
-    A gene with no systematic name (unresolved by Layer 1) or with no hit
-    among the six terms keeps an empty `go_matches` list - an absence of
-    evidence, never a claim that the gene is irrelevant. A GAF row whose
-    qualifier carries a negating "NOT" is not counted as a match.
+    A gene with no hit among the six terms keeps an empty `go_matches`
+    list, but that absence is also stated in `go_match_note` - "no match
+    among the terms checked" is never left to be inferred from silence,
+    and is never read as a claim that the gene is irrelevant. A GAF row
+    whose qualifier carries a negating "NOT" is not counted as a match.
+    A gene matching the same term through more than one GAF row (e.g.
+    two evidence codes) is counted once.
+
+    Returns the rows alongside a run-level note stating how many GAF rows
+    could not be indexed at all, because their synonym list held no
+    unambiguous systematic name. Those rows' genes carry fewer
+    annotations here than SGD actually records for them, so the number is
+    stated rather than swallowed - otherwise an unindexable gene is
+    indistinguishable in the output from a gene genuinely matching none
+    of the six terms.
     """
     terms_by_id = {term.go_id: term for term in GO_TERMS}
     gaf = load_gaf(gaf_path())
 
     for row in rows:
         if row.systematic_name is None:
+            row.go_match_note = "not checked - gene identifier not resolved to a systematic name"
             continue
 
+        matched_go_ids: set[str] = set()
         for annotation in gaf.by_systematic_name.get(row.systematic_name, []):
             term = terms_by_id.get(annotation.go_id)
             if term is None:
                 continue
             if is_negating_qualifier(annotation.qualifier):
                 continue
+            if term.go_id in matched_go_ids:
+                continue
+            matched_go_ids.add(term.go_id)
             row.go_matches.append(
                 GoMatch(name=term.name, go_id=term.go_id, caveat=term.caveat)
             )
 
-    return rows
+        if not row.go_matches:
+            row.go_match_note = "no match among the terms checked"
+
+    note = (
+        f"{gaf.ambiguous_rows_skipped} GAF rows were not indexed because "
+        f"their synonym list carried no unambiguous systematic name; any "
+        f"gene they annotate is matched here against fewer annotations "
+        f"than SGD records for it."
+    )
+
+    return rows, note
 
 
 def _cross_reference_catalog(
@@ -164,21 +195,26 @@ def _cross_reference_catalog(
     name Layer 1 resolved, when the gene is one of the catalogue's small,
     hand-built set of entries.
 
-    A gene not in the catalogue keeps `catalog_hit=None` - an absence
-    from an 18-entry list, never a claim that the gene is unstudied.
-    Every field on a hit is copied verbatim from the catalogue; nothing
-    here paraphrases or recomputes the quantified effect, and this
-    evidence never feeds the ranking. Returns the catalogue's size
-    alongside the rows so the layer notes can state it.
+    A gene not in the catalogue keeps `catalog_hit=None`, but that
+    absence is also stated in `catalog_note` - naming the catalogue's
+    size, so it reads as an absence from a small, sized list, never a
+    claim that the gene is unstudied. Every field on a hit is copied
+    verbatim from the catalogue; nothing here paraphrases or recomputes
+    the quantified effect, and this evidence never feeds the ranking.
+    Returns the catalogue's size alongside the rows so the layer notes
+    can state it too.
     """
     catalog = load_catalog(catalog_path())
+    catalog_size = len(catalog.by_systematic_name)
 
     for row in rows:
         if row.systematic_name is None:
+            row.catalog_note = "not checked - gene identifier not resolved to a systematic name"
             continue
 
         entry = catalog.by_systematic_name.get(row.systematic_name)
         if entry is None:
+            row.catalog_note = f"absent from the verified catalogue ({catalog_size}-entry list)"
             continue
 
         row.catalog_hit = CatalogHit(
@@ -190,14 +226,27 @@ def _cross_reference_catalog(
             status=entry.status,
         )
 
-    return rows, len(catalog.by_systematic_name)
+    return rows, catalog_size
+
+
+def _comparison_note(provenance: ProvenanceRecord) -> str:
+    """Restate the reference/test groups and what `direction` means for
+    them, sourced from the provenance record already on hand (US31) - so
+    a reader of the annotated output doesn't have to hold the contrast
+    in their head or dig back into the upload to know which group a
+    positive log2FoldChange favours."""
+    return (
+        f"Test: {provenance.test_group}, Reference: {provenance.reference_group} "
+        f"— positive log2FoldChange means higher in {provenance.test_group}, "
+        f"negative means higher in {provenance.reference_group}."
+    )
 
 
 def analyze(result: NormalizedResult) -> AnalysisResult:
     significant_rows, tested_count, not_testable_count = _filter_significant(result)
     translated_rows = _translate_identifiers(significant_rows)
     ranked_rows = _rank_by_fold_change_magnitude(translated_rows)
-    go_annotated_rows = _match_go_terms(ranked_rows)
+    go_annotated_rows, go_unindexable_note = _match_go_terms(ranked_rows)
     annotated_rows, catalog_size = _cross_reference_catalog(go_annotated_rows)
 
     layer_notes = LayerNotes(
@@ -209,8 +258,10 @@ def analyze(result: NormalizedResult) -> AnalysisResult:
         passed_count=len(annotated_rows),
         go_terms_checked=GO_TERMS,
         go_scope_note=GO_SCOPE_NOTE,
+        go_unindexable_note=go_unindexable_note,
         catalog_size=catalog_size,
         catalog_inclusion_bar=CATALOG_INCLUSION_BAR,
+        comparison_note=_comparison_note(result.provenance),
     )
 
     return AnalysisResult(
