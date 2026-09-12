@@ -9,8 +9,20 @@ from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 
 from engine2.layers import stub_boundary
+from engine2.precomputed import (
+    enumerate_contrasts,
+    extract_contrast,
+    implied_reference_group,
+    implied_test_group,
+    parse_wide_multicontrast_input,
+)
 from engine2.raw_counts import parse_clean_standard_input, run_raw_counts_deseq2
-from engine2.rendering import render_checklist_html, render_result_html
+from engine2.rendering import (
+    render_checklist_html,
+    render_confirm_reference_html,
+    render_contrasts_html,
+    render_result_html,
+)
 from engine2.schemas import InputPath, NormalizedResult, SampleRole
 from engine2.store import UploadStore
 
@@ -66,4 +78,55 @@ def submit_roles(upload_id: str, roles: dict[str, SampleRole]) -> str:
         raise HTTPException(status_code=404, detail="unknown upload id")
 
     result = run_raw_counts_deseq2(payload["counts"], roles)
+    return render_result_html(result)
+
+
+@app.post("/uploads/precomputed", status_code=201)
+async def upload_precomputed(file: UploadFile) -> dict[str, Any]:
+    table = parse_wide_multicontrast_input(await file.read())
+    contrasts = enumerate_contrasts(table)
+    upload_id = uploads.put({"kind": InputPath.PRECOMPUTED, "table": table})
+    return {"upload_id": upload_id, "contrasts": contrasts}
+
+
+def _get_precomputed_upload(upload_id: str) -> dict[str, Any]:
+    payload = uploads.get(upload_id)
+    if payload is None or payload.get("kind") != InputPath.PRECOMPUTED:
+        raise HTTPException(status_code=404, detail="unknown upload id")
+    return payload
+
+
+@app.get("/uploads/{upload_id}/contrasts", response_class=HTMLResponse)
+def get_contrasts(upload_id: str) -> str:
+    payload = _get_precomputed_upload(upload_id)
+
+    contrasts = enumerate_contrasts(payload["table"])
+    contrasts_with_reference = [(c, implied_reference_group(c)) for c in contrasts]
+    return render_contrasts_html(upload_id, contrasts_with_reference)
+
+
+@app.post("/uploads/{upload_id}/contrast", response_class=HTMLResponse)
+def select_contrast(upload_id: str, selection: dict[str, str]) -> str:
+    payload = _get_precomputed_upload(upload_id)
+
+    contrast = selection["contrast"]
+    if contrast not in enumerate_contrasts(payload["table"]):
+        raise HTTPException(status_code=400, detail="unknown contrast")
+
+    return render_confirm_reference_html(
+        upload_id, contrast, implied_reference_group(contrast), implied_test_group(contrast)
+    )
+
+
+@app.post("/uploads/{upload_id}/contrast/confirm", response_class=HTMLResponse)
+def confirm_contrast(upload_id: str, confirmation: dict[str, Any]) -> str:
+    payload = _get_precomputed_upload(upload_id)
+
+    contrast = confirmation.get("contrast")
+    if contrast not in enumerate_contrasts(payload["table"]):
+        raise HTTPException(status_code=400, detail="unknown contrast")
+    if confirmation.get("confirmed") is not True:
+        raise HTTPException(status_code=400, detail="reference group not confirmed")
+
+    result = extract_contrast(payload["table"], contrast, implied_reference_group(contrast))
     return render_result_html(result)
