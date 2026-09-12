@@ -10,8 +10,6 @@ how to install/use the tool, and the license.
 - [docs/ENGINEERING_v2.md](docs/ENGINEERING_v2.md) — Design-Build-Test-Learn log
 - [docs/DATA.md](docs/DATA.md) — data layout, file descriptions, pipeline notes
 - [docs/adr/](docs/adr/) — architecture decision records
-  (fix this path after the move — see below)
-
 
 ## Hard constraints (never violate)
 - All source code lives in this repo's main branch on iGEM GitLab.
