@@ -83,10 +83,28 @@ def test_date_waste_validation_target_is_present_and_verified():
     assert target.temperature_c == 30.0
     assert target.duration_range_hours == (36.0, 72.0)
     assert target.duration_hours in range(36, 73)
-    assert "verified" in target.note.lower()
 
 
 def test_validation_target_temperature_is_inside_the_cardinal_topt_range():
     topt = next(p for p in ENGINE1_PARAMETERS if p.symbol == "T_opt")
     low, high = topt.measured_range
     assert low <= DATE_WASTE_VALIDATION_TARGET.temperature_c <= high
+
+
+def test_only_three_of_five_validation_conditions_are_independently_verified():
+    target = DATE_WASTE_VALIDATION_TARGET
+    assert target.independently_verified_fields() == {
+        "temperature_c",
+        "inoculum_percent",
+        "duration_range_hours",
+    }
+    assert target.temperature_independently_verified is True
+    assert target.inoculum_independently_verified is True
+    assert target.duration_independently_verified is True
+
+
+def test_ph_and_sugar_are_flagged_as_secondhand_azhar_citations_not_ahmads_own():
+    target = DATE_WASTE_VALIDATION_TARGET
+    assert target.ph_independently_verified is False
+    assert target.initial_sugar_independently_verified is False
+    assert "Azhar" in target.note

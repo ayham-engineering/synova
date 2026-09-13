@@ -271,20 +271,48 @@ class ValidationTarget:
 
     The informal label "Ahmad 2021" used in prior project conversation
     was explicitly not to be trusted without verification. It has now
-    been checked against the paper itself and confirmed correct.
+    been checked against the paper itself: the paper is real, but on a
+    full-text read only three of its five reported conditions are its
+    own independent experimental result. `temperature_c`,
+    `inoculum_percent` and `duration_range_hours` each come from this
+    paper's own Table/Figure. `ph` and `initial_sugar_g_per_100g` appear
+    in the paper only inside a citation to Azhar et al. (2017) - Ahmad
+    2021 never independently measured or tested either. This project's
+    own domain notes already flag the Azhar 2017 review as internally
+    contradictory and not to be trusted on its own, so a validation test
+    must not rely on these two secondhand values. Each field below
+    carries its own `independently_verified` flag for exactly this
+    reason - see `docs/SOURCES.md` for the full citation-chain record.
     """
 
     citation: str
     doi: str
     open_access_url: str
     temperature_c: float
+    temperature_independently_verified: bool
     ph: tuple[float, float]
+    ph_independently_verified: bool
     duration_hours: float
     duration_range_hours: tuple[float, float]
+    duration_independently_verified: bool
     initial_sugar_g_per_100g: float
+    initial_sugar_independently_verified: bool
     inoculum_percent: float
+    inoculum_independently_verified: bool
     reported_ethanol_yield_percent_v_v: float
     note: str
+
+    def independently_verified_fields(self) -> set[str]:
+        """The subset of this target usable in a validation test without
+        inheriting an unverified secondhand citation."""
+        flags = {
+            "temperature_c": self.temperature_independently_verified,
+            "ph": self.ph_independently_verified,
+            "duration_range_hours": self.duration_independently_verified,
+            "initial_sugar_g_per_100g": self.initial_sugar_independently_verified,
+            "inoculum_percent": self.inoculum_independently_verified,
+        }
+        return {field for field, verified in flags.items() if verified}
 
 
 DATE_WASTE_VALIDATION_TARGET = ValidationTarget(
@@ -298,24 +326,46 @@ DATE_WASTE_VALIDATION_TARGET = ValidationTarget(
     doi="10.1002/fsn3.2175",
     open_access_url="https://pmc.ncbi.nlm.nih.gov/articles/PMC8020936/",
     temperature_c=30.0,
+    temperature_independently_verified=True,
     ph=(4.0, 4.5),
+    ph_independently_verified=False,
     duration_hours=72.0,
     duration_range_hours=(36.0, 72.0),
+    duration_independently_verified=True,
     initial_sugar_g_per_100g=38.0,
+    initial_sugar_independently_verified=False,
     inoculum_percent=25.0,
+    inoculum_independently_verified=True,
     reported_ethanol_yield_percent_v_v=15.0,
     note=(
-        "Verified by direct full-text read (PMC8020936, open access - Food "
-        "Science & Nutrition is a Wiley open-access journal). The informal "
-        "'Ahmad 2021' label used in earlier project conversation is "
-        "confirmed correct: this is the real paper and it matches the "
-        "description on every point (date palm waste substrate, "
-        "S. cerevisiae, ~30 C, pH 4-4.5, 72 h within the described 36-72 h "
-        "range, high initial sugar at 38 g/100 g, large inoculum at 25%). "
-        "No discrepancy to record. 30 C sits inside the cardinal-"
-        "temperature Topt range verified above (29-35 C), so this target "
-        "is inside the range where the temperature relation is entitled to "
-        "speak. See "
+        "The paper itself (Ahmad et al. 2021) is real and correctly "
+        "labeled - verified by direct full-text read at PMC8020936 (open "
+        "access, Food Science & Nutrition is a Wiley open-access journal). "
+        "BUT a second full-text pass found that only three of its five "
+        "reported conditions are this paper's own independent result: "
+        "30 C is the authors' own temperature trial (their Table/Figure 1, "
+        "'the ethanol yield was maximum at 30C'); 25% inoculum is the "
+        "authors' own inoculum trial (Table 2, 5-50% tested, '25% "
+        "inoculum was observed as an appropriate concentration'); the "
+        "36-72 h active window is the authors' own observation ('no "
+        "consumption after 72 hr'). pH 4-4.5 and the 38 g/100g sugar "
+        "figure appear ONLY inside the paper's own citation to Azhar et "
+        "al. (2017) ('Appropriate temperature (30C), pH (4.5), "
+        "fermentation time (36-72 hr) ... sugar concentration (38 g/100 "
+        "g), and inoculum size (25%) resulted in maximum ethanol yield') "
+        "- Ahmad et al. never independently measured or tested either "
+        "value themselves; their own method fixed pH at 4 by adding "
+        "sulfuric acid rather than testing it as a variable. This "
+        "project's own sourcing notes already flag the Azhar 2017 review "
+        "as internally contradictory, so pH and initial sugar concentration "
+        "must NOT be attributed to Ahmad 2021 nor used as verified "
+        "validation-target values from this citation. A validation test "
+        "(issue #18) must be narrowed to the three independently-verified "
+        "values only - see `independently_verified_fields()` above. 30 C "
+        "sits inside the cardinal-temperature Topt range verified above "
+        "(29-35 C), so this target is inside the range where the "
+        "temperature relation is entitled to speak. Full citation-chain "
+        "record in docs/SOURCES.md; sourcing notes in "
         "docs/research/engine1-kinetic-parameters-sourcing.md #5."
     ),
 )

@@ -165,13 +165,60 @@ description on every point, open access, full text read directly.
 temperature parameters as inspectable data: three verified (the cardinal
 temperatures, as a range) and seven explicit gaps, each naming exactly
 what was searched and where it failed, per this project's rule against
-filling a gap with a plausible-looking number. The validation target is
-fully verified and needs no correction. The core kinetic constants
+filling a gap with a plausible-looking number. The validation target's
+paper identity was confirmed correct at the time (see cycle 16 for a
+correction found on a second read). The core kinetic constants
 (mu_max, Ks, P_crit, alpha, beta, Yxs, Yps) remain unsourced pending
 institutional journal access - the solver and optimizer this parameter
 set will feed (later issues) cannot be built against invented numbers, so
 that work stays blocked on someone with library access pulling the actual
 tables.
+
+---
+
+## 16. Two of Ahmad 2021's five reported optimum values were Azhar 2017's, not its own
+
+**Design.** Cycle 15 confirmed the "Ahmad 2021" validation-target label
+named a real paper matching the date-waste optimum description on all
+five conditions (temperature, pH, duration, initial sugar, inoculum) and
+treated it as fully verified. Before issue #18's validation test could be
+built on it, a second, closer full-text read was done specifically to
+check whether each of the five values was Ahmad et al.'s own
+experimental result, rather than only checking that the paper existed
+and matched on the surface.
+
+**Build/Test.** The second read found the paper independently tested and
+reports its own optimum for only three of the five conditions:
+temperature (30 °C, their own Table/Figure 1), inoculum size (25%, their
+own Table 2 spanning 5-50%), and the 36-72 h active fermentation window
+(their own sugar-consumption observation). The other two - pH (4-4.5)
+and initial sugar concentration (38 g/100 g) - appear in the paper only
+inside its own citation to Azhar et al. (2017): "Appropriate temperature
+(30°C), pH (4.5), fermentation time (36-72 hr) ... sugar concentration
+(38 g/100 g), and inoculum size (25%) resulted in maximum ethanol yield."
+Ahmad et al.'s own method fixed pH at 4 with sulfuric acid rather than
+testing it as a variable, and never independently measured sugar
+concentration as an optimum either. This project's own source notes
+already flag Azhar et al. 2017 as an internally contradictory review not
+to be relied on. Citing Ahmad 2021 for pH and sugar would have silently
+laundered an already-flagged-unreliable secondhand claim through a paper
+that looks, at a glance, like it measured it directly.
+
+**Learn.** Verifying that a citation names a real, matching paper is not
+the same as verifying that *every value attributed to it* is that
+paper's own result - a citation can be genuine and still carry a
+secondhand claim inside it. `engine1/parameters.py`'s
+`ValidationTarget` now carries a per-field
+`*_independently_verified` flag and an `independently_verified_fields()`
+method; issue #18's validation test must be narrowed to the three
+primary fields (temperature, inoculum, duration) and must not cite Ahmad
+2021 for pH or initial sugar concentration. `docs/SOURCES.md` records
+Azhar et al. 2017 as a flagged-unreliable source specifically so this
+citation chain isn't silently re-walked later. This is the same
+discipline that caught the catalogue's Tsegaye-2024-via-Varize/Divate/
+Wang-2015/Tao-2012 chain (docs/SOURCES.md) - a review or a paper's own
+citation of another paper is never a substitute for reading that other
+paper directly.
 
 ---
 

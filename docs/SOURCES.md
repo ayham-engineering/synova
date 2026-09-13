@@ -1,0 +1,292 @@
+# Source registry
+
+A single running record of every external source (paper, dataset, tool,
+model) used anywhere in the project, across Engine 1 and Engine 2. This
+is the one place to check "where did this number come from" - it is kept
+current as sources are added, not reconstructed at the end.
+
+For each entry: the full citation, a DOI or permanent link, exactly what
+was used from it, whether that use was independently verified against
+the primary source's own table/figure or only taken secondhand from
+another paper's citation of it, and any caveat or limitation discovered.
+
+---
+
+## Engine 2 sources
+
+### Chen et al. 2025
+
+**Citation:** Chen et al. (2025). *Biotechnology for Biofuels and
+Bioproducts*, 18:50. DOI: [10.1186/s13068-025-02653-2](https://doi.org/10.1186/s13068-025-02653-2)
+
+**Used for:** Primary-source entries in the literature gene catalogue
+(`Data/literature_gene_catalog (2).csv`) for CRZ1, DAL80, GIS1, TOS8,
+YAP1, MIG1, OPI1, UGA3 - Layer 4's verified-catalogue cross-reference.
+
+**Verification:** Primary - listed as a first-hand source paper in
+`README.md`, not a secondhand citation.
+
+**Caveat:** None recorded.
+
+---
+
+### Wang et al. 2022
+
+**Citation:** Wang et al. (2022). *Biotechnology for Biofuels and
+Bioproducts*, 15:11. DOI: [10.1186/s13068-022-02109-x](https://doi.org/10.1186/s13068-022-02109-x)
+
+**Used for:** Primary-source entries in the literature gene catalogue for
+ENA5, ASP3, YOL162W, YOR012W - Layer 4.
+
+**Verification:** Primary.
+
+**Caveat:** None recorded.
+
+---
+
+### Tsegaye et al. 2024
+
+**Citation:** Tsegaye et al. (2024). *Frontiers in Bioengineering and
+Biotechnology*, 12:1466644. DOI: [10.3389/fbioe.2024.1466644](https://doi.org/10.3389/fbioe.2024.1466644)
+
+**Used for:** A review, cited as the secondary source for six catalogue
+entries - TRP1, MSN2, ARI1, PRO1, INO1, GPD2 - each of which the
+catalogue marks as needing primary verification (see below).
+
+**Verification:** Secondary - Tsegaye 2024 is itself a review reporting
+other papers' results, not first-hand data for these six genes.
+
+**Caveat:** Every gene sourced through this review is flagged in
+`Data/literature_gene_catalog (2).csv`'s `source_type` column as
+"NEEDS PRIMARY VERIFICATION" - the underlying papers below have not yet
+been independently checked.
+
+---
+
+### Secondary citations inside the Tsegaye 2024 review (unverified)
+
+These four papers are reported *by* Tsegaye 2024, not read directly by
+this project. Each is marked `NEEDS PRIMARY VERIFICATION` in the
+catalogue and must not be treated as independently confirmed until
+someone reads the actual paper:
+
+| Gene(s) | Reported via Tsegaye 2024 as | Verification |
+|---|---|---|
+| TRP1, MSN2 | Varize et al. 2022 - overexpression increased ethanol tolerance | Secondary, unverified |
+| ARI1 | Divate et al. 2022 | Secondary, unverified |
+| PRO1, INO1 | Wang et al. 2015 | Secondary, unverified |
+| GPD2 | Tao et al. 2012 | Secondary, unverified |
+
+**Caveat:** This is exactly the citation-chain shape that later produced
+the Azhar-2017-via-Ahmad-2021 issue below - a review's citation is not
+the same as a primary-source table, and this project's standing rule is
+to never treat one as the other without an independent read.
+
+---
+
+### R64 genome annotation
+
+**Citation/source:** *S. cerevisiae* reference genome annotation
+(`Data/R64.csv`), sourced from SGD via Ensembl Fungi's R64 release.
+
+**Used for:** Layer 1's accession-to-name translation and downstream gene
+ID/name/description lookups throughout Engine 2.
+
+**Verification:** Primary - a direct reference-data download, not a
+paper's reported claim.
+
+**Caveat:** The mitochondrial gene ID `NC_001224` is shared across
+multiple genes in this file (`docs/DATA.md`); merging on ID alone can
+duplicate rows. Engine 2's loader (`engine2/annotation.py`) is written to
+account for this.
+
+---
+
+### SGD Gene Ontology annotation file (`sgd.gaf`)
+
+**Citation/source:** Saccharomyces Genome Database / Gene Ontology
+Consortium. Downloaded from https://www.yeastgenome.org/ on **2026-05-21**.
+
+**Used for:** Layer 3's GO-term flag matching (ethanol metabolism, heat
+response, hexose transport/metabolism, osmotic stress).
+
+**Verification:** Primary - a direct annotation-file download.
+
+**Caveat:** ~139k lines; cached rather than re-parsed per run. Ambiguous
+synonym rows are skipped and negating qualifiers are excluded during
+loading (`engine2/annotation.py`) - a gene's absence from a GO-term match
+means "not annotated with this term in this file," not "confirmed absent
+from the process."
+
+---
+
+## Engine 1 sources
+
+### Ghose & Tyagi (1979)
+
+**Citation:** Ghose, T.K. and Tyagi, R.D. (1979). "Rapid ethanol
+fermentation of cellulose hydrolysate. II. Product and substrate
+inhibition and optimization of fermentor design." *Biotechnology and
+Bioengineering*, 21(8), 1401-1420. DOI: [10.1002/bit.260210808](https://doi.org/10.1002/bit.260210808)
+
+**Used for:** The model form (linear ethanol inhibition) for
+`mu_max`, `Ks`, `P_crit` in `engine1/parameters.py`.
+
+**Verification:** Model form and citation confirmed real; the fitted
+numeric values themselves are an open **gap** - not verified against an
+accessible full-text table (publisher and DOE mirror serve abstract
+only; an Academia.edu upload is login-gated). See
+`docs/research/engine1-kinetic-parameters-sourcing.md` #1.
+
+**Caveat:** No numeric value should be entered here without a genuine
+full-text table read (institutional access or interlibrary loan).
+
+---
+
+### Ji et al. 2016 (Luedeking-Piret candidate)
+
+**Citation:** Ji, M., Miao, Y., Chen, J.Y., You, Y., Liu, F., Xu, L.
+(2016). "Growth characteristics of freeze-tolerant baker's yeast
+*Saccharomyces cerevisiae* AFY in aerobic batch culture." *SpringerPlus*,
+5, 503. DOI: [10.1186/s40064-016-2151-3](https://doi.org/10.1186/s40064-016-2151-3) (PMC4842200)
+
+**Used for:** A candidate source for `alpha`/`beta` in
+`engine1/parameters.py` - not entered as the parameter value.
+
+**Verification:** Open access, full text read directly (Table 2, Eq. 4).
+
+**Caveat:** Fitted on glucose under aerobic conditions (not
+molasses/date syrup), and the fitted coefficients (5.67, -1.72) are
+between two specific-rate terms rather than the classic non-negative
+growth/non-growth-associated ethanol-production form - not a drop-in
+numeric match. `alpha`/`beta` remain an open gap.
+
+---
+
+### El-Gendy et al. 2013
+
+**Citation:** El-Gendy, N.S., Madian, H.R., Abu Amr, S.S. (2013).
+"Design and Optimization of a Process for Sugarcane Molasses
+Fermentation by *Saccharomyces cerevisiae* Using Response Surface
+Methodology." *International Journal of Microbiology*, 2013, 815631.
+DOI: [10.1155/2013/815631](https://doi.org/10.1155/2013/815631) (PMC3810320)
+
+**Used for:** Checked as a candidate source for `Yxs`/`Yps` in
+`engine1/parameters.py`.
+
+**Verification:** Open access, full text read directly.
+
+**Caveat:** On full-text read, this paper reports only ethanol titer
+under RSM-optimized conditions, not a biomass or substrate-normalized
+yield coefficient. `Yxs`/`Yps` remain an open gap; a commonly-repeated
+web figure (~0.16-0.495 / ~0.225-0.3) could not be traced to any
+verifiable table and is explicitly not used.
+
+---
+
+### Lip et al. 2020 (cardinal temperatures)
+
+**Citation:** Lip, K.Y.F., Garcia-Rios, E., Costa, C.E., Guillamon,
+J.M., Domingues, L., Teixeira, J., van Gulik, W.M. (2020). "Selection
+and subsequent physiological characterisation of industrial
+*Saccharomyces cerevisiae* strains during continuous growth at sub- and
+supra-optimal temperatures." bioRxiv preprint. DOI: [10.1101/2020.01.30.926709](https://doi.org/10.1101/2020.01.30.926709)
+
+**Used for:** `T_min`, `T_opt`, `T_max` in `engine1/parameters.py`.
+
+**Verification:** Open access, full text read directly (Table 1).
+
+**Caveat:** Reported as a range across 13 industrial strains, not a
+single fitted triple for one chosen strain - no strain has been picked
+for this project's model yet. The model-form citation (Rosso, Lobry &
+Flandrois 1993, *J. Theor. Biol.* 162(4):447-463, DOI
+10.1006/jtbi.1993.1099) is confirmed to exist but was not independently
+opened (paywalled); no numeric value is attributed to Rosso 1993 itself.
+
+---
+
+### Ahmad et al. 2021 (date-waste validation target)
+
+**Citation:** Ahmad, A., Naqvi, S.A., Jaskani, M.J., Waseem, M., Ali, E.,
+Khan, I.A., Manzoor, M.F., Siddeeg, A., Aadil, R.M. (2021). "Efficient
+utilization of date palm waste for the bioethanol production through
+*Saccharomyces cerevisiae* strain." *Food Science & Nutrition*, 9(4),
+2066-2074. DOI: [10.1002/fsn3.2175](https://doi.org/10.1002/fsn3.2175) (PMC8020936)
+
+**Used for:** The date-waste validation target (issue #13, tested in
+issue #18) - `engine1/parameters.py`'s `DATE_WASTE_VALIDATION_TARGET`.
+
+**Verification: mixed, field by field.** A second full-text pass (after
+the citation was already used to scope issue #18) found this paper
+reports five conditions, but only three are its own independent result:
+
+| Field | Value | Verification |
+|---|---|---|
+| Temperature | 30 °C | **Primary** - the paper's own Table/Figure 1 |
+| Inoculum size | 25% | **Primary** - the paper's own Table 2 (5-50% tested) |
+| Active fermentation window | 36-72 h | **Primary** - the paper's own observation (no sugar consumption after 72 h) |
+| pH | 4-4.5 | **Secondhand** - appears only inside Ahmad et al.'s own citation to Azhar et al. (2017); Ahmad et al.'s own method fixed pH at 4 rather than testing it |
+| Initial sugar concentration | 38 g/100 g | **Secondhand** - same Azhar et al. (2017) citation, not Ahmad et al.'s own experiment |
+
+**Caveat:** pH and initial sugar concentration must not be attributed to
+Ahmad et al. 2021 as independently-verified values - see the Azhar et
+al. 2017 entry below for why. Issue #18's validation test is narrowed to
+the three primary fields only
+(`ValidationTarget.independently_verified_fields()`). Full detail in
+`docs/research/engine1-kinetic-parameters-sourcing.md` #5 and
+`docs/ENGINEERING_v2.md` cycle 16.
+
+---
+
+### Azhar et al. 2017 (flagged unreliable, not independently used)
+
+**Citation:** Azhar et al. (2017) - full bibliographic details not yet
+recorded in this repo; known only via Ahmad et al. 2021's citation of it.
+
+**Used for:** Nothing in this project directly - it is cited *within*
+Ahmad et al. 2021 for the pH (4.5) and initial-sugar (38 g/100 g) figures
+above, and this project does not use it as a standalone source.
+
+**Verification:** Not independently verified by this project; flagged
+during the Ahmad-2021 sourcing pass as an internally contradictory
+review (per this project's domain notes) and therefore not to be relied
+on even secondhand.
+
+**Caveat:** This entry exists specifically so nobody later re-derives
+pH=4.5 or sugar=38g/100g "from Ahmad 2021" without seeing that the real
+origin is this flagged, unverified review.
+
+---
+
+## Tools (not scientific claims, recorded for completeness)
+
+### pydeseq2
+
+**Used for:** Deterministic differential-expression statistics (fold
+change, p-value, adjusted p-value) in Engine 2's raw-counts input path.
+Not a machine-learning model; no AI-disclosure requirement applies.
+See `README.md`.
+
+### Claude Code (Anthropic)
+
+**Used for:** Drafting parts of Engine 2's code/docs and all of Engine
+1's parameter-sourcing research and code so far, reviewed by the team
+before commit. See `README.md`'s AI use disclosure and
+`.claude/RESPONSIBLE_AI_USE.md`.
+
+---
+
+## Checked and not found in this project
+
+Two items mentioned in project conversation were checked against the
+repo and its full git history and **not found to exist here** - recorded
+so nobody assumes they were simply omitted from this registry:
+
+- **"Trivellin" and "Monnin" datasets** - no reference anywhere in the
+  repo's files or commit history.
+- **"ENA5 condition mislabeling"** - no such issue exists in the repo's
+  docs or git history. `ENA1` (not ENA5) appears in
+  `docs/ENGINEERING_v2.md` in an unrelated discussion of cross-experiment
+  sign convention; `ENA5` appears only as a Wang 2022 catalogue gene.
+  If this refers to a real finding, it was not committed to this repo
+  and should be re-supplied before being recorded here.

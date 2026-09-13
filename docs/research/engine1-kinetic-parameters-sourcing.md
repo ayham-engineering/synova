@@ -249,18 +249,45 @@ fermentable sugars (glucose, fructose, sucrose); proximate analysis of the
 date fruit gave moisture 16.84%, crude protein 0.3%, ash 9.8%, crude fat
 2.6%, neutral detergent fiber 13.4%.
 
-**Verdict: this is a genuine, correctly-labeled match.** The informal
-project label "Ahmad 2021" refers to a real, verifiable, open-access paper
-(Ahmad et al., *Food Science & Nutrition*, 2021, DOI 10.1002/fsn3.2175) that
-matches every element of the description in the ticket: date palm waste
-substrate, *S. cerevisiae*, ~30 °C, pH ~4.5 (4-4.5 as stated), 36-72 h
-range (paper's specific optimum is 72 h, within the described range), high
-initial sugar concentration (38 g/100 g), and large inoculum size (25%).
-No debunking needed — this citation can be used as the validation-target
-paper.
+**Verdict: this is a genuine, correctly-labeled match — with a correction.**
+The informal project label "Ahmad 2021" refers to a real, verifiable,
+open-access paper (Ahmad et al., *Food Science & Nutrition*, 2021, DOI
+10.1002/fsn3.2175) that matches every element of the description in the
+ticket on the surface: date palm waste substrate, *S. cerevisiae*, ~30 °C,
+pH ~4.5 (4-4.5 as stated), 36-72 h range, high initial sugar concentration
+(38 g/100 g), and large inoculum size (25%).
+
+**CORRECTION (found on a second full-text pass, after the citation itself
+was used to shape issue #18's validation test):** not all five of these
+values are Ahmad et al.'s own independent result. A closer read shows:
+
+| Condition | Ahmad et al.'s own result, or a secondhand citation? |
+|---|---|
+| Temperature 30 °C | **Own result** — their own Table/Figure 1: "the ethanol yield was maximum at 30°C." |
+| Inoculum 25% | **Own result** — their own Table 2, testing 5-50%: "25% inoculum was observed as an appropriate concentration." |
+| Duration 36-72 h | **Own result** — their own observation: "no consumption after 72 hr" (sugar consumption tracked to 120 hr). |
+| pH 4-4.5 | **Secondhand** — appears only inside their own citation to Azhar et al. (2017): "Appropriate temperature (30°C), pH (4.5), fermentation time (36-72 hr) ... resulted in maximum ethanol yield." Ahmad et al.'s own method fixed pH at 4 with sulfuric acid rather than testing it as a variable. |
+| Initial sugar 38 g/100 g | **Secondhand** — appears in the same Azhar et al. (2017) citation, not in Ahmad et al.'s own experiments. |
+
+This project's own sourcing notes (docs/SOURCES.md) already flag the Azhar
+et al. (2017) review as internally contradictory and not independently
+trustworthy. Citing Ahmad 2021 for pH and initial sugar concentration would
+therefore silently launder an already-flagged-unreliable secondhand claim
+through a paper that looks, at a glance, like it measured it directly —
+exactly the citation-chain error this project's sourcing discipline exists
+to catch.
+
+**Verdict, corrected:** Ahmad et al. (2021) remains the correct citation
+for the validation target, but only for **temperature (30 °C), inoculum
+(25%), and the 36-72 h duration window**. pH and initial sugar
+concentration must not be attributed to this paper, and issue #18's
+validation test is narrowed to the three independently-verified values.
+See `engine1/parameters.py`'s `ValidationTarget.independently_verified_fields()`
+and docs/SOURCES.md for the full citation-chain record.
 
 **Access status:** Fully open access, full text verified directly (not
-abstract-only). No GAP for this item.
+abstract-only). No GAP for this item — the paper's identity was never in
+question, only the provenance of two of its five reported values.
 
 ---
 
