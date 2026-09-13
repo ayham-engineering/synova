@@ -7,7 +7,7 @@ never fused into one number).
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class VariableGrid(BaseModel):
@@ -16,6 +16,15 @@ class VariableGrid(BaseModel):
     low: float
     high: float
     step: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def bounds_not_inverted(self) -> "VariableGrid":
+        if self.low >= self.high:
+            raise ValueError(
+                f"low ({self.low}) must be less than high ({self.high}) - "
+                "bounds are inverted or equal"
+            )
+        return self
 
 
 class GridSpecification(BaseModel):

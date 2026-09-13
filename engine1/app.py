@@ -8,12 +8,42 @@ fusion ADR-0004 forbids.
 Runnable with: uvicorn engine1.app:app --reload
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from engine1.notes import build_run_notes
 from engine1.schemas import GridSpecification, RunResult
+from engine1.validation import OutOfCitedBoundsError, validate_within_cited_bounds
 
 app = FastAPI(title="Engine 1")
+
+
+@app.exception_handler(RequestValidationError)
+async def malformed_grid_specification(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """A missing variable, non-positive step, inverted bounds or missing
+    horizon is the caller's request to fix, not a server fault - so this
+    is a 400, not FastAPI's default 422."""
+    return JSONResponse(status_code=400, content=jsonable_encoder({"detail": exc.errors()}))
+
+
+@app.exception_handler(OutOfCitedBoundsError)
+async def out_of_cited_bounds(request: Request, exc: OutOfCitedBoundsError) -> JSONResponse:
+    """A request reaching outside the cited measurement range is the
+    caller's request to fix, not a server-side configuration fault like
+    Engine 2's ReferenceDataError - so this is a 400, not a 500."""
+    return JSONResponse(
+        status_code=400,
+        content={
+            "detail": str(exc),
+            "variable": exc.variable,
+            "low": exc.low,
+            "high": exc.high,
+        },
+    )
 
 
 @app.get("/health")
@@ -23,4 +53,5 @@ def health() -> dict[str, str]:
 
 @app.post("/runs", response_model=RunResult)
 def create_run(spec: GridSpecification) -> RunResult:
+    validate_within_cited_bounds(spec)
     return RunResult(notes=build_run_notes())
