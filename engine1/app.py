@@ -11,7 +11,7 @@ Runnable with: uvicorn engine1.app:app --reload
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from engine1.notes import build_run_notes
 from engine1.schemas import GridSpecification, RunResult
@@ -50,6 +50,21 @@ async def out_of_cited_bounds(request: Request, exc: OutOfCitedBoundsError) -> J
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/", response_class=HTMLResponse)
+def index() -> str:
+    """Engine 1's entry page, so that the shell's navigation reaches this
+    engine at its own address rather than an empty one. Deliberately bare:
+    the grid-specification form, the ranking and its evidence label are
+    later work, and nothing here states a claim on the engine's behalf -
+    a result's evidence label is read from the engine's own response."""
+    return (
+        "<!doctype html><html><head><title>Engine 1</title></head><body>"
+        "<h1>Engine 1</h1>"
+        "<p>Post a grid specification to <code>runs</code>.</p>"
+        "</body></html>"
+    )
 
 
 @app.post("/runs", response_model=RunResult)

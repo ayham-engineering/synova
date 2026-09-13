@@ -1,0 +1,53 @@
+"""The shell application.
+
+Mounts both engines under one origin without absorbing their routes: each
+keeps its own application object, its own exception handlers and its own
+test seam (ADR-0005). A mount is composition, not fusion - no view shows
+both engines' results together, and every result carries the evidence
+label naming the kind of claim it makes.
+
+Runnable with: uvicorn shell.app:app --reload
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from engine1.app import app as engine1_app
+from engine2.app import app as engine2_app
+
+HERE = Path(__file__).resolve().parent
+
+app = FastAPI(title="Al-Nahrain-IRAQ 2026")
+templates = Jinja2Templates(directory=str(HERE / "templates"))
+
+app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
+app.mount("/engine1", engine1_app)
+app.mount("/engine2", engine2_app)
+
+
+@app.get("/", response_class=HTMLResponse)
+def landing(request: Request) -> HTMLResponse:
+    """Names both engines and teaches measured versus predicted before a
+    visitor reaches either engine's results."""
+    return templates.TemplateResponse(request, "landing.html")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def branded_error_page(request: Request, exc: StarletteHTTPException) -> HTMLResponse:
+    """A mistyped address leaves the visitor inside the tool: a branded
+    page carrying the same navigation as every other page, rather than a
+    bare JSON detail. Engine routes are unaffected - a mounted app handles
+    its own exceptions."""
+    return templates.TemplateResponse(
+        request,
+        "error.html",
+        {"status_code": exc.status_code, "detail": exc.detail},
+        status_code=exc.status_code,
+    )

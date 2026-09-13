@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Al-Nahrain-IRAQ 2026 &mdash; two engines for ethanol-tolerant yeast{% endblock %}
+
+{% block evidence_label %}
+  <p id="engine2-evidence-label" class="evidence-label evidence-measured">Engine 2: measured evidence</p>
+  <p id="engine1-evidence-label" class="evidence-label evidence-predicted">Engine 1: predicted evidence</p>
+{% endblock %}
+
+{% block content %}
+<p id="page-lead" class="lead">Two engines for ethanol-tolerant yeast: one reads what an experiment measured, the other predicts how a fermentation would rank. Their answers are reported separately and never combined into a single number.</p>
+
+<section id="engine2-card">
+  <h2>Engine 2 &mdash; candidate genes</h2>
+  <p id="engine2-summary">Engine 2 takes your differential-expression data and returns a ranked table of candidate genes, each carrying its name, its function, the GO terms it matched and any published, measured effect on ethanol tolerance.</p>
+  <p><a href="/engine2/">Open Engine 2</a></p>
+</section>
+
+<section id="engine1-card">
+  <h2>Engine 1 &mdash; fermentation conditions</h2>
+  <p id="engine1-summary">Engine 1 sweeps a grid of fermentation conditions through a kinetic model and ranks them by titer, yield and productivity, refusing outright any request that reaches outside the measured range its parameters were cited from.</p>
+  <p><a href="/engine1/">Open Engine 1</a></p>
+</section>
+
+<section id="page-prose" class="prose">
+  <h2>Measured and predicted are not the same claim</h2>
+  <p>Engine 2 reports <strong>measured</strong> evidence: every number it shows was observed in an experiment, either yours or a published one we verified against the source paper&rsquo;s own tables. Engine 1 reports <strong>predicted</strong> evidence: its numbers come from a model built out of kinetic parameters measured in other strains, so it tells you how conditions rank relative to one another &mdash; not what your fermentation will yield.</p>
+  <p>Each result page states which kind of evidence produced it, permanently. No screen in this tool shows both engines&rsquo; results together, and no number in it mixes the two.</p>
+</section>
+{% endblock %}

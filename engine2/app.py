@@ -50,6 +50,21 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/", response_class=HTMLResponse)
+def index() -> str:
+    """Engine 2's entry page, so that the shell's navigation reaches this
+    engine at its own address rather than an empty one. Deliberately bare:
+    restyling this flow into the shell is later work, and nothing here
+    states a claim on the engine's behalf."""
+    return (
+        "<!doctype html><html><head><title>Engine 2</title></head><body>"
+        "<h1>Engine 2</h1>"
+        "<p>Start by posting a file to <code>uploads/raw-counts</code> or "
+        "<code>uploads/precomputed</code>.</p>"
+        "</body></html>"
+    )
+
+
 @app.post("/uploads", status_code=201)
 def create_upload(payload: dict[str, Any]) -> dict[str, str]:
     upload_id = uploads.put(payload)

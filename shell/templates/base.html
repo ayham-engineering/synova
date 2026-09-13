@@ -1,0 +1,36 @@
+{#
+  The shared layout: brand, navigation naming both engines, the
+  evidence-label slot every engine result page fills, and the footer.
+  Autoescaping is on, so third-party text (a gene description from the
+  reference annotation, an error detail) cannot inject markup.
+#}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Al-Nahrain-IRAQ 2026{% endblock %}</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header id="site-header">
+  <a id="site-brand" href="/">Al-Nahrain&#8209;IRAQ 2026</a>
+  <nav id="site-navigation" aria-label="Engines">
+    <a href="/engine2/">Engine 2 &mdash; candidate genes</a>
+    <a href="/engine1/">Engine 1 &mdash; fermentation conditions</a>
+  </nav>
+</header>
+
+{# The evidence-label slot. Structural chrome, never a dismissable banner:
+   an engine result page fills it with the kind of evidence that result is,
+   read from the engine's own response rather than fixed here. #}
+<div id="evidence-label-slot">{% block evidence_label %}{% endblock %}</div>
+
+<main id="page-content">
+{% block content %}{% endblock %}
+</main>
+
+<footer id="site-footer">
+  <p>iGEM Team Al-Nahrain&#8209;IRAQ 2026. Engine&nbsp;2 reports measured evidence; Engine&nbsp;1 reports predicted evidence. The two are never combined into one number.</p>
+</footer>
+</body>
+</html>

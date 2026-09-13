@@ -26,6 +26,7 @@ repository will be automatically deleted by the end of the season.
   - Chen et al. 2025, *Biotechnol Biofuels Bioprod* 18:50 — DOI: [10.1186/s13068-025-02653-2](https://doi.org/10.1186/s13068-025-02653-2)
   - Wang et al. 2022, *Biotechnol Biofuels Bioprod* 15:11 — DOI: [10.1186/s13068-022-02109-x](https://doi.org/10.1186/s13068-022-02109-x)
   - Tsegaye et al. 2024, *Front Bioeng Biotechnol* 12:1466644 — DOI: [10.3389/fbioe.2024.1466644](https://doi.org/10.3389/fbioe.2024.1466644)
+- **Inter** and **Source Serif 4** (`shell/static/fonts/`) — the two typefaces the interface is set in, both under the SIL Open Font License 1.1 and both self-hosted so the tool makes no third-party request. Variable fonts subsetted to the Latin range with `fonttools`; the licences are kept alongside them.
 - **Colab notebooks (`experiments/`)** — exploratory data analysis notebooks (`experiment_2_data_eda.ipynb`, `experiment_3_engine2.ipynb`, `experiment_4_standarizing.ipynb`), originally run in Google Colab against data in a Drive folder. Used for early EDA, DE/annotation merging, and cross-study normalization ahead of Engine 2's implementation; see [docs/DATA.md](docs/DATA.md) for the pipeline they form.
 
 All data files above are kept out of git per this repo's size/data constraints (see [CLAUDE.md](CLAUDE.md)) and are not yet archived on Zenodo.
@@ -43,13 +44,26 @@ pip install -r requirements.txt
 ```
 
 ## Usage
-Engine 2 is a local web app (`engine2/`), served with `uvicorn`:
+The tool is a local web app. The **shell** (`shell/`) serves the landing page
+and mounts both engines beneath it, so one address reaches the whole tool:
+
+```
+uvicorn shell.app:app --reload
+```
+
+Then open `http://127.0.0.1:8000/` — Engine 2 is at `/engine2/`, Engine 1 at
+`/engine1/`.
+
+Each engine also remains runnable on its own, exactly as before (ADR-0005):
 
 ```
 uvicorn engine2.app:app --reload
+uvicorn engine1.app:app --reload
 ```
 
-Then check `http://127.0.0.1:8000/health` for a status response.
+Either way, each engine answers at its own `/health` for a status response —
+`http://127.0.0.1:8000/health` when an engine is run standalone, and
+`/engine1/health` or `/engine2/health` under the shell.
 
 Run the test suite with:
 
@@ -57,7 +71,7 @@ Run the test suite with:
 pytest
 ```
 
-Type-check `engine2/` with:
+Type-check `engine2/` and `shell/` with:
 
 ```
 mypy

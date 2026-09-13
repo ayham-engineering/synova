@@ -1,0 +1,268 @@
+"""The shell's HTTP surface.
+
+Every assertion here is phrased in what a visitor can observe - rendered
+content, stable element IDs, and the bytes of the stylesheets and fonts
+the shell actually serves. No test names a template, a macro, a CSS class
+or a rendering function (spec: "Testing Decisions"), so layer two is free
+to rewrite the entire presentation without touching this file.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+
+from fastapi.testclient import TestClient
+
+SHELL_PAGES = ["/", "/no-such-address"]
+
+# Every page the shell serves at this point, its own and the engines' own
+# entry pages reached through the mounts. The off-origin and no-script
+# rules hold for all of them, not just the shell's own.
+ALL_PAGES = SHELL_PAGES + ["/engine1/", "/engine2/"]
+
+
+def stylesheet_hrefs(page_html: str) -> list[str]:
+    return re.findall(r'<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"', page_html)
+
+
+def with_custom_properties_resolved(sheet: str) -> str:
+    """A stylesheet as the browser computes it: every var() reference
+    replaced by the value it was declared with. Lets these tests assert on
+    the settings a reader actually gets without caring whether a value is
+    written inline or reached through a token."""
+    declarations = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;}]+)", sheet))
+    resolved = sheet
+    for _ in range(5):
+        before = resolved
+        resolved = re.sub(
+            r"var\(\s*(--[\w-]+)\s*\)",
+            lambda m: declarations.get(m.group(1), m.group(0)).strip(),
+            resolved,
+        )
+        if resolved == before:
+            break
+    return resolved
+
+
+def served_stylesheets(client: TestClient) -> dict[str, str]:
+    """Every stylesheet the shell serves, fetched over HTTP the way a
+    browser would find them: from the pages that link to them."""
+    sheets: dict[str, str] = {}
+    for page in SHELL_PAGES:
+        for href in stylesheet_hrefs(client.get(page).text):
+            response = client.get(href)
+            assert response.status_code == 200, f"{href} is linked but not served"
+            sheets[href] = response.text
+    assert sheets, "no stylesheet is served by the shell"
+    return sheets
+
+
+# The landing page
+
+
+def test_landing_page_names_both_engines_with_a_sentence_each(client: TestClient) -> None:
+    body = client.get("/").text
+
+    assert "Engine 1" in body
+    assert "Engine 2" in body
+    for engine_id in ("engine1-summary", "engine2-summary"):
+        summary = re.search(rf'id="{engine_id}"[^>]*>(.*?)<', body, re.DOTALL)
+        assert summary is not None, f"no summary sentence for {engine_id}"
+        assert len(summary.group(1).split()) >= 8, f"{engine_id} summary is not a sentence"
+
+
+def test_landing_page_states_measured_versus_predicted(client: TestClient) -> None:
+    body = client.get("/").text.lower()
+
+    assert "measured" in body
+    assert "predicted" in body
+
+
+def test_landing_page_labels_each_engine_with_the_evidence_it_reports(
+    client: TestClient,
+) -> None:
+    """The distinction is taught before a reader reaches any result, and it
+    is attached to each engine rather than stated loose in the prose."""
+    body = client.get("/").text
+
+    engine2_label = re.search(r'id="engine2-evidence-label"[^>]*>([^<]*)<', body)
+    engine1_label = re.search(r'id="engine1-evidence-label"[^>]*>([^<]*)<', body)
+    assert engine2_label is not None and "measured" in engine2_label.group(1).lower()
+    assert engine1_label is not None and "predicted" in engine1_label.group(1).lower()
+
+
+# Navigation and the mounted engines
+
+
+def test_navigation_is_present_on_every_shell_page(client: TestClient) -> None:
+    for page in SHELL_PAGES:
+        body = client.get(page).text
+        assert 'id="site-navigation"' in body, f"{page} carries no navigation"
+
+
+def test_navigation_reaches_both_engines(client: TestClient) -> None:
+    body = client.get("/").text
+    navigation = re.search(r'id="site-navigation".*?</nav>', body, re.DOTALL)
+    assert navigation is not None
+    hrefs = re.findall(r'href="([^"]+)"', navigation.group(0))
+
+    engine1_links = [href for href in hrefs if href.startswith("/engine1")]
+    engine2_links = [href for href in hrefs if href.startswith("/engine2")]
+    assert engine1_links, "navigation does not reach Engine 1"
+    assert engine2_links, "navigation does not reach Engine 2"
+
+    for href in engine1_links + engine2_links:
+        assert client.get(href).status_code == 200, f"navigation link {href} leads nowhere"
+
+
+def test_both_engines_answer_through_the_shell(client: TestClient) -> None:
+    assert client.get("/engine1/health").json() == {"status": "ok"}
+    assert client.get("/engine2/health").json() == {"status": "ok"}
+
+
+def test_each_engine_remains_runnable_standalone() -> None:
+    """ADR-0005's guarantee: mounting is composition, so each engine still
+    serves its own routes on its own application object.
+
+    This and the import check below are the two deliberate exceptions to
+    driving everything through the shell's HTTP surface: what they assert
+    is that the engines are *not* reachable only through the shell, which
+    by definition cannot be observed from the shell's surface.
+    """
+    from engine1.app import app as engine1_app
+    from engine2.app import app as engine2_app
+
+    assert TestClient(engine1_app).get("/health").json() == {"status": "ok"}
+    assert TestClient(engine2_app).get("/health").json() == {"status": "ok"}
+
+
+def test_neither_engine_imports_the_other_or_the_shell() -> None:
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    forbidden = {"engine1": ("engine2", "shell"), "engine2": ("engine1", "shell")}
+
+    for package, banned_packages in forbidden.items():
+        for source_file in (repo_root / package).rglob("*.py"):
+            source = source_file.read_text()
+            for banned in banned_packages:
+                assert not re.search(rf"^\s*(import|from)\s+{banned}\b", source, re.MULTILINE), (
+                    f"{source_file.relative_to(repo_root)} imports {banned}"
+                )
+
+
+def test_unknown_address_returns_a_branded_page_with_navigation(client: TestClient) -> None:
+    response = client.get("/no-such-address")
+
+    assert response.status_code == 404
+    assert 'id="site-navigation"' in response.text
+    assert 'id="site-brand"' in response.text
+    assert "text/html" in response.headers["content-type"]
+
+
+# Branding: palette, fonts, reading settings
+
+
+def test_no_page_requests_a_third_party_resource(client: TestClient) -> None:
+    """Self-hosted under all circumstances: no CDN, no font service, no
+    analytics - the tool works with no network at all."""
+    for page in ALL_PAGES:
+        body = client.get(page).text
+        assert not re.search(r'(href|src)="https?://', body), f"{page} reaches off-origin"
+    for href, sheet in served_stylesheets(client).items():
+        assert not re.search(r"url\(\s*['\"]?https?://", sheet), f"{href} reaches off-origin"
+
+
+def test_the_palette_is_declared_once_and_no_component_hard_codes_a_colour(
+    client: TestClient,
+) -> None:
+    """A revision from the wiki team is a change to one block rather than a
+    repaint, so colour values exist only in the palette declaration."""
+    for href, sheet in served_stylesheets(client).items():
+        palette = re.search(r":root\s*\{.*?\}", sheet, re.DOTALL)
+        assert palette is not None, f"{href} declares no palette block"
+        rest = sheet.replace(palette.group(0), "")
+        stray = re.findall(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|color-mix)\(", rest)
+        assert not stray, f"{href} hard-codes colour values outside the palette: {stray}"
+
+
+def test_semantic_aliases_are_layered_on_the_wiki_palette(client: TestClient) -> None:
+    """Component styles read in terms of meaning, not hue: every colour a
+    rule uses is a custom property, and the aliases resolve to declared ones."""
+    for href, sheet in served_stylesheets(client).items():
+        declared = set(re.findall(r"(--[\w-]+)\s*:", sheet))
+        used = set(re.findall(r"var\(\s*(--[\w-]+)", sheet))
+        missing = used - declared
+        assert not missing, f"{href} uses undeclared custom properties: {sorted(missing)}"
+
+
+def test_both_fonts_are_served_self_hosted_as_subsetted_woff2(client: TestClient) -> None:
+    for href, sheet in served_stylesheets(client).items():
+        font_urls = re.findall(r"url\(\s*['\"]?([^'\")]+\.woff2)", sheet)
+        assert len(font_urls) >= 2, f"{href} serves fewer than two font files"
+        for url in font_urls:
+            response = client.get(url)
+            assert response.status_code == 200, f"{url} is declared but not served"
+            assert response.content[:4] == b"wOF2", f"{url} is not woff2"
+            assert len(response.content) < 400_000, f"{url} is not subsetted"
+
+
+def test_each_font_is_declared_with_a_real_fallback_stack(client: TestClient) -> None:
+    for href, sheet in served_stylesheets(client).items():
+        families = re.findall(
+            r"font-family\s*:\s*([^;}]+)", with_custom_properties_resolved(sheet)
+        )
+        stacks = [family for family in families if "," in family]
+        assert len(stacks) >= 2, f"{href} declares no fallback stacks"
+        for stack in stacks:
+            last = stack.split(",")[-1].strip().strip("'\"")
+            assert last in {"sans-serif", "serif", "monospace", "system-ui"}, (
+                f"{href} ends a stack with {last!r} rather than a generic family"
+            )
+
+
+def test_reading_settings_match_the_wiki(client: TestClient) -> None:
+    """17px body, 1.45 line-height, 60ch prose measure, 45ch lead measure."""
+    sheets = "".join(
+        with_custom_properties_resolved(sheet) for sheet in served_stylesheets(client).values()
+    )
+
+    assert re.search(r"font-size\s*:\s*17px", sheets)
+    assert re.search(r"line-height\s*:\s*1\.45", sheets)
+    assert re.search(r"max-width\s*:\s*60ch", sheets)
+    assert re.search(r"max-width\s*:\s*45ch", sheets)
+
+
+def test_prose_and_lead_measures_are_applied_to_rendered_content(client: TestClient) -> None:
+    body = client.get("/").text
+
+    assert 'id="page-lead"' in body
+    assert 'id="page-prose"' in body
+
+
+# The layering guarantee
+
+
+def test_no_stylesheet_served_by_the_shell_contains_motion(client: TestClient) -> None:
+    """Layer one is motionless by mechanical rule rather than by promise.
+    This fails loudly the moment layer two begins - which is the intent."""
+    motion = re.compile(
+        r"\b(transition|animation|@keyframes|will-change|(?:-\w+-)?(?<!text-)transform"
+        r"|translate|rotate|scale|offset-path|view-timeline|scroll-timeline)\b"
+    )
+
+    for href, sheet in served_stylesheets(client).items():
+        without_comments = re.sub(r"/\*.*?\*/", "", sheet, flags=re.DOTALL)
+        found = motion.findall(without_comments)
+        assert not found, f"{href} declares motion: {sorted(set(found))}"
+
+    # An inline style attribute is a stylesheet the shell serves too, and
+    # would slip past a check that only reads the .css files.
+    for page in ALL_PAGES:
+        for inline in re.findall(r'style="([^"]*)"', client.get(page).text):
+            assert not motion.search(inline), f"{page} declares motion inline: {inline}"
+
+
+def test_the_shell_serves_no_script(client: TestClient) -> None:
+    for page in ALL_PAGES:
+        body = client.get(page).text
+        assert "<script" not in body.lower(), f"{page} carries a script"
