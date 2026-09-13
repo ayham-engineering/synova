@@ -1,0 +1,275 @@
+# Engine 1 kinetic parameter sourcing (Ghose-Tyagi yield model) — issue #13
+
+Purpose: for each parameter the Ghose-Tyagi mechanistic yield model needs, this
+document records a real, checkable source, or an explicit GAP if none could be
+verified. No number below was estimated or invented — anything not directly
+read from an accessible source is marked GAP and says exactly what was
+searched and where it failed (paywall, abstract-only, etc.), per this repo's
+responsible-use rules.
+
+Reviewer note: this is meant to be read as prose/tables by a non-programmer
+teammate checking the science — no code here.
+
+---
+
+## 1. Ghose & Tyagi (1979) original linear ethanol-inhibition parameters
+
+**Citation:** Ghose, T.K. and Tyagi, R.D. (1979). "Rapid ethanol fermentation
+of cellulose hydrolysate. II. Product and substrate inhibition and
+optimization of fermentor design." *Biotechnology and Bioengineering*, 21(8),
+1401–1420. https://doi.org/10.1002/bit.260210808
+(Part I, on batch vs. continuous systems, is a companion paper: 21(7),
+1387–1400, https://doi.org/10.1002/bit.260210807.)
+
+**Model form (confirmed from abstract/secondary text):** linear ethanol
+inhibition of both growth and product formation:
+μ = μm·(1 − P/Pm), ν = νm·(1 − P/Pm′)
+where μm = max specific growth rate at P=0 (h⁻¹), νm = max specific ethanol
+production rate at P=0 (h⁻¹), Pm = ethanol concentration (g/L) above which
+growth ceases, Pm′ = ethanol concentration (g/L) above which ethanol
+production ceases. Strain: *Saccharomyces cerevisiae* NRRL-Y-132 (confirmed).
+Substrate: cellulose hydrolysate.
+
+**Table/Figure it came from:** GAP — could not be verified. The abstract
+states the model form but not the fitted numeric values of μm, Ks, Pm, Pm′.
+
+**Reported value + range:** GAP — no verifiable numeric value for μmax, Ks,
+or Pm/Pm′ from the original 1979 paper was found.
+
+**Access status / what was searched:**
+- Wiley Online Library (publisher, paywalled): abstract only —
+  https://onlinelibrary.wiley.com/doi/abs/10.1002/bit.260210808
+- OSTI ETDEWEB record (DOE full-text mirror of some 1970s-80s papers):
+  abstract only, confirmed via direct fetch — "This page provides only an
+  abstract, not the full text" — https://www.osti.gov/etdeweb/biblio/6361435
+- Academia.edu upload of the paper exists
+  (https://www.academia.edu/3098188/...) but returned HTTP 403 on fetch
+  (login-gated) — could not read content, so no values were extracted from it.
+- An IntechOpen open-access review chapter ("Kinetic Modeling of 1-G Ethanol
+  Fermentations," https://www.intechopen.com/chapters/52695) cites Ghose &
+  Tyagi 1979 as reference [28] in its Table 3 ("Typical values of kinetics
+  parameters in ethanol fermentation"), confirming the citation is real and
+  widely reused, but the fetched content did not surface the actual numeric
+  cells attributed to that citation — so the specific number could not be
+  confirmed from this secondary source either.
+- Multiple other citing papers (Thatipamala 1992, Vega 1987, and others found
+  in search) reuse "the Ghose-Tyagi model" as a named linear-inhibition form,
+  confirming the model is real and frequently reused, but none of the search
+  snippets exposed the original numeric parameter values without a full-text
+  read that these paywalls blocked.
+
+**GAP — action needed:** A team member with institutional Wiley access (or a
+library interlibrary-loan request) needs to pull the actual Table/Figure from
+Bit. Bioeng. 21(8):1401-1420 to get the real μmax, Ks, Pm, Pm′ values, OR the
+team should adopt values from a specific later paper that explicitly re-fits
+and re-states "Ghose-Tyagi" parameters with its own verifiable table (several
+candidates exist, e.g. Thatipamala et al. 1992, Bit. Bioeng. 40(2):289-297,
+and the Kluyveromyces-adapted paper by Silveira et al., but each of these
+requires the same full-text access check before quoting numbers — do not
+copy secondary-source numbers without checking the actual table).
+
+---
+
+## 2. Luedeking-Piret coefficients (alpha, beta)
+
+**Citation:** Ji, M., Miao, Y., Chen, J.Y., You, Y., Liu, F., Xu, L. (2016).
+"Growth characteristics of freeze-tolerant baker's yeast *Saccharomyces
+cerevisiae* AFY in aerobic batch culture." *SpringerPlus*, 5, 503.
+https://doi.org/10.1186/s40064-016-2151-3 — open access, full text read
+directly at https://pmc.ncbi.nlm.nih.gov/articles/PMC4842200/
+
+**Table/Figure it came from:** Table 2 and Equation 4 of the paper (first
+growth stage, glucose).
+
+**Strain:** *Saccharomyces cerevisiae* AFY (freeze-tolerant baker's yeast).
+
+**Substrate:** Glucose, initial concentration 40.0 g/L (aerobic batch
+culture — NOT anaerobic/ethanol-optimized fermentation, and not
+molasses/date syrup as the ticket asked to prefer; this is the closest real,
+fully-verified source found, not an ideal substrate match).
+
+**Reported value + range:** The paper's fitted relation is stated as
+"μE1 = 5.67·μC1 − 1.72 (R² = 0.953)" for the first growth stage, i.e.
+αE1 = 5.67, βE1 = −1.72. IMPORTANT CAVEAT: these are exactly as stated in
+the paper's own equation, but note the units/sign do not match the classic
+Luedeking-Piret form the ticket describes (α in g ethanol/g biomass, β in g
+ethanol/g biomass/h, both normally ≥ 0). This paper's α/β are fitted as
+coefficients between two specific-rate terms (μE1 vs μC1), and β is
+negative — so this is NOT a drop-in numeric match for the classic
+formulation; it is evidence the model form is used in real literature, but
+the numbers need reinterpretation or should not be used verbatim without a
+teammate confirming the paper's exact variable definitions.
+
+**Access status:** Open access, full text confirmed on PMC
+(PMC4842200) — https://pmc.ncbi.nlm.nih.gov/articles/PMC4842200/
+
+**GAP:** No paper matching the ticket's preferred substrates (sugarcane,
+molasses, or date syrup) with classic-form, verifiable α (g ethanol/g
+biomass) and β (g ethanol/g biomass/h) values (both non-negative, growth vs.
+non-growth associated ethanol production) was found and fully verified in
+this pass. Candidates that mention Luedeking-Piret fitting but were NOT
+independently confirmed full-text: the carob-extract biofilm-reactor paper
+(ScienceDirect, paywalled — https://www.sciencedirect.com/science/article/abs/pii/S0016236122015757,
+abstract-only, so its reported "α higher than β" claim was NOT used for any
+number); a ResearchGate entry "Study of growth kinetic and modeling of
+ethanol production by Saccharomyces cerevisae" (https://www.researchgate.net/publication/260317707)
+returned HTTP 403 on fetch — could not read, so no values taken from it.
+Searching further for a molasses/date-syrup-specific Luedeking-Piret fit
+with institutional access is recommended.
+
+---
+
+## 3. Biomass yield (Yx/s) and ethanol yield (Yp/s) coefficients
+
+**Citation:** El-Gendy, N.S., Madian, H.R., Abu Amr, S.S. (2013). "Design and
+Optimization of a Process for Sugarcane Molasses Fermentation by
+*Saccharomyces cerevisiae* Using Response Surface Methodology."
+*International Journal of Microbiology*, 2013, 815631.
+https://doi.org/10.1155/2013/815631 — open access, full text read directly
+at https://pmc.ncbi.nlm.nih.gov/articles/PMC3810320/
+
+**Table/Figure it came from:** Table 2 (experimental/predicted bioethanol
+yields across run conditions).
+
+**Strain:** *Saccharomyces cerevisiae* Y-39.
+
+**Substrate:** Sugarcane molasses (18% concentration at optimum).
+
+**Reported value + range:** Maximum ethanol production of 255 g/L achieved
+at optimized conditions (71 h, pH 5.6, 38 °C, 18% molasses). IMPORTANT: on
+direct full-text read, this paper does **not** report Yx/s (biomass yield)
+or Yp/s (ethanol yield per g substrate) as such — it reports only ethanol
+titer (g/L) under RSM-optimized conditions, no biomass quantification. So
+this citation is real and open-access but does **not** supply the two yield
+coefficients the ticket asked for.
+
+**GAP:** Yx/s and Yp/s values with full-text verification, ideally on
+molasses/date-syrup/cane substrate, were not found in this pass. The
+earlier general web-search summary reporting "Yx/s between 0.16-0.495 g
+cell/g molasses, Yp/s between 0.225-0.3 g ethanol/g molasses" could not be
+traced to a specific verifiable table/figure/paper in this session (it
+surfaced as an unattributed aggregate search-engine summary, not from a
+page this agent could open and confirm) — per the ticket's rule against
+using values that cannot be traced to an actual table, that specific range
+is NOT reported here as a verified number and should be treated as
+unverified. A team member should open the ResearchGate figure
+"Conversion factors Yp/s and Yx/s, fermentative efficiency, and ethanol..."
+(https://www.researchgate.net/figure/Conversion-factors-Yp-s-and-Yx-s-fermentative-efficiency-and-ethanol-productivity_tbl3_233995377)
+directly (it could not be fetched in this session — likely login-gated) to
+check whether it gives a real, citable primary source.
+
+---
+
+## 4. Cardinal temperatures for S. cerevisiae growth rate
+
+**Model citation (form):** Rosso, L., Lobry, J.R., Flandrois, J.P. (1993).
+"An Unexpected Correlation between Cardinal Temperatures of Microbial Growth
+Highlighted by a New Model." *Journal of Theoretical Biology*, 162(4),
+447-463. https://doi.org/10.1006/jtbi.1993.1099 (existence and model
+confirmed via search/secondary description; full text NOT independently
+opened in this session — paywalled on ScienceDirect — so this citation is
+confirmed to exist and describes the correct model form, but its own
+S. cerevisiae-specific numeric values, if any, were not read directly. Do
+not attribute the numbers below to Rosso 1993 itself.)
+
+**Citation for the actual verified numeric values:** Lip, K.Y.F.,
+García-Ríos, E., Costa, C.E., Guillamón, J.M., Domingues, L., Teixeira, J.,
+van Gulik, W.M. (2020). "Selection and subsequent physiological
+characterisation of industrial *Saccharomyces cerevisiae* strains during
+continuous growth at sub- and supra-optimal temperatures." *bioRxiv*
+preprint. https://doi.org/10.1101/2020.01.30.926709 — open access, full
+text read directly at
+https://www.biorxiv.org/content/10.1101/2020.01.30.926709v1.full
+(A peer-reviewed version was later published in *New Biotechnology*/
+similar; the bioRxiv preprint itself is what was actually read here.)
+
+**Table/Figure it came from:** Table 1 ("average values of the estimated
+parameters for all strains obtained from three independent experiments"),
+fitted using the Rosso/CTMI cardinal-temperature model form.
+
+**Strain:** 13 industrial *S. cerevisiae* strains, including named strains
+ADY5 (cryo-tolerant), Ethanol Red (thermo-tolerant), and CEN.PK113-7D
+(reference laboratory strain).
+
+**Substrate:** Defined/synthetic growth medium in continuous (chemostat)
+culture (not a fermentation-yield substrate; this source is for the
+temperature-dependence of μmax only).
+
+**Reported value + range (as stated in the paper, across all 13 strains):**
+- Tmin: 1–8 °C
+- Topt: 29–35 °C (with corresponding μopt of 0.30–0.46 h⁻¹ at those optima)
+- Tmax: 39–41 °C
+- Strain-specific highlights quoted: ADY5 best growth 12–27 °C; Ethanol Red
+  best growth 33–40 °C; CEN.PK113-7D optimal range 28–33 °C.
+
+Note: individual per-strain Tmin/Topt/Tmax/μopt numbers exist in the
+paper's Table 1 but were not fully reproduced in the fetched excerpt — only
+the range across all 13 strains is confirmed here. A teammate picking a
+specific strain for the model should re-open the bioRxiv link and pull that
+strain's exact row from Table 1 rather than using the range.
+
+**Access status:** Open access (bioRxiv preprint, no paywall) — confirmed
+directly fetchable.
+
+---
+
+## 5. "Ahmad 2021" date-palm-waste fermentation validation target — VERIFIED, REAL PAPER
+
+**(a) Does a paper by an author named Ahmad, published in 2021, matching
+the description, actually exist? YES.**
+
+**Full citation:** Ahmad, A., Naqvi, S.A., Jaskani, M.J., Waseem, M., Ali,
+E., Khan, I.A., Manzoor, M.F., Siddeeg, A., Aadil, R.M. (2021). "Efficient
+utilization of date palm waste for the bioethanol production through
+*Saccharomyces cerevisiae* strain." *Food Science & Nutrition*, 9(4),
+2066–2074. DOI: https://doi.org/10.1002/fsn3.2175. PMID: 33841824.
+
+**Open-access full text:** Confirmed and read directly at
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8020936/ (PMC8020936). Also listed
+on PubMed: https://pubmed.ncbi.nlm.nih.gov/33841824/. *Food Science &
+Nutrition* is a Wiley open-access journal, so the PMC copy is genuinely
+open, not an abstract-only mirror.
+
+**(b)/(c) — reported optimal conditions, quoted exactly as stated in the
+paper (via direct full-text fetch of PMC8020936), not rounded or
+approximated:**
+
+| Condition | As reported in the paper |
+|---|---|
+| Temperature | 30 °C (identified as ideal; yields decreased significantly at 35 °C and 40 °C) |
+| pH | 4 to 4.5 (substrate maintained at pH 4; "4.5" also appears in the discussion as part of the optimal parameter set) |
+| Fermentation duration | 72 hr (maximum ethanol production and sugar consumption observed within this timeframe; no further sugar consumption after 72 h) |
+| Initial sugar concentration | 38 g/100 g (stated in the results discussion as part of the maximum-yield conditions) |
+| Inoculum size | 25% (described as the "appropriate concentration," producing 11.4 mL ethanol from 100 mL substrate) |
+| Reported ethanol yield | 15% (v/v) ethanol under these optimized conditions |
+
+Other confirmed details: strain is *S. cerevisiae* grown in yeast extract /
+Bacto peptone / D-glucose medium; date waste substrate contained three
+fermentable sugars (glucose, fructose, sucrose); proximate analysis of the
+date fruit gave moisture 16.84%, crude protein 0.3%, ash 9.8%, crude fat
+2.6%, neutral detergent fiber 13.4%.
+
+**Verdict: this is a genuine, correctly-labeled match.** The informal
+project label "Ahmad 2021" refers to a real, verifiable, open-access paper
+(Ahmad et al., *Food Science & Nutrition*, 2021, DOI 10.1002/fsn3.2175) that
+matches every element of the description in the ticket: date palm waste
+substrate, *S. cerevisiae*, ~30 °C, pH ~4.5 (4-4.5 as stated), 36-72 h
+range (paper's specific optimum is 72 h, within the described range), high
+initial sugar concentration (38 g/100 g), and large inoculum size (25%).
+No debunking needed — this citation can be used as the validation-target
+paper.
+
+**Access status:** Fully open access, full text verified directly (not
+abstract-only). No GAP for this item.
+
+---
+
+## Summary table
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Ghose-Tyagi 1979 μmax/Ks/Pmax | GAP — model form and citation confirmed real; numeric values blocked by paywall/abstract-only on every source checked |
+| 2 | Luedeking-Piret α/β | Partial — one open-access, full-text-verified source found (Ji et al. 2016), but wrong substrate (glucose, aerobic) and non-classic units/sign; no molasses/date-syrup match verified |
+| 3 | Yx/s, Yp/s | Partial/GAP — one open-access molasses paper verified but it does not report these coefficients; no verified numeric Yx/s or Yp/s found |
+| 4 | Cardinal temperatures | Verified (range across 13 strains) — open-access bioRxiv preprint, Table 1; per-strain exact values need a follow-up read of the same table |
+| 5 | "Ahmad 2021" validation paper | Fully verified — real paper, open access, all conditions confirmed by direct full-text read; no debunking required |

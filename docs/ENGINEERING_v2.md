@@ -138,6 +138,43 @@ candidate. See ARCHITECTURE.md for the three ways this will be used.
 
 ---
 
+## 15. Sourcing Engine 1's kinetic parameters surfaced more gaps than numbers
+
+**Design.** Issue #13 asked for the complete, cited parameter set behind
+the Ghose-Tyagi yield model - every value read from a primary source's
+full-text table, never an abstract, with the date-waste validation
+target's citation verified rather than trusted from the informal "Ahmad
+2021" label used in conversation.
+
+**Build/Test.** A literature search (recorded in full in
+`docs/research/engine1-kinetic-parameters-sourcing.md`) confirmed the
+Ghose & Tyagi (1979) model form and citation are real, but every source
+checked for the actual mu_max/Ks/P_crit numbers - the publisher, a DOE
+full-text mirror, an Academia.edu upload, a citing review - served only
+an abstract or was login-gated. The same held for a molasses/date-syrup
+Luedeking-Piret fit and for Yx/s and Yp/s: real open-access papers on
+adjacent substrates were found and read in full, but none reported the
+needed coefficients in the form this project needs. Cardinal
+temperatures were verified from an open-access preprint, but only as a
+range across 13 industrial strains, not a single fitted triple. The
+"Ahmad 2021" label, however, checked out completely: Ahmad et al. (2021),
+*Food Science & Nutrition* 9(4):2066-2074, matches the informally-recalled
+description on every point, open access, full text read directly.
+
+**Learn.** `engine1/parameters.py` now holds ten Ghose-Tyagi/cardinal-
+temperature parameters as inspectable data: three verified (the cardinal
+temperatures, as a range) and seven explicit gaps, each naming exactly
+what was searched and where it failed, per this project's rule against
+filling a gap with a plausible-looking number. The validation target is
+fully verified and needs no correction. The core kinetic constants
+(mu_max, Ks, P_crit, alpha, beta, Yxs, Yps) remain unsourced pending
+institutional journal access - the solver and optimizer this parameter
+set will feed (later issues) cannot be built against invented numbers, so
+that work stays blocked on someone with library access pulling the actual
+tables.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known

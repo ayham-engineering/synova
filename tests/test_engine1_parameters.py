@@ -1,0 +1,92 @@
+"""Engine 1's cited kinetic parameter set - issue #13.
+
+A good test here asserts only on what the data module exposes: that every
+parameter carries a citation, source location, strain, substrate and a
+note; that a "gap" parameter has no numeric value and says what was
+searched; that a "verified" parameter carries a value or measured range;
+and that the date-waste validation target is present with its citation
+and reported optimum. No test asserts on any specific chosen number
+beyond what the research document verified, since those numbers may
+still change as gaps are filled.
+"""
+
+from engine1.parameters import (
+    DATE_WASTE_VALIDATION_TARGET,
+    ENGINE1_PARAMETERS,
+    gaps,
+    verified,
+)
+
+REQUIRED_PARAMETER_SYMBOLS = {
+    "mu_max",
+    "Ks",
+    "P_crit",
+    "alpha",
+    "beta",
+    "Yxs",
+    "Yps",
+    "T_min",
+    "T_opt",
+    "T_max",
+}
+
+
+def test_every_ghose_tyagi_and_cardinal_temperature_parameter_is_present():
+    symbols = {p.symbol for p in ENGINE1_PARAMETERS}
+    assert symbols == REQUIRED_PARAMETER_SYMBOLS
+
+
+def test_every_parameter_carries_its_own_citation_and_provenance():
+    for parameter in ENGINE1_PARAMETERS:
+        assert parameter.citation, parameter.symbol
+        assert parameter.source_location, parameter.symbol
+        assert parameter.strain, parameter.symbol
+        assert parameter.substrate, parameter.symbol
+        assert parameter.note, parameter.symbol
+        assert parameter.unit, parameter.symbol
+
+
+def test_gap_parameters_have_no_numeric_value_and_name_what_was_searched():
+    for parameter in gaps():
+        assert parameter.value is None
+        assert parameter.measured_range is None
+        assert "GAP" in parameter.note
+
+
+def test_verified_parameters_carry_a_measured_range():
+    for parameter in verified():
+        assert parameter.measured_range is not None
+        low, high = parameter.measured_range
+        assert low < high
+
+
+def test_cardinal_temperatures_are_verified_not_gaps():
+    verified_symbols = {p.symbol for p in verified()}
+    assert {"T_min", "T_opt", "T_max"} <= verified_symbols
+
+
+def test_core_ghose_tyagi_kinetics_are_explicit_gaps_not_invented_numbers():
+    gap_symbols = {p.symbol for p in gaps()}
+    assert {"mu_max", "Ks", "P_crit", "alpha", "beta", "Yxs", "Yps"} <= gap_symbols
+
+
+def test_no_parameter_note_claims_it_was_fitted_to_project_data():
+    for parameter in ENGINE1_PARAMETERS:
+        assert "our own yield" not in parameter.note
+        assert "project's own" not in parameter.note or "GAP" in parameter.note
+
+
+def test_date_waste_validation_target_is_present_and_verified():
+    target = DATE_WASTE_VALIDATION_TARGET
+    assert target.doi == "10.1002/fsn3.2175"
+    assert "Ahmad" in target.citation
+    assert target.temperature_c == 30.0
+    assert target.duration_range_hours == (36.0, 72.0)
+    assert target.duration_hours in range(36, 73)
+    assert "verified" in target.note.lower()
+
+
+def test_validation_target_temperature_is_inside_the_cardinal_topt_range():
+    topt = next(p for p in ENGINE1_PARAMETERS if p.symbol == "T_opt")
+    low, high = topt.measured_range
+    assert low <= DATE_WASTE_VALIDATION_TARGET.temperature_c <= high
