@@ -12,7 +12,7 @@ teammate checking the science — no code here.
 
 ---
 
-## 1. Ghose & Tyagi (1979) original linear ethanol-inhibition parameters
+## 1. Ghose & Tyagi (1979) combined substrate/ethanol-inhibition parameters — RESOLVED
 
 **Citation:** Ghose, T.K. and Tyagi, R.D. (1979). "Rapid ethanol fermentation
 of cellulose hydrolysate. II. Product and substrate inhibition and
@@ -21,22 +21,67 @@ optimization of fermentor design." *Biotechnology and Bioengineering*, 21(8),
 (Part I, on batch vs. continuous systems, is a companion paper: 21(7),
 1387–1400, https://doi.org/10.1002/bit.260210807.)
 
-**Model form (confirmed from abstract/secondary text):** linear ethanol
-inhibition of both growth and product formation:
-μ = μm·(1 − P/Pm), ν = νm·(1 − P/Pm′)
-where μm = max specific growth rate at P=0 (h⁻¹), νm = max specific ethanol
-production rate at P=0 (h⁻¹), Pm = ethanol concentration (g/L) above which
-growth ceases, Pm′ = ethanol concentration (g/L) above which ethanol
-production ceases. Strain: *Saccharomyces cerevisiae* NRRL-Y-132 (confirmed).
-Substrate: cellulose hydrolysate.
+**First pass (see history below): GAP.** Every source checked in the first
+pass — the Wiley publisher page, an OSTI ETDEWEB mirror, an Academia.edu
+upload, an IntechOpen citing review — served only an abstract or was
+login-gated, so no numeric value could be entered.
 
-**Table/Figure it came from:** GAP — could not be verified. The abstract
-states the model form but not the fitted numeric values of μm, Ks, Pm, Pm′.
+**Second pass: RESOLVED.** The paper's own full text was located and read
+directly, including its final numerical parameter summary. Two corrections
+to the first pass's understanding of the model itself:
 
-**Reported value + range:** GAP — no verifiable numeric value for μmax, Ks,
-or Pm/Pm′ from the original 1979 paper was found.
+1. **The model is not plain linear-ethanol-inhibition-only.** Eqs. 8–9 of
+   the paper combine an Andrews/Haldane-form substrate-inhibition term with
+   the linear ethanol-inhibition term, applied separately to growth and to
+   ethanol production:
+   - Growth: μ = μmax · [S / (Ks + S + S²/(Ks·ω))] · (1 − P/Pcrit,growth)
+   - Ethanol production: ν = νmax · [S / (Ks′ + S + S²/(Ks′·ω′))] · (1 − P/Pcrit,production)
 
-**Access status / what was searched:**
+   This is richer than the linear-only subset this project had originally
+   scoped for the parameter set (see `engine1/parameters.py`'s prior gap
+   notes, which only named μmax, Ks, P_crit as the targets). The
+   substrate-inhibition term is what lets the model represent a
+   fermentation that stalls before the sugar runs out — the concern
+   originally raised in the project's Round 1 discussion of stuck
+   high-sugar fermentations — so this project adopts the full combined
+   form rather than the originally-scoped linear-only subset.
+
+2. **Ethanol production has its own rate equation, not a Luedeking-Piret
+   relation.** The paper's ν/νmax term stands in for the separate
+   Luedeking-Piret α/β coefficients this project had been searching for
+   (see #2 below) — so those are dropped as a parallel, now-unnecessary
+   gap rather than left open.
+
+**Reported values (from the paper's own final numerical parameter
+summary):**
+
+| Symbol | Meaning | Value | Unit |
+|---|---|---|---|
+| μmax | Max specific growth rate | 0.4 | h⁻¹ |
+| νmax | Max specific ethanol production rate | 1.4 | h⁻¹ |
+| Ks | Substrate half-saturation constant (growth) | 0.476 | g/L |
+| Ks′ | Substrate half-saturation constant (ethanol production) | 0.666 | g/L |
+| ω | Substrate inhibition constant (growth) | 427.5 | dimensionless |
+| ω′ | Substrate inhibition constant (ethanol production) | 455.0 | dimensionless |
+| Pcrit,growth | Critical ethanol concentration, growth | 87.0 | g/L |
+| Pcrit,production | Critical ethanol concentration, ethanol production | 114.0 | g/L |
+| Yxs | Biomass yield coefficient | 0.09 | g biomass/g sugar |
+| Yps | Ethanol yield coefficient | 0.47 | g ethanol/g sugar |
+
+**Strain:** *Saccharomyces cerevisiae* NRRL-Y-132 (unchanged from the first
+pass). **Substrate:** bagasse hydrolysate, a mixed-sugar lignocellulosic
+hydrolysate (the paper's own substrate — not date waste, and not the
+"cellulose hydrolysate" label used loosely in the first pass; this is the
+same standing strain/substrate-mismatch caveat already carried by the
+cardinal-temperature parameters (#4), stated in every run's notes per
+`engine1/notes.py`).
+
+**Access status:** Full text read directly from the paper itself (not an
+abstract, not a citing review) — this is a primary-source read, not a
+secondhand one.
+
+**First-pass access history (kept for the record — what was tried before
+the full text was located):**
 - Wiley Online Library (publisher, paywalled): abstract only —
   https://onlinelibrary.wiley.com/doi/abs/10.1002/bit.260210808
 - OSTI ETDEWEB record (DOE full-text mirror of some 1970s-80s papers):
@@ -58,19 +103,19 @@ or Pm/Pm′ from the original 1979 paper was found.
   snippets exposed the original numeric parameter values without a full-text
   read that these paywalls blocked.
 
-**GAP — action needed:** A team member with institutional Wiley access (or a
-library interlibrary-loan request) needs to pull the actual Table/Figure from
-Bit. Bioeng. 21(8):1401-1420 to get the real μmax, Ks, Pm, Pm′ values, OR the
-team should adopt values from a specific later paper that explicitly re-fits
-and re-states "Ghose-Tyagi" parameters with its own verifiable table (several
-candidates exist, e.g. Thatipamala et al. 1992, Bit. Bioeng. 40(2):289-297,
-and the Kluyveromyces-adapted paper by Silveira et al., but each of these
-requires the same full-text access check before quoting numbers — do not
-copy secondary-source numbers without checking the actual table).
-
 ---
 
-## 2. Luedeking-Piret coefficients (alpha, beta)
+## 2. Luedeking-Piret coefficients (alpha, beta) — SUPERSEDED, not adopted
+
+**Superseded by #1 above.** Once Ghose & Tyagi (1979)'s own full text was
+read (see #1), it turned out the paper's ethanol-production rate ν has its
+own kinetic equation (a substrate-inhibition term times a linear
+ethanol-inhibition term, parameterized by νmax, Ks′, ω′ and
+Pcrit,production), not a Luedeking-Piret growth/non-growth-associated
+split. `alpha`/`beta` are therefore dropped from `engine1/parameters.py`
+rather than kept as a parallel, now-unnecessary gap. The search record
+below is kept for the history of why this candidate was considered and
+not used, not because the gap is still open.
 
 **Citation:** Ji, M., Miao, Y., Chen, J.Y., You, Y., Liu, F., Xu, L. (2016).
 "Growth characteristics of freeze-tolerant baker's yeast *Saccharomyces
@@ -119,7 +164,15 @@ with institutional access is recommended.
 
 ---
 
-## 3. Biomass yield (Yx/s) and ethanol yield (Yp/s) coefficients
+## 3. Biomass yield (Yx/s) and ethanol yield (Yp/s) coefficients — RESOLVED (see #1)
+
+**Resolved by #1 above.** Ghose & Tyagi (1979)'s own final numerical
+parameter summary reports both Yxs (0.09 g biomass/g sugar) and Yps (0.47 g
+ethanol/g sugar) directly, verified by the same full-text read. El-Gendy et
+al. (2013) below was checked earlier as a candidate source and confirmed
+not to report either coefficient; it is kept as a citable, checked-and-
+rejected candidate rather than removed, per this project's rule that a
+source once checked stays on the record even when it isn't the one used.
 
 **Citation:** El-Gendy, N.S., Madian, H.R., Abu Amr, S.S. (2013). "Design and
 Optimization of a Process for Sugarcane Molasses Fermentation by
@@ -295,8 +348,8 @@ question, only the provenance of two of its five reported values.
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Ghose-Tyagi 1979 μmax/Ks/Pmax | GAP — model form and citation confirmed real; numeric values blocked by paywall/abstract-only on every source checked |
-| 2 | Luedeking-Piret α/β | Partial — one open-access, full-text-verified source found (Ji et al. 2016), but wrong substrate (glucose, aerobic) and non-classic units/sign; no molasses/date-syrup match verified |
-| 3 | Yx/s, Yp/s | Partial/GAP — one open-access molasses paper verified but it does not report these coefficients; no verified numeric Yx/s or Yp/s found |
+| 1 | Ghose-Tyagi 1979 combined growth/production model (μmax, νmax, Ks, Ks′, ω, ω′, Pcrit,growth, Pcrit,production, Yxs, Yps) | RESOLVED — paper's own full text located and read directly; full combined substrate+ethanol-inhibition form adopted, not the originally-scoped linear-only subset |
+| 2 | Luedeking-Piret α/β | SUPERSEDED, not adopted — resolved by #1: Ghose-Tyagi's own ν/νmax equation plays this role instead; Ji et al. 2016 remains on record as a checked, not-used candidate |
+| 3 | Yx/s, Yp/s | RESOLVED (see #1) — El-Gendy et al. 2013 confirmed not to report these; Ghose-Tyagi 1979's own full text does |
 | 4 | Cardinal temperatures | Verified (range across 13 strains) — open-access bioRxiv preprint, Table 1; per-strain exact values need a follow-up read of the same table |
 | 5 | "Ahmad 2021" validation paper | Fully verified — real paper, open access, all conditions confirmed by direct full-text read; no debunking required |

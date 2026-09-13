@@ -222,6 +222,57 @@ paper directly.
 
 ---
 
+## 17. Ghose & Tyagi's full text resolves seven of the ten kinetic gaps - and changes the model form
+
+**Design.** Cycle 15 left `mu_max`, `Ks`, `P_crit`, `alpha`, `beta`,
+`Yxs` and `Yps` as explicit gaps: the Ghose & Tyagi (1979) citation and
+model form were confirmed real, but every source checked for the actual
+numbers served only an abstract or was login-gated, and no verified
+Luedeking-Piret or yield-coefficient source was found on an adjacent
+substrate either. A later pass located and read the paper's own full
+text directly, including its final numerical parameter summary - the
+first primary-source read of this paper in the project, rather than a
+secondhand citation or an abstract.
+
+**Build/Test.** The full text turned out to describe a richer model than
+the linear-ethanol-inhibition-only form this project had scoped: eqs.
+8-9 combine an Andrews/Haldane substrate-inhibition term with linear
+ethanol inhibition, applied separately to growth (mu_max, Ks, omega,
+P_crit_growth) and to ethanol production (v_max, Ks_prime, omega_prime,
+P_crit_production) - and the paper reports Yxs and Yps directly too, in
+the same table. This meant two decisions rather than a plain fill-in:
+whether to adopt the full combined form or continue with the originally-
+scoped linear-only subset, and what to do with the now-superseded
+Luedeking-Piret alpha/beta search, since Ghose-Tyagi's own ethanol-
+production rate equation plays that role instead. The full combined form
+was chosen (confirmed with the team) specifically because the
+substrate-inhibition term is what lets the model represent a
+fermentation stalling before the sugar is used up - the stuck-
+fermentation concern raised in Round 1 that a linear-ethanol-only model
+cannot express at all.
+
+**Learn.** `engine1/parameters.py` now holds ten parameters as verified,
+cited data rather than seven gaps plus three cardinal-temperature
+ranges: eight fitted Ghose-Tyagi values (mu_max, v_max, Ks, Ks_prime,
+omega, omega_prime, P_crit_growth, P_crit_production) plus Yxs and Yps,
+all read from one primary source, alongside the three cardinal-
+temperature parameters already verified in cycle 15. `alpha`/`beta` are
+removed from the parameter set entirely rather than left as a
+now-pointless open gap - Ji et al. (2016), the one candidate found for
+them, is kept in `docs/SOURCES.md` as a checked-and-not-used record, the
+same discipline cycle 16 established for a citation that turns out not
+to be the right one. Every new parameter still carries the standing
+strain/substrate-mismatch caveat (NRRL-Y-132 on bagasse hydrolysate,
+neither this project's chosen strain nor its date-waste substrate) -
+resolving a numeric gap does not resolve the mismatch the parameter set
+was always going to carry. `docs/research/engine1-kinetic-parameters-
+sourcing.md` #1-#3 and `docs/SOURCES.md` are both updated to mark the
+gap RESOLVED and SUPERSEDED respectively rather than rewritten in place,
+so the record of what was searched before the full text was found is
+not lost.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known

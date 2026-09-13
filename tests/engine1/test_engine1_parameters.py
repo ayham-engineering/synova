@@ -1,13 +1,14 @@
-"""Engine 1's cited kinetic parameter set - issue #13.
+"""Engine 1's cited kinetic parameter set - issues #13 and its follow-up.
 
 A good test here asserts only on what the data module exposes: that every
 parameter carries a citation, source location, strain, substrate and a
-note; that a "gap" parameter has no numeric value and says what was
-searched; that a "verified" parameter carries a value or measured range;
-and that the date-waste validation target is present with its citation
-and reported optimum. No test asserts on any specific chosen number
-beyond what the research document verified, since those numbers may
-still change as gaps are filled.
+note; that a "gap" parameter (none remain as of this pass, but the
+mechanism stays exercised) has no numeric value and says what was
+searched; that a "verified" parameter carries either a fitted value or a
+measured range; and that the date-waste validation target is present with
+its citation and reported optimum. No test asserts on a chosen number
+beyond what the research document verified, since those numbers may still
+change if a source is later corrected.
 """
 
 from engine1.parameters import (
@@ -19,10 +20,13 @@ from engine1.parameters import (
 
 REQUIRED_PARAMETER_SYMBOLS = {
     "mu_max",
+    "v_max",
     "Ks",
-    "P_crit",
-    "alpha",
-    "beta",
+    "Ks_prime",
+    "omega",
+    "omega_prime",
+    "P_crit_growth",
+    "P_crit_production",
     "Yxs",
     "Yps",
     "T_min",
@@ -53,27 +57,54 @@ def test_gap_parameters_have_no_numeric_value_and_name_what_was_searched():
         assert "GAP" in parameter.note
 
 
-def test_verified_parameters_carry_a_measured_range():
+def test_verified_parameters_carry_a_fitted_value_or_a_measured_range():
     for parameter in verified():
-        assert parameter.measured_range is not None
-        low, high = parameter.measured_range
-        assert low < high
+        assert parameter.value is not None or parameter.measured_range is not None
+        if parameter.measured_range is not None:
+            low, high = parameter.measured_range
+            assert low < high
 
 
-def test_cardinal_temperatures_are_verified_not_gaps():
+def test_cardinal_temperatures_are_verified_as_a_range_not_a_fitted_value():
     verified_symbols = {p.symbol for p in verified()}
     assert {"T_min", "T_opt", "T_max"} <= verified_symbols
+    for symbol in ("T_min", "T_opt", "T_max"):
+        parameter = next(p for p in ENGINE1_PARAMETERS if p.symbol == symbol)
+        assert parameter.value is None
+        assert parameter.measured_range is not None
 
 
-def test_core_ghose_tyagi_kinetics_are_explicit_gaps_not_invented_numbers():
-    gap_symbols = {p.symbol for p in gaps()}
-    assert {"mu_max", "Ks", "P_crit", "alpha", "beta", "Yxs", "Yps"} <= gap_symbols
+def test_ghose_tyagi_kinetics_are_verified_fitted_values_not_gaps():
+    verified_symbols = {p.symbol for p in verified()}
+    ghose_tyagi_symbols = {
+        "mu_max",
+        "v_max",
+        "Ks",
+        "Ks_prime",
+        "omega",
+        "omega_prime",
+        "P_crit_growth",
+        "P_crit_production",
+        "Yxs",
+        "Yps",
+    }
+    assert ghose_tyagi_symbols <= verified_symbols
+    for symbol in ghose_tyagi_symbols:
+        parameter = next(p for p in ENGINE1_PARAMETERS if p.symbol == symbol)
+        assert parameter.value is not None
 
 
 def test_no_parameter_note_claims_it_was_fitted_to_project_data():
     for parameter in ENGINE1_PARAMETERS:
         assert "our own yield" not in parameter.note
-        assert "project's own" not in parameter.note or "GAP" in parameter.note
+        assert "fitted to this project" not in parameter.note
+
+
+def test_ghose_tyagi_parameters_state_the_strain_and_substrate_mismatch():
+    for symbol in ("mu_max", "v_max", "Ks", "omega", "P_crit_growth", "Yxs", "Yps"):
+        parameter = next(p for p in ENGINE1_PARAMETERS if p.symbol == symbol)
+        assert "differ" in parameter.note
+        assert "date" in parameter.note
 
 
 def test_date_waste_validation_target_is_present_and_verified():

@@ -138,17 +138,19 @@ how a fermentation actually behaves over time, based on real, accepted
 biology, rather than a curve fitted blindly to data with no explanation
 for its shape. Specifically:
 
-- Yeast growth follows a well-known pattern (**Monod growth**) where
-  growth speeds up as sugar is available and slows as sugar runs low.
-- As ethanol builds up, it becomes toxic to the yeast and growth slows —
-  modeled as a straight-line slowdown up to a "critical" ethanol level
-  where growth stops entirely (this specific shape is called the
-  **Ghose-Tyagi model**, named after the two scientists who published it
-  in 1979).
-  the amount of ethanol produced follows another standard relationship
-  (**Luedeking-Piret**) that splits ethanol production into two parts:
-  some is produced in proportion to how fast the yeast is growing, and
-  some is produced at a steady background rate regardless of growth.
+- Yeast growth speeds up as sugar is available and slows both as sugar
+  runs low *and* at high sugar concentration (too much sugar is itself
+  inhibiting, not just too little) — and slows further as ethanol builds
+  up, up to a "critical" ethanol level where growth stops entirely.
+- Ethanol production follows the same shape as growth (limited by too
+  little or too much sugar, inhibited by ethanol up to its own critical
+  level), but with its own separately-fitted numbers, since the yeast
+  doesn't necessarily slow down producing ethanol at exactly the same
+  point it slows down growing.
+- Both of these together are called the **Ghose-Tyagi model**, named
+  after the two scientists who published it in 1979 on a real, measured
+  fermentation - every number in it was read directly from that paper,
+  not estimated.
 - How fast the yeast can grow at all also depends on temperature, via
   three reference points: the temperature below which it can't grow at
   all, its favorite temperature, and the temperature above which it
@@ -182,30 +184,40 @@ its results live in `engine1/parameters.py` (the actual numbers, held as
 plain, readable data) and `docs/research/engine1-kinetic-parameters-sourcing.md`
 (the detailed account of what was searched and found).
 
-**Not done — an honest gap:** most of the individual numbers the
-equations need turned out to be **unobtainable so far.** Of ten numbers
-the model needs, only three (the cardinal temperatures) were confirmed
-against a paper's real data, and even those are recorded as a *range*
+**Update — the core numbers were found.** An earlier pass hit a paywall
+on every attempt to read the Ghose-Tyagi paper's actual data table (the
+paper is well known and its citation is real, but every publisher page
+and mirror checked served only the abstract), leaving seven of the ten
+needed numbers as explicit, honest gaps rather than guesses. A later
+pass located and read the paper's own full text directly, and it turned
+out to describe a richer model than originally planned — sugar itself
+turns out to be inhibiting at high concentration too, not just growth-
+limiting at low concentration, which the earlier simplified plan didn't
+account for — and it reports all ten of the numbers the richer model
+needs, fitted on a real fermentation. Every one of those ten numbers is
+now recorded in `engine1/parameters.py` with the paper's own table it
+came from. The cardinal temperatures are still recorded as a *range*
 across several different lab yeast strains rather than one single
-number for one specific strain — a decision still waiting to be made.
-The other seven numbers — including the core Ghose-Tyagi numbers
-themselves — are recorded as **explicit, honest gaps**: every attempt to
-find them hit a paywall (the paper exists and is well known, but reading
-its actual data table requires a journal subscription nobody on the team
-currently has), or the number simply wasn't reported in a real,
-checkable table anywhere that could be found. **No number was ever
-invented or estimated to fill these gaps** — the project's working rule
-is that an honestly-recorded gap is fine, a plausible-sounding guess
-dressed up as data is not.
+number for one specific strain — a decision still waiting to be made —
+and every number, cardinal temperatures included, still carries the
+same caveat: it comes from a different yeast strain and a different
+substrate than this project's own, an error nobody can currently put a
+size on. **No number was ever invented or estimated** — the project's
+working rule remains that an honestly-recorded gap is fine, a
+plausible-sounding guess dressed up as data is not, and this update is
+what happens when a genuine search later succeeds rather than an
+exception to that rule.
 
 **Also not built yet:** the actual running simulation (the code that
 solves these equations over time) and the optimizer that sweeps through
 different conditions. Nothing in the project currently produces an
 Engine 1 prediction end-to-end — what exists is the fully-cited
-*ingredient list* the simulation will eventually run on, plus a couple
-of real test papers to check the eventual answer against (see Section
-6). Building the simulation itself is blocked, in practice, on someone
-getting real access to the missing papers' data tables.
+*ingredient list* the simulation will run on, plus a couple of real test
+papers to check the eventual answer against (see Section 6), plus a
+first HTTP endpoint that returns that ingredient list (with its
+citations and standing limitations) over the network so it can be
+inspected without opening the repo. Building the simulation itself is
+the next piece of work.
 
 ## 6. The two citation corrections — what actually happened, in plain terms
 

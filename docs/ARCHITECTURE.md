@@ -199,13 +199,18 @@ ADR-0004.
 ### The mechanistic yield model
 
 A batch fermentation is described dynamically: biomass, sugar and
-ethanol over time, with Monod-type growth limited by sugar and inhibited
-by the ethanol the culture produces, and ethanol formed by a
-Luedeking-Piret relation. The inhibition form is **Ghose-Tyagi** - linear
-ethanol inhibition shutting off at a critical ethanol concentration -
-chosen because it is the form the nearest-substrate published work (date
-syrup fermentation) reported fitting, and because it carries the fewest
-parameters that must be separately sourced and defended.
+ethanol over time, with growth and ethanol production each limited by
+sugar and inhibited by the ethanol the culture produces. The model form
+is **Ghose-Tyagi** (1979) in full: an Andrews/Haldane-form
+substrate-inhibition term combined with linear ethanol inhibition,
+applied separately to growth and to ethanol production - not a
+Luedeking-Piret relation, which this project searched for and found no
+verifiable molasses/date-syrup fit for (see
+`docs/research/engine1-kinetic-parameters-sourcing.md`). Ghose-Tyagi was
+chosen because its full text, once located, turned out to carry both
+kinetic terms already fitted on a real substrate, cited individually,
+and because the substrate-inhibition term is what lets the model
+represent a stall before the sugar is used up.
 
 Being dynamic is the point. Date-waste fermentation is high-sugar, and
 the failure that matters there is a fermentation that stalls before the

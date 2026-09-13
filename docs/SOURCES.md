@@ -198,29 +198,45 @@ fermentation of cellulose hydrolysate. II. Product and substrate
 inhibition and optimization of fermentor design." *Biotechnology and
 Bioengineering*, 21(8), 1401-1420. DOI: [10.1002/bit.260210808](https://doi.org/10.1002/bit.260210808)
 
-**Used for:** The model form (linear ethanol inhibition) for
-`mu_max`, `Ks`, `P_crit` in `engine1/parameters.py`.
+**Used for:** `mu_max`, `v_max`, `Ks`, `Ks_prime`, `omega`,
+`omega_prime`, `P_crit_growth`, `P_crit_production`, `Yxs` and `Yps` in
+`engine1/parameters.py`.
 
-**Verification:** Model form and citation confirmed real; the fitted
-numeric values themselves are an open **gap** - not verified against an
-accessible full-text table (publisher and DOE mirror serve abstract
-only; an Academia.edu upload is login-gated). See
+**Verification:** Primary - the paper's own full text was located and
+read directly (not an abstract, not a citing review), including its
+final numerical parameter summary. See
 `docs/research/engine1-kinetic-parameters-sourcing.md` #1.
 
-**Caveat:** No numeric value should be entered here without a genuine
-full-text table read (institutional access or interlibrary loan).
+**Caveat:** Strain (*S. cerevisiae* NRRL-Y-132) and substrate (bagasse
+hydrolysate) both differ from this project's own strain (not yet
+chosen) and substrate (date waste) - the standing strain/substrate
+mismatch stated in every run's notes (`engine1/notes.py`). The paper's
+actual model combines Andrews/Haldane-form substrate inhibition with
+linear ethanol inhibition, applied separately to growth and to ethanol
+production - richer than the linear-ethanol-only subset this project
+had originally scoped, and adopted here in full because the
+substrate-inhibition term is what lets the model represent a stall
+before the sugar is used up. This also **supersedes** the
+Luedeking-Piret search below: the paper's own ethanol-production rate
+equation (νmax, Ks′, ω′, P_crit_production) plays the role
+`alpha`/`beta` were being sourced for, so those two parameters are
+dropped from `engine1/parameters.py` rather than kept as an open gap.
 
 ---
 
-### Ji et al. 2016 (Luedeking-Piret candidate)
+### Ji et al. 2016 (Luedeking-Piret candidate - checked, superseded)
 
 **Citation:** Ji, M., Miao, Y., Chen, J.Y., You, Y., Liu, F., Xu, L.
 (2016). "Growth characteristics of freeze-tolerant baker's yeast
 *Saccharomyces cerevisiae* AFY in aerobic batch culture." *SpringerPlus*,
 5, 503. DOI: [10.1186/s40064-016-2151-3](https://doi.org/10.1186/s40064-016-2151-3) (PMC4842200)
 
-**Used for:** A candidate source for `alpha`/`beta` in
-`engine1/parameters.py` - not entered as the parameter value.
+**Used for:** Was a candidate source for `alpha`/`beta` in
+`engine1/parameters.py` - never entered as the parameter value, and
+`alpha`/`beta` have since been dropped entirely (see the Ghose & Tyagi
+1979 entry above): Ghose-Tyagi's own combined model does not use a
+Luedeking-Piret relation for ethanol production, so no substitute for
+this candidate is needed.
 
 **Verification:** Open access, full text read directly (Table 2, Eq. 4).
 
@@ -228,11 +244,12 @@ full-text table read (institutional access or interlibrary loan).
 molasses/date syrup), and the fitted coefficients (5.67, -1.72) are
 between two specific-rate terms rather than the classic non-negative
 growth/non-growth-associated ethanol-production form - not a drop-in
-numeric match. `alpha`/`beta` remain an open gap.
+numeric match, and moot now that `alpha`/`beta` are no longer part of
+the parameter set.
 
 ---
 
-### El-Gendy et al. 2013
+### El-Gendy et al. 2013 (Yxs/Yps candidate - checked, superseded)
 
 **Citation:** El-Gendy, N.S., Madian, H.R., Abu Amr, S.S. (2013).
 "Design and Optimization of a Process for Sugarcane Molasses
@@ -240,16 +257,17 @@ Fermentation by *Saccharomyces cerevisiae* Using Response Surface
 Methodology." *International Journal of Microbiology*, 2013, 815631.
 DOI: [10.1155/2013/815631](https://doi.org/10.1155/2013/815631) (PMC3810320)
 
-**Used for:** Checked as a candidate source for `Yxs`/`Yps` in
-`engine1/parameters.py`.
+**Used for:** Was checked as a candidate source for `Yxs`/`Yps` in
+`engine1/parameters.py`; superseded once Ghose & Tyagi (1979)'s own
+full text was found to report both coefficients directly.
 
 **Verification:** Open access, full text read directly.
 
 **Caveat:** On full-text read, this paper reports only ethanol titer
 under RSM-optimized conditions, not a biomass or substrate-normalized
-yield coefficient. `Yxs`/`Yps` remain an open gap; a commonly-repeated
-web figure (~0.16-0.495 / ~0.225-0.3) could not be traced to any
-verifiable table and is explicitly not used.
+yield coefficient - it was correctly not used for `Yxs`/`Yps`. A
+commonly-repeated web figure (~0.16-0.495 / ~0.225-0.3) could not be
+traced to any verifiable table and was never used either.
 
 ---
 

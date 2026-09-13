@@ -51,47 +51,37 @@ GHOSE_TYAGI_CITATION = (
     "21(8), 1401-1420. https://doi.org/10.1002/bit.260210808"
 )
 
-GHOSE_TYAGI_GAP_NOTE = (
-    "GAP: the model form (linear ethanol inhibition, mu = mu_max*(1 - P/Pm)) "
-    "and the citation are confirmed real and widely reused, but the fitted "
-    "numeric value could not be read from an accessible full-text table. "
-    "Wiley (publisher) and the OSTI ETDEWEB mirror both serve abstract only; "
-    "an Academia.edu upload returned HTTP 403 (login-gated); an IntechOpen "
-    "open-access review cites this paper in its own parameter table but the "
-    "specific cell attributed to it could not be confirmed. Needs "
-    "institutional journal access or interlibrary loan before this value can "
-    "be entered. See docs/research/engine1-kinetic-parameters-sourcing.md #1."
+GHOSE_TYAGI_SOURCE_LOCATION = (
+    "Final numerical parameter summary (combined growth/production model, "
+    "eqs. 8-9), read from the paper's own full text"
 )
 
-LUEDEKING_PIRET_CANDIDATE_CITATION = (
-    "Ji, M., Miao, Y., Chen, J.Y., You, Y., Liu, F., Xu, L. (2016). "
-    "\"Growth characteristics of freeze-tolerant baker's yeast Saccharomyces "
-    "cerevisiae AFY in aerobic batch culture.\" SpringerPlus, 5, 503. "
-    "https://doi.org/10.1186/s40064-016-2151-3 (open access, PMC4842200)"
+GHOSE_TYAGI_VERIFIED_NOTE = (
+    "VERIFIED: read directly from the paper's own full text (not an "
+    "abstract or a citing review) - see "
+    "docs/research/engine1-kinetic-parameters-sourcing.md #1. The paper's "
+    "actual model (eqs. 8-9) combines substrate inhibition of the Andrews/"
+    "Haldane form (S / (Ks + S + S^2/(Ks*omega))) with linear ethanol "
+    "inhibition (1 - P/Pcrit), applied separately to growth (mu, mu_max, "
+    "Ks, omega, P_crit_growth) and to ethanol production (v, v_max, "
+    "Ks_prime, omega_prime, P_crit_production) - richer than the "
+    "plain linear-ethanol-only subset this project originally scoped, and "
+    "adopted here in full rather than as a simplified subset, since the "
+    "substrate-inhibition term is what lets the model represent a stall "
+    "before the sugar is used up (the Round 1 stuck-fermentation concern). "
+    "This replaces the separate Luedeking-Piret alpha/beta parameters "
+    "previously scoped for ethanol production: Ghose-Tyagi's own v/v_max "
+    "relation plays that role instead, so alpha/beta are dropped rather "
+    "than left as a parallel unused gap."
 )
 
-LUEDEKING_PIRET_GAP_NOTE = (
-    "GAP: no molasses/date-syrup-specific Luedeking-Piret fit with classic, "
-    "non-negative alpha (g ethanol/g biomass) and beta (g ethanol/g "
-    "biomass/h) was found and verified. One open-access, full-text-verified "
-    "candidate exists (Ji et al. 2016, Table 2 / Eq. 4: "
-    "mu_E1 = 5.67*mu_C1 - 1.72), but it is fitted on glucose under aerobic "
-    "conditions, between two specific-rate terms rather than the classic "
-    "growth/non-growth-associated ethanol-production form, and beta is "
-    "negative - so it is not a drop-in numeric match and is not entered as "
-    "this parameter's value. See "
-    "docs/research/engine1-kinetic-parameters-sourcing.md #2."
-)
-
-YIELD_GAP_NOTE = (
-    "GAP: an open-access molasses fermentation paper was verified "
-    "full-text (El-Gendy et al. 2013, PMC3810320, sugarcane molasses, "
-    "S. cerevisiae Y-39) but on direct read it reports only ethanol titer "
-    "under RSM-optimized conditions, not a biomass or substrate-normalized "
-    "yield coefficient. A commonly-repeated figure (Yx/s approx. 0.16-0.495, "
-    "Yp/s approx. 0.225-0.3) could not be traced to any specific table this "
-    "session could open, and per project rule is not reported as a verified "
-    "number. See docs/research/engine1-kinetic-parameters-sourcing.md #3."
+GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE = (
+    "Strain (Saccharomyces cerevisiae NRRL-Y-132) and substrate (bagasse "
+    "hydrolysate, a mixed-sugar lignocellulosic hydrolysate) both differ "
+    "from this project's own strain (not yet chosen) and substrate (date "
+    "waste) - the same standing strain/substrate-mismatch caveat already "
+    "carried by the cardinal-temperature parameters, stated in full in "
+    "every run's notes."
 )
 
 CARDINAL_TEMPERATURE_CITATION = (
@@ -109,7 +99,9 @@ EL_GENDY_CITATION = (
     "Fermentation by Saccharomyces cerevisiae Using Response "
     "Surface Methodology.\" International Journal of Microbiology, "
     "2013, 815631. https://doi.org/10.1155/2013/815631 (open "
-    "access, PMC3810320 - does not report this coefficient)"
+    "access, PMC3810320 - checked as a Yxs/Yps candidate, does not "
+    "report either coefficient; superseded by the verified Ghose-Tyagi "
+    "1979 values below)"
 )
 
 CARDINAL_TEMPERATURE_NOTE = (
@@ -132,95 +124,146 @@ CARDINAL_TEMPERATURE_TOPT_NOTE = CARDINAL_TEMPERATURE_NOTE + (
 
 ENGINE1_PARAMETERS: list[KineticParameter] = [
     KineticParameter(
-        name="Maximum specific growth rate",
+        name="Maximum specific growth rate (at S, P -> favourable)",
         symbol="mu_max",
-        status="gap",
+        status="verified",
         unit="h^-1",
-        value=None,
+        value=0.4,
         measured_range=None,
         citation=GHOSE_TYAGI_CITATION,
-        source_location="GAP - not verifiable from an accessible full-text table",
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
         strain="Saccharomyces cerevisiae NRRL-Y-132",
-        substrate="Cellulose hydrolysate",
-        note=GHOSE_TYAGI_GAP_NOTE,
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
     ),
     KineticParameter(
-        name="Half-saturation constant for lumped total sugar",
-        symbol="Ks",
-        status="gap",
-        unit="g/L",
-        value=None,
+        name="Maximum specific ethanol production rate (at S, P -> favourable)",
+        symbol="v_max",
+        status="verified",
+        unit="h^-1",
+        value=1.4,
         measured_range=None,
         citation=GHOSE_TYAGI_CITATION,
-        source_location="GAP - not verifiable from an accessible full-text table",
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
         strain="Saccharomyces cerevisiae NRRL-Y-132",
-        substrate="Cellulose hydrolysate",
-        note=GHOSE_TYAGI_GAP_NOTE,
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
+    ),
+    KineticParameter(
+        name="Substrate half-saturation constant for growth",
+        symbol="Ks",
+        status="verified",
+        unit="g/L",
+        value=0.476,
+        measured_range=None,
+        citation=GHOSE_TYAGI_CITATION,
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
+        strain="Saccharomyces cerevisiae NRRL-Y-132",
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
+    ),
+    KineticParameter(
+        name="Substrate half-saturation constant for ethanol production",
+        symbol="Ks_prime",
+        status="verified",
+        unit="g/L",
+        value=0.666,
+        measured_range=None,
+        citation=GHOSE_TYAGI_CITATION,
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
+        strain="Saccharomyces cerevisiae NRRL-Y-132",
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
+    ),
+    KineticParameter(
+        name="Substrate inhibition constant for growth",
+        symbol="omega",
+        status="verified",
+        unit="dimensionless",
+        value=427.5,
+        measured_range=None,
+        citation=GHOSE_TYAGI_CITATION,
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
+        strain="Saccharomyces cerevisiae NRRL-Y-132",
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
+    ),
+    KineticParameter(
+        name="Substrate inhibition constant for ethanol production",
+        symbol="omega_prime",
+        status="verified",
+        unit="dimensionless",
+        value=455.0,
+        measured_range=None,
+        citation=GHOSE_TYAGI_CITATION,
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
+        strain="Saccharomyces cerevisiae NRRL-Y-132",
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
     ),
     KineticParameter(
         name="Critical ethanol concentration (linear growth inhibition)",
-        symbol="P_crit",
-        status="gap",
+        symbol="P_crit_growth",
+        status="verified",
         unit="g/L",
-        value=None,
+        value=87.0,
         measured_range=None,
         citation=GHOSE_TYAGI_CITATION,
-        source_location="GAP - not verifiable from an accessible full-text table",
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
         strain="Saccharomyces cerevisiae NRRL-Y-132",
-        substrate="Cellulose hydrolysate",
-        note=GHOSE_TYAGI_GAP_NOTE,
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
     ),
     KineticParameter(
-        name="Luedeking-Piret growth-associated coefficient",
-        symbol="alpha",
-        status="gap",
-        unit="g ethanol / g biomass",
-        value=None,
+        name="Critical ethanol concentration (linear production inhibition)",
+        symbol="P_crit_production",
+        status="verified",
+        unit="g/L",
+        value=114.0,
         measured_range=None,
-        citation=LUEDEKING_PIRET_CANDIDATE_CITATION,
-        source_location="Table 2 / Eq. 4 (candidate only, wrong substrate/form - not entered)",
-        strain="Saccharomyces cerevisiae AFY",
-        substrate="Glucose (aerobic batch, not molasses/date syrup)",
-        note=LUEDEKING_PIRET_GAP_NOTE,
-    ),
-    KineticParameter(
-        name="Luedeking-Piret non-growth-associated coefficient",
-        symbol="beta",
-        status="gap",
-        unit="g ethanol / (g biomass . h)",
-        value=None,
-        measured_range=None,
-        citation=LUEDEKING_PIRET_CANDIDATE_CITATION,
-        source_location="Table 2 / Eq. 4 (candidate only, wrong substrate/form - not entered)",
-        strain="Saccharomyces cerevisiae AFY",
-        substrate="Glucose (aerobic batch, not molasses/date syrup)",
-        note=LUEDEKING_PIRET_GAP_NOTE,
+        citation=GHOSE_TYAGI_CITATION,
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
+        strain="Saccharomyces cerevisiae NRRL-Y-132",
+        substrate="Bagasse hydrolysate",
+        note=GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE,
     ),
     KineticParameter(
         name="Biomass yield coefficient",
         symbol="Yxs",
-        status="gap",
+        status="verified",
         unit="g biomass / g sugar",
-        value=None,
+        value=0.09,
         measured_range=None,
-        citation=EL_GENDY_CITATION,
-        source_location="GAP - verified paper does not report this coefficient",
-        strain="Saccharomyces cerevisiae Y-39",
-        substrate="Sugarcane molasses (18%)",
-        note=YIELD_GAP_NOTE,
+        citation=GHOSE_TYAGI_CITATION,
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
+        strain="Saccharomyces cerevisiae NRRL-Y-132",
+        substrate="Bagasse hydrolysate",
+        note=(
+            GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE
+            + " El-Gendy et al. (2013) was checked earlier as a candidate "
+            "source for this coefficient and does not report it - see "
+            "EL_GENDY_CITATION above and "
+            "docs/research/engine1-kinetic-parameters-sourcing.md #3."
+        ),
     ),
     KineticParameter(
         name="Ethanol yield coefficient",
         symbol="Yps",
-        status="gap",
+        status="verified",
         unit="g ethanol / g sugar",
-        value=None,
+        value=0.47,
         measured_range=None,
-        citation=EL_GENDY_CITATION,
-        source_location="GAP - verified paper does not report this coefficient",
-        strain="Saccharomyces cerevisiae Y-39",
-        substrate="Sugarcane molasses (18%)",
-        note=YIELD_GAP_NOTE,
+        citation=GHOSE_TYAGI_CITATION,
+        source_location=GHOSE_TYAGI_SOURCE_LOCATION,
+        strain="Saccharomyces cerevisiae NRRL-Y-132",
+        substrate="Bagasse hydrolysate",
+        note=(
+            GHOSE_TYAGI_VERIFIED_NOTE + " " + GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE
+            + " El-Gendy et al. (2013) was checked earlier as a candidate "
+            "source for this coefficient and does not report it - see "
+            "EL_GENDY_CITATION above and "
+            "docs/research/engine1-kinetic-parameters-sourcing.md #3."
+        ),
     ),
     KineticParameter(
         name="Minimum cardinal temperature for growth",

@@ -48,10 +48,13 @@ def test_every_kinetic_and_cardinal_temperature_parameter_is_echoed_with_a_citat
 
     expected_symbols = {
         "mu_max",
+        "v_max",
         "Ks",
-        "P_crit",
-        "alpha",
-        "beta",
+        "Ks_prime",
+        "omega",
+        "omega_prime",
+        "P_crit_growth",
+        "P_crit_production",
         "Yxs",
         "Yps",
         "T_min",
