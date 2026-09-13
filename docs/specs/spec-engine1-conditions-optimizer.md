@@ -116,8 +116,8 @@ Every kinetic parameter is taken from a published source and cited individually.
 - **Fitting any parameter to project data**, including recalibrating a cited parameter against `ethanol yeild (3).xlsx`.
 - **Fed-batch, continuous, or immobilised-cell fermentation.** Batch only.
 - **Modelling glucose and fructose separately**, and therefore the fructose-residual stalling mechanism.
-- **A browser interface for Engine 1.** The HTTP seam exists for testability and future use; no checklist, form or result page is built here.
-- **Wiring Engine 1's output next to Engine 2's anywhere in the UI.**
+- ~~**A browser interface for Engine 1.** The HTTP seam exists for testability and future use; no checklist, form or result page is built here.~~ **Superseded by `spec-shared-frontend-layer-one.md`**, which builds Engine 1 a grid-specification form and renders its ranking, run notes and refusals in the browser. Correct when written — Engine 1 had no computation behind the seam at the time.
+- ~~**Wiring Engine 1's output next to Engine 2's anywhere in the UI.**~~ **Superseded by `spec-shared-frontend-layer-one.md`** and ADR-0005: both engines are now served from one shell, as separately-mounted applications with two separate result pages. No view shows both engines' results together and every result carries its evidence label, so ADR-0004's prohibition on fusing them into one number is untouched.
 - **Persistence of any kind**, including saving a sweep for later comparison.
 - **Uncertainty quantification or sensitivity analysis** over the kinetic parameters.
 - **Absolute titer prediction as a headline claim.**

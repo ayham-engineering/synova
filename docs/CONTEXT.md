@@ -49,5 +49,17 @@ Server-generated key for the in-memory state bridging the upload flow (upload/pa
 **Verified catalogue**
 Engine 2's Layer 4: a hand-built list of genes that clear a fixed inclusion bar — a published experiment that manipulated the gene and reported a measured, cited ethanol or stress-tolerance outcome, verified against the source paper's tables rather than its abstract. Entries are marked primary (verified directly) or secondary (reported by a review citing another paper, pending direct verification). The bar stays fixed as the catalogue grows. Distinct from a GO-term match (Layer 3), which indicates topical relevance, not a measured effect size.
 
+**Shell**
+The single application a user actually visits: it owns the landing page, the shared visual language and the navigation naming both engines, and mounts Engine 1 and Engine 2 beneath it. The engines remain separate applications that do not import each other or the shell — the shell composes them, it does not merge them (ADR-0005). It is the one place the measured-versus-predicted distinction is taught before a user reaches either engine's results.
+
+**Evidence label**
+The permanent marking on every result stating which kind of evidence produced it: Engine 2's results are **measured**, Engine 1's are **predicted**. It is structural — part of the layout, never a dismissable banner — and it is what makes it safe for both engines to live behind one shell. The label answers the risk the [[Shell]] introduces: two kinds of claim visible in one visual language, which without it a reader could take for one kind.
+
+**Status semantics**
+The fixed meaning of the project's two accent colours wherever a result carries a flag: **gold** means positive, significant or in-catalogue; **ochre** means flagged, caveated or needing attention — a stalled fermentation, a catalogue entry not independently verified. A status is always stated as a text label *and* a colour, never a colour alone: the caveat must travel with the number even for a reader who cannot distinguish the two hues, which is the same discipline that keeps Layer 3's osmotic-stress caveat attached to every match relying on it.
+
+**Locus**
+A gene's position on the genome — chromosome, start and end coordinates, and strand — carried through from the R64 annotation alongside the names and description that Layer 1 already resolves. A gene that does not resolve has no locus, which is distinct from a gene at an unknown position. It is reported as plain fact about where a gene sits, and carries no evidential weight of its own: position is neither a measured effect nor a predicted one.
+
 **Cross-experiment convergence**
 An optional Engine 2 analysis: when multiple experiments with a genuine two-group genetic comparison are supplied, genes significant in more than one are reported alongside an enrichment calculation against chance overlap. Internal replication evidence generated from the user's own data — distinct from literature-catalogue matching, which relies on an external source. Time-courses and condition-only comparisons are excluded, since a shared response there would not indicate a shared gene-perturbation effect.
