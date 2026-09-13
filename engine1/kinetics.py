@@ -11,6 +11,24 @@ parameters are held constant (a stated limitation, not an oversight).
 Every numeric parameter used here is looked up from
 `engine1.parameters.ENGINE1_PARAMETERS` - nothing is a literal duplicated
 from that module.
+
+One collapse of that data into a working number is a modelling choice,
+not a citation, and is stated here rather than left implicit:
+
+- **The cardinal temperatures (T_min, T_opt, T_max) are used as the
+  midpoint of each cited range.** The Rosso relation needs a single
+  triple; no such triple exists in the cited source. Lip et al. (2020)
+  report each cardinal temperature as a *range across 13 industrial
+  strains*, and each endpoint of that range is itself already an average
+  over three independent experiments - so the midpoint used here is a
+  stand-in twice over: the middle of a spread of cross-strain averages.
+  It is not any one strain's measured cardinal temperature, and no strain
+  has been chosen for this project yet (an open decision, not a gap in
+  sourcing - see `engine1.parameters.CARDINAL_TEMPERATURE_NOTE`). This
+  choice shifts where on the temperature axis the model places its
+  optimum, which is exactly why results are reported as relative
+  rankings rather than absolute titers (the standing strain-mismatch
+  limitation in `engine1.notes`).
 """
 
 from engine1.parameters import ENGINE1_PARAMETERS
@@ -36,11 +54,9 @@ YPS = _value("Yps")
 
 
 def _midpoint(symbol: str) -> float:
-    """The cardinal-temperature parameters are verified only as a range
-    across strains (see `ENGINE1_PARAMETERS`), never as a single fitted
-    triple - no strain has been chosen for this project yet. The midpoint
-    of each cited range is used as the model's working cardinal
-    temperature; this is a modelling choice, not an additional citation."""
+    """The midpoint of a parameter's cited measured range - a modelling
+    choice, not an additional citation. See this module's docstring for
+    what that midpoint does and does not represent."""
 
     measured_range = _BY_SYMBOL[symbol].measured_range
     assert measured_range is not None

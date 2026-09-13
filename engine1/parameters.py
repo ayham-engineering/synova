@@ -115,7 +115,15 @@ CARDINAL_TEMPERATURE_NOTE = (
     "https://doi.org/10.1006/jtbi.1993.1099), confirmed to exist but not "
     "independently opened (paywalled) - no numeric value here is attributed "
     "to Rosso 1993 itself. See "
-    "docs/research/engine1-kinetic-parameters-sourcing.md #4."
+    "docs/research/engine1-kinetic-parameters-sourcing.md #4. "
+    "MODELLING CHOICE, NOT A CITATION: the Rosso relation needs a single "
+    "cardinal temperature, and this range does not supply one, so the "
+    "model (engine1/kinetics.py) uses the MIDPOINT of this range as its "
+    "working value. That midpoint is a stand-in twice over - the middle "
+    "of a spread of averages - and is not any one strain's measured "
+    "cardinal temperature. It is recorded as a modelling choice rather "
+    "than written into `value` above, which stays None because no "
+    "primary source reports a single fitted value to put there."
 )
 
 CARDINAL_TEMPERATURE_TOPT_NOTE = CARDINAL_TEMPERATURE_NOTE + (
