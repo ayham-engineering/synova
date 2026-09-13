@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from engine1.notes import build_run_notes
 from engine1.schemas import GridSpecification, RunResult
+from engine1.sweep import sweep
 from engine1.validation import OutOfCitedBoundsError, validate_within_cited_bounds
 
 app = FastAPI(title="Engine 1")
@@ -54,4 +55,10 @@ def health() -> dict[str, str]:
 @app.post("/runs", response_model=RunResult)
 def create_run(spec: GridSpecification) -> RunResult:
     validate_within_cited_bounds(spec)
-    return RunResult(notes=build_run_notes())
+    response_surface, ranking, time_course = sweep(spec)
+    return RunResult(
+        notes=build_run_notes(),
+        response_surface=response_surface,
+        ranking=ranking,
+        time_course=time_course,
+    )

@@ -9,12 +9,7 @@ format alone.
 
 from fastapi.testclient import TestClient
 
-VALID_GRID_SPECIFICATION = {
-    "temperature_c": {"low": 25.0, "high": 35.0, "step": 5.0},
-    "initial_sugar_g_per_100g": {"low": 20.0, "high": 40.0, "step": 10.0},
-    "inoculum_percent": {"low": 10.0, "high": 30.0, "step": 10.0},
-    "duration_hours": 72.0,
-}
+from tests.engine1.conftest import VALID_GRID_SPECIFICATION
 
 
 def test_engine1_has_its_own_health_endpoint(client: TestClient):
@@ -28,11 +23,11 @@ def test_posting_a_grid_specification_succeeds(client: TestClient):
     assert response.status_code == 200
 
 
-def test_response_surface_ranking_and_time_course_are_present_but_empty(client: TestClient):
+def test_response_surface_ranking_and_time_course_are_present(client: TestClient):
     body = client.post("/runs", json=VALID_GRID_SPECIFICATION).json()
-    assert body["response_surface"] == []
-    assert body["ranking"] == []
-    assert body["time_course"] == []
+    assert body["response_surface"]
+    assert body["ranking"]
+    assert body["time_course"]
 
 
 def test_result_is_labelled_as_predicted_evidence(client: TestClient):
