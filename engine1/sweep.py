@@ -26,12 +26,22 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from engine1.kinetics import batch_fermentation_rhs
+from engine1.kinetics import V_MAX, batch_fermentation_rhs, specific_production_rate
 from engine1.schemas import GridSpecification, VariableGrid
 
 SEED_CULTURE_BIOMASS_G_PER_L = 5.0
 SUGAR_G_PER_100G_TO_G_PER_L = 10.0
 TIME_COURSE_POINTS = 100
+
+# A run is reported as stalled - sugar left untouched by a fermentation that
+# has effectively stopped, rather than one that simply needs more time - only
+# when both hold: meaningful sugar remains, and ethanol production has
+# dropped to a small fraction of its unrestricted rate. See engine1.notes'
+# LUMPED_TOTAL_SUGAR limitation: this can only ever detect a stall the model
+# is capable of representing (ethanol or substrate inhibition), never a
+# fructose-residual stall.
+STALL_RESIDUAL_SUGAR_FRACTION = 0.05
+STALL_PRODUCTION_RATE_FRACTION = 0.01
 
 
 def grid_values(variable: VariableGrid) -> list[float]:
@@ -69,6 +79,27 @@ class FermentationRun:
         if duration <= 0.0:
             return 0.0
         return self.titer_g_per_l / duration
+
+    @property
+    def residual_sugar_g_per_l(self) -> float:
+        return self.sugar_g_per_l[-1]
+
+    @property
+    def stalled(self) -> bool:
+        """True when the fermentation has effectively stopped with sugar
+        still left, rather than merely running out of horizon while still
+        progressing quickly."""
+
+        initial_sugar = self.sugar_g_per_l[0]
+        if initial_sugar <= 0.0:
+            return False
+
+        residual_fraction = self.residual_sugar_g_per_l / initial_sugar
+        if residual_fraction <= STALL_RESIDUAL_SUGAR_FRACTION:
+            return False
+
+        rate = specific_production_rate(self.residual_sugar_g_per_l, self.ethanol_g_per_l[-1])
+        return bool(rate <= STALL_PRODUCTION_RATE_FRACTION * V_MAX)
 
 
 def run_batch_fermentation(
@@ -114,6 +145,8 @@ def _surface_point(run: FermentationRun) -> dict:
         "titer_g_per_l": run.titer_g_per_l,
         "yield_g_per_g": run.yield_g_per_g,
         "productivity_g_per_l_per_h": run.productivity_g_per_l_per_h,
+        "residual_sugar_g_per_l": run.residual_sugar_g_per_l,
+        "stalled": run.stalled,
     }
 
 

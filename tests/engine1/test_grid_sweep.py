@@ -45,6 +45,8 @@ def test_no_point_in_the_surface_or_ranking_carries_a_weighted_composite_field(
         "titer_g_per_l",
         "yield_g_per_g",
         "productivity_g_per_l_per_h",
+        "residual_sugar_g_per_l",
+        "stalled",
     }
     for point in body["response_surface"] + body["ranking"]:
         assert set(point.keys()) == known_fields
@@ -129,6 +131,77 @@ def test_the_notes_block_is_still_present_and_unchanged_in_shape(client: TestCli
     assert body["notes"]["parameters"]
     assert body["notes"]["enforced_bounds"]
     assert len(body["notes"]["limitations"]) == 3
+
+
+def test_residual_sugar_is_summarised_at_every_grid_point(client: TestClient):
+    body = client.post("/runs", json=VALID_GRID_SPECIFICATION).json()
+    for point in body["response_surface"]:
+        assert isinstance(point["residual_sugar_g_per_l"], (int, float))
+
+
+def test_the_time_course_shows_whether_the_top_ranked_run_completed(client: TestClient):
+    body = client.post("/runs", json=VALID_GRID_SPECIFICATION).json()
+    assert "sugar_g_per_l" in body["time_course"][-1]
+
+
+def test_a_completed_fermentation_is_not_reported_as_a_stall(client: TestClient):
+    grid = _grid_with(
+        initial_sugar_g_per_100g={"low": 5.0, "high": 6.0, "step": 1.0},
+        inoculum_percent={"low": 20.0, "high": 21.0, "step": 1.0},
+        temperature_c={"low": 30.0, "high": 31.0, "step": 1.0},
+        duration_hours=72.0,
+    )
+    body = client.post("/runs", json=grid).json()
+    point = next(
+        p
+        for p in body["response_surface"]
+        if p["initial_sugar_g_per_100g"] == 5.0
+        and p["inoculum_percent"] == 20.0
+        and p["temperature_c"] == 30.0
+    )
+    assert point["stalled"] is False
+    assert point["residual_sugar_g_per_l"] < 1.0
+
+
+def test_a_high_sugar_condition_that_stalls_is_distinguishable_from_a_completed_run(
+    client: TestClient,
+):
+    stalled_grid = _grid_with(
+        initial_sugar_g_per_100g={"low": 80.0, "high": 81.0, "step": 1.0},
+        inoculum_percent={"low": 20.0, "high": 21.0, "step": 1.0},
+        temperature_c={"low": 30.0, "high": 31.0, "step": 1.0},
+        duration_hours=96.0,
+    )
+    completed_grid = _grid_with(
+        initial_sugar_g_per_100g={"low": 5.0, "high": 6.0, "step": 1.0},
+        inoculum_percent={"low": 20.0, "high": 21.0, "step": 1.0},
+        temperature_c={"low": 30.0, "high": 31.0, "step": 1.0},
+        duration_hours=72.0,
+    )
+
+    def _first_point(body: dict) -> dict:
+        return next(
+            p
+            for p in body["response_surface"]
+            if p["inoculum_percent"] == 20.0 and p["temperature_c"] == 30.0
+        )
+
+    stalled_point = _first_point(client.post("/runs", json=stalled_grid).json())
+    completed_point = _first_point(client.post("/runs", json=completed_grid).json())
+
+    assert stalled_point["stalled"] is True
+    assert stalled_point["residual_sugar_g_per_l"] > 0.4 * stalled_point["initial_sugar_g_per_100g"] * 10.0
+    assert completed_point["stalled"] is False
+
+
+def test_the_lumped_sugar_limitation_is_unchanged_and_phrased_as_an_absence_of_representation(
+    client: TestClient,
+):
+    body = client.post("/runs", json=VALID_GRID_SPECIFICATION).json()
+    limitations = {item["key"]: item["statement"] for item in body["notes"]["limitations"]}
+    statement = limitations["lumped_total_sugar"]
+    assert "absence of representation" in statement
+    assert "only ever mean ethanol" in statement
 
 
 def test_a_run_over_the_full_bounded_grid_completes_quickly(client: TestClient):
