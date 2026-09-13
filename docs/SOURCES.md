@@ -44,6 +44,75 @@ ENA5, ASP3, YOL162W, YOR012W - Layer 4.
 
 ---
 
+### ENA5 condition mislabeling (correction to a Wang 2022 catalogue entry)
+
+**Not a source itself** - a correction made while building the
+catalogue entry that cites Wang et al. 2022 (*Biotechnol Biofuels
+Bioprod*, 15:11, DOI: [10.1186/s13068-022-02109-x](https://doi.org/10.1186/s13068-022-02109-x)),
+recorded here because it changed how that source's numbers are cited.
+
+**What happened:** The paper's abstract summarizes ENA5's effect
+loosely as "101.67% and 27.31% higher than E-158 on YPD media and
+industrial feedstocks." Read against the paper's own Results section,
+this is imprecise on two counts: 101.67% is specifically the 1.5 M NaCl
+condition, and 27.31% is versus **KF-7**, not versus E-158, on
+molasses. The catalogue entry (`Data/literature_gene_catalog (2).csv`,
+ENA5 row) was corrected to cite the Results section's precise
+per-condition, per-comparison-strain numbers instead of the abstract's
+loose summary, and the row's `quantified_effect` field now states the
+discrepancy explicitly so a reviewer can see the correction was made
+deliberately, not silently.
+
+**Verification:** Primary - corrected directly against the paper's own
+Results section (not the abstract), matching this project's standing
+rule (`docs/specs/spec-engine1-conditions-optimizer.md`,
+`CLAUDE.md`-adjacent sourcing discipline) that abstract-derived numbers
+are never sufficient on their own.
+
+**Caveat / lesson:** Never cite a paper's abstract for a specific
+number - abstracts summarize and can misattribute a condition or
+comparison strain, exactly as happened here. Always trace a number to
+the actual table or figure in the Results section before entering it
+anywhere in this project. This is the same lesson cycle 16 re-learned
+for the Ahmad-2021-via-Azhar-2017 chain: a citation being real is not
+the same as a specific value being that source's own, independently
+obtained result.
+
+---
+
+### Trivellin et al. — Robustness_Trade-offs dataset (considered, not used)
+
+**Citation:** Trivellin et al., companion dataset to *Life Science
+Alliance*, 2024, 7(1):e202302215. Repository:
+[github.com/cectri/Robustness_Trade-offs](https://github.com/cectri/Robustness_Trade-offs)
+
+**What it is:** A 24-strain, 29-condition yeast phenotype dataset
+(ethanol yield, growth rate, robustness measures across conditions).
+
+**Used for:** Investigated as a candidate data source for an Engine 1
+strain-ranking feature. **Not integrated and not currently used
+anywhere in this project.**
+
+**Verification: considered, not yet verified or used.** Four checks
+were identified as necessary before this dataset could be trusted for
+strain ranking, and none of them has actually been run:
+1. Matching the dataset's reported top yield against strain PE2's
+   reported value in the companion paper.
+2. Confirming no row's reported value exceeds the theoretical maximum
+   for that measure.
+3. Confirming row counts match the paper's stated 24 strains x 29
+   conditions.
+4. Spot-checking a sample of rows against the authors' own published
+   HTML analysis outputs (not just the raw CSV).
+
+**Caveat:** This is a real open task, not a closed one - if a
+strain-ranking feature is built on this dataset, these four checks must
+be run and recorded here (with results) before any number from it is
+used in a run's output. Until then, nothing in this project depends on
+Trivellin/Robustness_Trade-offs data.
+
+---
+
 ### Tsegaye et al. 2024
 
 **Citation:** Tsegaye et al. (2024). *Frontiers in Bioengineering and
@@ -279,14 +348,16 @@ before commit. See `README.md`'s AI use disclosure and
 ## Checked and not found in this project
 
 Two items mentioned in project conversation were checked against the
-repo and its full git history and **not found to exist here** - recorded
-so nobody assumes they were simply omitted from this registry:
+repo and its full git history and were not found committed anywhere.
+The ENA5 and Trivellin items were confirmed real by the team and are
+now recorded above (see "ENA5 condition mislabeling" under Wang et al.
+2022, and "Trivellin et al. — Robustness_Trade-offs dataset" in the
+Engine 2 sources section) - they existed only in conversation until
+now, not because they were omitted by mistake. One item remains
+unresolved:
 
-- **"Trivellin" and "Monnin" datasets** - no reference anywhere in the
-  repo's files or commit history.
-- **"ENA5 condition mislabeling"** - no such issue exists in the repo's
-  docs or git history. `ENA1` (not ENA5) appears in
-  `docs/ENGINEERING_v2.md` in an unrelated discussion of cross-experiment
-  sign convention; `ENA5` appears only as a Wang 2022 catalogue gene.
-  If this refers to a real finding, it was not committed to this repo
-  and should be re-supplied before being recorded here.
+- **"Monnin" dataset** - no reference anywhere in the repo's files or
+  commit history, and not yet re-supplied. If this is a real source,
+  it should be described the same way ENA5 and Trivellin were - what it
+  is, its citation/link, and what was or wasn't verified - before it is
+  recorded here.
