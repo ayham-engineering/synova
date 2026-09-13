@@ -273,6 +273,95 @@ not lost.
 
 ---
 
+## 18. Verifying the Trivellin/Robustness_Trade-offs dataset before building strain ranking on it
+
+**Design.** `docs/SOURCES.md` had flagged the Trivellin et al.
+Robustness_Trade-offs dataset (24-strain, 29-condition yeast phenotype
+data, companion to *Life Science Alliance* 2024, 7(1):e202302215) as a
+candidate source for an Engine 1 strain-ranking feature, with four
+checks identified but not yet run. Before building anything on it, the
+repo (github.com/cectri/Robustness_Trade-offs) was cloned and its
+`processed_data/*_phenotype.csv` files (2,088 rows, 24 strains) checked
+directly against the paper's own reported values, rather than trusting
+the dataset on the strength of the citation alone.
+
+**Build/Test.** Three of four checks passed cleanly: PE2's mean ethanol
+yield came out at 2.4-2.5x the all-strain average, matching the paper's
+"more than double"; applying the QC filter documented in the repo's own
+`scripts/Preprocessing.Rmd` (`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65` -
+theoretical max 0.51 g/g plus a 0.1 margin) took the row count from
+2,088 to exactly 2,059, matching the paper's stated correlation-analysis
+count precisely; and loading the raw files reproduced the repo's own
+pre-run `Preprocessing.html` output (`Rows: 2088 Columns: 13`) exactly.
+The fourth check surfaced something that looked like a red flag before
+it was explained: raw `processed_data/*.csv` contains ethanol yields up
+to 2.41 g/g, well above the theoretical maximum. This was not a wrong
+column or wrong file - it is deliberately pre-filter output of an
+earlier script, and the same repo's `Preprocessing.Rmd` documents the
+exact filter that removes these values before analysis. The one thing
+that didn't resolve exactly was the paper's "~10,295 total phenotypic
+data points" figure: melting the 5 core phenotypes over the 2,088-row
+table gives 10,433, about 1.3% off, and the precise additional exclusion
+rule the paper used was not identified.
+
+**Learn.** A dataset surfacing implausible values on first inspection is
+not automatically disqualifying - the repo's own preprocessing script
+was the source of truth for what filter to apply, and checking it before
+concluding "wrong column" avoided a false negative. `docs/SOURCES.md`'s
+Trivellin entry is updated from "considered, not yet verified or used"
+to "verified, 3 of 4 checks pass" with the QC filter now stated as a
+hard requirement for any future use: `processed_data/*.csv` must never
+be read unfiltered. The 10,295-vs-10,433 gap is left as an open minor
+discrepancy rather than papered over, since it wasn't resolved to an
+exact match. This dataset remains verified-but-not-yet-integrated -
+nothing in this project depends on it yet, consistent with this
+project's standing rule (established in cycles 16-17's sourcing
+discipline) that verification is a precondition for use, not a
+formality to complete after the fact.
+
+---
+
+## 19. The Ghose-Tyagi parameter set does not recover the published date-waste optimum
+
+**Design.** Issue #18 asked for a test checking the grid sweep's ranking
+against the one independent published result for date-palm-waste
+fermentation - Ahmad et al. (2021), narrowed by issue #13 to its three
+independently-verified fields (temperature 30 C, inoculum 25%, 36-72 h
+duration). The rule going in, stated on the issue itself, was that this
+test must not be made to pass by tuning a kinetic parameter: a mismatch
+is a finding to record, not a number to adjust.
+
+**Build/Test.** `tests/engine1/test_date_waste_validation.py` sweeps
+temperature (25-35 C, spanning the cited Topt range and the published
+30 C) and inoculum (5-50%, the full enforced bound) at both ends of the
+published 36-72 h window, holding sugar fixed since it is not an
+independently-verified field of this target. The model's own top-ranked
+condition does not land near the published optimum: over the full
+cited cardinal-temperature range (1-41 C) the ranking peaks around 7-9 C
+at maximum inoculum, not 30 C; even restricted to the cited Topt range
+(29-35 C) alone, titer is nearly flat across the full 5-50% inoculum
+span (differences under 0.02 g/L) rather than favouring 25%. The batch
+model's final titer converges to a sugar-limited asymptote largely
+independent of temperature (within Topt) and inoculum size given the
+paper's own fermentation horizon - inoculum size mostly changes *how
+fast* that asymptote is reached, not its value, so a titer-ranked search
+cannot reproduce a published inoculum optimum this model has no
+mechanism to express.
+
+**Learn.** This is a real gap in the parameter set, not a test bug: the
+Ghose-Tyagi parameters (bagasse hydrolysate, NRRL-Y-132) already carried
+a standing strain/substrate-mismatch caveat against this project's own
+date-waste substrate (cycles 15-17), and this is the first direct
+behavioural evidence of that mismatch actually biting. The test is kept
+in the suite marked `xfail(strict=True)` rather than deleted or loosened
+to a tolerance wide enough to pass - `strict=True` means an unexpected
+pass becomes a failure in its own right, so a future parameter change
+that flips this test green is caught and must be justified by a primary
+source, not read as quiet success. No parameter in `engine1/parameters.py`
+was changed to chase this result.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known

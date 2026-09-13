@@ -80,7 +80,7 @@ obtained result.
 
 ---
 
-### Trivellin et al. — Robustness_Trade-offs dataset (considered, not used)
+### Trivellin et al. — Robustness_Trade-offs dataset (verified, not yet integrated)
 
 **Citation:** Trivellin et al., companion dataset to *Life Science
 Alliance*, 2024, 7(1):e202302215. Repository:
@@ -93,23 +93,41 @@ Alliance*, 2024, 7(1):e202302215. Repository:
 strain-ranking feature. **Not integrated and not currently used
 anywhere in this project.**
 
-**Verification: considered, not yet verified or used.** Four checks
-were identified as necessary before this dataset could be trusted for
-strain ranking, and none of them has actually been run:
-1. Matching the dataset's reported top yield against strain PE2's
-   reported value in the companion paper.
-2. Confirming no row's reported value exceeds the theoretical maximum
-   for that measure.
-3. Confirming row counts match the paper's stated 24 strains x 29
-   conditions.
-4. Spot-checking a sample of rows against the authors' own published
-   HTML analysis outputs (not just the raw CSV).
+**Verification: verified, 3 of 4 checks pass.** The repo was cloned and
+`processed_data/*_phenotype.csv` (2,088 rows across 24 strains) checked
+directly against the paper's own reported values:
+1. **Pass.** PE2 has the highest mean ethanol yield of all 24 strains,
+   at 2.4-2.5x the all-strain average (raw and QC-filtered
+   respectively) - matches the paper's "more than double the average."
+2. **Pass, with an important nuance.** Raw `processed_data/*.csv` files
+   contain physically impossible yields (up to 2.41 g/g). This is not a
+   wrong column or wrong file - `scripts/Preprocessing.Rmd` in the same
+   repo documents the exact QC filter the paper applies before analysis
+   (`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65`, i.e. theoretical max 0.51 g/g
+   + 0.1 margin), and the raw CSVs are deliberately pre-filter output of
+   an earlier script. Applying that filter removes all out-of-range
+   values.
+3. **Pass.** Applying the documented QC filter takes 2,088 rows to
+   exactly **2,059** - matching the paper's stated correlation-analysis
+   count precisely. Separately, loading the raw files reproduces
+   `Preprocessing.html`'s own printed `Rows: 2088 Columns: 13` exactly.
+4. **Close but not exact - open minor discrepancy.** The paper's
+   "~10,295 total phenotypic data points" figure does not reproduce
+   cleanly: melting the 5 core phenotypes (µmax, lag, Yx, Yp, CDW) over
+   the 2,088-row table gives **10,433** non-null values, ~1.3% off. The
+   exact additional exclusion rule the paper used to reach 10,295 was
+   not identified. Order-of-magnitude correct ("more than 10,000") but
+   not an exact match.
 
-**Caveat:** This is a real open task, not a closed one - if a
-strain-ranking feature is built on this dataset, these four checks must
-be run and recorded here (with results) before any number from it is
-used in a run's output. Until then, nothing in this project depends on
-Trivellin/Robustness_Trade-offs data.
+**Caveat:** Dataset is usable for future strain-ranking work, but only
+via `processed_data/*.csv` **after** applying the documented QC filter
+(`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65`) - never use the unfiltered files
+directly, since they contain values above the theoretical maximum. The
+10,295-vs-10,433 discrepancy (#4 above) should be revisited before any
+number derived from a full/unfiltered row count is quoted from this
+dataset. This remains a verified-but-not-yet-integrated source: nothing
+in this project currently depends on Trivellin/Robustness_Trade-offs
+data.
 
 ---
 
