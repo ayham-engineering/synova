@@ -72,8 +72,11 @@
     {% for parameter in result.notes.parameters %}
     <li id="parameter-note-{{ parameter.symbol }}">
       {{ parameter.name }} ({{ parameter.symbol }}):
-      {% if parameter.status == "verified" %}{{ parameter.value }} {{ parameter.unit }}{% else %}GAP{% endif %}
-      &mdash; {{ parameter.strain }}, {{ parameter.substrate }}. {{ parameter.citation }}
+      {% if parameter.status != "verified" %}GAP
+      {% elif parameter.value is not none %}{{ parameter.value }} {{ parameter.unit }}
+      {% elif parameter.measured_range %}GAP &mdash; no single cited value; measured range {{ parameter.measured_range[0] }}&ndash;{{ parameter.measured_range[1] }} {{ parameter.unit }}
+      {% else %}GAP{% endif %}
+      &mdash; {{ parameter.strain }}, {{ parameter.substrate }}. {{ parameter.citation }} Source: {{ parameter.source_location }}.
     </li>
     {% endfor %}
   </ul>

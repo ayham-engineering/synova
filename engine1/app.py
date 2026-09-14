@@ -11,7 +11,7 @@ Runnable with: uvicorn engine1.app:app --reload
 from pathlib import Path
 
 import pydantic
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -106,6 +106,27 @@ def _rejected_form(request: Request, values: dict, error: str) -> HTMLResponse:
     )
 
 
+def _run_sweep_or_500(spec: GridSpecification) -> RunResult:
+    """Runs the sweep for a request that already passed validation and the
+    cited-bounds check - so anything that fails past this point is this
+    engine's own data or computation at fault, not the caller's, and is a
+    500 rather than folded into the 400 refusals. The exception's own text
+    is not echoed to the client, since it may carry internal detail."""
+    try:
+        response_surface, ranking, time_course = sweep(spec)
+        return RunResult(
+            notes=build_run_notes(),
+            response_surface=response_surface,
+            ranking=ranking,
+            time_course=time_course,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Engine 1 could not complete this run due to an internal fault.",
+        ) from exc
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request) -> HTMLResponse:
     """Engine 1's entry page: the grid-specification form, pre-filled and
@@ -179,13 +200,7 @@ def run_sweep_from_form(
             f"[{exc.low}, {exc.high}]; the requested grid reaches outside it.",
         )
 
-    response_surface, ranking, time_course = sweep(spec)
-    result = RunResult(
-        notes=build_run_notes(),
-        response_surface=response_surface,
-        ranking=ranking,
-        time_course=time_course,
-    )
+    result = _run_sweep_or_500(spec)
     return templates.TemplateResponse(
         request, "index.html", _form_context(values=submitted_values, result=result)
     )
@@ -194,10 +209,4 @@ def run_sweep_from_form(
 @app.post("/runs", response_model=RunResult)
 def create_run(spec: GridSpecification) -> RunResult:
     validate_within_cited_bounds(spec)
-    response_surface, ranking, time_course = sweep(spec)
-    return RunResult(
-        notes=build_run_notes(),
-        response_surface=response_surface,
-        ranking=ranking,
-        time_course=time_course,
-    )
+    return _run_sweep_or_500(spec)

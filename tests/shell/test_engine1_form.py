@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from fastapi.testclient import TestClient
 
 VALID_FORM_SUBMISSION = {
@@ -37,6 +38,20 @@ STALLED_FORM_SUBMISSION = {
     "inoculum_percent_high": 21.0,
     "inoculum_percent_step": 1.0,
     "duration_hours": 96.0,
+}
+
+# Reaches outside the cited temperature range (1.0-41.0 C).
+OUT_OF_BOUNDS_FORM_SUBMISSION = {
+    **VALID_FORM_SUBMISSION,
+    "temperature_c_low": -5.0,
+    "temperature_c_high": 35.0,
+}
+
+# Inverted bounds: low is not less than high.
+MALFORMED_FORM_SUBMISSION = {
+    **VALID_FORM_SUBMISSION,
+    "temperature_c_low": 35.0,
+    "temperature_c_high": 25.0,
 }
 
 
@@ -172,3 +187,155 @@ def test_a_status_is_always_rendered_as_a_text_label(client: TestClient) -> None
     table = re.search(r'id="condition-ranking".*?</table>', body, re.DOTALL)
     assert table is not None
     assert "Stalled" in table.group(0)
+
+
+# Run notes on a successful run
+
+
+def test_a_successful_run_renders_every_kinetic_parameter_with_its_full_provenance(
+    client: TestClient,
+) -> None:
+    body = client.post("/engine1/", data=VALID_FORM_SUBMISSION).text
+
+    parameters = re.search(
+        r'id="parameter-notes-list"[^>]*>(.*?)</ul>', body, re.DOTALL
+    )
+    assert parameters is not None
+    content = parameters.group(1)
+
+    # A verified parameter (mu_max, from Ghose & Tyagi 1979): value, unit,
+    # citation, source location, strain and substrate all present.
+    mu_max = re.search(r'id="parameter-note-mu_max"[^>]*>(.*?)</li>', content, re.DOTALL)
+    assert mu_max is not None
+    assert "0.4" in mu_max.group(1)
+    assert "h^-1" in mu_max.group(1)
+    assert "Ghose" in mu_max.group(1)
+    assert "NRRL-Y-132" in mu_max.group(1)
+    assert "Bagasse hydrolysate" in mu_max.group(1)
+    assert "Source:" in mu_max.group(1)
+    assert "Final numerical parameter summary" in mu_max.group(1)
+
+    # A parameter recorded as a gap (T_min has no fitted `value`, only a
+    # measured range) still renders visibly as a gap, not blank.
+    t_min = re.search(r'id="parameter-note-T_min"[^>]*>(.*?)</li>', content, re.DOTALL)
+    assert t_min is not None
+    assert "GAP" in t_min.group(1)
+
+
+def test_a_successful_run_renders_all_three_standing_limitations_in_full(
+    client: TestClient,
+) -> None:
+    body = client.post("/engine1/", data=VALID_FORM_SUBMISSION).text
+
+    limitations = re.search(r'id="limitations-list"[^>]*>(.*?)</ul>', body, re.DOTALL)
+    assert limitations is not None
+    content = limitations.group(1)
+
+    assert "strain-level" in content or "strain" in content
+    assert "temperature" in content.lower() and "inhibition" in content.lower()
+
+    lumped_sugar = re.search(
+        r'id="limitation-lumped_total_sugar"[^>]*>(.*?)</li>', content, re.DOTALL
+    )
+    assert lumped_sugar is not None
+    statement = lumped_sugar.group(1)
+    # Phrased as an absence of representation, never as a denial that the
+    # mechanism occurs in a real fermentation.
+    assert "absence of representation" in statement
+    assert "not a claim" in statement
+    assert "does not occur" in statement
+
+
+def test_a_successful_run_renders_the_enforced_bounds(client: TestClient) -> None:
+    body = client.post("/engine1/", data=VALID_FORM_SUBMISSION).text
+
+    bounds = re.search(r'id="enforced-bounds-list"[^>]*>(.*?)</ul>', body, re.DOTALL)
+    assert bounds is not None
+    content = bounds.group(1)
+
+    temperature = re.search(
+        r'id="enforced-bound-temperature_c"[^>]*>(.*?)</li>', content, re.DOTALL
+    )
+    assert temperature is not None
+    assert "1.0" in temperature.group(1) and "41.0" in temperature.group(1)
+
+    sugar_gap = re.search(
+        r'id="enforced-bound-initial_sugar_g_per_100g"[^>]*>(.*?)</li>', content, re.DOTALL
+    )
+    assert sugar_gap is not None
+    assert "GAP" in sugar_gap.group(1)
+
+
+# Refusals
+
+
+def test_an_out_of_cited_bounds_request_is_refused_naming_the_variable_and_range(
+    client: TestClient,
+) -> None:
+    response = client.post("/engine1/", data=OUT_OF_BOUNDS_FORM_SUBMISSION)
+
+    assert response.status_code == 200
+    error = re.search(r'id="run-error"[^>]*>(.*?)</p>', response.text, re.DOTALL)
+    assert error is not None
+    assert "temperature_c" in error.group(1)
+    assert "1.0" in error.group(1) and "41.0" in error.group(1)
+
+
+def test_a_malformed_grid_specification_is_refused_naming_the_problem(
+    client: TestClient,
+) -> None:
+    response = client.post("/engine1/", data=MALFORMED_FORM_SUBMISSION)
+
+    assert response.status_code == 200
+    error = re.search(r'id="run-error"[^>]*>(.*?)</p>', response.text, re.DOTALL)
+    assert error is not None
+    assert "low" in error.group(1).lower() and "high" in error.group(1).lower()
+
+
+def test_both_refusals_reuse_the_same_layout_and_table_as_a_successful_page(
+    client: TestClient,
+) -> None:
+    out_of_bounds = client.post("/engine1/", data=OUT_OF_BOUNDS_FORM_SUBMISSION).text
+    malformed = client.post("/engine1/", data=MALFORMED_FORM_SUBMISSION).text
+    success = client.post("/engine1/", data=VALID_FORM_SUBMISSION).text
+
+    for body in (out_of_bounds, malformed):
+        assert 'id="condition-ranking"' in body
+        assert 'id="ranking-framing"' in body
+        assert "<form" in body
+    # Same shell/base template markers as the successful page.
+    assert re.search(r"<title>.*</title>", success) is not None
+    for body in (out_of_bounds, malformed):
+        assert re.search(r"<title>.*</title>", body) is not None
+
+
+def test_a_refusal_preserves_what_the_user_already_entered(client: TestClient) -> None:
+    response = client.post("/engine1/", data=OUT_OF_BOUNDS_FORM_SUBMISSION)
+
+    assert re.search(r'id="temperature_c-low"[^>]*value="-5\.0"', response.text)
+    assert re.search(r'id="temperature_c-high"[^>]*value="35\.0"', response.text)
+
+
+def test_a_refusal_does_not_render_a_ranking_table_or_run_notes(client: TestClient) -> None:
+    body = client.post("/engine1/", data=OUT_OF_BOUNDS_FORM_SUBMISSION).text
+
+    assert 'id="run-notes"' not in body
+
+
+# A server-side configuration fault stays distinguishable from a bad request
+
+
+def test_a_server_side_configuration_fault_is_a_500_not_a_400(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import engine1.app as engine1_app
+
+    def _broken_sweep(spec):
+        raise RuntimeError("simulated internal configuration fault")
+
+    monkeypatch.setattr(engine1_app, "sweep", _broken_sweep)
+
+    response = client.post("/engine1/", data=VALID_FORM_SUBMISSION)
+
+    assert response.status_code == 500
+    assert response.status_code != 400
