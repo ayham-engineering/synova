@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 
-from engine2.schemas import CatalogStatus, ResolutionKind
+from engine2.schemas import CatalogStatus, Locus, ResolutionKind, Strand
 
 R64_PATH_ENV = "ENGINE2_R64_PATH"
 DEFAULT_R64_PATH = "Data/R64.csv"
@@ -41,11 +41,44 @@ def _strip_version(identifier: str) -> str:
     return identifier.split(".")[0]
 
 
+# R64 records strand as 1/-1; `Strand` carries the +/- form. One named
+# place for the encoding, so nothing else in the loader has to know it.
+_STRAND_BY_R64_CODE = {"1": Strand.FORWARD, "-1": Strand.REVERSE}
+
+
 @dataclass(frozen=True)
 class GeneAnnotation:
     systematic_name: str
     common_name: str | None
     description: str | None
+    locus: Locus | None = None
+
+
+def _parse_locus(row: dict[str, str]) -> Locus | None:
+    """Read a row's position columns, or `None` when the annotation does
+    not place the gene.
+
+    A row missing any of the four values, or carrying a strand outside
+    R64's 1/-1 encoding, yields no locus: a position is reported whole
+    or not at all, rather than half-stated. See `RankedGeneRow` for why
+    that absence is not a resolution failure. The columns themselves are
+    indexed directly, as everywhere else in this loader, so an R64 file
+    without them fails loudly instead of silently unplacing every gene.
+    """
+    chromosome = row["Chromosome/scaffold name"].strip()
+    start = row["Gene start (bp)"].strip()
+    end = row["Gene end (bp)"].strip()
+    strand = _STRAND_BY_R64_CODE.get(row["Strand"].strip())
+
+    if not (chromosome and start and end) or strand is None:
+        return None
+
+    try:
+        start_bp, end_bp = int(start), int(end)
+    except ValueError:
+        return None
+
+    return Locus(chromosome=chromosome, start=start_bp, end=end_bp, strand=strand)
 
 
 @dataclass(frozen=True)
@@ -86,6 +119,7 @@ def load_r64(path: str | None = None) -> R64Table:
                     systematic_name=systematic_name,
                     common_name=row["Gene name"] or None,
                     description=row["Gene description"] or None,
+                    locus=_parse_locus(row),
                 )
                 by_systematic_name[systematic_name] = annotation
 

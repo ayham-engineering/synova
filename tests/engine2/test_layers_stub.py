@@ -205,6 +205,64 @@ def test_shared_mitochondrial_accession_does_not_inflate_row_count(client):
     assert mito_row["systematic_name"] in {"Q0045", "Q0080", "Q0250"}
 
 
+def test_resolved_gene_carries_its_locus(client):
+    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    locus = response.json()["rows"][0]["locus"]
+    assert locus == {
+        "chromosome": "I",
+        "start": 100,
+        "end": 200,
+        "strand": "-",
+    }
+
+
+def test_forward_strand_gene_carries_a_plus_strand_locus(client):
+    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    assert response.json()["rows"][0]["locus"]["strand"] == "+"
+
+
+def test_unresolved_gene_carries_no_locus(client):
+    payload = _result([{"Geneid": "NOT_A_REAL_ID", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["resolution"] == "unresolved"
+    assert row["locus"] is None
+
+
+def test_resolved_gene_without_coordinates_is_not_read_as_unresolved(client):
+    payload = _result([{"Geneid": "YAL004W", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    row = response.json()["rows"][0]
+    assert row["resolution"] == "systematic_name"
+    assert row["systematic_name"] == "YAL004W"
+    assert row["locus"] is None
+
+
+def test_shared_mitochondrial_accession_carries_one_locus_not_several(client):
+    payload = _result([{"Geneid": "NC_001224.1", "log2FoldChange": 2.0, "padj": 0.001}])
+
+    response = client.post("/layers", json=payload)
+
+    rows = response.json()["rows"]
+    assert len(rows) == 1
+    assert rows[0]["locus"] == {
+        "chromosome": "Mito",
+        "start": 1,
+        "end": 100,
+        "strand": "+",
+    }
+
+
 def test_layer_notes_restate_the_comparison_and_what_direction_means(client):
     payload = _result(
         [{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}],

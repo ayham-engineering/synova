@@ -108,8 +108,8 @@ def _filter_significant(result: NormalizedResult) -> tuple[list[RankedGeneRow], 
 
 
 def _translate_identifiers(rows: list[RankedGeneRow]) -> list[RankedGeneRow]:
-    """Layer 1: translate each Geneid to systematic name, common name and
-    description, recording how (or whether) resolution happened.
+    """Layer 1: translate each Geneid to systematic name, common name,
+    description and locus, recording how (or whether) resolution happened.
 
     Row count is preserved: an identifier that resolves to neither form
     stays in the table, unannotated, rather than being dropped.
@@ -122,6 +122,7 @@ def _translate_identifiers(rows: list[RankedGeneRow]) -> list[RankedGeneRow]:
             row.systematic_name = annotation.systematic_name
             row.common_name = annotation.common_name
             row.description = annotation.description
+            row.locus = annotation.locus
     return rows
 
 

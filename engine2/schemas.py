@@ -69,6 +69,26 @@ class ResolutionKind(str, Enum):
     UNRESOLVED = "unresolved"
 
 
+class Strand(str, Enum):
+    """Which of the two DNA strands a gene is read from. R64 records this
+    as 1/-1; it is carried here in the +/- form genome browsers use."""
+
+    FORWARD = "+"
+    REVERSE = "-"
+
+
+class Locus(BaseModel):
+    """A gene's position on the genome, carried through from the R64
+    annotation. Plain fact about where a gene sits - it is neither
+    measured nor predicted evidence and never feeds the ranking.
+    """
+
+    chromosome: str
+    start: int
+    end: int
+    strand: Strand
+
+
 class CatalogStatus(str, Enum):
     """Whether a catalogue entry's effect was verified directly against
     the paper's own tables, or is reported by a review pending that
@@ -123,7 +143,10 @@ class RankedGeneRow(BaseModel):
     can tell a genuine non-significant result from an untestable one.
 
     The translation fields are `None` when `resolution` is `UNRESOLVED` -
-    translation failure shrinks annotation, never the result set.
+    translation failure shrinks annotation, never the result set. A
+    resolved gene whose annotation row carries no coordinates also has
+    `locus=None`; `resolution` is what distinguishes the two, so an
+    unknown position is never read as a failure to resolve.
     """
 
     Geneid: str
@@ -135,6 +158,7 @@ class RankedGeneRow(BaseModel):
     systematic_name: str | None = None
     common_name: str | None = None
     description: str | None = None
+    locus: Locus | None = None
     resolution: ResolutionKind = ResolutionKind.UNRESOLVED
     go_matches: list[GoMatch] = Field(default_factory=list)
     go_match_note: str | None = None

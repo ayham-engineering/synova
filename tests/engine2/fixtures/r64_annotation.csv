@@ -5,3 +5,4 @@ NM_000003.1,YAL003C,Test gene three description,I,500,600,-1,EFB1,39.0,protein_c
 NC_001224.1,Q0045,Mitochondrial gene COX1,Mito,1,100,1,COX1,22.0,protein_coding,S000007260,
 NC_001224.1,Q0080,Mitochondrial gene ATP8,Mito,200,300,1,ATP8,19.0,protein_coding,S000007267,
 NC_001224.1,Q0250,Mitochondrial gene COX2,Mito,400,500,1,COX2,26.0,protein_coding,S000007281,
+NM_000004.1,YAL004W,Test gene four description,,,,,,42.0,protein_coding,S000000004,
