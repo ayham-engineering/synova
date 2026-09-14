@@ -212,9 +212,122 @@ a {
   max-width: var(--prose-measure);
 }
 
-/* The status treatment (gold for positive, significant or in-catalogue;
- * ochre for flagged or caveated, always as a text label alongside its
- * colour) and the shared results table are declared with the components
- * that use them, in the tickets that build them. Their semantic aliases
- * are named above so that those components inherit this vocabulary
- * rather than inventing one. */
+/* The status treatment: gold means positive, significant or in-catalogue;
+ * ochre means flagged, caveated or needing attention. A status is always
+ * its text label plus a colour-coded mark together - the label alone is
+ * legible without the mark, so a status is never mistaken for a plain
+ * cell even by a reader who cannot distinguish the two hues (WCAG 1.4.1).
+ * Gold has no contrast-corrected deep variant in the wiki's block, so the
+ * mark carries colour and the label text stays in the ordinary, already
+ * AA-verified page-text colour rather than being painted in gold itself. */
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 600;
+}
+
+.status-mark {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+}
+
+.status-positive .status-mark {
+  background: var(--status-positive-mark);
+}
+
+.status-flagged {
+  color: var(--status-flagged);
+}
+
+.status-flagged .status-mark {
+  background: var(--status-flagged-mark);
+}
+
+.status-label-empty {
+  color: var(--page-text-secondary);
+}
+
+/* The shared results table: used for Engine 1's condition ranking,
+ * Engine 2's ranked genes and every error or rejection state. Lapis-pale
+ * sits beneath the dense grid, per the wiki's surface-assignment rule. */
+
+.results-table-scroll {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.results-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 40rem;
+  background: var(--dense-surface);
+}
+
+.results-table th,
+.results-table td {
+  border-bottom: 1px solid var(--hairline);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.results-table th {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.results-table-empty {
+  color: var(--page-text-secondary);
+  font-style: italic;
+  white-space: normal;
+}
+
+/* Engine 1's grid-specification form */
+
+#grid-form fieldset {
+  border: 1px solid var(--hairline);
+  background: var(--note-surface);
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  max-width: var(--prose-measure);
+}
+
+#grid-form legend {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  padding: 0 0.4em;
+}
+
+.bounds-note {
+  color: var(--page-text-secondary);
+  font-size: 0.9rem;
+}
+
+#grid-form label {
+  display: inline-block;
+  margin: 0.5rem 0.5rem 0.25rem 0;
+}
+
+#grid-form input {
+  display: block;
+  margin-bottom: 0.5rem;
+  font: inherit;
+  color: inherit;
+  background: var(--page-background);
+  border: 1px solid var(--hairline);
+  padding: 0.3rem 0.5rem;
+}
+
+#grid-form button {
+  font: inherit;
+  font-weight: 700;
+  background: var(--dense-surface);
+  color: var(--page-text);
+  border: 1px solid var(--hairline);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}

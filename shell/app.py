@@ -23,9 +23,13 @@ from engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
 
 HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent
 
 app = FastAPI(title="Al-Nahrain-IRAQ 2026")
-templates = Jinja2Templates(directory=str(HERE / "templates"))
+# The shell's own templates first, then the top-level `templates/` shared
+# with Engine 1: a filesystem search path, not a Python import, so
+# ADR-0005 (neither engine imports the shell) is untouched.
+templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
 
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 app.mount("/engine1", engine1_app)

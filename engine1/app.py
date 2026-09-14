@@ -8,17 +8,34 @@ fusion ADR-0004 forbids.
 Runnable with: uvicorn engine1.app:app --reload
 """
 
-from fastapi import FastAPI, Request
+from pathlib import Path
+
+import pydantic
+from fastapi import FastAPI, Form, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.templating import Jinja2Templates
 
 from engine1.notes import build_run_notes
-from engine1.schemas import GridSpecification, RunResult
+from engine1.rendering import (
+    RANKING_COLUMNS,
+    RANKING_EMPTY_MESSAGE,
+    ranking_rows,
+    variable_form_fields,
+)
+from engine1.schemas import GridSpecification, RunResult, VariableGrid
 from engine1.sweep import sweep
 from engine1.validation import OutOfCitedBoundsError, validate_within_cited_bounds
 
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent
+
 app = FastAPI(title="Engine 1")
+# The engine's own templates first, then the top-level `templates/`
+# shared with the shell: a filesystem search path, not a Python import,
+# so ADR-0005 (neither engine imports the shell) is untouched.
+templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
 
 
 @app.exception_handler(RequestValidationError)
@@ -52,18 +69,125 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+def _default_form_values() -> dict:
+    values: dict = {
+        field.key: {
+            "low": field.default_low,
+            "high": field.default_high,
+            "step": field.default_step,
+        }
+        for field in variable_form_fields()
+    }
+    values["duration_hours"] = 72.0
+    return values
+
+
+def _form_context(
+    *,
+    values: dict,
+    result: RunResult | None = None,
+    error: str | None = None,
+) -> dict:
+    rows = ranking_rows(result.ranking) if result is not None else []
+    return {
+        "fields": variable_form_fields(),
+        "values": values,
+        "columns": RANKING_COLUMNS,
+        "rows": rows,
+        "empty_message": RANKING_EMPTY_MESSAGE,
+        "result": result,
+        "error": error,
+    }
+
+
+def _rejected_form(request: Request, values: dict, error: str) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request, "index.html", _form_context(values=values, error=error)
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
-def index() -> str:
-    """Engine 1's entry page, so that the shell's navigation reaches this
-    engine at its own address rather than an empty one. Deliberately bare:
-    the grid-specification form, the ranking and its evidence label are
-    later work, and nothing here states a claim on the engine's behalf -
-    a result's evidence label is read from the engine's own response."""
-    return (
-        "<!doctype html><html><head><title>Engine 1</title></head><body>"
-        "<h1>Engine 1</h1>"
-        "<p>Post a grid specification to <code>runs</code>.</p>"
-        "</body></html>"
+def index(request: Request) -> HTMLResponse:
+    """Engine 1's entry page: the grid-specification form, pre-filled and
+    clamped to the cited bounds, with an empty ranking table until a
+    sweep has been run."""
+    return templates.TemplateResponse(
+        request, "index.html", _form_context(values=_default_form_values())
+    )
+
+
+@app.post("/", response_class=HTMLResponse)
+def run_sweep_from_form(
+    request: Request,
+    temperature_c_low: float = Form(...),
+    temperature_c_high: float = Form(...),
+    temperature_c_step: float = Form(...),
+    initial_sugar_g_per_100g_low: float = Form(...),
+    initial_sugar_g_per_100g_high: float = Form(...),
+    initial_sugar_g_per_100g_step: float = Form(...),
+    inoculum_percent_low: float = Form(...),
+    inoculum_percent_high: float = Form(...),
+    inoculum_percent_step: float = Form(...),
+    duration_hours: float = Form(...),
+) -> HTMLResponse:
+    """Runs a sweep from the submitted form and renders the ranking back
+    in the shared table. The server's bounds check stays authoritative
+    regardless of what the form's own `min`/`max` attributes permitted."""
+
+    submitted_values = {
+        "temperature_c": {
+            "low": temperature_c_low,
+            "high": temperature_c_high,
+            "step": temperature_c_step,
+        },
+        "initial_sugar_g_per_100g": {
+            "low": initial_sugar_g_per_100g_low,
+            "high": initial_sugar_g_per_100g_high,
+            "step": initial_sugar_g_per_100g_step,
+        },
+        "inoculum_percent": {
+            "low": inoculum_percent_low,
+            "high": inoculum_percent_high,
+            "step": inoculum_percent_step,
+        },
+        "duration_hours": duration_hours,
+    }
+
+    try:
+        spec = GridSpecification(
+            temperature_c=VariableGrid(
+                low=temperature_c_low, high=temperature_c_high, step=temperature_c_step
+            ),
+            initial_sugar_g_per_100g=VariableGrid(
+                low=initial_sugar_g_per_100g_low,
+                high=initial_sugar_g_per_100g_high,
+                step=initial_sugar_g_per_100g_step,
+            ),
+            inoculum_percent=VariableGrid(
+                low=inoculum_percent_low, high=inoculum_percent_high, step=inoculum_percent_step
+            ),
+            duration_hours=duration_hours,
+        )
+        validate_within_cited_bounds(spec)
+    except pydantic.ValidationError as exc:
+        return _rejected_form(request, submitted_values, f"This grid specification could not be used: {exc.errors()[0]['msg']}.")
+    except OutOfCitedBoundsError as exc:
+        return _rejected_form(
+            request,
+            submitted_values,
+            f"{exc.variable} must fall within the cited measurement range "
+            f"[{exc.low}, {exc.high}]; the requested grid reaches outside it.",
+        )
+
+    response_surface, ranking, time_course = sweep(spec)
+    result = RunResult(
+        notes=build_run_notes(),
+        response_surface=response_surface,
+        ranking=ranking,
+        time_course=time_course,
+    )
+    return templates.TemplateResponse(
+        request, "index.html", _form_context(values=submitted_values, result=result)
     )
 
 

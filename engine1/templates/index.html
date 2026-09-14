@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_results_table.html" import results_table %}
+
+{% block title %}Engine 1 &mdash; fermentation conditions{% endblock %}
+
+{% block evidence_label %}
+{% if result %}
+<p id="engine1-evidence-label" class="evidence-label evidence-predicted">Engine 1: {{ result.evidence_type }} evidence</p>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<h1>Engine 1 &mdash; fermentation conditions</h1>
+<p id="ranking-framing" class="lead">This ranking states the relative order the conditions searched would fall into against one another &mdash; it is not a predicted absolute titer for any one of them.</p>
+
+<form id="grid-form" method="post" action="/engine1/">
+  {% for field in fields %}
+  <fieldset id="{{ field.key }}-field">
+    <legend>{{ field.label }} ({{ field.unit }})</legend>
+    {% if field.bounds.status == "verified" %}
+    <p id="{{ field.key }}-bounds" class="bounds-note">Cited measurement range: {{ field.bounds.low }}&ndash;{{ field.bounds.high }} {{ field.unit }}. Source: {{ field.bounds.citation }}</p>
+    {% else %}
+    <p id="{{ field.key }}-bounds" class="bounds-note">GAP &mdash; no cited measurement range exists yet for this variable, so the search is not clamped to one. {{ field.bounds.note }}</p>
+    {% endif %}
+    <label for="{{ field.key }}-low">Low</label>
+    <input type="number" step="any" id="{{ field.key }}-low" name="{{ field.key }}_low"
+      value="{{ values[field.key].low }}"
+      {% if field.bounds.status == "verified" %}min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
+    <label for="{{ field.key }}-high">High</label>
+    <input type="number" step="any" id="{{ field.key }}-high" name="{{ field.key }}_high"
+      value="{{ values[field.key].high }}"
+      {% if field.bounds.status == "verified" %}min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
+    <label for="{{ field.key }}-step">Step</label>
+    <input type="number" step="any" min="0" id="{{ field.key }}-step" name="{{ field.key }}_step" value="{{ values[field.key].step }}">
+  </fieldset>
+  {% endfor %}
+
+  <fieldset id="duration-field">
+    <legend>Fixed horizon</legend>
+    <label for="duration_hours">Duration (hours)</label>
+    <input type="number" step="any" min="0" id="duration_hours" name="duration_hours" value="{{ values.duration_hours }}">
+  </fieldset>
+
+  <button type="submit">Run sweep</button>
+</form>
+
+{% if error %}
+<p id="run-error" class="lead">{{ error }}</p>
+{% endif %}
+
+<section id="ranking-section">
+  <h2>Condition ranking</h2>
+  {{ results_table("condition-ranking", columns, rows, empty_message) }}
+</section>
+
+{% if result %}
+<section id="run-notes" class="prose">
+  <h2>Run notes</h2>
+
+  <h3>Enforced bounds</h3>
+  <ul id="enforced-bounds-list">
+    {% for bound in result.notes.enforced_bounds %}
+    <li id="enforced-bound-{{ bound.variable }}">
+      {{ bound.variable }}:
+      {% if bound.status == "verified" %}{{ bound.low }}&ndash;{{ bound.high }} {{ bound.unit }}{% else %}GAP &mdash; not enforced{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h3>Kinetic parameters</h3>
+  <ul id="parameter-notes-list">
+    {% for parameter in result.notes.parameters %}
+    <li id="parameter-note-{{ parameter.symbol }}">
+      {{ parameter.name }} ({{ parameter.symbol }}):
+      {% if parameter.status == "verified" %}{{ parameter.value }} {{ parameter.unit }}{% else %}GAP{% endif %}
+      &mdash; {{ parameter.strain }}, {{ parameter.substrate }}. {{ parameter.citation }}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h3>Standing limitations</h3>
+  <ul id="limitations-list">
+    {% for limitation in result.notes.limitations %}
+    <li id="limitation-{{ limitation.key }}">{{ limitation.statement }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
