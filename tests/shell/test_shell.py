@@ -266,3 +266,46 @@ def test_the_shell_serves_no_script(client: TestClient) -> None:
     for page in ALL_PAGES:
         body = client.get(page).text
         assert "<script" not in body.lower(), f"{page} carries a script"
+
+
+def relative_luminance(hex_colour: str) -> float:
+    digits = hex_colour.lstrip("#")
+    channels = [int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast_ratio(foreground: str, background: str) -> float:
+    lighter, darker = sorted(
+        (relative_luminance(foreground), relative_luminance(background)), reverse=True
+    )
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def test_every_text_and_surface_pairing_meets_wcag_aa(client: TestClient) -> None:
+    """The palette's contrast was verified by the wiki team at source; what
+    is checked here is our own pairing of those colours into roles, which
+    is the part this repo decides and could get wrong.
+
+    `--status-flagged` is absent below because the status treatment is not
+    built yet: ochre-deep on the muted note surface reaches only 4.23:1, so
+    a caveat label inside a note panel needs a colour the wiki's block does
+    not currently carry. That is a question for the wiki team when the
+    status treatment lands, not a value to darken here.
+    """
+    text_roles = ["--page-text", "--page-text-secondary", "--heading-text", "--link-text"]
+    surface_roles = ["--page-background", "--dense-surface", "--note-surface"]
+
+    for href, sheet in served_stylesheets(client).items():
+        resolved = dict(
+            re.findall(r"(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})",
+                       with_custom_properties_resolved(sheet))
+        )
+        for text_role in text_roles:
+            for surface_role in surface_roles:
+                assert text_role in resolved, f"{href} declares no {text_role}"
+                assert surface_role in resolved, f"{href} declares no {surface_role}"
+                ratio = contrast_ratio(resolved[text_role], resolved[surface_role])
+                assert ratio >= 4.5, (
+                    f"{href}: {text_role} on {surface_role} is {ratio:.2f}:1, below WCAG AA"
+                )

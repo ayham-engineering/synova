@@ -8,45 +8,47 @@
 
 :root {
   /* ---------------------------------------------------------------
-   * The Ishtar Gate palette. One block, the wiki's own variable names,
-   * so a colour can be traced between the two without a translation
-   * table and a revision from the wiki team is a change to this block
-   * rather than a repaint.
-   *
-   * PENDING: these values are placeholders awaiting the wiki team's
-   * stylesheet block, which replaces them verbatim. Do not re-derive,
-   * re-tune or improve a colour here - WCAG AA was verified at source.
+   * The Ishtar Gate palette, taken verbatim from the wiki's stylesheet
+   * with its own variable names, so a colour can be traced between the
+   * two without a translation table and a revision from the wiki team
+   * is a change to this block rather than a repaint. WCAG AA was
+   * verified at source: do not re-derive, re-tune or improve a colour
+   * here. If one appears wrong, raise it with the wiki team.
    * --------------------------------------------------------------- */
-  --lapis: #1c3f94;
-  --lapis-deep: #142d69;
-  --lapis-pale: #e6ebf5;
-  --cream: #faf6ee;
-  --gold: #c9a227;
-  --gold-deep: #7a6015;
-  --ochre: #c97b27;
-  --ochre-deep: #8a4f12;
-  --ink: #1a1a1a;
-  --ink-muted: #4a4a4a;
-  --surface-muted: #f1ede4;
-  --border-subtle: #d8d2c4;
+  --color-lapis: #1E4B8F;
+  --color-lapis-deep: #0F2E5C;
+  --color-gold: #D4A845;
+  --color-cream: #F2E6C9;
+  --color-ochre: #B8722C;
+  --color-ochre-deep: #8F5620;
+  --color-lapis-pale: #DCE4F0;
+  --color-surface-muted: #E7D8B4;
+  --color-border-subtle: #DCC9A0;
 
-  /* Semantic aliases, layered on top: component styles below read in
-   * terms of meaning rather than hue, and no component hard-codes a
-   * colour value. */
-  --page-background: var(--cream);
-  --page-text: var(--ink);
-  --page-text-secondary: var(--ink-muted);
-  --dense-surface: var(--lapis-pale);
-  --note-surface: var(--surface-muted);
-  --hairline: var(--border-subtle);
-  --heading-text: var(--lapis-deep);
-  --link-text: var(--lapis);
-  --status-positive: var(--gold-deep);
-  --status-positive-mark: var(--gold);
-  --status-flagged: var(--ochre-deep);
-  --status-flagged-mark: var(--ochre);
-  --evidence-measured-mark: var(--lapis);
-  --evidence-predicted-mark: var(--ochre-deep);
+  /* Semantic aliases, layered on top: the component styles below read
+   * in terms of meaning rather than hue, and no component hard-codes a
+   * colour value. Every alias resolves to a wiki colour above - the
+   * palette gains nothing here, it is only given roles. */
+  --page-background: var(--color-cream);
+  --page-text: var(--color-lapis-deep);
+  --page-text-secondary: var(--color-lapis);
+  --dense-surface: var(--color-lapis-pale);
+  --note-surface: var(--color-surface-muted);
+  --hairline: var(--color-border-subtle);
+  --heading-text: var(--color-lapis-deep);
+  --link-text: var(--color-lapis);
+  --evidence-measured-mark: var(--color-lapis);
+  --evidence-predicted-mark: var(--color-ochre-deep);
+
+  /* Status roles: gold means positive, significant or in-catalogue;
+   * ochre means flagged, caveated or needing attention. Ochre has a
+   * contrast-corrected deep variant for text; gold has no such variant
+   * in the wiki's block, so a gold *text* label has no verified colour
+   * to use yet. Raise that with the wiki team when the status treatment
+   * is built rather than darkening gold here. */
+  --status-positive-mark: var(--color-gold);
+  --status-flagged: var(--color-ochre-deep);
+  --status-flagged-mark: var(--color-ochre);
 
   /* Reading settings, matching the wiki's. */
   --body-size: 17px;
