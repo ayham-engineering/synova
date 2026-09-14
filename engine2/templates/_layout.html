@@ -1,0 +1,13 @@
+{#
+  Engine 2's shared layout: fills the shell's evidence-label slot once,
+  so every Engine 2 screen carries it without repeating the markup.
+  `evidence_type` defaults to "measured" for the pre-result screens
+  (upload, checklist, contrast selection, confirmation), which never
+  carry a NormalizedResult of their own; the result screen overrides it
+  with the value read from its own result (ADR-0005).
+#}
+{% extends "base.html" %}
+
+{% block evidence_label %}
+<p id="engine2-evidence-label" class="evidence-label evidence-{{ evidence_type|default("measured") }}">Engine 2: {{ evidence_type|default("measured") }} evidence</p>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "_layout.html" %}
+
+{% block title %}Engine 2 &mdash; select a contrast{% endblock %}
+
+{% block content %}
+<h1>Engine 2 &mdash; select a contrast</h1>
+<form id="contrast-selection" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/contrast">
+<table id="contrast-list">
+<thead><tr><th>Contrast</th><th>Reference group</th></tr></thead>
+<tbody>
+{% for contrast, reference_group in contrasts_with_reference %}
+<tr>
+<td><input type="radio" name="contrast" value="{{ contrast }}"> {{ contrast }}</td>
+<td>Implied reference group: {{ reference_group }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</form>
+{% endblock %}

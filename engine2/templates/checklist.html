@@ -1,0 +1,22 @@
+{% extends "_layout.html" %}
+
+{% block title %}Engine 2 &mdash; assign sample roles{% endblock %}
+
+{% block content %}
+<h1>Engine 2 &mdash; assign sample roles</h1>
+<form id="checklist" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/roles">
+<table id="sample-checklist">
+<thead><tr><th>Sample</th><th>Reference/control</th><th>Test/treatment</th><th>Excluded</th></tr></thead>
+<tbody>
+{% for sample in samples %}
+<tr>
+<td>{{ sample }}</td>
+<td><input type="radio" name="{{ sample }}" value="reference"> Reference/control</td>
+<td><input type="radio" name="{{ sample }}" value="test"> Test/treatment</td>
+<td><input type="radio" name="{{ sample }}" value="excluded"> Excluded</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</form>
+{% endblock %}

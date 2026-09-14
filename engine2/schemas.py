@@ -4,6 +4,7 @@ See docs/ARCHITECTURE.md ("Input" section) and ADR-0002.
 """
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -49,10 +50,16 @@ class ProvenanceRecord(BaseModel):
 
 
 class NormalizedResult(BaseModel):
-    """What both input paths converge on: a DE table plus its provenance."""
+    """What both input paths converge on: a DE table plus its provenance.
+
+    `evidence_type` is always "measured" - Engine 2's counterpart to
+    Engine 1's `RunResult.evidence_type` - and is read by the result
+    template rather than hard-coded there (ADR-0005).
+    """
 
     de_table: list[DERow]
     provenance: ProvenanceRecord
+    evidence_type: Literal["measured"] = "measured"
 
 
 class Direction(str, Enum):

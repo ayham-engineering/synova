@@ -1,0 +1,28 @@
+{% extends "_layout.html" %}
+
+{% block title %}Engine 2 result{% endblock %}
+
+{% block content %}
+<h1>Engine 2 result</h1>
+<section id="provenance">
+<p>Input path: {{ input_path }}</p>
+<p>Reference group: {{ reference_group }}</p>
+<p>Test group: {{ test_group }}</p>
+<p>Contrast: {{ contrast_label }}</p>
+<p>Excluded samples: {{ excluded|join(", ") if excluded else "none" }}</p>
+<p>Filters applied by us: {{ filters_applied_by_us|join(", ") }}</p>
+<p>Filters unknown upstream: {{ filters_unknown_upstream|join(", ") if filters_unknown_upstream else "none" }}</p>
+</section>
+<table id="de-table">
+<thead><tr><th>Geneid</th><th>log2FoldChange</th><th>padj</th></tr></thead>
+<tbody>
+{% for row in de_table %}
+<tr>
+<td>{{ row.Geneid }}</td>
+<td>{{ row.log2FoldChange }}</td>
+<td>{{ "" if row.padj is none else row.padj }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

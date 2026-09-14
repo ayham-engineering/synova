@@ -2,13 +2,36 @@
 
 Golden-path display only (docs/specs ticket #3) - no export API, no
 persistence (spec: "Implementation Decisions").
+
+Rendered through the shell's layout and branding via autoescaping Jinja2
+templates (engine2/templates/, falling back to the shared templates/ at
+the repo root) - autoescaping removes hand-escaping as a class of bug,
+which matters here because gene descriptions and sample names come from
+third-party reference data and uploads.
 """
 
 from __future__ import annotations
 
-from html import escape
+from pathlib import Path
+
+from fastapi.templating import Jinja2Templates
 
 from engine2.schemas import NormalizedResult, SampleRole
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent
+
+# The engine's own templates first, then the top-level `templates/`
+# shared with the shell: a filesystem search path, not a Python import,
+# so ADR-0005 (neither engine imports the shell) is untouched.
+templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
+
+
+def render_index_html() -> str:
+    """Engine 2's entry page, so that the shell's navigation reaches this
+    engine at its own address rather than an empty one."""
+    template = templates.get_template("index.html")
+    return template.render()
 
 
 def render_checklist_html(upload_id: str, samples: list[str]) -> str:
@@ -18,32 +41,8 @@ def render_checklist_html(upload_id: str, samples: list[str]) -> str:
     (ADR-0001). Submission posts the chosen roles as JSON to
     `/uploads/{upload_id}/roles`.
     """
-    rows = "\n".join(
-        "<tr>"
-        f"<td>{escape(sample)}</td>"
-        f'<td><input type="radio" name="{escape(sample)}" value="reference"> Reference/control</td>'
-        f'<td><input type="radio" name="{escape(sample)}" value="test"> Test/treatment</td>'
-        f'<td><input type="radio" name="{escape(sample)}" value="excluded"> Excluded</td>'
-        "</tr>"
-        for sample in samples
-    )
-
-    return f"""<!doctype html>
-<html>
-<head><title>Engine 2 - assign sample roles</title></head>
-<body>
-<form id="checklist" data-upload-id="{escape(upload_id)}" \
-data-action="/uploads/{escape(upload_id)}/roles">
-<table id="sample-checklist">
-<thead><tr><th>Sample</th><th>Reference/control</th><th>Test/treatment</th><th>Excluded</th></tr></thead>
-<tbody>
-{rows}
-</tbody>
-</table>
-</form>
-</body>
-</html>
-"""
+    template = templates.get_template("checklist.html")
+    return template.render(upload_id=upload_id, samples=samples)
 
 
 def render_contrasts_html(upload_id: str, contrasts_with_reference: list[tuple[str, str]]) -> str:
@@ -55,30 +54,8 @@ def render_contrasts_html(upload_id: str, contrasts_with_reference: list[tuple[s
     to `/uploads/{upload_id}/contrast`, which states the reference back
     and asks for explicit confirmation before any result is produced.
     """
-    rows = "\n".join(
-        "<tr>"
-        f'<td><input type="radio" name="contrast" value="{escape(contrast)}"> {escape(contrast)}</td>'
-        f"<td>Implied reference group: {escape(reference_group)}</td>"
-        "</tr>"
-        for contrast, reference_group in contrasts_with_reference
-    )
-
-    return f"""<!doctype html>
-<html>
-<head><title>Engine 2 - select a contrast</title></head>
-<body>
-<form id="contrast-selection" data-upload-id="{escape(upload_id)}" \
-data-action="/uploads/{escape(upload_id)}/contrast">
-<table id="contrast-list">
-<thead><tr><th>Contrast</th><th>Reference group</th></tr></thead>
-<tbody>
-{rows}
-</tbody>
-</table>
-</form>
-</body>
-</html>
-"""
+    template = templates.get_template("contrasts.html")
+    return template.render(upload_id=upload_id, contrasts_with_reference=contrasts_with_reference)
 
 
 def render_confirm_reference_html(
@@ -92,22 +69,13 @@ def render_confirm_reference_html(
     raw-counts checklist. Submission posts to
     `/uploads/{upload_id}/contrast/confirm`.
     """
-    return f"""<!doctype html>
-<html>
-<head><title>Engine 2 - confirm reference group</title></head>
-<body>
-<p>Contrast: {escape(contrast)}</p>
-<p>Test group: {escape(test_group)}</p>
-<p>Implied reference group: {escape(reference_group)}</p>
-<form id="confirm-reference" data-upload-id="{escape(upload_id)}" \
-data-action="/uploads/{escape(upload_id)}/contrast/confirm">
-<input type="hidden" name="contrast" value="{escape(contrast)}">
-<label><input type="checkbox" name="confirmed" value="true"> \
-I confirm {escape(reference_group)} is the reference group</label>
-</form>
-</body>
-</html>
-"""
+    template = templates.get_template("confirm_reference.html")
+    return template.render(
+        upload_id=upload_id,
+        contrast=contrast,
+        reference_group=reference_group,
+        test_group=test_group,
+    )
 
 
 def render_result_html(result: NormalizedResult) -> str:
@@ -119,35 +87,15 @@ def render_result_html(result: NormalizedResult) -> str:
         if role == SampleRole.EXCLUDED
     )
 
-    rows = "\n".join(
-        "<tr>"
-        f"<td>{escape(row.Geneid)}</td>"
-        f"<td>{row.log2FoldChange}</td>"
-        f"<td>{'' if row.padj is None else row.padj}</td>"
-        "</tr>"
-        for row in result.de_table
+    template = templates.get_template("result.html")
+    return template.render(
+        evidence_type=result.evidence_type,
+        input_path=provenance.input_path.value,
+        reference_group=provenance.reference_group,
+        test_group=provenance.test_group,
+        contrast_label=provenance.contrast_label,
+        excluded=excluded,
+        filters_applied_by_us=provenance.filters_applied_by_us,
+        filters_unknown_upstream=provenance.filters_unknown_upstream,
+        de_table=result.de_table,
     )
-
-    return f"""<!doctype html>
-<html>
-<head><title>Engine 2 result</title></head>
-<body>
-<section id="provenance">
-<p>Input path: {escape(provenance.input_path.value)}</p>
-<p>Reference group: {escape(provenance.reference_group)}</p>
-<p>Test group: {escape(provenance.test_group)}</p>
-<p>Contrast: {escape(provenance.contrast_label)}</p>
-<p>Excluded samples: {escape(", ".join(excluded)) if excluded else "none"}</p>
-<p>Filters applied by us: {escape(", ".join(provenance.filters_applied_by_us))}</p>
-<p>Filters unknown upstream: \
-{escape(", ".join(provenance.filters_unknown_upstream)) if provenance.filters_unknown_upstream else "none"}</p>
-</section>
-<table id="de-table">
-<thead><tr><th>Geneid</th><th>log2FoldChange</th><th>padj</th></tr></thead>
-<tbody>
-{rows}
-</tbody>
-</table>
-</body>
-</html>
-"""

@@ -29,6 +29,7 @@ from engine2.rendering import (
     render_checklist_html,
     render_confirm_reference_html,
     render_contrasts_html,
+    render_index_html,
     render_result_html,
 )
 from engine2.schemas import (
@@ -53,16 +54,8 @@ def health() -> dict[str, str]:
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     """Engine 2's entry page, so that the shell's navigation reaches this
-    engine at its own address rather than an empty one. Deliberately bare:
-    restyling this flow into the shell is later work, and nothing here
-    states a claim on the engine's behalf."""
-    return (
-        "<!doctype html><html><head><title>Engine 2</title></head><body>"
-        "<h1>Engine 2</h1>"
-        "<p>Start by posting a file to <code>uploads/raw-counts</code> or "
-        "<code>uploads/precomputed</code>.</p>"
-        "</body></html>"
-    )
+    engine at its own address rather than an empty one."""
+    return render_index_html()
 
 
 @app.post("/uploads", status_code=201)

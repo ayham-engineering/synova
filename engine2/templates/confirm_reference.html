@@ -1,0 +1,14 @@
+{% extends "_layout.html" %}
+
+{% block title %}Engine 2 &mdash; confirm reference group{% endblock %}
+
+{% block content %}
+<h1>Engine 2 &mdash; confirm reference group</h1>
+<p>Contrast: {{ contrast }}</p>
+<p>Test group: {{ test_group }}</p>
+<p>Implied reference group: {{ reference_group }}</p>
+<form id="confirm-reference" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/contrast/confirm">
+<input type="hidden" name="contrast" value="{{ contrast }}">
+<label><input type="checkbox" name="confirmed" value="true"> I confirm {{ reference_group }} is the reference group</label>
+</form>
+{% endblock %}
