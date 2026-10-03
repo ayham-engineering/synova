@@ -1,4 +1,5 @@
 {% extends "_layout.html" %}
+{% from "_results_table.html" import results_table %}
 
 {% block title %}Engine 2 result{% endblock %}
 
@@ -13,16 +14,5 @@
 <p>Filters applied by us: {{ filters_applied_by_us|join(", ") }}</p>
 <p>Filters unknown upstream: {{ filters_unknown_upstream|join(", ") if filters_unknown_upstream else "none" }}</p>
 </section>
-<table id="de-table">
-<thead><tr><th>Geneid</th><th>log2FoldChange</th><th>padj</th></tr></thead>
-<tbody>
-{% for row in de_table %}
-<tr>
-<td>{{ row.Geneid }}</td>
-<td>{{ row.log2FoldChange }}</td>
-<td>{{ "" if row.padj is none else row.padj }}</td>
-</tr>
-{% endfor %}
-</tbody>
-</table>
+{{ results_table("ranked-genes", columns, rows, empty_message) }}
 {% endblock %}

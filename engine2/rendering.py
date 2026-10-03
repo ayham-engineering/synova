@@ -16,7 +16,15 @@ from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
 
-from engine2.schemas import NormalizedResult, SampleRole
+from engine2.schemas import (
+    AnalysisResult,
+    CatalogStatus,
+    Locus,
+    NormalizedResult,
+    RankedGeneRow,
+    ResolutionKind,
+    SampleRole,
+)
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -25,6 +33,95 @@ REPO_ROOT = HERE.parent
 # shared with the shell: a filesystem search path, not a Python import,
 # so ADR-0005 (neither engine imports the shell) is untouched.
 templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
+
+UNRESOLVED_LABEL = "unresolved"
+
+# Table columns for the ranked gene table, in display order. "status" is a
+# reserved column key the shared table component
+# (templates/_results_table.html) renders as a text label plus a colour,
+# never a colour alone - used here for the verified-catalogue hit, the
+# strongest evidence in the project, so its presence is visible without
+# opening anything.
+RANKED_GENE_COLUMNS = [
+    {"key": "rank", "label": "Rank"},
+    {"key": "gene_id", "label": "Gene ID"},
+    {"key": "fold_change", "label": "Fold change"},
+    {"key": "systematic_name", "label": "Systematic name"},
+    {"key": "common_name", "label": "Common name"},
+    {"key": "description", "label": "Description"},
+    {"key": "locus", "label": "Locus"},
+    {"key": "go_matches", "label": "GO term matches"},
+    {"key": "status", "label": "Verified catalogue"},
+]
+
+RANKED_GENE_EMPTY_MESSAGE = (
+    "No gene passed the significance filter, so no ranked gene table is shown."
+)
+
+
+def _fold_change_cell(row: RankedGeneRow) -> str:
+    return f"{row.log2FoldChange:+.2f} ({row.direction.value})"
+
+
+def _locus_cell(locus: Locus | None) -> str:
+    if locus is None:
+        return ""
+    return f"{locus.chromosome}:{locus.start}-{locus.end} ({locus.strand.value})"
+
+
+def _go_matches_cell(row: RankedGeneRow) -> str:
+    if not row.go_matches:
+        return row.go_match_note or ""
+    parts = []
+    for match in row.go_matches:
+        text = match.name
+        if match.caveat:
+            text += f" ({match.caveat})"
+        parts.append(text)
+    return "; ".join(parts)
+
+
+_STATUS_KIND_BY_CATALOG_STATUS = {
+    CatalogStatus.PRIMARY: "positive",
+    CatalogStatus.SECONDARY: "flagged",
+}
+
+
+def _catalog_status_cell(row: RankedGeneRow) -> dict | None:
+    if row.catalog_hit is None:
+        return None
+    status = row.catalog_hit.status
+    return {
+        "label": f"Verified catalogue hit ({status.value})",
+        "kind": _STATUS_KIND_BY_CATALOG_STATUS[status],
+    }
+
+
+def ranked_gene_rows(rows: list[RankedGeneRow]) -> list[dict]:
+    """The ranked gene table's rows: an unresolved gene is shown as
+    unresolved rather than as a gene without a name, a GO caveat travels
+    wherever the match relying on it is shown, and the presence of a
+    catalogue hit (with its status label) is in the collapsed row."""
+
+    cells_by_row = []
+    for row in rows:
+        unresolved = row.resolution == ResolutionKind.UNRESOLVED
+        cells_by_row.append(
+            {
+                "cells": {
+                    "rank": row.rank,
+                    "gene_id": row.Geneid,
+                    "fold_change": _fold_change_cell(row),
+                    "systematic_name": UNRESOLVED_LABEL if unresolved else (row.systematic_name or ""),
+                    "common_name": UNRESOLVED_LABEL if unresolved else (row.common_name or ""),
+                    "description": UNRESOLVED_LABEL if unresolved else (row.description or ""),
+                    "locus": _locus_cell(row.locus),
+                    "go_matches": _go_matches_cell(row),
+                    "status": _catalog_status_cell(row),
+                },
+            }
+        )
+    return cells_by_row
 
 
 def render_index_html() -> str:
@@ -78,7 +175,7 @@ def render_confirm_reference_html(
     )
 
 
-def render_result_html(result: NormalizedResult) -> str:
+def render_result_html(result: NormalizedResult, analysis: AnalysisResult) -> str:
     provenance = result.provenance
 
     excluded = sorted(
@@ -97,5 +194,7 @@ def render_result_html(result: NormalizedResult) -> str:
         excluded=excluded,
         filters_applied_by_us=provenance.filters_applied_by_us,
         filters_unknown_upstream=provenance.filters_unknown_upstream,
-        de_table=result.de_table,
+        columns=RANKED_GENE_COLUMNS,
+        rows=ranked_gene_rows(analysis.rows),
+        empty_message=RANKED_GENE_EMPTY_MESSAGE,
     )

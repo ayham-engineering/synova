@@ -72,12 +72,16 @@ def get_upload(upload_id: str) -> dict[str, Any]:
     return payload
 
 
-@app.post("/layers", response_model=AnalysisResult)
-def layers(result: NormalizedResult) -> AnalysisResult:
+def _analyze_or_500(result: NormalizedResult) -> AnalysisResult:
     try:
         return analyze(result)
     except ReferenceDataError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/layers", response_model=AnalysisResult)
+def layers(result: NormalizedResult) -> AnalysisResult:
+    return _analyze_or_500(result)
 
 
 @app.post("/uploads/raw-counts", status_code=201)
@@ -112,7 +116,8 @@ def submit_roles(upload_id: str, roles: dict[str, SampleRole]) -> str:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     result = run_raw_counts_deseq2(payload["counts"], roles)
-    return render_result_html(result)
+    analysis = _analyze_or_500(result)
+    return render_result_html(result, analysis)
 
 
 @app.post("/uploads/precomputed", status_code=201)
@@ -167,4 +172,5 @@ def confirm_contrast(upload_id: str, confirmation: ContrastConfirmation) -> str:
         raise HTTPException(status_code=400, detail="reference group not confirmed")
 
     result = extract_contrast(payload["table"], contrast, implied_reference_group(contrast))
-    return render_result_html(result)
+    analysis = _analyze_or_500(result)
+    return render_result_html(result, analysis)

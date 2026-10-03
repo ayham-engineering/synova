@@ -2,6 +2,7 @@ from pathlib import Path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "wide_multicontrast_5x2.csv"
 NO_CONTRASTS_FIXTURE = Path(__file__).parent / "fixtures" / "no_recognisable_contrasts.csv"
+RANKED_GENES_FIXTURE = Path(__file__).parent / "fixtures" / "precomputed_ranked_genes_3x2.csv"
 
 
 def _upload_fixture(client, fixture: Path = FIXTURE):
@@ -84,14 +85,13 @@ def test_confirming_the_reference_renders_the_de_table(client):
 
     html = response.text
     assert "<table" in html
-    assert "YFIX001" in html
-    assert "log2FoldChange" in html
+    assert 'id="ranked-genes"' in html
     assert "Reference group: LAB" in html
     assert "Test group: WY23" in html
     assert "WY23_vs_LAB" in html
 
 
-def test_rendered_table_has_one_row_per_gene_and_preserves_undefined_padj(client):
+def test_rendered_table_renders_the_ranked_gene_table(client):
     upload_id = _upload_fixture(client).json()["upload_id"]
 
     response = client.post(
@@ -100,11 +100,52 @@ def test_rendered_table_has_one_row_per_gene_and_preserves_undefined_padj(client
     )
 
     assert response.status_code == 200
-    assert response.text.count("<tr>") == 6  # header row plus 5 gene rows
+    assert 'id="ranked-genes"' in response.text
 
+
+def test_ranked_gene_table_renders_each_layers_evidence(client):
+    """Drives the acceptance criteria for #26 end to end: rank and signed
+    fold change, resolved-gene annotation, an unresolved gene, a locus, a
+    GO match with its caveat, a resolved gene with no GO match, and a
+    catalogue hit's presence with its status label."""
+    upload_id = _upload_fixture(client, RANKED_GENES_FIXTURE).json()["upload_id"]
+
+    response = client.post(
+        f"/uploads/{upload_id}/contrast/confirm",
+        json={"contrast": "TEST_vs_CTRL", "confirmed": True},
+    )
+
+    assert response.status_code == 200
     html = response.text
-    row = html[html.index("YFIX003") : html.index("YFIX003") + 200]
-    assert "<td></td>" in row  # undefined padj for YFIX003 on this contrast
+
+    # Rank and fold change with direction.
+    assert "+2.00 (up)" in html
+    assert "-3.00 (down)" in html
+
+    # Resolved gene: systematic name, common name, description.
+    assert "YAL001C" in html
+    assert "TFC3" in html
+    assert "Test gene one description" in html
+
+    # Unresolved gene renders as unresolved, not as a gene without a name.
+    assert "NOT_A_REAL_ID" in html
+    assert "unresolved" in html
+
+    # Locus renders for a resolved gene.
+    assert "I:100-200 (-)" in html
+
+    # A matched GO term name renders, with its caveat wherever it is the
+    # basis of a match (the osmotic-stress ambiguity).
+    assert "Response to osmotic stress" in html
+    assert "covers both salt and high-sugar" in html
+
+    # A resolved gene with no GO match renders as "no match among the
+    # terms checked", not as a claim the gene is irrelevant.
+    assert "no match among the terms checked" in html
+
+    # The presence of a catalogue hit renders with its status label.
+    assert "Verified catalogue hit (primary)" in html
+    assert "Verified catalogue hit (secondary)" in html
 
 
 def test_confirming_a_different_contrast_uses_its_own_reference_group(client):

@@ -56,8 +56,7 @@ def test_submitting_a_valid_two_group_assignment_runs_deseq2_and_renders_html_ta
 
     html = response.text
     assert "<table" in html
-    assert "YFIX001" in html
-    assert "log2FoldChange" in html
+    assert 'id="ranked-genes"' in html
     assert "Reference group: reference" in html
     assert "Test group: test" in html
     assert "test_vs_reference" in html
@@ -84,7 +83,7 @@ def test_excluded_samples_are_recorded_and_the_comparison_still_runs(client):
     assert "s6" in html
 
 
-def test_rendered_table_has_one_row_per_gene(client):
+def test_rendered_table_renders_the_ranked_gene_table(client):
     upload_id = _upload_fixture(client).json()["upload_id"]
 
     roles = {
@@ -99,7 +98,7 @@ def test_rendered_table_has_one_row_per_gene(client):
     response = client.post(f"/uploads/{upload_id}/roles", json=roles)
 
     assert response.status_code == 200
-    assert response.text.count("<tr>") == 201  # header row plus 200 gene rows
+    assert 'id="ranked-genes"' in response.text
 
 
 def test_submitting_to_an_unknown_upload_id_is_a_404(client):
