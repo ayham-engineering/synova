@@ -15,4 +15,24 @@
 <p>Filters unknown upstream: {{ filters_unknown_upstream|join(", ") if filters_unknown_upstream else "none" }}</p>
 </section>
 {{ results_table("ranked-genes", columns, rows, empty_message) }}
+
+<section id="layer-notes" class="prose">
+<h2>Layer notes</h2>
+<p id="significance-rule">Significance rule: padj &lt; {{ layer_notes.padj_threshold }} and |log2FoldChange| &gt; {{ layer_notes.log2fc_threshold }}. {{ layer_notes.rationale }}</p>
+<p id="gene-counts">{{ layer_notes.tested_count }} genes tested, {{ layer_notes.not_testable_count }} not testable, {{ layer_notes.passed_count }} passed.</p>
+
+<h3>GO terms checked</h3>
+<p id="go-scope-note">{{ layer_notes.go_scope_note }}</p>
+<ul id="go-terms-checked-list">
+{% for term in layer_notes.go_terms_checked %}
+<li id="go-term-{{ term.go_id|replace(':', '-') }}">{{ term.name }} ({{ term.go_id }}){% if term.caveat %} &mdash; {{ term.caveat }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% if layer_notes.go_unindexable_note %}
+<p id="go-unindexable-note">{{ layer_notes.go_unindexable_note }}</p>
+{% endif %}
+
+<h3>Verified catalogue</h3>
+<p id="catalog-notes">{{ layer_notes.catalog_size }}-entry catalogue. Inclusion bar: {{ layer_notes.catalog_inclusion_bar }}.</p>
+</section>
 {% endblock %}

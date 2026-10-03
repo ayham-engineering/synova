@@ -147,6 +147,31 @@ def test_ranked_gene_table_renders_each_layers_evidence(client):
     assert "Verified catalogue hit (primary)" in html
     assert "Verified catalogue hit (secondary)" in html
 
+    # Expanding a gene's row (the catalogue detail disclosure) reveals the
+    # full entry: intervention, quantified effect, condition, source, DOI.
+    assert "<details" in html
+    assert "<summary>Catalogue detail</summary>" in html
+    assert "overexpression" in html  # CRZ1's intervention, YAL001C
+    assert "+9.58% ethanol conc. vs control at 43C" in html
+    assert "heat stress" in html
+    assert "Test et al. 2025 Test Journal 1:1" in html
+    assert "10.1000/test.primary" in html
+
+    # A secondary entry's lower confidence is a text label, not only colour.
+    assert "Not independently verified" in html
+
+    # Layer notes: thresholds and rationale, GO terms checked with scope
+    # note, catalogue size and inclusion bar, and the three distinct counts.
+    assert "padj &lt; 0.05" in html or "padj < 0.05" in html
+    assert "false-discovery-rate" in html
+    assert "Ethanol metabolic process" in html
+    assert "This list is deliberately narrow" in html
+    assert "2-entry catalogue" in html
+    assert "a published experiment manipulating the gene" in html
+    assert "genes tested" in html
+    assert "not testable" in html
+    assert "passed" in html
+
 
 def test_confirming_a_different_contrast_uses_its_own_reference_group(client):
     upload_id = _upload_fixture(client).json()["upload_id"]

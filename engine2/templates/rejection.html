@@ -1,0 +1,9 @@
+{% extends "_layout.html" %}
+
+{% block title %}Engine 2 &mdash; {% if status_code == 500 %}fault{% else %}upload rejected{% endif %}{% endblock %}
+
+{% block content %}
+<h1 id="rejection-heading">{% if status_code == 500 %}This is a fault on our side, not a problem with what you uploaded{% else %}This upload was rejected{% endif %}</h1>
+<p id="rejection-detail" class="lead">{{ detail }}</p>
+<p><a href="/engine2/">Upload a different file</a></p>
+{% endblock %}

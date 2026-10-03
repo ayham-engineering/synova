@@ -6,7 +6,7 @@ Runnable with: uvicorn engine2.app:app --reload
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from engine2.annotation import ReferenceDataError
 from engine2.layers import analyze
@@ -30,6 +30,7 @@ from engine2.rendering import (
     render_confirm_reference_html,
     render_contrasts_html,
     render_index_html,
+    render_rejection_html,
     render_result_html,
 )
 from engine2.schemas import (
@@ -79,20 +80,31 @@ def _analyze_or_500(result: NormalizedResult) -> AnalysisResult:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
+def _render_result_or_rejection(result: NormalizedResult) -> HTMLResponse:
+    """Analyze and render a result page, or a reference-data fault's
+    rejection page at 500 - kept visibly distinct from a rejected
+    upload's 400 page - if the reference data can't be loaded."""
+    try:
+        analysis = analyze(result)
+    except ReferenceDataError as exc:
+        return HTMLResponse(render_rejection_html(500, str(exc)), status_code=500)
+    return HTMLResponse(render_result_html(result, analysis))
+
+
 @app.post("/layers", response_model=AnalysisResult)
 def layers(result: NormalizedResult) -> AnalysisResult:
     return _analyze_or_500(result)
 
 
-@app.post("/uploads/raw-counts", status_code=201)
-async def upload_raw_counts(file: UploadFile) -> dict[str, Any]:
+@app.post("/uploads/raw-counts")
+async def upload_raw_counts(file: UploadFile) -> Response:
     try:
         counts = parse_clean_standard_input(await file.read())
     except RawCountsValidationError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return HTMLResponse(render_rejection_html(400, str(exc)), status_code=400)
     samples = list(counts.columns)
     upload_id = uploads.put({"kind": InputPath.RAW_COUNTS, "counts": counts})
-    return {"upload_id": upload_id, "samples": samples}
+    return JSONResponse({"upload_id": upload_id, "samples": samples}, status_code=201)
 
 
 @app.get("/uploads/{upload_id}/checklist", response_class=HTMLResponse)
@@ -104,20 +116,21 @@ def get_checklist(upload_id: str) -> str:
     return render_checklist_html(upload_id, list(payload["counts"].columns))
 
 
-@app.post("/uploads/{upload_id}/roles", response_class=HTMLResponse)
-def submit_roles(upload_id: str, roles: dict[str, SampleRole]) -> str:
+@app.post("/uploads/{upload_id}/roles")
+def submit_roles(upload_id: str, roles: dict[str, SampleRole]) -> Response:
     payload = uploads.get(upload_id)
     if payload is None or payload.get("kind") != InputPath.RAW_COUNTS:
         raise HTTPException(status_code=404, detail="unknown upload id")
 
+    samples = list(payload["counts"].columns)
     try:
-        validate_sample_roles(list(payload["counts"].columns), roles)
+        validate_sample_roles(samples, roles)
     except RawCountsValidationError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        html = render_checklist_html(upload_id, samples, selected_roles=roles, error=str(exc))
+        return HTMLResponse(html, status_code=400)
 
     result = run_raw_counts_deseq2(payload["counts"], roles)
-    analysis = _analyze_or_500(result)
-    return render_result_html(result, analysis)
+    return _render_result_or_rejection(result)
 
 
 @app.post("/uploads/precomputed", status_code=201)
@@ -161,8 +174,8 @@ def select_contrast(upload_id: str, selection: ContrastSelection) -> str:
     )
 
 
-@app.post("/uploads/{upload_id}/contrast/confirm", response_class=HTMLResponse)
-def confirm_contrast(upload_id: str, confirmation: ContrastConfirmation) -> str:
+@app.post("/uploads/{upload_id}/contrast/confirm")
+def confirm_contrast(upload_id: str, confirmation: ContrastConfirmation) -> Response:
     payload = _get_precomputed_upload(upload_id)
 
     contrast = confirmation.contrast
@@ -172,5 +185,4 @@ def confirm_contrast(upload_id: str, confirmation: ContrastConfirmation) -> str:
         raise HTTPException(status_code=400, detail="reference group not confirmed")
 
     result = extract_contrast(payload["table"], contrast, implied_reference_group(contrast))
-    analysis = _analyze_or_500(result)
-    return render_result_html(result, analysis)
+    return _render_result_or_rejection(result)

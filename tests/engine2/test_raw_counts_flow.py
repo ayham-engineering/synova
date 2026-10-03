@@ -110,28 +110,33 @@ def test_submitting_to_an_unknown_upload_id_is_a_404(client):
     assert response.status_code == 404
 
 
-def test_uploading_non_integer_counts_is_rejected_naming_the_column(client):
+def test_uploading_non_integer_counts_renders_a_readable_rejection_naming_the_column(client):
     response = _upload_fixture(client, NON_INTEGER_FIXTURE)
 
     assert response.status_code == 400
-    assert "s1" in response.json()["detail"]
+    assert "text/html" in response.headers["content-type"]
+    html = response.text
+    assert "rejected" in html.lower()
+    assert "s1" in html
 
 
-def test_uploading_duplicate_sample_ids_is_rejected_naming_the_duplicate(client):
+def test_uploading_duplicate_sample_ids_renders_a_readable_rejection_naming_the_duplicate(client):
     response = _upload_fixture(client, DUPLICATE_IDS_FIXTURE)
 
     assert response.status_code == 400
-    assert "s1" in response.json()["detail"]
+    assert "text/html" in response.headers["content-type"]
+    assert "s1" in response.text
 
 
-def test_uploading_a_legacy_format_file_is_rejected_with_a_clear_message(client):
+def test_uploading_a_legacy_format_file_renders_a_readable_rejection(client):
     response = _upload_fixture(client, LEGACY_FORMAT_FIXTURE)
 
     assert response.status_code == 400
-    assert "not accepted" in response.json()["detail"]
+    assert "text/html" in response.headers["content-type"]
+    assert "not accepted" in response.text
 
 
-def test_submitting_the_checklist_with_an_unassigned_sample_is_rejected(client):
+def test_submitting_the_checklist_with_an_unassigned_sample_renders_a_readable_rejection(client):
     upload_id = _upload_fixture(client).json()["upload_id"]
 
     roles = {
@@ -146,10 +151,35 @@ def test_submitting_the_checklist_with_an_unassigned_sample_is_rejected(client):
     response = client.post(f"/uploads/{upload_id}/roles", json=roles)
 
     assert response.status_code == 400
-    assert "s6" in response.json()["detail"]
+    assert "text/html" in response.headers["content-type"]
+    assert "s6" in response.text
 
 
-def test_submitting_a_checklist_with_an_undersized_reference_group_is_rejected(client):
+def test_checklist_rejection_preserves_the_roles_already_chosen(client):
+    upload_id = _upload_fixture(client).json()["upload_id"]
+
+    roles = {
+        "s1": "reference",
+        "s2": "reference",
+        "s3": "test",
+        "s4": "test",
+        "s5": "test",
+        # s6 left unassigned
+    }
+
+    response = client.post(f"/uploads/{upload_id}/roles", json=roles)
+
+    html = response.text
+    s1_row = html[html.index('name="s1"') : html.index('name="s2"')]
+    assert 'value="reference" checked' in s1_row
+    assert "checked" not in s1_row.replace('value="reference" checked', "", 1)
+    s3_row = html[html.index('name="s3"') : html.index('name="s4"')]
+    assert 'value="test" checked' in s3_row
+    s6_row = html[html.index('name="s6"') :]
+    assert "checked" not in s6_row
+
+
+def test_submitting_a_checklist_with_an_undersized_reference_group_renders_a_readable_rejection(client):
     upload_id = _upload_fixture(client).json()["upload_id"]
 
     roles = {
@@ -164,10 +194,11 @@ def test_submitting_a_checklist_with_an_undersized_reference_group_is_rejected(c
     response = client.post(f"/uploads/{upload_id}/roles", json=roles)
 
     assert response.status_code == 400
-    assert "reference" in response.json()["detail"].lower()
+    assert "text/html" in response.headers["content-type"]
+    assert "reference" in response.text.lower()
 
 
-def test_submitting_a_checklist_with_an_undersized_test_group_is_rejected(client):
+def test_submitting_a_checklist_with_an_undersized_test_group_renders_a_readable_rejection(client):
     upload_id = _upload_fixture(client).json()["upload_id"]
 
     roles = {
@@ -182,4 +213,5 @@ def test_submitting_a_checklist_with_an_undersized_test_group_is_rejected(client
     response = client.post(f"/uploads/{upload_id}/roles", json=roles)
 
     assert response.status_code == 400
-    assert "test" in response.json()["detail"].lower()
+    assert "text/html" in response.headers["content-type"]
+    assert "test" in response.text.lower()

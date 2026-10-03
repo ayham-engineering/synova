@@ -15,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 
 from engine2.schemas import (
     AnalysisResult,
@@ -52,6 +53,7 @@ RANKED_GENE_COLUMNS = [
     {"key": "locus", "label": "Locus"},
     {"key": "go_matches", "label": "GO term matches"},
     {"key": "status", "label": "Verified catalogue"},
+    {"key": "catalog_detail", "label": "Catalogue detail"},
 ]
 
 RANKED_GENE_EMPTY_MESSAGE = (
@@ -97,6 +99,48 @@ def _catalog_status_cell(row: RankedGeneRow) -> dict | None:
     }
 
 
+_NOT_INDEPENDENTLY_VERIFIED_NOTE = (
+    "Not independently verified - reported by a review citing another "
+    "paper, not checked directly against its own tables."
+)
+
+
+def _catalog_detail_cell(row: RankedGeneRow) -> Markup | str:
+    """The full verified-catalogue entry, behind the browser's native
+    disclosure element - no scripting, no animation, keyboard-operable
+    and correct with stylesheets disabled. A secondary entry's lower
+    confidence is stated in words here, not left to the collapsed row's
+    colour alone (see `_catalog_status_cell`).
+
+    Every interpolated value is escaped explicitly since this fragment
+    is handed to Jinja as pre-built markup - the one place in this
+    module that bypasses autoescaping, and only for the catalogue's own
+    curated fields, never for uploaded or third-party text.
+    """
+    if row.catalog_hit is None:
+        return row.catalog_note or ""
+
+    hit = row.catalog_hit
+    not_verified = (
+        f'<dd class="not-independently-verified">{escape(_NOT_INDEPENDENTLY_VERIFIED_NOTE)}</dd>'
+        if hit.status == CatalogStatus.SECONDARY
+        else ""
+    )
+    return Markup(
+        "<details class='catalog-detail'>"
+        "<summary>Catalogue detail</summary>"
+        "<dl>"
+        f"<dt>Intervention</dt><dd>{escape(hit.intervention)}</dd>"
+        f"<dt>Quantified effect</dt><dd>{escape(hit.quantified_effect)}</dd>"
+        f"<dt>Condition</dt><dd>{escape(hit.condition)}</dd>"
+        f"<dt>Source</dt><dd>{escape(hit.source)}</dd>"
+        f"<dt>DOI</dt><dd>{escape(hit.doi)}</dd>"
+        f"{not_verified}"
+        "</dl>"
+        "</details>"
+    )
+
+
 def ranked_gene_rows(rows: list[RankedGeneRow]) -> list[dict]:
     """The ranked gene table's rows: an unresolved gene is shown as
     unresolved rather than as a gene without a name, a GO caveat travels
@@ -118,6 +162,7 @@ def ranked_gene_rows(rows: list[RankedGeneRow]) -> list[dict]:
                     "locus": _locus_cell(row.locus),
                     "go_matches": _go_matches_cell(row),
                     "status": _catalog_status_cell(row),
+                    "catalog_detail": _catalog_detail_cell(row),
                 },
             }
         )
@@ -131,15 +176,42 @@ def render_index_html() -> str:
     return template.render()
 
 
-def render_checklist_html(upload_id: str, samples: list[str]) -> str:
-    """Render the blank three-state role checklist for a raw-counts upload.
+def render_checklist_html(
+    upload_id: str,
+    samples: list[str],
+    selected_roles: dict[str, SampleRole] | None = None,
+    error: str | None = None,
+) -> str:
+    """Render the three-state role checklist for a raw-counts upload.
 
-    Nothing is pre-filled - every sample starts with no role selected
-    (ADR-0001). Submission posts the chosen roles as JSON to
+    Nothing is pre-filled from the file itself - every sample starts with
+    no role selected (ADR-0001). `selected_roles` and `error` exist for
+    the opposite case: re-showing the checklist after a rejected
+    submission, with the roles the user themselves already chose
+    preserved rather than discarded - ADR-0001 rules out inferring a
+    default from file structure, not honouring a choice the user already
+    made. Submission posts the chosen roles as JSON to
     `/uploads/{upload_id}/roles`.
     """
     template = templates.get_template("checklist.html")
-    return template.render(upload_id=upload_id, samples=samples)
+    return template.render(
+        upload_id=upload_id,
+        samples=samples,
+        selected_roles={sample: role.value for sample, role in (selected_roles or {}).items()},
+        error=error,
+    )
+
+
+def render_rejection_html(status_code: int, detail: str) -> str:
+    """Render an upload rejection or server-side fault in the engine's
+    own branded layout, rather than a bare JSON error body.
+
+    `status_code` drives the heading: a reference-data fault (500) is
+    worded as a fault on our side, kept visibly distinct from a rejected
+    upload (400) so the two are never read as the same kind of failure.
+    """
+    template = templates.get_template("rejection.html")
+    return template.render(status_code=status_code, detail=detail)
 
 
 def render_contrasts_html(upload_id: str, contrasts_with_reference: list[tuple[str, str]]) -> str:
@@ -197,4 +269,5 @@ def render_result_html(result: NormalizedResult, analysis: AnalysisResult) -> st
         columns=RANKED_GENE_COLUMNS,
         rows=ranked_gene_rows(analysis.rows),
         empty_message=RANKED_GENE_EMPTY_MESSAGE,
+        layer_notes=analysis.layer_notes,
     )
