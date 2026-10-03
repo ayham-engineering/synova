@@ -1,0 +1,30 @@
+{#
+  The verified-catalogue entry behind the browser's native disclosure
+  element, rendered through autoescaping Jinja2 like every other field
+  in the shell - no hand-escaped string building. See
+  `_catalog_detail_cell` in engine2/rendering.py, which renders this
+  macro and marks its already-escaped output safe for reinsertion into
+  the shared table component.
+
+  Call as:
+    {{ catalog_detail(hit, not_verified_note) }}
+
+  `hit` is a CatalogHit. `not_verified_note` is the text shown when
+  `hit.status` is secondary - a review-reported entry's lower confidence
+  stated in words, not left to the collapsed row's colour alone.
+#}
+{% macro catalog_detail(hit, not_verified_note) %}
+<details class="catalog-detail">
+<summary>Catalogue detail</summary>
+<dl>
+<dt>Intervention</dt><dd>{{ hit.intervention }}</dd>
+<dt>Quantified effect</dt><dd>{{ hit.quantified_effect }}</dd>
+<dt>Condition</dt><dd>{{ hit.condition }}</dd>
+<dt>Source</dt><dd>{{ hit.source }}</dd>
+<dt>DOI</dt><dd>{{ hit.doi }}</dd>
+{% if hit.status.value == "secondary" %}
+<dd class="not-independently-verified">{{ not_verified_note }}</dd>
+{% endif %}
+</dl>
+</details>
+{% endmacro %}

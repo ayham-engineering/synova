@@ -49,6 +49,9 @@ class ProvenanceRecord(BaseModel):
     filters_unknown_upstream: list[str] = Field(default_factory=list)
 
 
+EVIDENCE_TYPE: Literal["measured"] = "measured"
+
+
 class NormalizedResult(BaseModel):
     """What both input paths converge on: a DE table plus its provenance.
 
@@ -59,7 +62,7 @@ class NormalizedResult(BaseModel):
 
     de_table: list[DERow]
     provenance: ProvenanceRecord
-    evidence_type: Literal["measured"] = "measured"
+    evidence_type: Literal["measured"] = EVIDENCE_TYPE
 
 
 class Direction(str, Enum):

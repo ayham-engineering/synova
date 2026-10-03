@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "clean_standard_input_200x6.csv"
@@ -57,6 +58,7 @@ def test_submitting_a_valid_two_group_assignment_runs_deseq2_and_renders_html_ta
     html = response.text
     assert "<table" in html
     assert 'id="ranked-genes"' in html
+    assert "YFIX058" in html
     assert "Reference group: reference" in html
     assert "Test group: test" in html
     assert "test_vs_reference" in html
@@ -98,7 +100,14 @@ def test_rendered_table_renders_the_ranked_gene_table(client):
     response = client.post(f"/uploads/{upload_id}/roles", json=roles)
 
     assert response.status_code == 200
-    assert 'id="ranked-genes"' in response.text
+    html = response.text
+    assert 'id="ranked-genes"' in html
+    # One row per gene passing the significance filter, each carrying a
+    # real gene ID and a signed fold-change value - not merely a
+    # container with no content.
+    assert html.count("<tr>") == 34  # header row plus 33 significant genes
+    assert "YFIX058" in html
+    assert re.search(r"[+-]\d+\.\d\d \((up|down)\)", html)
 
 
 def test_submitting_to_an_unknown_upload_id_is_a_404(client):

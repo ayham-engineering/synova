@@ -15,9 +15,11 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi.templating import Jinja2Templates
-from markupsafe import Markup, escape
+from jinja2 import StrictUndefined
+from markupsafe import Markup
 
 from engine2.schemas import (
+    EVIDENCE_TYPE,
     AnalysisResult,
     CatalogStatus,
     Locus,
@@ -34,6 +36,14 @@ REPO_ROOT = HERE.parent
 # shared with the shell: a filesystem search path, not a Python import,
 # so ADR-0005 (neither engine imports the shell) is untouched.
 templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
+
+# A missing `evidence_type` must fail loudly rather than have the
+# template quietly default it (the evidence label is structural chrome
+# that must never drift from what the engine actually claims - spec:
+# "Every engine result page carries a permanent evidence label... read
+# from the engine's own response... rather than hard-coded in a
+# template").
+templates.env.undefined = StrictUndefined
 
 UNRESOLVED_LABEL = "unresolved"
 
@@ -59,6 +69,13 @@ RANKED_GENE_COLUMNS = [
 RANKED_GENE_EMPTY_MESSAGE = (
     "No gene passed the significance filter, so no ranked gene table is shown."
 )
+
+# A rejection or fault is rendered through the same shared table
+# component as every other result, as a single-row, single-column
+# table - never a bare heading and paragraph (spec: "Every rejection
+# uses the shared layout, palette and table component").
+REJECTION_COLUMNS = [{"key": "reason", "label": "Reason"}]
+REJECTION_EMPTY_MESSAGE = "No reason was given."
 
 
 def _fold_change_cell(row: RankedGeneRow) -> str:
@@ -105,6 +122,11 @@ _NOT_INDEPENDENTLY_VERIFIED_NOTE = (
 )
 
 
+_catalog_detail_macro = templates.env.get_template(
+    "_catalog_detail.html"
+).module.catalog_detail  # type: ignore[attr-defined]
+
+
 def _catalog_detail_cell(row: RankedGeneRow) -> Markup | str:
     """The full verified-catalogue entry, behind the browser's native
     disclosure element - no scripting, no animation, keyboard-operable
@@ -112,33 +134,17 @@ def _catalog_detail_cell(row: RankedGeneRow) -> Markup | str:
     confidence is stated in words here, not left to the collapsed row's
     colour alone (see `_catalog_status_cell`).
 
-    Every interpolated value is escaped explicitly since this fragment
-    is handed to Jinja as pre-built markup - the one place in this
-    module that bypasses autoescaping, and only for the catalogue's own
-    curated fields, never for uploaded or third-party text.
+    Rendered through the `_catalog_detail.html` macro, which interpolates
+    every field with Jinja's own autoescaping - there is no hand-built
+    HTML or manual `escape()` call in this module. The macro's output is
+    already-escaped markup, so it is marked safe only for reinsertion
+    into the shared table component's own `{{ value }}` cell, never
+    built from unescaped fragments here.
     """
     if row.catalog_hit is None:
         return row.catalog_note or ""
 
-    hit = row.catalog_hit
-    not_verified = (
-        f'<dd class="not-independently-verified">{escape(_NOT_INDEPENDENTLY_VERIFIED_NOTE)}</dd>'
-        if hit.status == CatalogStatus.SECONDARY
-        else ""
-    )
-    return Markup(
-        "<details class='catalog-detail'>"
-        "<summary>Catalogue detail</summary>"
-        "<dl>"
-        f"<dt>Intervention</dt><dd>{escape(hit.intervention)}</dd>"
-        f"<dt>Quantified effect</dt><dd>{escape(hit.quantified_effect)}</dd>"
-        f"<dt>Condition</dt><dd>{escape(hit.condition)}</dd>"
-        f"<dt>Source</dt><dd>{escape(hit.source)}</dd>"
-        f"<dt>DOI</dt><dd>{escape(hit.doi)}</dd>"
-        f"{not_verified}"
-        "</dl>"
-        "</details>"
-    )
+    return Markup(_catalog_detail_macro(row.catalog_hit, _NOT_INDEPENDENTLY_VERIFIED_NOTE))
 
 
 def ranked_gene_rows(rows: list[RankedGeneRow]) -> list[dict]:
@@ -173,7 +179,7 @@ def render_index_html() -> str:
     """Engine 2's entry page, so that the shell's navigation reaches this
     engine at its own address rather than an empty one."""
     template = templates.get_template("index.html")
-    return template.render()
+    return template.render(evidence_type=EVIDENCE_TYPE)
 
 
 def render_checklist_html(
@@ -195,6 +201,7 @@ def render_checklist_html(
     """
     template = templates.get_template("checklist.html")
     return template.render(
+        evidence_type=EVIDENCE_TYPE,
         upload_id=upload_id,
         samples=samples,
         selected_roles={sample: role.value for sample, role in (selected_roles or {}).items()},
@@ -204,14 +211,22 @@ def render_checklist_html(
 
 def render_rejection_html(status_code: int, detail: str) -> str:
     """Render an upload rejection or server-side fault in the engine's
-    own branded layout, rather than a bare JSON error body.
+    own branded layout, through the shared table component, rather than
+    a bare JSON error body or a one-off paragraph.
 
     `status_code` drives the heading: a reference-data fault (500) is
     worded as a fault on our side, kept visibly distinct from a rejected
     upload (400) so the two are never read as the same kind of failure.
     """
     template = templates.get_template("rejection.html")
-    return template.render(status_code=status_code, detail=detail)
+    return template.render(
+        evidence_type=EVIDENCE_TYPE,
+        status_code=status_code,
+        detail=detail,
+        columns=REJECTION_COLUMNS,
+        rows=[{"cells": {"reason": detail}}],
+        empty_message=REJECTION_EMPTY_MESSAGE,
+    )
 
 
 def render_contrasts_html(upload_id: str, contrasts_with_reference: list[tuple[str, str]]) -> str:
@@ -224,7 +239,11 @@ def render_contrasts_html(upload_id: str, contrasts_with_reference: list[tuple[s
     and asks for explicit confirmation before any result is produced.
     """
     template = templates.get_template("contrasts.html")
-    return template.render(upload_id=upload_id, contrasts_with_reference=contrasts_with_reference)
+    return template.render(
+        evidence_type=EVIDENCE_TYPE,
+        upload_id=upload_id,
+        contrasts_with_reference=contrasts_with_reference,
+    )
 
 
 def render_confirm_reference_html(
@@ -240,6 +259,7 @@ def render_confirm_reference_html(
     """
     template = templates.get_template("confirm_reference.html")
     return template.render(
+        evidence_type=EVIDENCE_TYPE,
         upload_id=upload_id,
         contrast=contrast,
         reference_group=reference_group,

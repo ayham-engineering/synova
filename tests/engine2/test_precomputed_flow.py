@@ -86,6 +86,8 @@ def test_confirming_the_reference_renders_the_de_table(client):
     html = response.text
     assert "<table" in html
     assert 'id="ranked-genes"' in html
+    assert "YFIX001" in html
+    assert "+1.50 (up)" in html
     assert "Reference group: LAB" in html
     assert "Test group: WY23" in html
     assert "WY23_vs_LAB" in html
@@ -100,7 +102,17 @@ def test_rendered_table_renders_the_ranked_gene_table(client):
     )
 
     assert response.status_code == 200
-    assert 'id="ranked-genes"' in response.text
+    html = response.text
+    assert 'id="ranked-genes"' in html
+    # Only the genes passing the significance filter are ranked, each
+    # with its own row and signed fold change - not merely a container.
+    assert "YFIX001" in html
+    assert "YFIX002" in html
+    assert "YFIX004" in html
+    assert "+1.50 (up)" in html
+    assert "-2.30 (down)" in html
+    assert "+3.00 (up)" in html
+    assert html.count("<tr>") == 4  # header row plus 3 significant genes
 
 
 def test_ranked_gene_table_renders_each_layers_evidence(client):

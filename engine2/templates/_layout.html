@@ -1,13 +1,16 @@
 {#
   Engine 2's shared layout: fills the shell's evidence-label slot once,
   so every Engine 2 screen carries it without repeating the markup.
-  `evidence_type` defaults to "measured" for the pre-result screens
-  (upload, checklist, contrast selection, confirmation), which never
-  carry a NormalizedResult of their own; the result screen overrides it
-  with the value read from its own result (ADR-0005).
+  Every render_* function in engine2/rendering.py passes `evidence_type`
+  explicitly - the pre-result screens (upload, checklist, contrast
+  selection, confirmation) pass the schema's own EVIDENCE_TYPE constant,
+  and the result screen passes the value read from its own result
+  (ADR-0005). There is no template-side default: a missing value is a
+  bug in the caller and must fail loudly rather than silently render
+  "measured".
 #}
 {% extends "base.html" %}
 
 {% block evidence_label %}
-<p id="engine2-evidence-label" class="evidence-label evidence-{{ evidence_type|default("measured") }}">Engine 2: {{ evidence_type|default("measured") }} evidence</p>
+<p id="engine2-evidence-label" class="evidence-label evidence-{{ evidence_type }}">Engine 2: {{ evidence_type }} evidence</p>
 {% endblock %}
