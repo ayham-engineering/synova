@@ -102,6 +102,15 @@ helpful if it requires external setup, such as starting a Selenium server for te
 ## Authors and acknowledgment
 Show your appreciation to those who have contributed to the project.
 
+### Datasets
+- **Strain comparison** reads a derived copy of the phenotype data from Trivellin, Olsson,
+  Rugbjerg et al., "Performance and robustness analysis reveals phenotypic trade-offs in yeast",
+  *Life Science Alliance* 7(1) e202302215 (2023), [DOI 10.26508/lsa.202302215](https://doi.org/10.26508/lsa.202302215).
+  The data come from [cectri/Robustness_Trade-offs](https://github.com/cectri/Robustness_Trade-offs)
+  at commit `923a2e8`, under the MIT licence (copied to
+  [strains/data/LICENSE-Trivellin](strains/data/LICENSE-Trivellin)). The table is rebuilt with
+  `python -m strains.build_trivellin_table`. See docs/DATA.md and ADR-0007.
+
 ## License
 This repository is licensed under the [Apache License 2.0](LICENSE) — a permissive
 open-source license recommended for software (Creative Commons licenses are *not*

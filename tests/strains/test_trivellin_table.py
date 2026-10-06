@@ -1,0 +1,132 @@
+"""Tests over the committed Trivellin et al. (2023) phenotype table.
+
+They read only the committed files, never the network: the table must
+already carry the paper's preprocessing, the no-growth flag and the pinned
+upstream commit. The expected losses are the list in docs/DATA.md
+("Wells removed by the paper's preprocessing").
+"""
+
+import json
+
+import pandas as pd
+import pytest
+
+from strains import build_trivellin_table as build
+
+# docs/DATA.md, "Wells removed by the paper's preprocessing".
+DROPPED_WELLS = {
+    ("LBCM1001", "Ara_2"): ["B11", "B12"],
+    ("LBCM1003", "Ara_2"): ["B12"],
+    ("LBCM1017", "Ara_2"): ["B10", "B11"],
+    ("PE2", "Ara_2"): ["B10"],
+    ("S288C", "Ara_2"): ["B11", "B12"],
+    ("PE2", "Ara_4"): ["B8", "B9"],
+    ("ETRED", "Gal_2"): ["B4", "B5", "B6"],
+    ("LBCM1001", "Gal_2"): ["B6"],
+    ("LBCM1008", "Gal_2"): ["B6"],
+    ("LBCM109", "Gal_2"): ["B4"],
+    ("S288C", "Gal_2"): ["B6"],
+    ("ETRED", "Gal_4.5"): ["B2"],
+    ("Redstar", "Gal_4.5"): ["B2"],
+    ("LBCM1046", "HMF_6"): ["F7", "F8"],
+    ("LBCM1079", "HMF_6"): ["F8", "F9"],
+    ("LBCM37", "HMF_6"): ["F8"],
+    ("LBCM1046", "LacAcid_7"): ["E7"],
+    ("LBCM1046", "NaCl_25"): ["D4", "D5"],
+    ("ETRED", "Van_2"): ["G8"],
+    ("LBCM109", "Van_2"): ["G9"],
+}
+
+ONE_REPLICATE_CELLS = {
+    ("LBCM1001", "Ara_2"),
+    ("LBCM1017", "Ara_2"),
+    ("S288C", "Ara_2"),
+    ("PE2", "Ara_4"),
+    ("LBCM1046", "HMF_6"),
+    ("LBCM1079", "HMF_6"),
+    ("LBCM1046", "NaCl_25"),
+}
+
+PHENOTYPES = build.PHENOTYPES
+
+
+@pytest.fixture(scope="module")
+def table() -> pd.DataFrame:
+    return pd.read_csv(build.TABLE_PATH)
+
+
+def test_table_has_the_documented_columns_and_no_umax2(table):
+    expected = {
+        "strain", "strain_category", "condition", "chemical", "dose",
+        "concentration_g_per_l", "initial_glucose_g_per_l", "well",
+        "replicate", "no_growth", *PHENOTYPES,
+    }
+    assert set(table.columns) == expected
+    assert not any("max2" in c for c in table.columns)
+
+
+def test_225_no_growth_wells_are_identifiable(table):
+    flagged = table[table["no_growth"]]
+    assert len(flagged) == 225
+    assert (flagged["umax"] == 0).all()
+
+
+def test_exactly_the_documented_29_wells_145_values_are_absent(table):
+    full_grid = 24 * 29 * 3
+    assert len(table) == full_grid - 29
+    assert (full_grid - len(table)) * len(PHENOTYPES) == 145
+    present = set(zip(table["strain"], table["condition"], table["well"]))
+    for (strain, condition), wells in DROPPED_WELLS.items():
+        for well in wells:
+            assert (strain, condition, well) not in present
+    assert sum(len(w) for w in DROPPED_WELLS.values()) == 29
+
+
+def test_wells_with_missing_yp_are_dropped_not_flagged_no_growth(table):
+    # The 7 HMF_6 / Van_2 wells: umax > 0 but Yp NA upstream.
+    for strain, condition in [("LBCM1046", "HMF_6"), ("LBCM1079", "HMF_6"),
+                              ("LBCM37", "HMF_6"), ("ETRED", "Van_2"), ("LBCM109", "Van_2")]:
+        cell = table[(table["strain"] == strain) & (table["condition"] == condition)]
+        assert set(cell["well"]).isdisjoint(DROPPED_WELLS[(strain, condition)])
+
+
+def test_replicate_counts_after_preprocessing(table):
+    counts = table.groupby(["strain", "condition"]).size()
+    assert ("ETRED", "Gal_2") not in counts.index
+    assert set(counts[counts == 1].index) == ONE_REPLICATE_CELLS
+    assert (counts == 2).sum() == 12
+    assert len(counts) == 24 * 29 - 1
+
+
+def test_preprocessing_matches_the_paper(table):
+    assert not (table["lag"] == 0).any()
+    assert (table["Yx"] <= 0.61).all()
+    assert (table["Yp"] <= 0.61).all()
+    assert (table["CDW"] <= 39.65).all()
+    assert table[["Yx", "Yp", "CDW"]].notna().all().all()
+
+
+def test_condition_metadata_and_strain_categories(table):
+    conditions = table.drop_duplicates("condition").set_index("condition")
+    assert len(conditions) == 29
+    assert conditions.loc["NaCl_80", "chemical"] == "NaCl"
+    assert conditions.loc["NaCl_80", "concentration_g_per_l"] == 80
+    assert conditions.loc["NaCl_80", "dose"] == "high"
+    assert conditions.loc["NaCl_25", "dose"] == "low"
+    assert conditions.loc["Xyl_36", "initial_glucose_g_per_l"] == 5
+    assert conditions.loc["Gal_2", "initial_glucose_g_per_l"] == 0
+    categories = table.drop_duplicates("strain").set_index("strain")["strain_category"]
+    assert categories["S288C"] == "lab"
+    assert categories["PE2"] == "industrial"
+    assert categories["LBCM1001"] == "culture-collection"
+
+
+def test_recorded_upstream_commit_equals_the_pinned_commit():
+    provenance = json.loads(build.PROVENANCE_PATH.read_text())
+    assert provenance["upstream_commit"] == build.PINNED_COMMIT
+    assert build.PINNED_COMMIT == "923a2e872c216c058886bb0678197bf68632dd64"
+
+
+def test_upstream_licence_is_committed_beside_the_table():
+    licence = build.LICENSE_PATH.read_text()
+    assert "MIT License" in licence
