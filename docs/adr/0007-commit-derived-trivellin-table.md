@@ -1,0 +1,7 @@
+# The derived Trivellin phenotype table is committed to git, as a documented exception
+
+The repo's hard constraint is that data files stay out of git and belong on Zenodo. Strain comparison cannot run without the Trivellin et al. (2023) phenotype data. We decided to commit one derived table: strain × condition × replicate, 2,088 rows, a few hundred KB. A build script in the repo regenerates it from a pinned upstream commit (cectri/Robustness_Trade-offs @ `923a2e8`, MIT licence; the LICENSE file is committed beside it). It contains only what that commit plus the paper's own preprocessing produce, plus an explicit no-growth flag.
+
+The alternatives were to fetch the data at runtime from GitHub, which makes the tool depend on a third-party repo staying online and unchanged, or to wait for a Zenodo deposit, which doesn't exist yet. The constraint targets large or unpublished artifacts. This table is neither: it is small, published, permissively licensed, and behaves like a lookup table. The raw upstream plate data is not vendored. Our interpretive relevance hints are kept in a separate mapping file, so the committed table never mixes upstream data with our own judgement.
+
+This is recorded so that nobody "fixes" the exception by deleting the file, and so that the exception doesn't become a precedent for committing larger or unpublished data. The rationale and the derived calculations are in docs/DATA.md.

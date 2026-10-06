@@ -1,0 +1,7 @@
+# The shell mounts Strain comparison as a third peer application
+
+ADR-0005 has the shell mount exactly two engines. We are adding a third application, Strain comparison, which compares the 24 Trivellin et al. (2023) strains on user-chosen conditions. It is mounted in the shell under the same rules: it imports neither engine, neither engine imports it, and it keeps its own exception handlers and test seam.
+
+The obvious alternative was to put it inside Engine 2, since Engine 2 already handles measured, cited evidence, and that is where a future reader will expect to find it. We rejected that because the two answer different questions about different objects. Engine 2 ranks *genes* from the user's own uploaded expression data. Strain comparison ranks *strains* from a fixed published dataset that has no user upload, no DE table and no layers. Putting it inside Engine 2 would bend Engine 2's single-run, upload-driven state model around a dataset that needs none of it. It would also make "measured" mean two things inside one application. Putting it inside Engine 1 was never an option: its evidence is measured, and coupling it to Engine 1's predictions is exactly what ADR-0004 forbids.
+
+The evidence label stays two-valued. Strain comparison results are labelled "measured — Trivellin et al. 2023", not given a third label, so the shell still teaches one distinction. As ADR-0005 requires, no view combines its results with either engine's.

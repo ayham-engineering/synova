@@ -52,6 +52,17 @@ Engine 2's Layer 4: a hand-built list of genes that clear a fixed inclusion bar 
 **Shell**
 The single application a user actually visits: it owns the landing page, the shared visual language and the navigation naming both engines, and mounts Engine 1 and Engine 2 beneath it. The engines remain separate applications that do not import each other or the shell — the shell composes them, it does not merge them (ADR-0005). It is the one place the measured-versus-predicted distinction is taught before a user reaches either engine's results.
 
+**Strain comparison**
+The third capability in the shell: a side-by-side comparison of the 24 *S. cerevisiae* strains in Trivellin et al. (2023) on one phenotype and a user-chosen set of the dataset's 29 conditions, with each strain's average rank and robustness R shown next to the raw values behind them. It is decision support, not a verdict on the best strain. Its evidence is **measured**, but on other strains in a lab setup, not on this project's process.
+_Avoid_: strain ranking (clashes with **Relative ranking**), best strain, strain recommendation
+
+**Process profile**
+A named process context (sucrose medium, date flesh, pretreated lignocellulosic waste, or none) that sets which conditions in the Strain comparison carry relevance hints and which gap statement is shown, together with its validation status: wet-lab process, planned and untested, or literature-based and untested. A profile flags conditions; it never hides them. The dataset's own limits do not change with the profile.
+
+**Target application**
+Date-waste fermentation's status in this project: the process SYNOVA is aimed at, not one it has run. The current wet-lab process is a sucrose medium. Evidence "on date waste" is evidence about the target application, never a description of the team's own fermentation.
+_Avoid_: our substrate, our process (when meaning date waste)
+
 **Evidence label**
 The permanent marking on every result stating which kind of evidence produced it: Engine 2's results are **measured**, Engine 1's are **predicted**. It is structural — part of the layout, never a dismissable banner — and it is what makes it safe for both engines to live behind one shell. The label answers the risk the [[Shell]] introduces: two kinds of claim visible in one visual language, which without it a reader could take for one kind.
 
