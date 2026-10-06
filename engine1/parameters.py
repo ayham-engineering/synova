@@ -26,6 +26,8 @@ as an explicit gap, never filled with a plausible-looking number.
 
 from dataclasses import dataclass
 
+from process_context import PROCESS_FRAMING
+
 
 @dataclass(frozen=True)
 class KineticParameter:
@@ -78,9 +80,9 @@ GHOSE_TYAGI_VERIFIED_NOTE = (
 GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE = (
     "Strain (Saccharomyces cerevisiae NRRL-Y-132) and substrate (bagasse "
     "hydrolysate, a mixed-sugar lignocellulosic hydrolysate) both differ "
-    "from this project's own strain (not yet chosen) and substrate (a "
-    "sucrose medium, with date waste as the target application) - the same standing strain/substrate-mismatch caveat already "
-    "carried by the cardinal-temperature parameters, stated in full in "
+    "from this project's own strain (not yet chosen) and substrate "
+    f"({PROCESS_FRAMING}) - the same standing strain/substrate-mismatch "
+    "caveat already carried by the cardinal-temperature parameters, stated in full in "
     "every run's notes."
 )
 
@@ -320,10 +322,9 @@ class ValidationTarget:
     """The published date-waste fermentation optimum the optimizer is
     later checked against - a fixed target it cannot drift against.
 
-    Date waste is the project's target application, not its tested
-    process (the current wet-lab process is a sucrose medium), so this is
-    a target-application check: does the model rank conditions sensibly
-    on the substrate SYNOVA is aimed at.
+    This is a target-application check (see
+    `process_context.PROCESS_FRAMING`): does the model rank conditions
+    sensibly on the substrate SYNOVA is aimed at.
 
     The informal label "Ahmad 2021" used in prior project conversation
     was explicitly not to be trusted without verification. It has now

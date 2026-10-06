@@ -95,9 +95,9 @@ retained separately), so the strongest responders surface first.
 
 ### Layer 3 - Broad annotation (GO term matching)
 Each gene is checked against SGD's Gene Ontology annotation file for a
-deliberately chosen, cited set of terms relevant to a high-sugar hexose
-fermentation - the current sucrose-medium process and date-waste
-fermentation, the target application:
+deliberately chosen, cited set of terms relevant to a high-sugar
+fermentation of glucose and fructose (after sucrose hydrolysis) - the
+team's process and the [target application](CONTEXT.md):
 
 | Term | GO ID |
 |---|---|
@@ -110,9 +110,8 @@ fermentation, the target application:
 
 This term list is deliberately narrow and stated. Terms relevant to
 lignocellulosic pretreatment inhibitors and pentose/xylose metabolism are
-excluded, since neither the sucrose medium nor the planned date-flesh
-extension of the target application requires pretreatment or supplies
-pentose sugars. A broad "response to ethanol" term used heavily in
+excluded, since neither the team's sucrose medium nor date flesh needs
+a pretreatment step or supplies pentose sugars. A broad "response to ethanol" term used heavily in
 animal behavioural-genetics literature was checked and excluded from
 matching to avoid pulling in irrelevant annotations. "Response to osmotic
 stress" is retained but flagged: it covers both salt and high-sugar
@@ -214,10 +213,10 @@ kinetic terms already fitted on a real substrate, cited individually,
 and because the substrate-inhibition term is what lets the model
 represent a stall before the sugar is used up.
 
-Being dynamic is the point. The modelled process is high-sugar (the
-current ~250-300 g/L sucrose medium, and date waste as the target
-application), and the failure that matters there is a fermentation that stalls before the
-sugar is used up. A closed-form expression mapping conditions to a final
+Being dynamic is the point. The team's process is a high-sugar sucrose
+medium, and the [target application](CONTEXT.md) is also high-sugar; the failure
+that matters in both is a fermentation that stalls before the sugar is
+used up. A closed-form expression mapping conditions to a final
 yield cannot represent a stall at all; it would be a curve fit wearing a
 mechanism's clothes.
 
@@ -248,8 +247,8 @@ with temperature, so this model understates inhibition at the warm end of
 its range.
 
 **Sugars are lumped.** Hydrolysed sucrose, like the sugars of date waste
-(the target application), is roughly half glucose and half fructose, and
-is modelled as one pooled substrate. *S. cerevisiae* is
+(the [target application](CONTEXT.md)), is roughly half glucose and half fructose,
+and is modelled as one pooled substrate. *S. cerevisiae* is
 glucophilic - it takes glucose preferentially and ferments fructose more
 slowly, and residual unfermented fructose is a documented cause of stuck
 high-sugar fermentations. Under the lumped treatment a stall in the model
@@ -260,8 +259,8 @@ not occur.
 ### The conditions optimizer
 
 Three decision variables - temperature, initial sugar concentration and
-inoculum size - the three knobs a batch sugar fermentation (the sucrose
-medium now, date waste as the target application) can realistically set. The objective is ethanol **titer**, with **yield** (g ethanol per g
+inoculum size - the three knobs a batch sugar fermentation can
+realistically set. The objective is ethanol **titer**, with **yield** (g ethanol per g
 sugar) and **productivity** (g/L/h) reported alongside as what that
 choice costs. They are not scalarized into one weighted objective: the
 trade-off between them is precisely what a reader needs to see, and
@@ -304,9 +303,9 @@ list rather than a yield prediction.
 ### Validation
 
 The optimizer is checked against an independent published date-palm-waste
-fermentation optimum - a target-application check, since date waste is
-the process SYNOVA is aimed at, not the sucrose medium it currently runs (roughly 30 C, pH 4.5, 36-72 h, high sugar load,
-large inoculum). The predicted optimum should land near it; if it does
+fermentation optimum (roughly 30 C, pH 4.5, 36-72 h, high sugar load,
+large inoculum). This is a check on the [target application](CONTEXT.md), not
+on the team's own process. The predicted optimum should land near it; if it does
 not, the parameter set is wrong. 30 C sits inside the temperature range
 where the cited Arrhenius behaviour holds, so the check is run where the
 model is entitled to speak. This is the Engine 1 counterpart of

@@ -62,8 +62,8 @@ earlier one, they just accumulate.
   database (SGD's Gene Ontology file — a huge list of "this gene is
   known to be involved in X biological process" tags, maintained by the
   official yeast genome database) for six specific tags relevant to
-  high-sugar fermentation (the team's sucrose medium now, date waste
-  as the target application): things like "involved in ethanol handling,"
+  high-sugar fermentation (see the
+  [target application](CONTEXT.md)): things like "involved in ethanol handling,"
   "involved in heat response," "involved in sugar transport." If a gene
   carries one of these tags, it's flagged with which tag matched. If a
   gene doesn't match any tag, that only means "not tagged with these six
@@ -112,8 +112,7 @@ to a clean lab medium). That combination — one gene edit helping under
 several different stresses — is exactly the kind of thing this project
 is looking for, since a high-sugar fermentation subjects yeast to
 several stresses simultaneously (high sugar and the ethanol it's
-producing itself). Heat is not one of them for this project: the
-process runs at about 30 °C.
+producing itself).
 
 The other 17 catalogue genes are the same idea applied to different
 genes and different papers: some are **transcription factors** (proteins
@@ -253,11 +252,9 @@ never take it from the paper's own summary of itself.
 ### The Ahmad 2021 correction (Engine 1's validation target)
 
 Separately, this project needs a **validation target**: a real,
-published result for fermenting date waste. Date waste is the target
-application - the team's current process is a sucrose medium - so this
-is a check on the target application, not on the team's own data. It
-exists so that once Engine 1's
-simulation exists, its answer can be checked against something already
+published result for fermenting date waste. This is a check on the
+[target application](CONTEXT.md), not on the team's own data. It exists so
+that once Engine 1's simulation exists, its answer can be checked against something already
 known to be true, rather than trusted blindly. A paper informally
 referred to in conversation as "Ahmad 2021" was identified as this
 target, reporting an ideal fermentation temperature, acidity level

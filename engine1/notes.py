@@ -8,6 +8,7 @@ when it happens to bind.
 from engine1.bounds import DECISION_VARIABLE_BOUNDS
 from engine1.parameters import ENGINE1_PARAMETERS
 from engine1.schemas import EnforcedBounds, Limitation, ParameterNote, RunNotes
+from process_context import PROCESS_FRAMING
 
 STRAIN_MISMATCH = Limitation(
     key="strain_mismatch",
@@ -40,9 +41,9 @@ LUMPED_TOTAL_SUGAR = Limitation(
     key="lumped_total_sugar",
     statement=(
         "Fermentable sugars are modelled as one pooled substrate rather "
-        "than glucose and fructose tracked separately (sucrose is "
-        "hydrolysed to an equal glucose-fructose mix, as are the sugars "
-        "of date waste, the target application). Under this "
+        "than glucose and fructose tracked separately. Hydrolysed sucrose "
+        "and date sugars are both roughly equal glucose and fructose "
+        f"({PROCESS_FRAMING}). Under this "
         "simplification, a stall in the model can only ever mean ethanol "
         "inhibition - the model cannot represent a fructose-residual "
         "stall at all. This is an absence of representation, not a claim "

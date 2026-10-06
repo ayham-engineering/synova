@@ -27,6 +27,7 @@ from engine2.schemas import (
     ProvenanceRecord,
     RankedGeneRow,
 )
+from process_context import PROCESS_FRAMING
 
 PADJ_THRESHOLD = 0.05
 LOG2FC_THRESHOLD = 1.0
@@ -66,13 +67,13 @@ CATALOG_INCLUSION_BAR = (
 
 GO_SCOPE_NOTE = (
     "This list is deliberately narrow and curated for a high-sugar "
-    "hexose fermentation (the current sucrose medium, and date-waste "
-    "fermentation as the target application), not copied from a "
-    "lignocellulosic paper: terms for pretreatment-inhibitor tolerance and "
-    "pentose/xylose metabolism are excluded, since neither the sucrose "
-    "medium nor the planned date-flesh extension uses a pretreatment step "
-    "or pentose sugars. This is per-gene term matching against a fixed "
-    "set of terms, not a genome-wide GO enrichment analysis."
+    "fermentation of glucose and fructose (after sucrose hydrolysis) - "
+    f"{PROCESS_FRAMING} - not copied from a lignocellulosic paper: terms "
+    "for pretreatment-inhibitor tolerance and pentose/xylose metabolism "
+    "are excluded, since neither the sucrose medium nor date flesh needs "
+    "a pretreatment step or supplies pentose sugars. This is per-gene "
+    "term matching against a fixed set of terms, not a genome-wide GO "
+    "enrichment analysis."
 )
 
 

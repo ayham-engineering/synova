@@ -187,7 +187,7 @@ To be fixed in a separate ticket after /to-issues. The framing for that ticket: 
 - docs/ARCHITECTURE.md:215: "Date-waste fermentation is high-sugar…", written as if it were the modelled process.
 - docs/ARCHITECTURE.md:259, docs/specs/spec-engine1-conditions-optimizer.md:3, :11 and :114: the knobs "a date-waste process can realistically set", and the problem statement framed around date-waste fermentation.
 - docs/SOURCES.md:230, docs/ENGINEERING_v2.md:266: "this project's… substrate (date waste)".
-- docs/PROJECT_EXPLAINED.md:65 and :112. Line 112 also says a date-waste fermentation subjects yeast to "heat", which is wrong for a ~30 °C process.
+- docs/PROJECT_EXPLAINED.md:65 and :112. Line 112 also says a date-waste fermentation subjects yeast to "heat"; the team's process temperature is not recorded, so heat is named neither as present nor absent.
 - docs/CONTEXT.md:26, docs/ARCHITECTURE.md:247, docs/specs/spec-engine1-conditions-optimizer.md:72, engine1/notes.py:42 (user-facing): "date sugars" given as the reason for lumped total sugar.
 - docs/CONTEXT.md:28-29, docs/ARCHITECTURE.md:302, engine1/parameters.py:320, tests/engine1/test_date_waste_validation.py, docs/ENGINEERING_v2.md:324-354, docs/PROJECT_EXPLAINED.md:254: Ahmad 2021 called "the right substrate". It is the right substrate only for the target application.
 - docs/adr/0004-optimizer-searches-conditions-only.md:14: a minor mention.

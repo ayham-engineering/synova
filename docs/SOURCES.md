@@ -227,8 +227,8 @@ final numerical parameter summary. See
 
 **Caveat:** Strain (*S. cerevisiae* NRRL-Y-132) and substrate (bagasse
 hydrolysate) both differ from this project's own strain (not yet
-chosen) and substrate (a sucrose medium; date waste is the target
-application) - the standing strain/substrate
+chosen) and substrate (see the [target application](CONTEXT.md)) - the
+standing strain/substrate
 mismatch stated in every run's notes (`engine1/notes.py`). The paper's
 actual model combines Andrews/Haldane-form substrate inhibition with
 linear ethanol inhibition, applied separately to growth and to ethanol
