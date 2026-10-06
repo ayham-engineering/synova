@@ -65,12 +65,14 @@ CATALOG_INCLUSION_BAR = (
 )
 
 GO_SCOPE_NOTE = (
-    "This list is deliberately narrow and curated for date-waste "
-    "fermentation, not copied from a lignocellulosic paper: terms for "
-    "pretreatment-inhibitor tolerance and pentose/xylose metabolism are "
-    "excluded, since date-waste fermentation needs no pretreatment step "
-    "and uses hexose sugars. This is per-gene term matching against a "
-    "fixed set of terms, not a genome-wide GO enrichment analysis."
+    "This list is deliberately narrow and curated for a high-sugar "
+    "hexose fermentation (the current sucrose medium, and date-waste "
+    "fermentation as the target application), not copied from a "
+    "lignocellulosic paper: terms for pretreatment-inhibitor tolerance and "
+    "pentose/xylose metabolism are excluded, since neither the sucrose "
+    "medium nor the planned date-flesh extension uses a pretreatment step "
+    "or pentose sugars. This is per-gene term matching against a fixed "
+    "set of terms, not a genome-wide GO enrichment analysis."
 )
 
 

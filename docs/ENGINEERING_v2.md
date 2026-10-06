@@ -263,7 +263,8 @@ them, is kept in `docs/SOURCES.md` as a checked-and-not-used record, the
 same discipline cycle 16 established for a citation that turns out not
 to be the right one. Every new parameter still carries the standing
 strain/substrate-mismatch caveat (NRRL-Y-132 on bagasse hydrolysate,
-neither this project's chosen strain nor its date-waste substrate) -
+neither this project's chosen strain nor its sucrose-medium substrate or
+date-waste target application) -
 resolving a numeric gap does not resolve the mismatch the parameter set
 was always going to carry. `docs/research/engine1-kinetic-parameters-
 sourcing.md` #1-#3 and `docs/SOURCES.md` are both updated to mark the
@@ -351,8 +352,11 @@ mechanism to express.
 **Learn.** This is a real gap in the parameter set, not a test bug: the
 Ghose-Tyagi parameters (bagasse hydrolysate, NRRL-Y-132) already carried
 a standing strain/substrate-mismatch caveat against this project's own
-date-waste substrate (cycles 15-17), and this is the first direct
-behavioural evidence of that mismatch actually biting. The test is kept
+substrate (cycles 15-17), and this is the first direct behavioural
+evidence of that mismatch actually biting. Date waste is the target
+application, not the tested sucrose-medium process, so this is a
+target-application check rather than a test against the team's own
+fermentation. The test is kept
 in the suite marked `xfail(strict=True)` rather than deleted or loosened
 to a tolerance wide enough to pass - `strict=True` means an unexpected
 pass becomes a failure in its own right, so a future parameter change

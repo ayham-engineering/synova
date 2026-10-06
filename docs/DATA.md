@@ -1,19 +1,21 @@
-# CLAUDE.md
+# Data layout and pipeline notes
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+What the project's data files are, where they live, and how the exploratory
+notebooks and the committed Strain comparison table were produced. For what
+the tool does and how to run it, see [README.md](../README.md); for the
+engines' design, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## What this is
+## Where the data lives
 
-An iGEM research project analyzing yeast (S. cerevisiae) gene expression and fermentation data, centered on the **MED15** gene (a Mediator complex subunit that broadly regulates transcription without doing fermentation work itself). The goal is to connect MED15-driven expression changes to ethanol yield and cross-reference the responding genes against literature. There is no application code — this is exploratory data analysis in Jupyter notebooks plus a couple of standalone inspection scripts.
-
-Not a git repository. There is no build, lint, or test tooling — do not invent any.
-
-## Environment
-
-- Python venv is at `venv/` (Python 3.13). Activate with `source venv/bin/activate`.
-- Dependencies are pinned in `Data/requirements.txt` (openpyxl, pandas, numpy). Notebooks additionally use `matplotlib` and `sklearn` (PCA), which aren't in that requirements file.
-- Notebooks were originally run in Google Colab (`from google.colab import drive; drive.mount(...)`) with data read from a Drive path. When adapting notebook code to run locally, replace those paths with the local `Data/` directory.
-- Run notebooks with `jupyter lab` / `jupyter notebook` (installed in the venv), or execute cells via the Jupyter extension.
+- Raw and intermediate data sit in `Data/`, which is git-ignored. Data files
+  stay out of git and are destined for Zenodo (not yet uploaded). The only
+  exceptions are the Strain comparison table and its test fixture below
+  (ADR-0007).
+- Dependencies for the whole repository, notebooks included, are pinned in
+  the root `requirements.txt`.
+- The notebooks in `experiments/` were first run in Google Colab with data
+  read from a Drive path. When running them locally, point those paths at
+  `Data/`.
 
 ## Data layout (`Data/`)
 

@@ -39,8 +39,10 @@ TEMPERATURE_INDEPENDENT_INHIBITION = Limitation(
 LUMPED_TOTAL_SUGAR = Limitation(
     key="lumped_total_sugar",
     statement=(
-        "Date sugars are modelled as one pooled substrate rather than "
-        "glucose and fructose tracked separately. Under this "
+        "Fermentable sugars are modelled as one pooled substrate rather "
+        "than glucose and fructose tracked separately (sucrose is "
+        "hydrolysed to an equal glucose-fructose mix, as are the sugars "
+        "of date waste, the target application). Under this "
         "simplification, a stall in the model can only ever mean ethanol "
         "inhibition - the model cannot represent a fructose-residual "
         "stall at all. This is an absence of representation, not a claim "

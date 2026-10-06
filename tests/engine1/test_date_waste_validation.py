@@ -5,7 +5,9 @@ for date-palm-waste fermentation: Ahmad et al. (2021), the paper behind
 `engine1.parameters.DATE_WASTE_VALIDATION_TARGET`. This is Engine 1's
 counterpart to checking a contrast's direction against a gene known to
 be deleted (ENGINEERING_v2.md, cycle 11) - a pipeline is tested against a
-known answer before it is trusted on an unknown one.
+known answer before it is trusted on an unknown one. Date waste is the
+target application, not the team's tested process (a sucrose medium), so
+this is a target-application check, not a check against the team's own data.
 
 Per issue #13's second full-text read, only three of the paper's five
 reported conditions are the paper's own independent result: temperature

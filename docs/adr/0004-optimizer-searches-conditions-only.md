@@ -11,7 +11,7 @@ and whose output is read beside the optimizer's, never inside it.
 A joint search needs a quantitative bridge from a yeast-GEM flux ratio to a
 kinetic parameter of the fermentation ODE, and no such bridge is validated.
 yeast-GEM's own validated condition is aerobic, glucose-limited, defined media
-— not a high-sugar date-waste fermentation — so any such conversion factor would
+— not a high-sugar fermentation (our sucrose medium, or date waste as the target application) — so any such conversion factor would
 be invented by us, and the resulting optimum would be a single number fusing a
 simulated flux with literature-parameterised kinetics, with no way to say
 afterwards which half moved it. That is the same failure the layers spec names

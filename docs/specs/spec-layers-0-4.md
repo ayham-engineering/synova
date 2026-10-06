@@ -38,7 +38,7 @@ Every layer states its own limits alongside its results. A gene with no GO match
 20. As a researcher, I want to be told that the term list is deliberately narrow and why, so that I do not mistake it for a genome-wide enrichment analysis.
 21. As a researcher, I want an unmatched gene reported as "no match among the terms checked" rather than as irrelevant, so that I do not discard a real candidate on the strength of an absence.
 22. As a researcher, I want a match on "response to osmotic stress" to carry its caveat wherever it is shown, so that I do not read a salt-stress annotation as evidence about high-sugar fermentation.
-23. As a researcher, I want to know that pretreatment-inhibitor and pentose-metabolism terms were deliberately excluded, so that I understand the term list was curated for date-waste fermentation rather than copied from a lignocellulosic paper.
+23. As a researcher, I want to know that pretreatment-inhibitor and pentose-metabolism terms were deliberately excluded, so that I understand the term list was curated for a high-sugar hexose fermentation (the sucrose medium now, date waste as the target application) rather than copied from a lignocellulosic paper.
 24. As a researcher, I want each gene cross-referenced against the verified catalogue, so that I can see which of my responders already have a published, measured effect.
 25. As a researcher, I want a catalogue hit to show the exact intervention, the quantified effect and the condition it was measured under, so that I am reading a real experimental result and not a vague association.
 26. As a researcher, I want the source paper and DOI shown on every catalogue hit, so that I can check the claim against the original tables myself.
