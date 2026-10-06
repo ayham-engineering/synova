@@ -112,6 +112,8 @@ When adding a new notebook or script, follow this same pattern: load from `Data/
 
 ### Upstream robustness fixture (#33)
 
+This is a second, test-only exception to the no-data-in-git rule, on the same grounds as ADR-0007: a few KB, published upstream under MIT (licence committed at `strains/data/LICENSE-Trivellin`), and regenerable at the pinned commit. The runner and R environment are not committed; only the SHA-256 pins the files.
+
 `tests/strains/fixtures/trivellin_robustness_upstream*.csv` hold R for every strain × phenotype over all 29 conditions, serialised from Trivellin's own `Preprocessing.Rmd` and `robusntess.Rmd` at `923a2e8`, run unmodified (R 4.5.3, 2026-10-06). Provenance and SHA-256s are in the adjacent `.provenance.json`.
 - **Inferred link:** `robusntess.Rmd` reads `~/data/data.rds`, which no upstream script writes. We supplied `Preprocessing.Rmd`'s `df_strain_long_tr.rds` (10,295 of 10,440 values; the 145 removed match the paper). This is our assumption, not documented upstream.
 - `robusntess.Rmd` only keeps the replicate-1 rows of `df_R`, so per-replicate R is not in the fixture; per-replicate mean and SD are (`*_replicates.csv`).
