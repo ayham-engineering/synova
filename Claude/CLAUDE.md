@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-An iGEM research project analyzing yeast (S. cerevisiae) gene expression and fermentation data, centered on the **MED15** gene (a Mediator complex subunit that broadly regulates transcription without doing fermentation work itself). The goal is to connect MED15-driven expression changes to ethanol yield and cross-reference the responding genes against literature. There is no application code — this is exploratory data analysis in Jupyter notebooks (the former standalone inspection scripts `check.py` and `decode.py` are not in this repo).
+An iGEM research project analyzing yeast (S. cerevisiae) gene expression and fermentation data, centered on the **MED15** gene (a Mediator complex subunit that broadly regulates transcription without doing fermentation work itself). The goal is to connect MED15-driven expression changes to ethanol yield and cross-reference the responding genes against literature. This file covers the exploratory data analysis in Jupyter notebooks (`experiments/`); the former standalone inspection scripts `check.py` and `decode.py` are not in this repo.
 
-There is no build, lint, or test tooling — do not invent any.
+The repo also contains application code (`engine1/`, `engine2/`, `strains/`, `shell/`) with tests. For how to install, build and test, see the root [CLAUDE.md](../CLAUDE.md) and [README.md](../README.md).
 
 ## Environment
 
