@@ -112,8 +112,40 @@ When adding a new notebook or script, follow this same pattern: load from `Data/
 
 ### Upstream robustness fixture (#33)
 
-This is a second, test-only exception to the no-data-in-git rule, on the same grounds as ADR-0007: a few KB, published upstream under MIT (licence committed at `strains/data/LICENSE-Trivellin`), and regenerable at the pinned commit. The runner and R environment are not committed; only the SHA-256 pins the files.
+`tests/strains/fixtures/trivellin_robustness_upstream*.csv` hold R for every strain × phenotype over all 29 conditions. They are serialised from Trivellin's own `Preprocessing.Rmd` and `robusntess.Rmd` (sic, the upstream spelling) at `923a2e8`, run unmodified (R 4.5.3, 2026-10-06). Provenance, script hashes and file SHA-256s are in the adjacent `.provenance.json`. This is a test-only exception to the no-data-in-git rule, recorded in ADR-0007.
 
-`tests/strains/fixtures/trivellin_robustness_upstream*.csv` hold R for every strain × phenotype over all 29 conditions, serialised from Trivellin's own `Preprocessing.Rmd` and `robusntess.Rmd` at `923a2e8`, run unmodified (R 4.5.3, 2026-10-06). Provenance and SHA-256s are in the adjacent `.provenance.json`.
-- **Inferred link:** `robusntess.Rmd` reads `~/data/data.rds`, which no upstream script writes. We supplied `Preprocessing.Rmd`'s `df_strain_long_tr.rds` (10,295 of 10,440 values; the 145 removed match the paper). This is our assumption, not documented upstream.
+Regenerate with `strains/upstream_r/reproduce_robustness.sh <upstream checkout> <out dir> trimmed`, which reproduces both files byte for byte. It needs an R with the scripts' libraries (we used conda-forge, because the system R lacked headers to compile packages).
+- **Inferred link:** `robusntess.Rmd` reads `~/data/data.rds`, which no upstream script writes. We supplied `Preprocessing.Rmd`'s trimmed `df_strain_long_tr.rds` (10,295 of 10,440 values; the 145 removed match the paper). This is our assumption, not documented upstream.
 - `robusntess.Rmd` only keeps the replicate-1 rows of `df_R`, so per-replicate R is not in the fixture; per-replicate mean and SD are (`*_replicates.csv`).
+
+**What a test against this fixture proves.** Our committed table holds the same 10,295 values as `df_strain_long_tr.rds` (checked value by value on 2026-10-06; largest difference 5e-14). So the R reproduction test proves "our R code = Trivellin's R code on the paper's preprocessed data", and that holds whatever `data.rds` really was. Only whether the fixture matches the *published* figures depends on the inferred link.
+
+**Sensitivity to the inferred link.** We re-ran `robusntess.Rmd` on the untrimmed `df_strain_long.rds` (`reproduce_robustness.sh … untrimmed`, compared with `python -m strains.upstream_r.compare_robustness_inputs`). That output is not committed.
+
+| Phenotype | Max abs change in R | Max relative change | Strains whose rank moves |
+|---|---|---|---|
+| CDW | 0.050 | 4.0% | 10 of 24 (by at most 3 places) |
+| lag | 0.029 | 5.3% | 8 (by 1 place) |
+| µmax | 0.021 | 16.4% | 10 (by at most 2 places) |
+| Yp | 4.64 | 590% | 15 (Redstar 6 → 23) |
+| Yx | 21.5 | 2,391% | 13 (S288C 14 → 24, Redstar 12 → 23) |
+
+The choice of input matters little for CDW, lag and µmax, and a great deal for the two yields, where the trimmed-out wells are the extreme yields.
+
+**Check against the paper's text** (Trivellin et al. 2023, Results, "Ethanol Red is a unique compromise…"; numbers from the text only, never from figures):
+
+| Paper statement | Trimmed fixture | Untrimmed run |
+|---|---|---|
+| 10,295 data points analysed | the trimmed input has 10,295 | 10,440 |
+| LBCM1095, LBCM1079, LBCM97 highest mean robustness: −0.3, −0.3, −0.4 | −0.29, −0.31, −0.41, ranks 1–3 ✓ | −0.28, −0.30, −0.39 ✓ |
+| Ethanol Red mean robustness −0.5 | −0.548 ✓ | −0.63 ✗ |
+| LBCM1001 and LBCM1106 overall low | the two lowest ✓ | Redstar and S288C lower ✗ |
+| LBCM1106 significantly lower CDW robustness | lowest CDW ✓ | lowest CDW ✓ |
+| Red Star strong for some phenotypes, low for others | Yp rank 6, lag rank 22 ✓ | ✓ |
+| Ethanol Red lag: lowest robustness of all strains | lowest lag ✓ | ✓ |
+| Yp, Yx, CDW about −0.9 (mean over strains) | −0.92, −0.89, **−0.97** | −1.29 ✗, −1.92 ✗, −0.97 |
+| lag −0.2, µmax −0.3 (mean over strains) | **lag −0.33, µmax −0.22** | same |
+
+Every ordering statement holds on the trimmed fixture, and the untrimmed run fails three of them. The paper's text therefore supports the inferred link. Two findings remain:
+- **lag and µmax are swapped.** The paper gives lag −0.2 and µmax −0.3; upstream's own code gives lag −0.33 and µmax −0.22 under either input. This is either a transposition in the paper's text or a difference we can't see. Its ordering claim (both above the other phenotypes) still holds.
+- **CDW is −0.97, which rounds to −1.0, not −0.9.** It is consistent with the text only if the paper truncated.

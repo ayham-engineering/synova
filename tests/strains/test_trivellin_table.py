@@ -178,21 +178,34 @@ def test_carbon_background_matches_the_upstream_plate_layout(table):
         assert row["initial_other_sugar_g_per_l"] == other_sugar, condition
 
 
+# Fixture from Trivellin's own robusntess.Rmd (sic); see docs/DATA.md,
+# "Upstream robustness fixture (#33)". Its input is the same trimmed
+# Preprocessing.Rmd output as the committed table above, so a test against it
+# proves our R code equals Trivellin's R code on the paper's preprocessed
+# data. Whether that also matches the published figures rests on the
+# unverified data.rds link, not on this fixture.
+FIXTURES = Path(__file__).parent / "fixtures"
+ROBUSTNESS_PROVENANCE = FIXTURES / "trivellin_robustness_upstream.provenance.json"
+N_STRAINS = 24
+N_PHENOTYPES = 5
+N_REPLICATES = 3
+
+
 def test_upstream_robustness_fixture_matches_its_recorded_sha256():
-    fixtures = Path(__file__).parent / "fixtures"
-    provenance = json.loads(
-        (fixtures / "trivellin_robustness_upstream.provenance.json").read_text()
-    )
-    for name, meta in provenance["files"].items():
-        actual = hashlib.sha256((fixtures / name).read_bytes()).hexdigest()
+    files = json.loads(ROBUSTNESS_PROVENANCE.read_text())["files"]
+    assert len(files) == 2
+    for name, meta in files.items():
+        actual = hashlib.sha256((FIXTURES / name).read_bytes()).hexdigest()
         assert actual == meta["sha256"], name
 
 
-def test_upstream_robustness_fixture_shape():
-    fixtures = Path(__file__).parent / "fixtures"
-    r = pd.read_csv(fixtures / "trivellin_robustness_upstream.csv")
-    reps = pd.read_csv(fixtures / "trivellin_robustness_upstream_replicates.csv")
-    assert len(r) == 24 * 5
-    assert len(reps) == 24 * 5 * 3
-    assert r.strain.nunique() == 24 and r.phenotype.nunique() == 5
-    assert (r.mean_R < 0).all()
+def test_upstream_robustness_fixture_covers_every_strain_and_phenotype():
+    robustness = pd.read_csv(FIXTURES / "trivellin_robustness_upstream.csv")
+    replicates = pd.read_csv(FIXTURES / "trivellin_robustness_upstream_replicates.csv")
+    assert len(robustness) == N_STRAINS * N_PHENOTYPES
+    assert len(replicates) == N_STRAINS * N_PHENOTYPES * N_REPLICATES
+    assert robustness.strain.nunique() == N_STRAINS
+    assert robustness.phenotype.nunique() == N_PHENOTYPES
+    # R = -variance/mean, normalised by a positive m, so it is negative
+    # (closer to zero = more robust); a NaN would also fail this.
+    assert (robustness.mean_R < 0).all()
