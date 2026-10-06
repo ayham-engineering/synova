@@ -6,6 +6,7 @@ upstream commit. The expected losses are the list in docs/DATA.md
 ("Wells removed by the paper's preprocessing").
 """
 
+import hashlib
 import json
 
 import pandas as pd
@@ -130,3 +131,18 @@ def test_recorded_upstream_commit_equals_the_pinned_commit():
 def test_upstream_licence_is_committed_beside_the_table():
     licence = build.LICENSE_PATH.read_text()
     assert "MIT License" in licence
+
+
+def test_table_matches_its_recorded_sha256():
+    # Any hand edit to the committed table must go through the build script.
+    provenance = json.loads(build.PROVENANCE_PATH.read_text())
+    actual = hashlib.sha256(build.TABLE_PATH.read_bytes()).hexdigest()
+    assert actual == provenance["table_sha256"]
+
+
+def test_concentration_is_the_upstream_value_for_every_condition(table):
+    # Upstream encodes each condition's g/L in its name (e.g. HMF_0.5); the
+    # sugar values also agree with plate_layout/sugar_initial_concentration.xlsx.
+    conditions = table.drop_duplicates("condition")
+    from_name = conditions["condition"].str.split("_").str[1].astype(float)
+    assert (conditions["concentration_g_per_l"] == from_name).all()

@@ -15,6 +15,7 @@ the wells the filters drop are listed in docs/DATA.md.
 Run from the repo root: `python -m strains.build_trivellin_table`.
 """
 
+import hashlib
 import io
 import json
 import tarfile
@@ -127,10 +128,12 @@ def main() -> None:
     archive = _fetch_archive()
     DATA_DIR.mkdir(exist_ok=True)
     build(archive).to_csv(TABLE_PATH, index=False)
+    table_sha256 = hashlib.sha256(TABLE_PATH.read_bytes()).hexdigest()
     LICENSE_PATH.write_bytes(_member(archive, "LICENSE"))
     PROVENANCE_PATH.write_text(json.dumps({
         "upstream_repo": UPSTREAM_REPO,
         "upstream_commit": PINNED_COMMIT,
+        "table_sha256": table_sha256,
         "citation": "Trivellin et al. (2023), Life Science Alliance 7(1) e202302215",
         "doi": "10.26508/lsa.202302215",
         "license": "MIT (see LICENSE-Trivellin)",

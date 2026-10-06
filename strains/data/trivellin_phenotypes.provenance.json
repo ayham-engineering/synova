@@ -1,6 +1,7 @@
 {
   "upstream_repo": "https://github.com/cectri/Robustness_Trade-offs",
   "upstream_commit": "923a2e872c216c058886bb0678197bf68632dd64",
+  "table_sha256": "b0167cbedf9d858f78fba7fa6ad48210deaeff3fa18e9fb6afde4754bc00173c",
   "citation": "Trivellin et al. (2023), Life Science Alliance 7(1) e202302215",
   "doi": "10.26508/lsa.202302215",
   "license": "MIT (see LICENSE-Trivellin)"
