@@ -1,6 +1,6 @@
 """The shell application.
 
-Mounts both engines under one origin without absorbing their routes: each
+Mounts both engines and Strain comparison under one origin without absorbing their routes: each
 keeps its own application object, its own exception handlers and its own
 test seam (ADR-0005). A mount is composition, not fusion - no view shows
 both engines' results together, and every result carries the evidence
@@ -21,6 +21,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
+from strain_comparison.app import app as strain_comparison_app
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -34,6 +35,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 app.mount("/engine1", engine1_app)
 app.mount("/engine2", engine2_app)
+app.mount("/strain-comparison", strain_comparison_app)
 
 
 @app.get("/", response_class=HTMLResponse)

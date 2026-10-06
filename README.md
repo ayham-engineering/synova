@@ -51,7 +51,7 @@ and mounts both engines beneath it, so one address reaches the whole tool:
 uvicorn shell.app:app --reload
 ```
 
-Then open `http://127.0.0.1:8000/` — Engine 2 is at `/engine2/`, Engine 1 at
+Then open `http://127.0.0.1:8000/` — Engine 2 is at `/engine2/`, Strain comparison at `/strain-comparison/`, Engine 1 at
 `/engine1/`.
 
 Each engine also remains runnable on its own, exactly as before (ADR-0005):
@@ -71,7 +71,7 @@ Run the test suite with:
 pytest
 ```
 
-Type-check `engine2/` and `shell/` with:
+Type-check `engine2/`, `shell/` and `strain_comparison/` with:
 
 ```
 mypy

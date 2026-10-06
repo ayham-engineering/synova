@@ -19,7 +19,7 @@ SHELL_PAGES = ["/", "/no-such-address"]
 # Every page the shell serves at this point, its own and the engines' own
 # entry pages reached through the mounts. The off-origin and no-script
 # rules hold for all of them, not just the shell's own.
-ALL_PAGES = SHELL_PAGES + ["/engine1/", "/engine2/"]
+ALL_PAGES = SHELL_PAGES + ["/engine1/", "/engine2/", "/strain-comparison/"]
 
 
 def stylesheet_hrefs(page_html: str) -> list[str]:
@@ -164,9 +164,13 @@ def test_unknown_address_returns_a_branded_page_with_navigation(client: TestClie
 
 def test_no_page_requests_a_third_party_resource(client: TestClient) -> None:
     """Self-hosted under all circumstances: no CDN, no font service, no
-    analytics - the tool works with no network at all."""
+    analytics - the tool works with no network at all. The one exception
+    is Strain comparison's citation link: a link the visitor follows, not
+    a resource the page loads."""
     for page in ALL_PAGES:
-        body = client.get(page).text
+        body = client.get(page).text.replace(
+            'href="https://doi.org/10.26508/lsa.202302215"', ""
+        )
         assert not re.search(r'(href|src)="https?://', body), f"{page} reaches off-origin"
     for href, sheet in served_stylesheets(client).items():
         assert not re.search(r"url\(\s*['\"]?https?://", sheet), f"{href} reaches off-origin"
@@ -309,3 +313,16 @@ def test_every_text_and_surface_pairing_meets_wcag_aa(client: TestClient) -> Non
                 assert ratio >= 4.5, (
                     f"{href}: {text_role} on {surface_role} is {ratio:.2f}:1, below WCAG AA"
                 )
+
+
+def test_strain_comparison_is_mounted_navigable_and_on_the_landing_page(client: TestClient):
+    assert client.get("/strain-comparison/health").json() == {"status": "ok"}
+    for page in ("/", "/strain-comparison/"):
+        assert 'href="/strain-comparison/"' in client.get(page).text
+
+
+def test_disclosure_panel_is_present_whenever_strain_results_render(client: TestClient):
+    response = client.get("/strain-comparison/?phenotype=CDW&condition=HMF_6")
+    assert 'id="comparison-table"' in response.text
+    assert 'id="disclosure-panel"' in response.text
+    assert "measured — Trivellin et al. 2023" in response.text

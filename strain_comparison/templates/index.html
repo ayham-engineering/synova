@@ -1,0 +1,46 @@
+{% extends "_layout.html" %}
+{% from "_results_table.html" import results_table %}
+
+{% block title %}Strain comparison{% endblock %}
+
+{% block results_content %}
+<h1>Strain comparison</h1>
+{% if error %}<p id="comparison-error" class="status-label status-flagged" role="alert"><span class="status-mark" aria-hidden="true"></span>{{ error }}</p>{% endif %}
+
+<form id="comparison-form" method="get" action="">
+  <p>
+    <label for="phenotype">Phenotype</label>
+    <select id="phenotype" name="phenotype">
+      <option value=""{% if not selected_phenotype %} selected{% endif %}>Choose a phenotype</option>
+      {% for value, label in phenotypes %}
+      <option value="{{ value }}"{% if value == selected_phenotype %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  {% for group in chemicals %}
+  <fieldset>
+    <legend>{{ group.chemical }}</legend>
+    {% for c in group.conditions %}
+    <label><input type="checkbox" name="condition" value="{{ c.id }}"{% if c.id in selected_conditions %} checked{% endif %}> {{ c.label }}</label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <p><button type="submit">Compare strains</button></p>
+</form>
+
+{% if result %}
+<section id="comparison-result">
+  <h2>{{ result.phenotype_label }} <span id="phenotype-direction">({{ result.direction }})</span></h2>
+  {% if result.sorted_by_label %}<p id="sort-note">Sorted by {{ result.sorted_by_label }}, best first.</p>{% endif %}
+  {% set columns = [{"key": "strain", "label": "Strain"}] %}
+  {% for col in result.columns %}{% set _ = columns.append({"key": col.id, "label": col.label}) %}{% endfor %}
+  {% set rows = [] %}
+  {% for r in result.rows %}
+    {% set cells = {"strain": r.strain ~ " (" ~ r.category ~ ")"} %}
+    {% for col in result.columns %}{% set _ = cells.update({col.id: r.cells[loop.index0]}) %}{% endfor %}
+    {% set _ = rows.append({"cells": cells, "status": none}) %}
+  {% endfor %}
+  {{ results_table("comparison-table", columns, rows, "No strains.") }}
+</section>
+{% endif %}
+{% endblock %}

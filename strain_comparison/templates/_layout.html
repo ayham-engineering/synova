@@ -1,0 +1,21 @@
+{#
+  Strain comparison's shared layout: fills the shell's evidence-label slot
+  with the fixed label and linked DOI, and always renders the static
+  dataset-limits disclosure panel. The panel lives here, in the layout, so
+  no page - and no result - can render without it.
+#}
+{% extends "base.html" %}
+
+{% block evidence_label %}
+<p id="strain-comparison-evidence-label" class="evidence-label evidence-measured">{{ evidence_label }} (<a href="{{ doi_url }}">DOI {{ doi }}</a>)</p>
+{% endblock %}
+
+{% block content %}
+<section id="disclosure-panel" class="prose" aria-label="Dataset limits">
+  <h2>What this dataset cannot tell you</h2>
+  <ul>
+    {% for limit in dataset_limits %}<li>{{ limit }}</li>{% endfor %}
+  </ul>
+</section>
+{% block results_content %}{% endblock %}
+{% endblock %}

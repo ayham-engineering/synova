@@ -331,3 +331,10 @@ a {
   padding: 0.5rem 1rem;
   cursor: pointer;
 }
+
+/* Strain comparison cells: no growth (the strain was measured and did not
+   grow) and no data (the well was dropped) are different facts, so they
+   differ in more than wording. */
+.cell-no-growth { font-style: italic; text-decoration: underline; }
+.cell-no-data { color: var(--page-text-secondary); }
+.cell-n { color: var(--page-text-secondary); }
