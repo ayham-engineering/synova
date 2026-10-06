@@ -146,6 +146,8 @@ The choice of input matters little for CDW, lag and µmax, and a great deal for 
 | Yp, Yx, CDW about −0.9 (mean over strains) | −0.92, −0.89, **−0.97** | −1.29 ✗, −1.92 ✗, −0.97 |
 | lag −0.2, µmax −0.3 (mean over strains) | **lag −0.33, µmax −0.22** | same |
 
-Every ordering statement holds on the trimmed fixture, and the untrimmed run fails three of them. The paper's text therefore supports the inferred link. Two findings remain:
-- **lag and µmax are swapped.** The paper gives lag −0.2 and µmax −0.3; upstream's own code gives lag −0.33 and µmax −0.22 under either input. This is either a transposition in the paper's text or a difference we can't see. Its ordering claim (both above the other phenotypes) still holds.
-- **CDW is −0.97, which rounds to −1.0, not −0.9.** It is consistent with the text only if the paper truncated.
+Every ordering statement holds on the trimmed fixture, and the untrimmed run fails three of them. The paper's text therefore supports the inferred link. Two discrepancies between the paper's text and its own code remain:
+- **lag and µmax.** The text gives lag −0.2 and µmax −0.3. Trivellin's code gives lag −0.33 and µmax −0.22 on either input. Swapping the two labels would make them agree after rounding (µmax −0.22 → −0.2, lag −0.33 → −0.3), which suggests a labelling slip in the text. This is unconfirmed: a possibility, not a conclusion. The text's claim that both are more robust than the yields and CDW still holds.
+- **CDW.** The text gives −0.9; the code gives −0.97. Unexplained.
+
+**Our tool shows values from the code, not from the paper's text.** Anyone comparing the tool's R values with the numbers quoted in the paper should expect these two differences, and the explanation above applies.
