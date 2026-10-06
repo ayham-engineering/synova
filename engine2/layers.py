@@ -70,8 +70,8 @@ GO_SCOPE_NOTE = (
     "fermentation of glucose and fructose (after sucrose hydrolysis) - "
     f"{PROCESS_FRAMING} - not copied from a lignocellulosic paper: terms "
     "for pretreatment-inhibitor tolerance and pentose/xylose metabolism "
-    "are excluded, since neither the sucrose medium nor date flesh needs "
-    "a pretreatment step or supplies pentose sugars. This is per-gene "
+    "are excluded, since neither process needs a pretreatment step or "
+    "supplies pentose sugars. This is per-gene "
     "term matching against a fixed set of terms, not a genome-wide GO "
     "enrichment analysis."
 )
