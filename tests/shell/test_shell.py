@@ -14,6 +14,11 @@ import re
 
 from fastapi.testclient import TestClient
 
+import pandas as pd
+
+from strain_comparison.data import TABLE_PATH
+from strain_comparison.schemas import DOI_URL as STRAIN_COMPARISON_DOI_URL
+
 SHELL_PAGES = ["/", "/no-such-address"]
 
 # Every page the shell serves at this point, its own and the engines' own
@@ -164,13 +169,11 @@ def test_unknown_address_returns_a_branded_page_with_navigation(client: TestClie
 
 def test_no_page_requests_a_third_party_resource(client: TestClient) -> None:
     """Self-hosted under all circumstances: no CDN, no font service, no
-    analytics - the tool works with no network at all. The one exception
-    is Strain comparison's citation link: a link the visitor follows, not
-    a resource the page loads."""
+    analytics - the tool works with no network at all. One off-origin
+    href is allowed: Strain comparison's citation link to the paper's DOI,
+    which the visitor may follow but no page loads."""
     for page in ALL_PAGES:
-        body = client.get(page).text.replace(
-            'href="https://doi.org/10.26508/lsa.202302215"', ""
-        )
+        body = client.get(page).text.replace(f'href="{STRAIN_COMPARISON_DOI_URL}"', "")
         assert not re.search(r'(href|src)="https?://', body), f"{page} reaches off-origin"
     for href, sheet in served_stylesheets(client).items():
         assert not re.search(r"url\(\s*['\"]?https?://", sheet), f"{href} reaches off-origin"
@@ -326,3 +329,19 @@ def test_disclosure_panel_is_present_whenever_strain_results_render(client: Test
     assert 'id="comparison-table"' in response.text
     assert 'id="disclosure-panel"' in response.text
     assert "measured — Trivellin et al. 2023" in response.text
+
+
+def test_landing_strain_comparison_numbers_match_the_committed_table(
+    client: TestClient,
+) -> None:
+    """The blurb's counts are checked against the data itself, so they
+    cannot drift from what the tool actually compares."""
+    table = pd.read_csv(TABLE_PATH)
+    html = client.get("/").text
+    blurb = re.search(r'id="strain-comparison-summary">(.*?)</p>', html, flags=re.S)
+    assert blurb
+    text = blurb.group(1)
+    assert f"{table['strain'].nunique()} " in text
+    assert f"{table['condition'].nunique()} conditions" in text
+    numbers = {int(n) for n in re.findall(r"\b\d+\b", text)}
+    assert numbers == {table["strain"].nunique(), table["condition"].nunique(), 2023}

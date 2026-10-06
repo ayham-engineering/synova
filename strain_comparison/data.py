@@ -9,8 +9,11 @@ import pandas as pd
 
 from strain_comparison.schemas import (
     Cell,
+    CellFlag,
+    CellStatus,
     ComparisonResult,
     Condition,
+    Direction,
     Phenotype,
     StrainRow,
     direction_of,
@@ -50,23 +53,25 @@ def all_conditions() -> list[Condition]:
 
 def _cell(wells: pd.DataFrame, phenotype: Phenotype) -> Cell:
     if wells.empty:
-        return Cell(status="no_data")
+        return Cell(status=CellStatus.NO_DATA)
     n_no_growth = int(wells["no_growth"].sum())
     if n_no_growth == len(wells):
-        return Cell(status="no_growth", n_no_growth=n_no_growth)
+        return Cell(status=CellStatus.NO_GROWTH, n_no_growth=n_no_growth)
+    # The table's values as the paper preprocessed them: no-growth zeros
+    # stay in for CDW, Yx, Yp and umax; lag is NA there and drops out.
     values = wells[phenotype.value].dropna()
     n = len(values)
     if n == 0:
-        return Cell(status="no_data", n_no_growth=n_no_growth)
+        return Cell(status=CellStatus.NO_DATA, n_no_growth=n_no_growth)
     flags = []
     if n == 1:
-        flags.append("single_replicate")
+        flags.append(CellFlag.SINGLE_REPLICATE)
     elif n == 2:
-        flags.append("weak_sd")
+        flags.append(CellFlag.WEAK_SD)
     if n_no_growth:
-        flags.append("some_no_growth")
+        flags.append(CellFlag.SOME_NO_GROWTH)
     return Cell(
-        status="ok",
+        status=CellStatus.OK,
         mean=float(values.mean()),
         sd=float(values.std(ddof=1)) if n > 1 else None,
         n=n,
@@ -99,13 +104,17 @@ def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
     sorted_by = None
     if len(chosen) == 1:
         sorted_by = chosen[0]
-        lower = direction_of(phenotype) == "lower_better"
+        lower = direction_of(phenotype) is Direction.LOWER_BETTER
 
-        def key(row: StrainRow) -> tuple[bool, float]:
-            mean = row.cells[sorted_by].mean
-            if mean is None:
-                return (True, 0.0)  # cells without a mean go last
-            return (False, mean if lower else -mean)
+        def key(row: StrainRow) -> tuple[int, float]:
+            # A mean ranks by value; no growth is a real result, ranked
+            # last and tied; no data is not ranked, so it follows.
+            cell = row.cells[sorted_by]
+            if cell.status is CellStatus.NO_GROWTH:
+                return (1, 0.0)
+            if cell.mean is None:
+                return (2, 0.0)
+            return (0, cell.mean if lower else -cell.mean)
 
         rows.sort(key=key)
 

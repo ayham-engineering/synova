@@ -2,7 +2,11 @@
 
 import re
 
+import pandas as pd
+
 from fastapi.testclient import TestClient
+
+from strain_comparison.data import TABLE_PATH
 
 LABEL = "measured — Trivellin et al. 2023"
 DOI = "10.26508/lsa.202302215"
@@ -141,12 +145,27 @@ def test_header_shows_direction(client: TestClient):
     assert "↑ better" in client.get("/?phenotype=CDW&condition=HMF_6").text
 
 
-def test_page_cells_show_n_and_ochre_flag_with_text(client: TestClient):
+def _cells(html: str) -> list[str]:
+    return re.findall(r"<td>(.*?)</td>", html, flags=re.S)
+
+
+def test_n1_flag_sits_on_the_n1_cells_and_only_there(client: TestClient):
+    label = "n = 1: single replicate, no spread estimate"
+    cells = [
+        cell
+        for c in _all_condition_ids(client)
+        for cell in _cells(client.get(f"/?phenotype=CDW&condition={c}").text)
+    ]
+    single = [cell for cell in cells if "n = 1<" in cell]
+    assert single
+    assert all(label in cell and "status-flagged" in cell and "±" not in cell for cell in single)
+    assert not any(label in cell for cell in cells if "n = 1<" not in cell)
+
+
+def test_n2_sd_carries_the_weak_spread_tooltip(client: TestClient):
     html = "".join(
         client.get(f"/?phenotype=CDW&condition={c}").text for c in _all_condition_ids(client)
     )
-    assert "n = 1: no SD" in html and "status-flagged" in html
-    assert "no data" in html
     assert "very weak estimate of spread" in html
 
 
@@ -158,3 +177,64 @@ def test_page_marks_no_growth(client: TestClient):
 def _all_condition_ids(client: TestClient) -> list[str]:
     html = client.get("/").text
     return re.findall(r'name="condition" value="([^"]+)"', html)
+
+
+def _partial_no_growth_cell(client: TestClient, phenotype: str):
+    for cond in _all_condition_ids(client):
+        for row in post(client, phenotype, [cond]).json()["strains"]:
+            cell = row["cells"][cond]
+            if "some_no_growth" in cell["flags"]:
+                return row["strain"], cond, cell
+    raise AssertionError("no partial no-growth cell")
+
+
+def test_partial_no_growth_keeps_the_zeros_for_umax(client: TestClient):
+    """The paper's table holds umax = 0 for a well that did not grow, so
+    the mean includes it and n counts it."""
+    strain, cond, cell = _partial_no_growth_cell(client, "umax")
+    table = pd.read_csv(TABLE_PATH)
+    wells = table[(table["strain"] == strain) & (table["condition"] == cond)]
+    assert cell["n"] == len(wells)
+    grew = wells[~wells["no_growth"]]["umax"]
+    assert abs(cell["mean"] - wells["umax"].mean()) < 1e-12
+    assert cell["mean"] < grew.mean()
+    lag = next(r for r in post(client, "lag", [cond]).json()["strains"] if r["strain"] == strain)
+    lag_cell = lag["cells"][cond]
+    # lag is NA where a well did not grow, so it covers only wells that grew.
+    assert lag_cell["n"] == cell["n"] - cell["n_no_growth"]
+
+
+def test_lag_cells_say_the_mean_covers_only_wells_that_grew(client: TestClient):
+    html = client.get("/?phenotype=lag&condition=HMF_6").text
+    assert "Mean covers only the wells that grew" in html
+    assert "Mean covers only the wells that grew" not in client.get(
+        "/?phenotype=umax&condition=HMF_6"
+    ).text
+
+
+def test_partial_no_growth_is_flagged_beside_the_value(client: TestClient):
+    _, cond, cell = _partial_no_growth_cell(client, "umax")
+    html = client.get(f"/?phenotype=umax&condition={cond}").text
+    assert f"{cell['n_no_growth']} replicate(s) no growth" in html
+
+
+def test_sorted_page_says_no_growth_is_ranked_last_and_no_data_not_ranked(client: TestClient):
+    html = client.get("/?phenotype=CDW&condition=Gal_2").text
+    assert "not ranked (no data)" in html
+    ranked_last = "".join(
+        client.get(f"/?phenotype=umax&condition={c}").text for c in _all_condition_ids(client)
+    )
+    assert "ranked last (no growth)" in ranked_last
+    assert "unranked" not in html + ranked_last
+
+
+def test_single_condition_order_is_means_then_no_growth_then_no_data(client: TestClient):
+    for cond in _all_condition_ids(client):
+        statuses = [r["cells"][cond]["status"] for r in post(client, "umax", [cond]).json()["strains"]]
+        order = {"ok": 0, "no_growth": 1, "no_data": 2}
+        assert [order[s] for s in statuses] == sorted(order[s] for s in statuses)
+
+
+def test_json_conditions_carry_a_condition_label(client: TestClient):
+    condition = post(client, "CDW", ["HMF_6"]).json()["conditions"][0]
+    assert condition["condition_label"] == "HMF 6 g/L (high)"

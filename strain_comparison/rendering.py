@@ -1,12 +1,17 @@
-"""Renders Strain comparison pages through the shared layout."""
+"""Renders Strain comparison pages through the shared layout.
+
+Every column and row is built here; the template only lays them out
+through the shared results table.
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
-from markupsafe import Markup, escape
+from markupsafe import Markup
 
 from strain_comparison.data import all_conditions
 from strain_comparison.schemas import (
@@ -14,10 +19,14 @@ from strain_comparison.schemas import (
     DOI,
     DOI_URL,
     EVIDENCE_LABEL,
+    LAG_GREW_ONLY_NOTE,
     PHENOTYPE_LABELS,
     WEAK_SD_NOTE,
     Cell,
+    CellFlag,
+    CellStatus,
     ComparisonResult,
+    Direction,
     Phenotype,
 )
 
@@ -27,72 +36,86 @@ REPO_ROOT = HERE.parent
 templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
 templates.env.undefined = StrictUndefined
 
-DIRECTION_ARROWS = {"lower_better": "↓ better", "higher_better": "↑ better"}
+DIRECTION_ARROWS = {Direction.LOWER_BETTER: "↓ better", Direction.HIGHER_BETTER: "↑ better"}
+
+SINGLE_REPLICATE_LABEL = "n = 1: single replicate, no spread estimate"
+# How a cell without a mean reads; with a sort it also says where the
+# strain went, because no growth is ranked (last, tied) and no data is not.
+NO_GROWTH_LABELS = {False: "no growth", True: "ranked last (no growth)"}
+NO_DATA_LABELS = {False: "no data", True: "not ranked (no data)"}
+SORT_NOTE = (
+    "Sorted by {condition}, best first. A strain that did not grow reads "
+    f"\"{NO_GROWTH_LABELS[True]}\", tied with any other; a strain with no data "
+    f"reads \"{NO_DATA_LABELS[True]}\"."
+)
 
 
-def condition_label(chemical: str, concentration: float, dose: str) -> str:
-    """The upstream concentration always travels with the derived dose
-    label (docs/DATA.md): "HMF 6 g/L (high)", never "high" alone."""
-    return f"{chemical} {concentration:g} g/L ({dose})"
+def _flag(label: str) -> Markup:
+    """An ochre status, through the shared table's own status markup."""
+    macro = templates.env.get_template("_results_table.html").module.status_label  # type: ignore[attr-defined]
+    return Markup(macro({"label": label, "kind": "flagged"}))
 
 
-def _flag(label: str, title: str | None = None) -> Markup:
-    tooltip = Markup(' title="{}"').format(title) if title else Markup("")
-    return Markup(
-        '<span class="status-label status-flagged"{}>'
-        '<span class="status-mark" aria-hidden="true"></span>{}</span>'
-    ).format(tooltip, label)
-
-
-def render_cell(cell: Cell) -> Markup:
-    if cell.status == "no_growth":
-        return Markup('<span class="cell-no-growth">no growth</span>')
-    if cell.status == "no_data":
-        return Markup('<span class="cell-no-data">no data</span>')
+def render_cell(cell: Cell, phenotype: Phenotype, *, sorted_on: bool = False) -> Markup:
+    if cell.status is CellStatus.NO_GROWTH:
+        return Markup('<span class="cell-no-growth">{}</span>').format(NO_GROWTH_LABELS[sorted_on])
+    if cell.status is CellStatus.NO_DATA:
+        return Markup('<span class="cell-no-data">{}</span>').format(NO_DATA_LABELS[sorted_on])
     assert cell.mean is not None
+    mean = Markup("{:.4g}").format(cell.mean)
+    if phenotype is Phenotype.lag:
+        mean = Markup('<span class="cell-mean" title="{}">{}</span>').format(LAG_GREW_ONLY_NOTE, mean)
     if cell.sd is None:
-        text = Markup("{:.4g}").format(cell.mean)
-    elif "weak_sd" in cell.flags:
-        text = Markup('{:.4g} ± <span class="weak-sd" title="{}">{:.2g}</span>').format(
-            cell.mean, WEAK_SD_NOTE, cell.sd
+        text = mean
+    elif CellFlag.WEAK_SD in cell.flags:
+        text = Markup('{} ± <span class="weak-sd" title="{}">{:.2g}</span>').format(
+            mean, WEAK_SD_NOTE, cell.sd
         )
     else:
-        text = Markup("{:.4g} ± {:.2g}").format(cell.mean, cell.sd)
-    out = Markup("{} <span class=\"cell-n\">n = {}</span>").format(text, cell.n)
-    if "single_replicate" in cell.flags:
-        out += Markup(" ") + _flag("n = 1: no SD")
-    if "some_no_growth" in cell.flags:
+        text = Markup("{} ± {:.2g}").format(mean, cell.sd)
+    out = Markup('{} <span class="cell-n">n = {}</span>').format(text, cell.n)
+    if CellFlag.SINGLE_REPLICATE in cell.flags:
+        out += Markup(" ") + _flag(SINGLE_REPLICATE_LABEL)
+    if CellFlag.SOME_NO_GROWTH in cell.flags:
         out += Markup(" ") + _flag(f"{cell.n_no_growth} replicate(s) no growth")
     return out
 
 
-def _page(request_ctx: dict) -> str:
-    context = {
-        "evidence_label": EVIDENCE_LABEL,
-        "doi": DOI,
-        "doi_url": DOI_URL,
-        "dataset_limits": DATASET_LIMITS,
-        "phenotypes": [(p.value, PHENOTYPE_LABELS[p]) for p in Phenotype],
-        "chemicals": _grouped_conditions(),
-        "selected_phenotype": None,
-        "selected_conditions": [],
-        "error": None,
-        "result": None,
-        **request_ctx,
-    }
-    return templates.get_template("index.html").render(context)
-
-
-def _grouped_conditions() -> list[dict]:
-    groups: dict[str, list[dict]] = {}
+def _grouped_conditions() -> list[dict[str, Any]]:
+    groups: dict[str, list[dict[str, str]]] = {}
     for c in all_conditions():
-        groups.setdefault(c.chemical, []).append(
-            {
-                "id": c.id,
-                "label": condition_label(c.chemical, c.concentration_g_per_l, c.dose),
-            }
-        )
+        groups.setdefault(c.chemical, []).append({"id": c.id, "label": c.condition_label})
     return [{"chemical": chem, "conditions": items} for chem, items in groups.items()]
+
+
+def _result_view(result: ComparisonResult) -> dict[str, Any]:
+    """The comparison as the shared results table takes it."""
+    columns = [{"key": "strain", "label": "Strain"}] + [
+        {"key": c.id, "label": c.condition_label} for c in result.conditions
+    ]
+    rows = [
+        {
+            "cells": {
+                "strain": f"{r.strain} ({r.strain_category})",
+                **{
+                    cid: render_cell(cell, result.phenotype, sorted_on=cid == result.sorted_by)
+                    for cid, cell in r.cells.items()
+                },
+            },
+            "status": None,
+        }
+        for r in result.strains
+    ]
+    sorted_condition = next((c for c in result.conditions if c.id == result.sorted_by), None)
+    return {
+        "phenotype_label": PHENOTYPE_LABELS[result.phenotype],
+        "direction": DIRECTION_ARROWS[result.direction],
+        "sort_note": SORT_NOTE.format(condition=sorted_condition.condition_label)
+        if sorted_condition
+        else None,
+        "columns": columns,
+        "rows": rows,
+    }
 
 
 def render_index_html(
@@ -102,33 +125,17 @@ def render_index_html(
     error: str | None = None,
     result: ComparisonResult | None = None,
 ) -> str:
-    ctx: dict = {
-        "selected_phenotype": selected_phenotype,
-        "selected_conditions": selected_conditions or [],
-        "error": error,
-    }
-    if result is not None:
-        columns = [
-            {
-                "id": c.id,
-                "label": condition_label(c.chemical, c.concentration_g_per_l, c.dose),
-            }
-            for c in result.conditions
-        ]
-        ctx["result"] = {
-            "phenotype_label": PHENOTYPE_LABELS[result.phenotype],
-            "direction": DIRECTION_ARROWS[result.direction],
-            "sorted_by_label": next(
-                (col["label"] for col in columns if col["id"] == result.sorted_by), None
-            ),
-            "columns": columns,
-            "rows": [
-                {
-                    "strain": escape(r.strain),
-                    "category": r.strain_category,
-                    "cells": [render_cell(r.cells[col["id"]]) for col in columns],
-                }
-                for r in result.strains
-            ],
+    return templates.get_template("index.html").render(
+        {
+            "evidence_label": EVIDENCE_LABEL,
+            "doi": DOI,
+            "doi_url": DOI_URL,
+            "dataset_limits": DATASET_LIMITS,
+            "phenotypes": [(p.value, PHENOTYPE_LABELS[p]) for p in Phenotype],
+            "chemicals": _grouped_conditions(),
+            "selected_phenotype": selected_phenotype,
+            "selected_conditions": selected_conditions or [],
+            "error": error,
+            "result": _result_view(result) if result is not None else None,
         }
-    return _page(ctx)
+    )

@@ -332,9 +332,13 @@ a {
   cursor: pointer;
 }
 
-/* Strain comparison cells: no growth (the strain was measured and did not
-   grow) and no data (the well was dropped) are different facts, so they
-   differ in more than wording. */
+/* ---------------------------------------------------------------
+ * Owned by Strain comparison (strain_comparison/rendering.py), not by
+ * the shell: change these only with that app's cells in mind.
+ * No growth (the strain was measured and did not grow) and no data (no
+ * well survived preprocessing) are different facts, so they differ in
+ * more than wording.
+ * --------------------------------------------------------------- */
 .cell-no-growth { font-style: italic; text-decoration: underline; }
 .cell-no-data { color: var(--page-text-secondary); }
 .cell-n { color: var(--page-text-secondary); }

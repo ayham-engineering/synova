@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 EVIDENCE_TYPE: Literal["measured"] = "measured"
 EVIDENCE_LABEL = "measured — Trivellin et al. 2023"
@@ -21,6 +21,9 @@ DATASET_LIMITS = [
 ]
 
 WEAK_SD_NOTE = "SD from two replicates is a very weak estimate of spread"
+LAG_GREW_ONLY_NOTE = (
+    "Mean covers only the wells that grew: a well that did not grow has no lag"
+)
 
 
 class Phenotype(str, Enum):
@@ -39,13 +42,31 @@ PHENOTYPE_LABELS = {
     Phenotype.lag: "lag",
 }
 
+
+class Direction(str, Enum):
+    LOWER_BETTER = "lower_better"
+    HIGHER_BETTER = "higher_better"
+
+
 # Fixed per phenotype: lag is a delay, so lower is better; the rest are
 # amounts or rates, so higher is better.
 LOWER_IS_BETTER = {Phenotype.lag}
 
 
-def direction_of(phenotype: Phenotype) -> Literal["lower_better", "higher_better"]:
-    return "lower_better" if phenotype in LOWER_IS_BETTER else "higher_better"
+def direction_of(phenotype: Phenotype) -> Direction:
+    return Direction.LOWER_BETTER if phenotype in LOWER_IS_BETTER else Direction.HIGHER_BETTER
+
+
+class CellStatus(str, Enum):
+    OK = "ok"
+    NO_GROWTH = "no_growth"  # every well in the cell had umax = 0
+    NO_DATA = "no_data"  # no well survived the paper's preprocessing
+
+
+class CellFlag(str, Enum):
+    SINGLE_REPLICATE = "single_replicate"  # n = 1: no SD
+    WEAK_SD = "weak_sd"  # n = 2: SD shown, but a very weak estimate
+    SOME_NO_GROWTH = "some_no_growth"  # some wells grew, some did not
 
 
 class ComparisonRequest(BaseModel):
@@ -60,14 +81,27 @@ class Condition(BaseModel):
     concentration_g_per_l: float
     initial_glucose_g_per_l: float
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def condition_label(self) -> str:
+        """The upstream concentration always travels with the derived dose
+        label (docs/DATA.md): "HMF 6 g/L (high)", never "high" alone."""
+        return f"{self.chemical} {self.concentration_g_per_l:g} g/L ({self.dose})"
+
 
 class Cell(BaseModel):
-    status: Literal["ok", "no_growth", "no_data"]
+    """One strain x condition. The mean follows the paper's preprocessed
+    table: a no-growth well holds 0 for CDW, Yx, Yp and umax, so those
+    zeros are in the mean, but its lag is NA (the paper turns lag = 0
+    into NA), so a lag mean covers only the wells that grew. `n` is the
+    number of values in the mean."""
+
+    status: CellStatus
     mean: float | None = None
     sd: float | None = None  # omitted at n = 1
     n: int = 0
     n_no_growth: int = 0
-    flags: list[str] = Field(default_factory=list)
+    flags: list[CellFlag] = Field(default_factory=list)
 
 
 class StrainRow(BaseModel):
@@ -83,7 +117,7 @@ class ComparisonResult(BaseModel):
     doi_url: str = DOI_URL
     dataset_limits: list[str] = Field(default_factory=lambda: list(DATASET_LIMITS))
     phenotype: Phenotype
-    direction: Literal["lower_better", "higher_better"]
+    direction: Direction
     sorted_by: str | None
     conditions: list[Condition]
     strains: list[StrainRow]

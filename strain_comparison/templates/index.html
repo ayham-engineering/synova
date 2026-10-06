@@ -31,16 +31,8 @@
 {% if result %}
 <section id="comparison-result">
   <h2>{{ result.phenotype_label }} <span id="phenotype-direction">({{ result.direction }})</span></h2>
-  {% if result.sorted_by_label %}<p id="sort-note">Sorted by {{ result.sorted_by_label }}, best first.</p>{% endif %}
-  {% set columns = [{"key": "strain", "label": "Strain"}] %}
-  {% for col in result.columns %}{% set _ = columns.append({"key": col.id, "label": col.label}) %}{% endfor %}
-  {% set rows = [] %}
-  {% for r in result.rows %}
-    {% set cells = {"strain": r.strain ~ " (" ~ r.category ~ ")"} %}
-    {% for col in result.columns %}{% set _ = cells.update({col.id: r.cells[loop.index0]}) %}{% endfor %}
-    {% set _ = rows.append({"cells": cells, "status": none}) %}
-  {% endfor %}
-  {{ results_table("comparison-table", columns, rows, "No strains.") }}
+  {% if result.sort_note %}<p id="sort-note">{{ result.sort_note }}</p>{% endif %}
+  {{ results_table("comparison-table", result.columns, result.rows, "No strains.") }}
 </section>
 {% endif %}
 {% endblock %}
