@@ -186,3 +186,13 @@ def test_upstream_robustness_fixture_matches_its_recorded_sha256():
     for name, meta in provenance["files"].items():
         actual = hashlib.sha256((fixtures / name).read_bytes()).hexdigest()
         assert actual == meta["sha256"], name
+
+
+def test_upstream_robustness_fixture_shape():
+    fixtures = Path(__file__).parent / "fixtures"
+    r = pd.read_csv(fixtures / "trivellin_robustness_upstream.csv")
+    reps = pd.read_csv(fixtures / "trivellin_robustness_upstream_replicates.csv")
+    assert len(r) == 24 * 5
+    assert len(reps) == 24 * 5 * 3
+    assert r.strain.nunique() == 24 and r.phenotype.nunique() == 5
+    assert (r.mean_R < 0).all()
