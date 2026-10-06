@@ -8,6 +8,7 @@ upstream commit. The expected losses are the list in docs/DATA.md
 
 import hashlib
 import json
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -175,3 +176,13 @@ def test_carbon_background_matches_the_upstream_plate_layout(table):
         assert row["group"] == group, condition
         assert row["initial_glucose_g_per_l"] == glucose, condition
         assert row["initial_other_sugar_g_per_l"] == other_sugar, condition
+
+
+def test_upstream_robustness_fixture_matches_its_recorded_sha256():
+    fixtures = Path(__file__).parent / "fixtures"
+    provenance = json.loads(
+        (fixtures / "trivellin_robustness_upstream.provenance.json").read_text()
+    )
+    for name, meta in provenance["files"].items():
+        actual = hashlib.sha256((fixtures / name).read_bytes()).hexdigest()
+        assert actual == meta["sha256"], name

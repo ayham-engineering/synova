@@ -1,0 +1,21 @@
+{
+  "upstream_repo": "https://github.com/cectri/Robustness_Trade-offs",
+  "upstream_commit": "923a2e872c216c058886bb0678197bf68632dd64",
+  "scripts_run": ["scripts/Preprocessing.Rmd", "scripts/robusntess.Rmd"],
+  "scripts_modified": false,
+  "r_version": "R version 4.5.3 (2026-03-11) (conda-forge build, tidyverse 2.0.0)",
+  "run_date": "2026-10-06",
+  "files": {
+    "trivellin_robustness_upstream.csv": {
+      "sha256": "3d3883a79e41a855de79a03e141de6bb82c1e67a15f199101270f9905ef35686",
+      "content": "robusntess.Rmd df_R, replicate==1 rows: per strain x phenotype mean_R (the paper's R over all 29 conditions), sem_R, and m (mean_v). 120 rows."
+    },
+    "trivellin_robustness_upstream_replicates.csv": {
+      "sha256": "cae5bbe19782029f6000659f7b76e5182ca204d1428786089350d4c57e25d503",
+      "content": "robusntess.Rmd df_mean: per strain x phenotype x replicate mean and stdev over the 29 conditions. 360 rows."
+    }
+  },
+  "input_chain": "Preprocessing.Rmd was rendered on upstream processed_data/*_phenotype.csv (10,440 values in, 10,295 out: 145 removed, matching the paper). Its df_strain_long_tr.rds was supplied to robusntess.Rmd as ~/data/data.rds.",
+  "assumption": "robusntess.Rmd reads ~/data/data.rds, which no upstream script writes and the repo does not contain. We assumed it is Preprocessing.Rmd's df_strain_long_tr.rds (same long format; the trimmed table). This is inferred, not documented upstream.",
+  "values_source": "Serialised from the objects the upstream script created. No value was computed, edited or read off a plot by our code."
+}

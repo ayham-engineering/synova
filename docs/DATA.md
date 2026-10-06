@@ -109,3 +109,9 @@ When adding a new notebook or script, follow this same pattern: load from `Data/
 
 - `check.py` — scans the raw `exp*.xlsx`/`.csv` files, extracts each one's sample (SRR) columns from the `Geneid` header row, and reports duplicate columns within a file and overlapping/subset sample sets between files. Run with `python check.py` from the repo root (expects the `exp*` files in the current directory, i.e. copy or symlink from `Data/`, or run from within `Data/`).
 - `decode.py` — reads `ethanol yeild (3).xlsx`, groups rows by the `exp` column, and prints per-experiment summaries (strains, genetic engineering, target gene, growth condition, carbon source, timepoints). Run with `python decode.py` from within `Data/` (uses a relative path to the xlsx file).
+
+### Upstream robustness fixture (#33)
+
+`tests/strains/fixtures/trivellin_robustness_upstream*.csv` hold R for every strain × phenotype over all 29 conditions, serialised from Trivellin's own `Preprocessing.Rmd` and `robusntess.Rmd` at `923a2e8`, run unmodified (R 4.5.3, 2026-10-06). Provenance and SHA-256s are in the adjacent `.provenance.json`.
+- **Inferred link:** `robusntess.Rmd` reads `~/data/data.rds`, which no upstream script writes. We supplied `Preprocessing.Rmd`'s `df_strain_long_tr.rds` (10,295 of 10,440 values; the 145 removed match the paper). This is our assumption, not documented upstream.
+- `robusntess.Rmd` only keeps the replicate-1 rows of `df_R`, so per-replicate R is not in the fixture; per-replicate mean and SD are (`*_replicates.csv`).
