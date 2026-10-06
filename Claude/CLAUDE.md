@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-An iGEM research project analyzing yeast (S. cerevisiae) gene expression and fermentation data, centered on the **MED15** gene (a Mediator complex subunit that broadly regulates transcription without doing fermentation work itself). The goal is to connect MED15-driven expression changes to ethanol yield and cross-reference the responding genes against literature. There is no application code — this is exploratory data analysis in Jupyter notebooks plus a couple of standalone inspection scripts.
+An iGEM research project analyzing yeast (S. cerevisiae) gene expression and fermentation data, centered on the **MED15** gene (a Mediator complex subunit that broadly regulates transcription without doing fermentation work itself). The goal is to connect MED15-driven expression changes to ethanol yield and cross-reference the responding genes against literature. There is no application code — this is exploratory data analysis in Jupyter notebooks (the former standalone inspection scripts `check.py` and `decode.py` are not in this repo).
 
-Not a git repository. There is no build, lint, or test tooling — do not invent any.
+There is no build, lint, or test tooling — do not invent any.
 
 ## Environment
 
@@ -23,7 +23,7 @@ Key inputs, and what they represent:
 - `ethanol yeild (3).xlsx` — ethanol yield measurements across multiple independent studies distinguished by the `exp` column (e.g. MED15 study: grape juice/25°C allele swaps; Z100 study: wheat straw, adaptive strains at 30°C). Rows are NOT one homogeneous dataset — always group by `exp`/`strain` before comparing.
 - `R64.csv` — S. cerevisiae reference genome annotation (7,248 genes): DNA ID, gene stable ID, gene name, description, gene type. Used to translate IDs into gene names/annotations. Note: some IDs (e.g. `NC_001224`, the mitochondrial ID) are shared across multiple genes — merging on ID alone can duplicate rows; use gene-name+ID and check for row-count changes after any merge.
 - `literature_gene_catalog (2).csv` — curated list of genes reported in the literature as correlated with ethanol stress/tolerance, used to cross-reference DE results (correlation in literature ≠ proven effect on ethanol yield).
-- `exp1.xlsx` … `exp7 (2).xlsx` — raw per-experiment count matrices (`check.py` compares these for duplicate/overlapping sample (SRR) columns across files — some are subsets of others).
+- `exp1.xlsx` … `exp7 (2).xlsx` — raw per-experiment count matrices.
 - `CCM_screening_data_strains.csv`, `S4_Table_metabolites_article.csv`, `S5_Table_yields_article.csv` — supplementary strain/metabolite/yield tables from a separate screening dataset; see `Data/S2_CCM_screening_data_readme.txt` for its column definitions (concentrations in g/L).
 - `sgd.gaf` — Saccharomyces Genome Database gene association file (GO annotations).
 
@@ -36,12 +36,6 @@ The notebooks form a sequential pipeline; later ones assume outputs/conclusions 
 3. `experiment_4_standarizing.ipynb` — normalizes/standardizes sample naming (SRR-to-strain mapping) and yield data across studies for combined analysis (e.g. PCA over samples colored by strain).
 
 When adding a new notebook or script, follow this same pattern: load from `Data/`, join to `R64.csv` for gene names, and filter/report using `padj` significance — don't re-derive ad hoc ID mappings when `srr2strain`-style dictionaries built from `yield_df`/`counts` already exist in earlier cells.
-
-## Standalone scripts (repo root)
-
-- `check.py` — scans the raw `exp*.xlsx`/`.csv` files, extracts each one's sample (SRR) columns from the `Geneid` header row, and reports duplicate columns within a file and overlapping/subset sample sets between files. Run with `python check.py` from the repo root (expects the `exp*` files in the current directory, i.e. copy or symlink from `Data/`, or run from within `Data/`).
-- `decode.py` — reads `ethanol yeild (3).xlsx`, groups rows by the `exp` column, and prints per-experiment summaries (strains, genetic engineering, target gene, growth condition, carbon source, timepoints). Run with `python decode.py` from within `Data/` (uses a relative path to the xlsx file).
-
 
 When reporting information to me, be extremely concise and sacrifice grammar for sake of concision. (only when reporting)
  

@@ -25,7 +25,7 @@ Key inputs, and what they represent:
 - `ethanol yeild (3).xlsx` — ethanol yield measurements across multiple independent studies distinguished by the `exp` column (e.g. MED15 study: grape juice/25°C allele swaps; Z100 study: wheat straw, adaptive strains at 30°C). Rows are NOT one homogeneous dataset — always group by `exp`/`strain` before comparing.
 - `R64.csv` — S. cerevisiae reference genome annotation (7,248 genes): DNA ID, gene stable ID, gene name, description, gene type. Used to translate IDs into gene names/annotations. Note: some IDs (e.g. `NC_001224`, the mitochondrial ID) are shared across multiple genes — merging on ID alone can duplicate rows; use gene-name+ID and check for row-count changes after any merge.
 - `literature_gene_catalog (2).csv` — curated list of genes reported in the literature as correlated with ethanol stress/tolerance, used to cross-reference DE results (correlation in literature ≠ proven effect on ethanol yield).
-- `exp1.xlsx` … `exp7 (2).xlsx` — raw per-experiment count matrices (some sample (SRR) columns overlap across files, and some files are subsets of others).
+- `exp1.xlsx` … `exp7 (2).xlsx` — raw per-experiment count matrices.
 - `CCM_screening_data_strains.csv`, `S4_Table_metabolites_article.csv`, `S5_Table_yields_article.csv` — supplementary strain/metabolite/yield tables from a separate screening dataset; see `Data/S2_CCM_screening_data_readme.txt` for its column definitions (concentrations in g/L).
 - `sgd.gaf` — Saccharomyces Genome Database gene association file (GO annotations).
 
