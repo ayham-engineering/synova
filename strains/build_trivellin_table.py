@@ -77,13 +77,18 @@ def _condition_metadata(archive: tarfile.TarFile) -> pd.DataFrame:
     sugars = pd.read_excel(
         io.BytesIO(_member(archive, "plate_layout/sugar_initial_concentration.xlsx"))
     )
-    meta = sugars.drop_duplicates("condition")[["condition", "glu_conc"]].copy()
+    meta = sugars.drop_duplicates("condition")[
+        ["condition", "group", "glu_conc", "other_sugar_conc"]
+    ].copy()
     prefix_and_dose = meta["condition"].str.split("_", expand=True)
     meta["chemical"] = prefix_and_dose[0].map(CHEMICALS)
     meta["concentration_g_per_l"] = prefix_and_dose[1].astype(float)
     if meta["chemical"].isna().any():
         raise ValueError(f"unmapped chemical in {list(meta['condition'])}")
-    meta = meta.rename(columns={"glu_conc": "initial_glucose_g_per_l"})
+    meta = meta.rename(columns={
+        "glu_conc": "initial_glucose_g_per_l",
+        "other_sugar_conc": "initial_other_sugar_g_per_l",
+    })
     meta["dose"] = meta.groupby("chemical")["concentration_g_per_l"].transform(_dose_labels)
     return meta
 
@@ -105,6 +110,10 @@ def build(archive: tarfile.TarFile) -> pd.DataFrame:
         pd.read_csv(io.BytesIO(_member(archive, f))) for f in strain_files
     ).rename(columns={"µmax": "umax"})
 
+    # A missing umax would silently read as "grew"; stop instead.
+    if raw["umax"].isna().any():
+        missing = raw.loc[raw["umax"].isna(), ["strain", "condition", "well"]]
+        raise ValueError(f"umax missing upstream, cannot flag no growth:\n{missing}")
     # Flag no growth before preprocessing, which turns lag = 0 into NA.
     raw["no_growth"] = raw["umax"] == 0
     raw["lag"] = raw["lag"].mask(raw["lag"] == 0)
@@ -114,11 +123,19 @@ def build(archive: tarfile.TarFile) -> pd.DataFrame:
         (raw["Yx"] <= MAX_YIELD) & (raw["Yp"] <= MAX_YIELD) & (raw["CDW"] <= MAX_CDW_G_PER_L)
     ]
 
-    table = kept.merge(_condition_metadata(archive), on="condition", how="left")
+    # The phenotype files carry `group` too; joining on it fails the build
+    # if they disagree with the plate layout.
+    table = kept.merge(
+        _condition_metadata(archive), on=["condition", "group"],
+        how="left", indicator=True, validate="many_to_one",
+    )
+    if (table.pop("_merge") != "both").any():
+        raise ValueError("phenotype group disagrees with plate layout")
     table["strain_category"] = table["strain_type"].map(STRAIN_CATEGORIES)
     columns = [
         "strain", "strain_category", "condition", "chemical", "dose",
-        "concentration_g_per_l", "initial_glucose_g_per_l", "well",
+        "concentration_g_per_l", "group", "initial_glucose_g_per_l",
+        "initial_other_sugar_g_per_l", "well",
         "replicate", "no_growth", *PHENOTYPES,
     ]
     return table[columns].sort_values(["strain", "condition", "replicate"])

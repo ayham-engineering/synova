@@ -12,7 +12,7 @@ import json
 import pandas as pd
 import pytest
 
-from strains import build_trivellin_table as build
+from strains import build_trivellin_table
 
 # docs/DATA.md, "Wells removed by the paper's preprocessing".
 DROPPED_WELLS = {
@@ -38,6 +38,25 @@ DROPPED_WELLS = {
     ("LBCM109", "Van_2"): ["G9"],
 }
 
+# upstream plate_layout/sugar_initial_concentration.xlsx at the pinned
+# commit: condition -> (group, glu_conc, other_sugar_conc).
+PLATE_LAYOUT = {
+    "Glu_65": ("hexose", 65, 0), "Glu_30": ("hexose", 30, 0), "Glu_20": ("hexose", 20, 0),
+    "Xyl_36": ("pentose", 5, 36), "Xyl_16": ("pentose", 5, 16),
+    "Ara_4": ("pentose", 5, 4), "Ara_2": ("pentose", 5, 2),
+    "Gal_4.5": ("hexose", 0, 4.5), "Gal_2": ("hexose", 0, 2),
+    "Man_16": ("hexose", 0, 16), "Man_10": ("hexose", 0, 10),
+    "EtOH_90": ("alcohol", 20, 0), "EtOH_45": ("alcohol", 20, 0),
+    "NaCl_80": ("salt", 20, 0), "NaCl_25": ("salt", 20, 0),
+    "FrAcid_3.5": ("acid", 20, 0), "FrAcid_1": ("acid", 20, 0),
+    "AcAcid_6": ("acid", 20, 0), "AcAcid_4.5": ("acid", 20, 0),
+    "LacAcid_7": ("acid", 20, 0), "LacAcid_2": ("acid", 20, 0),
+    "LevAcid_5": ("acid", 20, 0), "LevAcid_2.5": ("acid", 20, 0),
+    "HMF_6": ("aldehyde", 20, 0), "HMF_0.5": ("aldehyde", 20, 0),
+    "Furf_3": ("aldehyde", 20, 0), "Furf_1": ("aldehyde", 20, 0),
+    "Van_2": ("aldehyde", 20, 0), "Van_0.5": ("aldehyde", 20, 0),
+}
+
 ONE_REPLICATE_CELLS = {
     ("LBCM1001", "Ara_2"),
     ("LBCM1017", "Ara_2"),
@@ -48,19 +67,19 @@ ONE_REPLICATE_CELLS = {
     ("LBCM1046", "NaCl_25"),
 }
 
-PHENOTYPES = build.PHENOTYPES
 
 
 @pytest.fixture(scope="module")
 def table() -> pd.DataFrame:
-    return pd.read_csv(build.TABLE_PATH)
+    return pd.read_csv(build_trivellin_table.TABLE_PATH)
 
 
 def test_table_has_the_documented_columns_and_no_umax2(table):
     expected = {
         "strain", "strain_category", "condition", "chemical", "dose",
-        "concentration_g_per_l", "initial_glucose_g_per_l", "well",
-        "replicate", "no_growth", *PHENOTYPES,
+        "concentration_g_per_l", "group", "initial_glucose_g_per_l",
+        "initial_other_sugar_g_per_l", "well",
+        "replicate", "no_growth", "CDW", "Yx", "Yp", "umax", "lag",
     }
     assert set(table.columns) == expected
     assert not any("max2" in c for c in table.columns)
@@ -75,7 +94,7 @@ def test_225_no_growth_wells_are_identifiable(table):
 def test_exactly_the_documented_29_wells_145_values_are_absent(table):
     full_grid = 24 * 29 * 3
     assert len(table) == full_grid - 29
-    assert (full_grid - len(table)) * len(PHENOTYPES) == 145
+    assert (full_grid - len(table)) * 5 == 145
     present = set(zip(table["strain"], table["condition"], table["well"]))
     for (strain, condition), wells in DROPPED_WELLS.items():
         for well in wells:
@@ -83,7 +102,7 @@ def test_exactly_the_documented_29_wells_145_values_are_absent(table):
     assert sum(len(w) for w in DROPPED_WELLS.values()) == 29
 
 
-def test_wells_with_missing_yp_are_dropped_not_flagged_no_growth(table):
+def test_wells_with_missing_yp_are_dropped(table):
     # The 7 HMF_6 / Van_2 wells: umax > 0 but Yp NA upstream.
     for strain, condition in [("LBCM1046", "HMF_6"), ("LBCM1079", "HMF_6"),
                               ("LBCM37", "HMF_6"), ("ETRED", "Van_2"), ("LBCM109", "Van_2")]:
@@ -123,20 +142,20 @@ def test_condition_metadata_and_strain_categories(table):
 
 
 def test_recorded_upstream_commit_equals_the_pinned_commit():
-    provenance = json.loads(build.PROVENANCE_PATH.read_text())
-    assert provenance["upstream_commit"] == build.PINNED_COMMIT
-    assert build.PINNED_COMMIT == "923a2e872c216c058886bb0678197bf68632dd64"
+    provenance = json.loads(build_trivellin_table.PROVENANCE_PATH.read_text())
+    assert provenance["upstream_commit"] == build_trivellin_table.PINNED_COMMIT
+    assert build_trivellin_table.PINNED_COMMIT == "923a2e872c216c058886bb0678197bf68632dd64"
 
 
 def test_upstream_licence_is_committed_beside_the_table():
-    licence = build.LICENSE_PATH.read_text()
+    licence = build_trivellin_table.LICENSE_PATH.read_text()
     assert "MIT License" in licence
 
 
 def test_table_matches_its_recorded_sha256():
     # Any hand edit to the committed table must go through the build script.
-    provenance = json.loads(build.PROVENANCE_PATH.read_text())
-    actual = hashlib.sha256(build.TABLE_PATH.read_bytes()).hexdigest()
+    provenance = json.loads(build_trivellin_table.PROVENANCE_PATH.read_text())
+    actual = hashlib.sha256(build_trivellin_table.TABLE_PATH.read_bytes()).hexdigest()
     assert actual == provenance["table_sha256"]
 
 
@@ -146,3 +165,13 @@ def test_concentration_is_the_upstream_value_for_every_condition(table):
     conditions = table.drop_duplicates("condition")
     from_name = conditions["condition"].str.split("_").str[1].astype(float)
     assert (conditions["concentration_g_per_l"] == from_name).all()
+
+
+def test_carbon_background_matches_the_upstream_plate_layout(table):
+    conditions = table.drop_duplicates("condition").set_index("condition")
+    assert set(conditions.index) == set(PLATE_LAYOUT)
+    for condition, (group, glucose, other_sugar) in PLATE_LAYOUT.items():
+        row = conditions.loc[condition]
+        assert row["group"] == group, condition
+        assert row["initial_glucose_g_per_l"] == glucose, condition
+        assert row["initial_other_sugar_g_per_l"] == other_sugar, condition
