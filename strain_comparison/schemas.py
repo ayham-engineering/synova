@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
 
-from strain_comparison.profiles import Hint, Profile
+from strain_comparison.profiles import PROFILES, Hint, Profile
 
 EVIDENCE_TYPE: Literal["measured"] = "measured"
 EVIDENCE_LABEL = "measured — Trivellin et al. 2023"
@@ -246,5 +246,10 @@ class ComparisonResult(BaseModel):
     robustness: RobustnessInfo
     gaps: GapStatements | None = None  # None until a sugar or temperature is given
     profile: Profile = Profile.none
-    profile_status: str | None = None  # None for the "none" profile
     hints: dict[str, Hint] = Field(default_factory=dict)  # selected conditions only
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def profile_status(self) -> str | None:
+        """The profile's validation status; None for the "none" profile."""
+        return PROFILES[self.profile].status

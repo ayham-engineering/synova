@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from strain_comparison.data import UnknownConditionError, compare
 from strain_comparison.gaps import compute_gaps
-from strain_comparison.profiles import PROFILES, Profile, hints_for
+from strain_comparison.profiles import Profile, hints_for
 from strain_comparison.rendering import render_index_html
 from strain_comparison.schemas import (
     ComparisonRequest,
@@ -45,7 +45,6 @@ def comparison(request: ComparisonRequest) -> ComparisonResult:
 def _apply_profile(result: ComparisonResult, profile: Profile) -> None:
     hints = hints_for(profile)
     result.profile = profile
-    result.profile_status = PROFILES[profile].status
     result.hints = {c.id: hints[c.id] for c in result.conditions if c.id in hints}
 
 

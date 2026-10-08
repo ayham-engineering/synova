@@ -15,7 +15,6 @@ from pathlib import Path
 from pydantic import BaseModel, computed_field
 
 HINTS_PATH = Path(__file__).resolve().parent / "relevance_hints.csv"
-UNSOURCED = "unsourced"
 
 
 class Profile(str, Enum):
@@ -41,33 +40,33 @@ PROFILES: dict[Profile, ProfileInfo] = {
 }
 
 
+class HintStatus(str, Enum):
+    interpretation = "interpretation"  # our reasoning, not sourced to a paper
+    unsourced = "unsourced"  # a claim waiting for its Trivellin Table S1 reference
+
+
 class Hint(BaseModel):
     hint: str
     rationale: str
     source: str
-    status: str
+    status: HintStatus
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def unsourced(self) -> bool:
-        return self.status == UNSOURCED
+        return self.status is HintStatus.unsourced
 
 
 @lru_cache(maxsize=1)
 def _hints() -> dict[Profile, dict[str, Hint]]:
-    from strain_comparison.data import all_conditions
-
-    known = {c.id for c in all_conditions()}
     out: dict[Profile, dict[str, Hint]] = {p: {} for p in Profile}
     with HINTS_PATH.open(newline="") as f:
         for row in csv.DictReader(f):
             profile = Profile(row.pop("profile"))
             condition = row.pop("condition")
-            if condition not in known:
-                raise ValueError(f"{HINTS_PATH.name}: unknown condition {condition}")
             if condition in out[profile]:
                 raise ValueError(f"{HINTS_PATH.name}: duplicate {profile.value} x {condition}")
-            out[profile][condition] = Hint(**row)
+            out[profile][condition] = Hint.model_validate(row)
     if out[Profile.none]:
         raise ValueError(f"{HINTS_PATH.name}: the 'none' profile has no hints")
     return out

@@ -3,7 +3,12 @@
 from fastapi.testclient import TestClient
 
 from strain_comparison.data import all_conditions
-from strain_comparison.profiles import HINTS_PATH, Profile, hints_for
+import csv
+
+import pytest
+
+from strain_comparison import profiles
+from strain_comparison.profiles import HINTS_PATH, HintStatus, Profile, hints_for
 
 STATUSES = {
     "sucrose": "wet-lab process (Tasneem, 2026-10-06)",
@@ -131,3 +136,28 @@ def test_sugar_profile_hint_renders_beside_its_condition(client: TestClient):
 def test_none_profile_renders_no_hints(client: TestClient):
     html = client.get("/").text
     assert 'class="condition-hint"' not in html
+
+
+def test_every_condition_in_the_hints_file_is_a_known_condition():
+    known = {c.id for c in all_conditions()}
+    with HINTS_PATH.open(newline="") as f:
+        assert {row["condition"] for row in csv.DictReader(f)} <= known
+
+
+def test_hint_status_is_one_of_the_enum_values():
+    assert {h.status for p in Profile for h in hints_for(p).values()} <= set(HintStatus)
+
+
+def test_loader_rejects_an_unknown_hint_status(tmp_path, monkeypatch):
+    bad = tmp_path / "hints.csv"
+    bad.write_text(
+        "profile,condition,hint,rationale,source,status\n"
+        "sucrose,Glu_20,related sugar,why,,made-up\n"
+    )
+    monkeypatch.setattr(profiles, "HINTS_PATH", bad)
+    profiles._hints.cache_clear()
+    try:
+        with pytest.raises(ValueError):
+            hints_for(Profile.sucrose)
+    finally:
+        profiles._hints.cache_clear()
