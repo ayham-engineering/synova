@@ -268,8 +268,59 @@ def test_lignocellulosic_note_claims_match_the_hints_file():
     assert "for each of the 8 chemicals" in text
 
 
-def test_sucrose_and_date_flesh_notes_wait_for_issue_40():
-    assert notes_for(Profile.sucrose) == [] and notes_for(Profile.date_flesh) == []
+SUCROSE_NOTE = (
+    "Wet-lab medium: 240 g sucrose in 800 mL. About 300 g/L if made up to 800 mL; "
+    "about 250 g/L if dissolved into 800 mL of water (DATA.md, partial specific volume "
+    "~0.63 mL/g). Final volume not yet confirmed; enter the concentration that applies."
+)
+DATE_FLESH_NOTE = "Planned extension, untested; no sugar concentration measured yet."
+
+
+def test_sucrose_note_gives_the_medium_and_the_open_volume():
+    notes = notes_for(Profile.sucrose)
+    assert [(n.note, n.source) for n in notes] == [(SUCROSE_NOTE, "wet lab, Tasneem 2026-10-06")]
+
+
+def test_date_flesh_note_is_sourced_to_the_spec_profile_table():
+    notes = notes_for(Profile.date_flesh)
+    assert [n.note for n in notes] == [DATE_FLESH_NOTE]
+    assert notes[0].source.startswith("docs/specs/spec-strain-comparison.md, profile table")
+
+
+def test_the_sucrose_note_cites_figures_data_md_holds():
+    data_md = (HINTS_PATH.parents[1] / "docs" / "DATA.md").read_text(encoding="utf-8")
+    assert "partial specific volume of ~0.63 mL/g" in data_md
+    assert "~250 g/L" in data_md and "300 g/L **if made up to 800 mL**" in data_md
+
+
+def test_no_profile_note_mentions_a_process_temperature():
+    for p in Profile:
+        for n in notes_for(p):
+            assert "°C" not in n.note and "temperature" not in n.note.lower()
+
+
+@pytest.mark.parametrize("profile", [p.value for p in Profile])
+def test_selecting_a_profile_pre_fills_no_process_input(client: TestClient, profile):
+    for params in ({"profile": profile}, {"profile": profile, "phenotype": "CDW", "condition": "HMF_6"}):
+        html = client.get("/", params=params).text
+        assert 'id="sugar_g_per_l" name="sugar_g_per_l" type="number" step="any" min="0" value=""' in html
+        assert 'id="process_temperature_c" name="process_temperature_c" type="number" step="any" value=""' in html
+        sugar = html.split('id="sugar_type"')[1].split("</select>")[0]
+        assert '<option value="" selected>' in sugar
+        assert sugar.count(" selected") == 1
+    body = post(client, profile, ["HMF_6"]).json()
+    assert body["gaps"] is None
+
+
+@pytest.mark.parametrize("profile,note", [("sucrose", SUCROSE_NOTE), ("date_flesh", DATE_FLESH_NOTE)])
+def test_sugar_profile_notes_reach_the_page_json_and_csv(client: TestClient, profile, note):
+    import html as html_lib
+
+    page = html_lib.unescape(client.get("/", params={"profile": profile}).text)
+    assert note in page.split('id="profile-notes"')[1].split("</ul>")[0]
+    assert [n["note"] for n in post(client, profile, ["Glu_20"]).json()["profile_notes"]] == [note]
+    exported = client.get("/comparison.csv", params={"phenotype": "CDW", "condition": "Glu_20", "profile": profile}).text
+    assert next(r for r in csv.reader(exported.splitlines()) if r[0] == "# profile_note")[1] == note
 
 
 def test_json_and_page_carry_the_profile_notes(client: TestClient):

@@ -96,7 +96,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 - Hints are flags, never filters: all 29 conditions stay selectable under every profile, the same rule as GO matching.
 ### Sugar input and computed gap statements
 - **Inputs:** a sugar-type selector (sucrose, glucose, fructose) and a concentration in g/L. Neither is fixed to the wet-lab value. Both are optional, but they must be given together: a sugar without a concentration, or a concentration without a sugar, is rejected.
-- **Defaults:** a profile supplies defaults only, each labelled with its source. The sucrose profile defaults to sucrose at 250–300 g/L ("wet lab, Tasneem 2026-10-06; final volume TBC"). The other profiles have no default concentration until one is sourced; the user enters it.
+- **No pre-filled inputs:** a profile pre-fills no sugar type, sugar concentration or process temperature. They stay pure user inputs (#38). The sucrose profile's note gives the wet-lab medium and its open final volume, so the user can enter the concentration that applies.
 - **Calculations:** the gap statements are computed from the inputs. Each is chemistry, not data, with the constants given in docs/DATA.md:
   1. **Hexose-equivalent concentration and ratio:** for sucrose, multiply by 1.053 (hydrolysis adds one water per sucrose, 360.32 / 342.30). The ratio is this hexose-equivalent concentration ÷ 65 g/L, the dataset's highest sugar. The basis is named on screen, e.g. "315.8 g/L hexose-equivalent (300 g/L sucrose × 1.053)", so nobody mistakes 4.9× for an error against their own raw-g/L calculation.
   2. **Theoretical maximum ethanol:** 0.511 g ethanol per g hexose × the hexose-equivalent concentration. It is compared with the dataset's highest ethanol condition, 90 g/L.
@@ -105,7 +105,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 - **Template.** The three clauses (sugar, osmolarity, ethanol) are rendered as separate statements, with no lead sentence: a sentence claiming which stresses "dominate strain performance" would be a prediction the data cannot support. Example values are sucrose at 300 g/L:
   > This dataset tests sugar only up to 65 g/L ({ratio}× below your hexose-equivalent {hex} g/L), osmotic stress only as NaCl (an ionic, mechanistically different stress; 2.74 osmol/L vs your {osm} osmol/L), and ethanol only up to 90 g/L, below the {etoh} g/L theoretical maximum from full conversion of your sugar.
 - **Where the template doesn't fit:** if a computed value does not exceed the dataset's limit (for example a low concentration), that clause says so instead of claiming a gap.
-- Each profile also carries its own profile-specific notes, each with a source, held in `strain_comparison/profile_notes.csv` next to the hint mapping file. The lignocellulosic notes are written (#41). The sucrose and date-flesh notes are added in #40.
+- Each profile also carries its own profile-specific notes, each with a source, held in `strain_comparison/profile_notes.csv` next to the hint mapping file. The lignocellulosic notes are written (#41); the sucrose and date-flesh notes are written (#40).
 - **Static dataset limits, shown under every profile:**
   - all measurements at 30 °C only;
   - aerobic, shaken 96-well microplates on Delft medium (pH 5, 48 h);
