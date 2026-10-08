@@ -95,7 +95,7 @@ robustness test fixture (`tests/strains/fixtures/`), and the per-chemical
 references in Supplementary Table S1 behind the lignocellulosic hints (see
 "Strain comparison sources (#41)" below). Not used by Engine 1.
 
-**Verification: verified, 3 of 4 checks pass.** The repo was cloned and
+**Verification: verified, 4 of 4 checks pass.** The repo was cloned and
 `processed_data/*_phenotype.csv` (2,088 rows across 24 strains) checked
 directly against the paper's own reported values:
 1. **Pass.** PE2 has the highest mean ethanol yield of all 24 strains,
@@ -113,21 +113,27 @@ directly against the paper's own reported values:
    exactly **2,059** - matching the paper's stated correlation-analysis
    count precisely. Separately, loading the raw files reproduces
    `Preprocessing.html`'s own printed `Rows: 2088 Columns: 13` exactly.
-4. **Close but not exact - open minor discrepancy.** The paper's
-   "~10,295 total phenotypic data points" figure does not reproduce
-   cleanly: melting the 5 core phenotypes (µmax, lag, Yx, Yp, CDW) over
-   the 2,088-row table gives **10,433** non-null values, ~1.3% off. The
-   exact additional exclusion rule the paper used to reach 10,295 was
-   not identified. Order-of-magnitude correct ("more than 10,000") but
-   not an exact match.
+4. **Pass (reconciled 2026-10-08).** The paper's "~10,295 total
+   phenotypic data points" is a cell count: 24 strains x 29 conditions x
+   3 replicates = 2,088 wells x 5 phenotypes = 10,440 cells, less the 145
+   cells of the 29 wells its preprocessing drops (`docs/DATA.md`, "Wells
+   removed by the paper's preprocessing"; the #33 run of
+   `Preprocessing.Rmd`: 10,440 in, 145 removed) = 10,295. Check 3's 2,059
+   wells x 5 = 10,295. The committed table has 2,059 rows, so this holds
+   on a cell basis. It does not hold as a non-null count: 10,070 of those
+   10,295 cells are non-null, because preprocessing turns lag = 0 into NA
+   for the 225 no-growth wells. The earlier count of 10,433 was the
+   non-null count over the 2,088 unfiltered rows (10,440 cells less 7
+   empty Yp cells, which are among the 145 removed), so it compared an
+   unfiltered count with the paper's filtered one and is superseded.
 
 **Caveat:** Dataset is usable for future strain-ranking work, but only
 via `processed_data/*.csv` **after** applying the documented QC filter
 (`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65`) - never use the unfiltered files
 directly, since they contain values above the theoretical maximum. The
-10,295-vs-10,433 discrepancy (#4 above) should be revisited before any
-number derived from a full/unfiltered row count is quoted from this
-dataset. Strain comparison depends on this data (see Used for).
+10,295 figure is a cell count (rows x 5, check 4 above); count non-null
+values from the committed table, not rows x 5, when a value count is
+quoted from this dataset. Strain comparison depends on this data (see Used for).
 
 ---
 
