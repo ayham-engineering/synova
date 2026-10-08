@@ -37,17 +37,21 @@ class DecisionVariableBounds:
     low: float | None
     high: float | None
     citation: str
+    short_citation: str
+    reference_id: str
     note: str
 
 
 DECISION_VARIABLE_BOUNDS: list[DecisionVariableBounds] = [
     DecisionVariableBounds(
         variable="temperature_c",
-        unit="degrees C",
+        unit="°C",
         status="verified",
         low=T_MIN.measured_range[0],
         high=T_MAX.measured_range[1],
         citation=CARDINAL_TEMPERATURE_CITATION,
+        short_citation="Lip et al. 2020, Table 1",
+        reference_id="lip-2020",
         note=(
             "Bounded to the full span between the lowest reported minimum "
             "cardinal temperature and the highest reported maximum cardinal "
@@ -65,6 +69,8 @@ DECISION_VARIABLE_BOUNDS: list[DecisionVariableBounds] = [
         low=5.0,
         high=50.0,
         citation=AHMAD_2021_CITATION,
+        short_citation="Ahmad et al. 2021, Table 2",
+        reference_id="ahmad-2021",
         note=(
             "Bounded to the range Ahmad et al. (2021) themselves tested in "
             "their own inoculum trial (Table 2: 5-50%), the paper's own "
@@ -79,6 +85,8 @@ DECISION_VARIABLE_BOUNDS: list[DecisionVariableBounds] = [
         low=None,
         high=None,
         citation=AHMAD_2021_CITATION,
+        short_citation="Ahmad et al. 2021",
+        reference_id="ahmad-2021",
         note=(
             "GAP: Ahmad et al. (2021) report an initial sugar concentration "
             "of 38 g/100g only inside their own citation to Azhar et al. "

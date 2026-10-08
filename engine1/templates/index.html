@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set nav_current = "engine1" %}
-{% from "_results_table.html" import results_table %}
+{% from "_results_table.html" import results_table, status_label %}
+{% from "_components.html" import disclosure_panel, engine_notice %}
 
 {% block title %}Engine 1 &mdash; fermentation conditions{% endblock %}
 
@@ -14,49 +15,68 @@
 <h1>Engine 1 &mdash; fermentation conditions</h1>
 <p id="ranking-framing" class="lead">This ranking states the relative order the conditions searched would fall into against one another &mdash; it is not a predicted absolute titer for any one of them, and it has not passed validation.</p>
 
-<section id="engine1-notice" class="prose">
-  <h2>Read before using these results</h2>
-  <ul id="engine1-notice-list">
-    {% for notice in notices %}
-    <li id="notice-{{ notice.key }}"><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>{% if notice.key == "validation_failure" %}Validation fails{% else %}Unsourced inputs{% endif %}</span> {{ notice.statement }}</li>
-    {% endfor %}
-  </ul>
-</section>
+{% call engine_notice("engine1-notice", "Read before using these results") %}
+<ul id="engine1-notice-list" class="notice-list">
+  <li id="notice-validation_failure">
+    <p>{{ status_label({"kind": "flagged", "label": "Validation fails"}) }}</p>
+    <p>{{ notice.failed }}</p>
+    <p>{{ notice.why }}</p>
+    <p>{{ notice.meaning }}</p>
+  </li>
+  <li id="notice-modelling_choices">
+    <p>{{ status_label({"kind": "flagged", "label": "Unsourced inputs"}) }}</p>
+    <ul class="notice-choices">
+      {% for choice in notice.choices %}
+      <li>{{ choice }}</li>
+      {% endfor %}
+    </ul>
+  </li>
+</ul>
+{% endcall %}
+
+{% macro field_error(key) -%}
+{% if error and error_field == key %}
+    <p id="run-error" class="field-error" role="alert">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {{ error }}</p>
+{% endif %}
+{%- endmacro %}
+
+{% if error and not error_field %}
+<p id="run-error" class="field-error" role="alert">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {{ error }}</p>
+{% endif %}
 
 <form id="grid-form" method="post" action="/engine1/">
   {% for field in fields %}
   <fieldset id="{{ field.key }}-field">
     <legend>{{ field.label }} ({{ field.unit }})</legend>
+    {{ field_error(field.key) }}
     {% if field.bounds.status == "verified" %}
-    <p id="{{ field.key }}-bounds" class="bounds-note">Cited measurement range: {{ field.bounds.low }}&ndash;{{ field.bounds.high }} {{ field.unit }}. Source: {{ field.bounds.citation }}</p>
+    <p id="{{ field.key }}-bounds" class="bounds-note">Cited measurement range: {{ field.bounds.low }}&ndash;{{ field.bounds.high }} {{ field.unit }}. Source: <a href="#reference-{{ field.bounds.reference_id }}">{{ field.bounds.short_citation }}</a>.</p>
     {% else %}
     <p id="{{ field.key }}-bounds" class="bounds-note">GAP &mdash; no cited measurement range exists yet for this variable, so the search is not clamped to one. {{ field.bounds.note }}</p>
     {% endif %}
     <label for="{{ field.key }}-low">Low</label>
-    <input type="number" step="any" id="{{ field.key }}-low" name="{{ field.key }}_low"
+    <input type="number" step="any" id="{{ field.key }}-low" name="{{ field.key }}_low"{% if error and error_field == field.key %} aria-invalid="true" aria-describedby="run-error"{% endif %}
       value="{{ values[field.key].low }}"
       {% if field.bounds.status == "verified" %}min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
     <label for="{{ field.key }}-high">High</label>
-    <input type="number" step="any" id="{{ field.key }}-high" name="{{ field.key }}_high"
+    <input type="number" step="any" id="{{ field.key }}-high" name="{{ field.key }}_high"{% if error and error_field == field.key %} aria-invalid="true" aria-describedby="run-error"{% endif %}
       value="{{ values[field.key].high }}"
       {% if field.bounds.status == "verified" %}min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
     <label for="{{ field.key }}-step">Step</label>
-    <input type="number" step="any" min="0" id="{{ field.key }}-step" name="{{ field.key }}_step" value="{{ values[field.key].step }}">
+    <input type="number" step="any" min="0" id="{{ field.key }}-step" name="{{ field.key }}_step"{% if error and error_field == field.key %} aria-invalid="true" aria-describedby="run-error"{% endif %} value="{{ values[field.key].step }}">
   </fieldset>
   {% endfor %}
 
   <fieldset id="duration-field">
     <legend>Fixed horizon</legend>
+    {{ field_error("duration_hours") }}
     <label for="duration_hours">Duration (hours)</label>
-    <input type="number" step="any" min="0" id="duration_hours" name="duration_hours" value="{{ values.duration_hours }}">
+    <input type="number" step="any" min="0" id="duration_hours" name="duration_hours"{% if error and error_field == "duration_hours" %} aria-invalid="true" aria-describedby="run-error"{% endif %} value="{{ values.duration_hours }}">
   </fieldset>
 
   <button type="submit">Run sweep</button>
 </form>
 
-{% if error %}
-<p id="run-error" class="lead">{{ error }}</p>
-{% endif %}
 
 <section id="ranking-section">
   <h2>Condition ranking</h2>
@@ -64,10 +84,8 @@
 </section>
 
 {% if result %}
-<section id="run-notes" class="prose">
-  <h2>Run notes</h2>
-
-  <h3>Enforced bounds</h3>
+<div id="run-notes">
+  {% call disclosure_panel("enforced-bounds", "Enforced bounds") %}
   <ul id="enforced-bounds-list">
     {% for bound in result.notes.enforced_bounds %}
     <li id="enforced-bound-{{ bound.variable }}">
@@ -76,8 +94,9 @@
     </li>
     {% endfor %}
   </ul>
+  {% endcall %}
 
-  <h3>Kinetic parameters</h3>
+  {% call disclosure_panel("kinetic-parameters", "Kinetic parameters") %}
   <ul id="parameter-notes-list">
     {% for parameter in result.notes.parameters %}
     <li id="parameter-note-{{ parameter.symbol }}">
@@ -90,13 +109,23 @@
     </li>
     {% endfor %}
   </ul>
+  {% endcall %}
 
-  <h3>Standing limitations</h3>
+  {% call disclosure_panel("standing-limitations", "Standing limitations") %}
   <ul id="limitations-list">
     {% for limitation in result.notes.limitations %}
     <li id="limitation-{{ limitation.key }}">{{ limitation.statement }}</li>
     {% endfor %}
   </ul>
-</section>
+  {% endcall %}
+</div>
 {% endif %}
+
+{% call disclosure_panel("source-references", "Sources for the cited ranges") %}
+<ul id="source-references-list">
+  {% for reference in references %}
+  <li id="reference-{{ reference.id }}">{{ reference.citation }}</li>
+  {% endfor %}
+</ul>
+{% endcall %}
 {% endblock %}

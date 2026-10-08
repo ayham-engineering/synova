@@ -9,6 +9,7 @@ Runnable with: uvicorn engine1.app:app --reload
 """
 
 from pathlib import Path
+from typing import Any
 
 import pydantic
 from fastapi import FastAPI, Form, HTTPException, Request
@@ -18,16 +19,28 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 
-from engine1.notes import PAGE_NOTICES, build_run_notes
+from engine1.bounds import bounds_for
+from engine1.notes import (
+    MODELLING_CHOICE_ITEMS,
+    VALIDATION_MEANING,
+    VALIDATION_WHAT_FAILED,
+    VALIDATION_WHY,
+    build_run_notes,
+)
 from engine1.rendering import (
     RANKING_COLUMNS,
     RANKING_EMPTY_MESSAGE,
     ranking_rows,
+    source_references,
     variable_form_fields,
 )
 from engine1.schemas import GridSpecification, RunResult, VariableGrid
 from engine1.sweep import sweep
-from engine1.validation import OutOfCitedBoundsError, validate_within_cited_bounds
+from engine1.validation import DECISION_VARIABLES, OutOfCitedBoundsError, validate_within_cited_bounds
+
+# The fieldsets a refusal can be shown inside; anything else is shown above
+# the form.
+FORM_FIELD_KEYS = (*DECISION_VARIABLES, "duration_hours")
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -91,6 +104,7 @@ def _form_context(
     values: dict,
     result: RunResult | None = None,
     error: str | None = None,
+    error_field: str | None = None,
 ) -> dict:
     rows = ranking_rows(result.ranking) if result is not None else []
     return {
@@ -101,13 +115,26 @@ def _form_context(
         "empty_message": RANKING_EMPTY_MESSAGE,
         "result": result,
         "error": error,
-        "notices": PAGE_NOTICES,
+        "error_field": error_field,
+        "notice": {
+            "failed": VALIDATION_WHAT_FAILED,
+            "why": VALIDATION_WHY,
+            "meaning": VALIDATION_MEANING,
+            "choices": MODELLING_CHOICE_ITEMS,
+        },
+        "references": source_references(),
     }
 
 
-def _rejected_form(request: Request, values: dict, error: str) -> HTMLResponse:
+def _rejected_form(
+    request: Request, values: dict, error: str, error_field: str | None
+) -> HTMLResponse:
+    """`error_field` is the decision variable (or the horizon) the refusal
+    is about, so the page can state the reason next to that field."""
     return templates.TemplateResponse(
-        request, "index.html", _form_context(values=values, error=error)
+        request,
+        "index.html",
+        _form_context(values=values, error=error, error_field=error_field),
     )
 
 
@@ -160,7 +187,7 @@ def run_sweep_from_form(
     in the shared table. The server's bounds check stays authoritative
     regardless of what the form's own `min`/`max` attributes permitted."""
 
-    submitted_values = {
+    submitted_values: dict[str, Any] = {
         "temperature_c": {
             "low": temperature_c_low,
             "high": temperature_c_high,
@@ -179,30 +206,43 @@ def run_sweep_from_form(
         "duration_hours": duration_hours,
     }
 
+    # Built one variable at a time so a malformed grid knows which
+    # fieldset it belongs to.
+    building = ""
     try:
-        spec = GridSpecification(
-            temperature_c=VariableGrid(
-                low=temperature_c_low, high=temperature_c_high, step=temperature_c_step
-            ),
-            initial_sugar_g_per_100g=VariableGrid(
-                low=initial_sugar_g_per_100g_low,
-                high=initial_sugar_g_per_100g_high,
-                step=initial_sugar_g_per_100g_step,
-            ),
-            inoculum_percent=VariableGrid(
-                low=inoculum_percent_low, high=inoculum_percent_high, step=inoculum_percent_step
-            ),
-            duration_hours=duration_hours,
-        )
+        grids = {}
+        for building in DECISION_VARIABLES:
+            grids[building] = VariableGrid(**submitted_values[building])
+        building = "duration_hours"
+        spec = GridSpecification(**grids, duration_hours=duration_hours)
         validate_within_cited_bounds(spec)
     except pydantic.ValidationError as exc:
-        return _rejected_form(request, submitted_values, f"This grid specification could not be used: {exc.errors()[0]['msg']}.")
+        first = exc.errors()[0]
+        named = str(first["loc"][0]) if first["loc"] else building
+        field = named if named in FORM_FIELD_KEYS else building or None
+        reason = first["msg"].removeprefix("Value error, ")
+        subject = ""
+        if field in DECISION_VARIABLES:
+            bounds = bounds_for(field)
+            subject = f"{field}: "
+            if bounds.status == "verified":
+                reason += f" (permitted range {bounds.low}\u2013{bounds.high} {bounds.unit})"
+        elif field:
+            subject = f"{field}: "
+        return _rejected_form(
+            request,
+            submitted_values,
+            f"This grid specification could not be used: {subject}{reason}.",
+            field,
+        )
     except OutOfCitedBoundsError as exc:
+        unit = bounds_for(exc.variable).unit
         return _rejected_form(
             request,
             submitted_values,
             f"{exc.variable} must fall within the cited measurement range "
-            f"[{exc.low}, {exc.high}]; the requested grid reaches outside it.",
+            f"{exc.low}\u2013{exc.high} {unit}; the requested grid reaches outside it.",
+            exc.variable,
         )
 
     result = _run_sweep_or_500(spec)

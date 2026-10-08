@@ -57,34 +57,55 @@ LUMPED_TOTAL_SUGAR = Limitation(
     ),
 )
 
+# The validation notice is shown on the page as three short lines (what
+# failed, why, what it means) and the modelling choices as a list. The
+# sentences are the ones the API's `statement` has always carried, split at
+# their own boundaries rather than reworded.
+VALIDATION_WHAT_FAILED = (
+    "Checked against the published date-palm-waste optimum of Ahmad et al. "
+    "(2021) (30 °C, 25% inoculum), the model's top-ranked condition lands "
+    "at the coldest temperature searched instead (docs/ENGINEERING_v2.md, "
+    "cycle 19)."
+)
+VALIDATION_WHY = (
+    "The cause is the model's structure, not one parameter value: "
+    "temperature acts on growth only, and growth uses sugar that would "
+    "otherwise become ethanol, so a titer ranking favours the coldest "
+    "temperature that still finishes the fermentation. Varying each "
+    "parameter by 20% does not change this (cycle 20)."
+)
+VALIDATION_MEANING = (
+    "These rankings are not usable for choosing a temperature or an "
+    "inoculum size."
+)
+
 VALIDATION_FAILURE = Limitation(
     key="validation_failure",
-    statement=(
-        "Validation fails. Checked against the published date-palm-waste "
-        "optimum of Ahmad et al. (2021) (30 C, 25% inoculum), the model's "
-        "top-ranked condition lands at the coldest temperature searched "
-        "instead (docs/ENGINEERING_v2.md, cycle 19). The cause is the "
-        "model's structure, not one parameter value: temperature acts on "
-        "growth only, and growth uses sugar that would otherwise become "
-        "ethanol, so a titer ranking favours the coldest temperature that "
-        "still finishes the fermentation. Varying each parameter by 20% "
-        "does not change this (cycle 20). These rankings are not usable "
-        "for choosing a temperature or an inoculum size."
+    statement=" ".join(
+        ["Validation fails.", VALIDATION_WHAT_FAILED, VALIDATION_WHY, VALIDATION_MEANING]
     ),
 )
 
-MODELLING_CHOICES = Limitation(
-    key="modelling_choices",
-    statement=(
+MODELLING_CHOICE_ITEMS = [
+    (
         "Modelling choice, no source: the inoculum is converted to "
         f"starting biomass with an assumed seed-culture density of "
-        f"{SEED_CULTURE_BIOMASS_G_PER_L:g} g/L. "
-        "Modelling choice, no source: initial sugar in g/100 g is read as "
-        f"g/100 mL and multiplied by {SUGAR_G_PER_100G_TO_G_PER_L:g} to give g/L. "
-        "Modelling choice, no source: the cardinal temperatures are the "
-        f"midpoints of the cited ranges (T_min {T_MIN:g} C, T_opt {T_OPT:g} C, "
-        f"T_max {T_MAX:g} C), not any one strain's values."
+        f"{SEED_CULTURE_BIOMASS_G_PER_L:g} g/L."
     ),
+    (
+        "Modelling choice, no source: initial sugar in g/100 g is read as "
+        f"g/100 mL and multiplied by {SUGAR_G_PER_100G_TO_G_PER_L:g} to give g/L."
+    ),
+    (
+        "Modelling choice, no source: the cardinal temperatures are the "
+        f"midpoints of the cited ranges (T_min {T_MIN:g} °C, T_opt {T_OPT:g} °C, "
+        f"T_max {T_MAX:g} °C), not any one strain's values."
+    ),
+]
+
+MODELLING_CHOICES = Limitation(
+    key="modelling_choices",
+    statement=" ".join(MODELLING_CHOICE_ITEMS),
 )
 
 STANDING_LIMITATIONS: list[Limitation] = [

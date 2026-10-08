@@ -364,6 +364,7 @@ button:hover {
   padding: var(--space-3) var(--space-4);
   margin: var(--space-4) 0;
   max-width: calc(var(--prose-measure) + 2 * var(--space-4));
+  overflow-wrap: anywhere;
 }
 
 .disclosure-panel > h2,
@@ -378,6 +379,49 @@ button:hover {
  * text colour measures 4.23:1 on the muted surface, under AA. */
 .engine-notice {
   border-top: 3px solid var(--status-flagged-mark);
+}
+
+/* Engine 1's notice runs the full width of the column so that, set in two
+ * columns on a wide screen, all of it ends above the fold at 1280x800.
+ * Its items are labelled by a status label, so none carries a list bullet. */
+#engine1-notice {
+  max-width: none;
+}
+
+.notice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+}
+
+.notice-list > li > p {
+  margin: 0 0 var(--space-2);
+}
+
+.notice-choices {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+@media (min-width: 64rem) {
+  .notice-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* A refusal sits inside the fieldset it concerns, in words, beside a
+ * Refused label: the label carries the colour, the text stays in the page
+ * colour so it holds AA on the muted surface. */
+.field-error {
+  margin: var(--space-2) 0;
+  font-weight: 600;
+}
+
+input[aria-invalid="true"] {
+  border-width: 2px;
 }
 
 /* The status treatment: gold means positive, significant or in-catalogue;
@@ -413,6 +457,15 @@ button:hover {
 
 .status-flagged .status-mark {
   background: var(--status-flagged-mark);
+}
+
+/* The flagged text colour is AA on the cream page but not on the muted
+ * surface (4.23:1), so inside panels, the notice and fieldsets the label's
+ * words take the page colour and its mark keeps the flagged colour. */
+.disclosure-panel .status-flagged,
+.engine-notice .status-flagged,
+fieldset .status-flagged {
+  color: var(--page-text);
 }
 
 .status-label-empty {
@@ -498,6 +551,22 @@ button:hover {
 .cell-no-growth { font-style: italic; text-decoration: underline; }
 .cell-no-data { color: var(--page-text-secondary); }
 .cell-n { color: var(--page-text-secondary); }
+
+/* Touch targets: on a phone-width screen the controls a thumb has to hit
+ * are at least 44px tall. Desktop sizes are untouched. */
+@media (max-width: 30rem) {
+  #site-navigation a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select {
+    min-height: 2.75rem;
+  }
+}
 
 /* ---------------------------------------------------------------
  * Motion (layer two, motion only - DESIGN.md section 4). The only place

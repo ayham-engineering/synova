@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from engine1.bounds import DecisionVariableBounds, bounds_for
+from engine1.bounds import DECISION_VARIABLE_BOUNDS, DecisionVariableBounds, bounds_for
 
 # Table columns shared by every ranking table this engine ever renders,
 # in display order. "status" is a reserved column key the shared table
@@ -101,6 +101,17 @@ def variable_form_fields() -> list[VariableFormField]:
             default_step=_default_step(inoculum.low, inoculum.high),
         ),
     ]
+
+
+def source_references() -> list[dict]:
+    """The full reference behind each short citation shown beside an
+    input, once each, in the order the variables appear. The form links
+    to these so the full citation stays on the page."""
+
+    seen: dict[str, str] = {}
+    for bound in DECISION_VARIABLE_BOUNDS:
+        seen.setdefault(bound.reference_id, bound.citation)
+    return [{"id": key, "citation": citation} for key, citation in seen.items()]
 
 
 def _status_cell(row: dict) -> dict | None:
