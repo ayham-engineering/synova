@@ -126,7 +126,7 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
                     "label": PARTIAL_STATUS_LABEL.format(k=r.n_ranked, n=n),
                     "kind": "flagged",
                 }
-        rows.append({"cells": cells, "status": None})
+        rows.append({"cells": cells})
     sorted_condition = next((c for c in result.conditions if c.id == result.sorted_by), None)
     return {
         "phenotype_label": PHENOTYPE_LABELS[result.phenotype],
