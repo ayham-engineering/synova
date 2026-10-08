@@ -91,7 +91,7 @@ def render_cell(cell: Cell, phenotype: Phenotype, *, sorted_on: bool = False) ->
 
 def render_robustness(entry: RobustnessEntry, yp_ethanol_note: str | None) -> Markup:
     if entry.r is None:
-        out = Markup('<span class="cell-undefined">{}</span>').format(entry.undefined_reason)
+        out = Markup('<span class="cell-undefined">{}</span>').format(entry.undefined_text)
     else:
         out = Markup("{:.3f}").format(entry.r)
         if entry.k < entry.n_replicates:

@@ -17,15 +17,37 @@ from enum import Enum
 import numpy as np
 import pandas as pd
 
-from strain_comparison.schemas import Phenotype, RobustnessEntry
-
-ETHANOL_CHEMICAL = "ethanol"  # the chemical column's value for the ethanol stressor
-N_REPLICATES = 3
+from strain_comparison.schemas import (
+    ETHANOL_CHEMICAL,
+    N_REPLICATES,
+    ROBUSTNESS_DISABLED_MESSAGE,
+    ROBUSTNESS_LABEL,
+    YP_ETHANOL_NOTE,
+    Condition,
+    Phenotype,
+    RobustnessEntry,
+    RobustnessInfo,
+    UndefinedReason,
+)
 
 
 class RobustnessMode(str, Enum):
     PAPER = "paper"
     TOOL = "tool"
+
+
+def robustness_info(phenotype: Phenotype, conditions: list[Condition]) -> RobustnessInfo:
+    """Whether R is shown for this selection, and how it is labelled."""
+    enabled = len(conditions) >= 2
+    yp_ethanol = phenotype is Phenotype.Yp and any(
+        c.chemical == ETHANOL_CHEMICAL for c in conditions
+    )
+    return RobustnessInfo(
+        enabled=enabled,
+        label=ROBUSTNESS_LABEL.format(n=len(conditions)) if enabled else None,
+        disabled_message=None if enabled else ROBUSTNESS_DISABLED_MESSAGE,
+        yp_ethanol_note=YP_ETHANOL_NOTE if enabled and yp_ethanol else None,
+    )
 
 
 def robustness(
@@ -56,14 +78,19 @@ def robustness(
         r = r.replace([np.inf, -np.inf], np.nan).dropna()
         k = len(r)
         if k:
-            out[strain] = RobustnessEntry(r=float(r.mean()), k=k, n_replicates=N_REPLICATES)
+            out[strain] = RobustnessEntry(r=float(r.mean()), k=k)
             continue
         no_growth_in = no_growth.get(strain, [])
         if strain not in stats.index.get_level_values(0):
-            reason = "undefined (no data in the selected conditions)"
+            reason = UndefinedReason.NO_DATA
         elif no_growth_in:
-            reason = f"undefined (no growth in: {', '.join(no_growth_in)})"
+            reason = UndefinedReason.NO_GROWTH
         else:
-            reason = "undefined (fewer than 2 values per replicate)"
-        out[strain] = RobustnessEntry(r=None, k=0, n_replicates=N_REPLICATES, undefined_reason=reason)
+            reason = UndefinedReason.TOO_FEW_VALUES
+        out[strain] = RobustnessEntry(
+            r=None,
+            k=0,
+            undefined_reason=reason,
+            no_growth_in=no_growth_in if reason is UndefinedReason.NO_GROWTH else [],
+        )
     return out

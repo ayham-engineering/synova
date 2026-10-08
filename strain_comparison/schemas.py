@@ -20,6 +20,9 @@ DATASET_LIMITS = [
     "No fructose or sucrose tested",
 ]
 
+ETHANOL_CHEMICAL = "ethanol"  # the chemical column's value for the ethanol stressor
+N_REPLICATES = 3  # replicates per strain x condition in the Trivellin data
+
 ROBUSTNESS_DISABLED_MESSAGE = "Select 2 or more conditions to see robustness scores"
 ROBUSTNESS_LABEL = "Robustness R (over your {n} selected conditions)"
 ROBUSTNESS_DIRECTION = "closer to zero = more robust"
@@ -113,21 +116,39 @@ class Cell(BaseModel):
     flags: list[CellFlag] = Field(default_factory=list)
 
 
+class UndefinedReason(str, Enum):
+    NO_DATA = "no_data"  # the strain has no values in the selected conditions
+    NO_GROWTH = "no_growth"  # x̄ = 0 in every replicate: the paper's 0/0
+    TOO_FEW_VALUES = "too_few_values"  # values exist, but no replicate has an SD
+
+
 class RobustnessEntry(BaseModel):
     """Robustness R for one strain. R is the mean of the replicates where
     it is defined (k of n_replicates); undefined in all gives r = None."""
 
     r: float | None
     k: int
-    n_replicates: int = 3
-    undefined_reason: str | None = None
+    n_replicates: int = N_REPLICATES
+    undefined_reason: UndefinedReason | None = None
+    no_growth_in: list[str] = Field(default_factory=list)  # for NO_GROWTH
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def undefined_text(self) -> str | None:
+        if self.undefined_reason is UndefinedReason.NO_DATA:
+            return "undefined (no data in the selected conditions)"
+        if self.undefined_reason is UndefinedReason.NO_GROWTH:
+            return f"undefined (no growth in: {', '.join(self.no_growth_in)})"
+        if self.undefined_reason is UndefinedReason.TOO_FEW_VALUES:
+            return "undefined (fewer than 2 values per replicate)"
+        return None
 
 
 class RobustnessInfo(BaseModel):
     """Whether R is shown for this selection, and how it is labelled."""
 
     enabled: bool
-    label: str
+    label: str | None  # None while R is disabled
     disabled_message: str | None = None
     yp_ethanol_note: str | None = None
 

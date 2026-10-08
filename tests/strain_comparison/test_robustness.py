@@ -51,7 +51,7 @@ def test_r_is_disabled_below_two_conditions(client: TestClient):
     body = post(client, "CDW", ["HMF_6"]).json()
     assert body["robustness"] == {
         "enabled": False,
-        "label": "Robustness R (over your 1 selected conditions)",
+        "label": None,
         "disabled_message": "Select 2 or more conditions to see robustness scores",
         "yp_ethanol_note": None,
     }
@@ -89,8 +89,9 @@ def test_undefined_when_the_strain_grew_in_none_of_the_selected_conditions(clien
     body = post(client, "umax", conds[:2]).json()
     row = next(r for r in body["strains"] if r["strain"] == strain)
     assert row["robustness"]["r"] is None and row["robustness"]["k"] == 0
-    assert row["robustness"]["undefined_reason"].startswith("undefined (no growth in: ")
-    assert all(c in row["robustness"]["undefined_reason"] for c in conds[:2])
+    assert row["robustness"]["undefined_reason"] == "no_growth"
+    assert row["robustness"]["undefined_text"].startswith("undefined (no growth in: ")
+    assert all(c in row["robustness"]["undefined_text"] for c in conds[:2])
     page = client.get("/", params={"phenotype": "umax", "condition": conds[:2]}).text
     assert "undefined (no growth in: " in page
 
