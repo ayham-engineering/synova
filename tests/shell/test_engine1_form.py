@@ -115,7 +115,7 @@ def test_a_successful_sweep_renders_the_ranking_in_the_shared_table(client: Test
 
     assert response.status_code == 200
     assert 'id="condition-ranking"' in response.text
-    assert "<tbody>" in response.text and "<td>" in response.text
+    assert "<tbody>" in response.text and "<td" in response.text
 
 
 def test_titer_yield_and_productivity_appear_as_three_separate_columns(

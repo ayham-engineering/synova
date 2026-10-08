@@ -99,7 +99,7 @@ def render_robustness(entry: RobustnessEntry, yp_ethanol_note: str | None) -> Ma
                 entry.k, entry.n_replicates
             )
     if yp_ethanol_note:
-        out = Markup('<span title="{}">{}</span>').format(yp_ethanol_note, out)
+        out += Markup('<br><small class="cell-note">{}</small>').format(yp_ethanol_note)
     return out
 
 

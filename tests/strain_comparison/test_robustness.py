@@ -1,6 +1,7 @@
 """Robustness R: reproduction against Trivellin's own script, the paper/tool
 mode difference, and the edge cases over HTTP."""
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -138,9 +139,15 @@ def test_yp_over_only_ethanol_conditions_is_undefined_not_a_number(client: TestC
     assert all(r["robustness"]["r"] is None for r in body["strains"])
 
 
-def test_yp_r_cells_carry_the_note_as_a_tooltip(client: TestClient):
+def test_yp_r_cells_show_the_note_in_the_cell(client: TestClient):
     page = client.get("/", params={"phenotype": "Yp", "condition": ["EtOH_45", "Glu_20", "HMF_6"]}).text
-    assert page.count('title="Excludes EtOH_45/EtOH_90') == 24
+    cells = re.findall(r'<td data-column-key="robustness">(.*?)</td>', page, flags=re.S)
+    assert len(cells) == 24
+    assert all(
+        "Excludes EtOH_45/EtOH_90, where Yp is not a measurement; differs from the paper&#39;s published Yp R."
+        in c
+        for c in cells
+    )
 
 
 def test_yp_tool_vs_paper_mode_over_all_29_matches_the_figures_in_data_md():

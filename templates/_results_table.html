@@ -31,7 +31,7 @@
 <table id="{{ id }}" class="results-table">
   <thead>
     <tr>
-      {% for column in columns %}<th>{{ column.label }}</th>{% endfor %}
+      {% for column in columns %}<th data-column-key="{{ column.key }}">{{ column.label }}</th>{% endfor %}
     </tr>
   </thead>
   <tbody>
@@ -39,7 +39,7 @@
       {% for row in rows %}
       <tr>
         {% for column in columns %}
-        <td>
+        <td data-column-key="{{ column.key }}">
           {% set value = row.cells.get(column.key) %}
           {% if column.key == "status" %}
             {% if value %}
