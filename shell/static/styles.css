@@ -73,6 +73,17 @@
   --frame-inline: max(var(--gutter), (100% - var(--page-max)) / 2);
 
   --focus-ring: var(--color-lapis);
+
+  /* Interaction aliases: components read these, never a raw palette token. */
+  --control-border: var(--color-lapis);
+  --action-surface: var(--color-lapis-deep);
+  --action-surface-hover: var(--color-lapis);
+  --action-text: var(--color-cream);
+  --nav-current-mark: var(--color-lapis);
+  --table-header-rule: var(--color-lapis);
+  --selection-surface: var(--color-lapis-pale);
+  --selection-text: var(--color-lapis-deep);
+  --caret: var(--color-lapis);
 }
 
 /* Both fonts are self-hosted, subsetted to Latin, and served from this
@@ -148,12 +159,12 @@ a:hover {
 }
 
 ::selection {
-  background: var(--color-lapis-pale);
-  color: var(--color-lapis-deep);
+  background: var(--selection-surface);
+  color: var(--selection-text);
 }
 
 input, select, textarea {
-  caret-color: var(--color-lapis);
+  caret-color: var(--caret);
 }
 
 /* Form controls, shared by every app. Labels are Inter (set above); the
@@ -167,7 +178,7 @@ input, select, textarea, button {
 input, select, textarea {
   max-width: 100%;
   background: var(--page-background);
-  border: 1px solid var(--color-lapis);
+  border: 1px solid var(--control-border);
   border-radius: 2px;
   padding: var(--space-1) var(--space-2);
 }
@@ -175,9 +186,9 @@ input, select, textarea {
 button {
   font-family: var(--font-heading);
   font-weight: 700;
-  background: var(--color-lapis-deep);
-  color: var(--color-cream);
-  border: 1px solid var(--color-lapis-deep);
+  background: var(--action-surface);
+  color: var(--action-text);
+  border: 1px solid var(--action-surface);
   border-radius: 2px;
   padding: var(--space-2) var(--space-4);
   cursor: pointer;
@@ -197,8 +208,8 @@ legend {
 }
 
 button:hover {
-  background: var(--color-lapis);
-  border-color: var(--color-lapis);
+  background: var(--action-surface-hover);
+  border-color: var(--action-surface-hover);
 }
 
 /* Header, navigation, footer */
@@ -246,7 +257,7 @@ button:hover {
  * shows it without relying on colour. */
 #site-navigation a[aria-current="page"] {
   color: var(--heading-text);
-  border-bottom-color: var(--color-lapis);
+  border-bottom-color: var(--nav-current-mark);
 }
 
 #site-footer {
@@ -363,13 +374,10 @@ button:hover {
 }
 
 /* The notice outranks an ordinary panel: a heavier rule in the flagged
- * mark, with its heading in the AA-verified flagged text colour. */
+ * mark. Its heading stays in the page text colour, because the flagged
+ * text colour measures 4.23:1 on the muted surface, under AA. */
 .engine-notice {
   border-top: 3px solid var(--status-flagged-mark);
-}
-
-.engine-notice > h2 {
-  color: var(--status-flagged);
 }
 
 /* The status treatment: gold means positive, significant or in-catalogue;
@@ -440,7 +448,7 @@ button:hover {
   font-weight: 700;
   font-size: 0.9rem;
   vertical-align: bottom;
-  border-bottom: 2px solid var(--color-lapis);
+  border-bottom: 2px solid var(--table-header-rule);
 }
 
 /* Figures align digit for digit down a column. */
@@ -457,48 +465,27 @@ button:hover {
 
 /* Engine 1's grid-specification form */
 
+/* Layout only: fieldsets, legends, inputs and buttons take the shared
+ * control styling above, so Engine 1 looks like every other app. */
+
 #grid-form fieldset {
-  border: 1px solid var(--hairline);
   background: var(--note-surface);
-  margin: 1rem 0;
-  padding: 0.75rem 1rem;
   max-width: var(--prose-measure);
 }
 
-#grid-form legend {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  padding: 0 0.4em;
+#grid-form label {
+  display: inline-block;
+  margin: var(--space-2) var(--space-2) var(--space-1) 0;
+}
+
+#grid-form input {
+  display: block;
+  margin-bottom: var(--space-2);
 }
 
 .bounds-note {
   color: var(--page-text-secondary);
   font-size: 0.9rem;
-}
-
-#grid-form label {
-  display: inline-block;
-  margin: 0.5rem 0.5rem 0.25rem 0;
-}
-
-#grid-form input {
-  display: block;
-  margin-bottom: 0.5rem;
-  font: inherit;
-  color: inherit;
-  background: var(--page-background);
-  border: 1px solid var(--hairline);
-  padding: 0.3rem 0.5rem;
-}
-
-#grid-form button {
-  font: inherit;
-  font-weight: 700;
-  background: var(--dense-surface);
-  color: var(--page-text);
-  border: 1px solid var(--hairline);
-  padding: 0.5rem 1rem;
-  cursor: pointer;
 }
 
 /* ---------------------------------------------------------------

@@ -190,8 +190,9 @@ architecture is unchanged, and nothing an engine claims changes.
   shape, craft, polish and audit, then code review. The Impeccable detector
   runs once over the changed files.
 - **Visual seam.** A browser-driven test layer is added: Playwright for
-  Python driving its Firefox build against the shell started in-process on a
-  free local port. It is a new dependency, so the pinned lockfile is updated.
+  Python driving its Chromium build against the shell started in a thread on a
+  free local port. Chromium, not Firefox, because it was already installed and
+  pinned here and gives identical rendering for the reference images. It is a new dependency, so the pinned lockfile is updated.
   Browser binaries are installed outside the repo and never committed.
 - **Reference images.** One per page per width (1280 and 360 px), covering the
   landing, error, and each app's entry page, plus pages that need posted input

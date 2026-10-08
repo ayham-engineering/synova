@@ -6,16 +6,14 @@
   {% from "_components.html" import disclosure_panel, engine_notice %}.
 #}
 
-{% macro disclosure_panel(id, heading) -%}
-<section id="{{ id }}" class="disclosure-panel">
+{% macro disclosure_panel(id, heading, notice=false) -%}
+<section id="{{ id }}" class="{{ 'engine-notice' if notice else 'disclosure-panel' }}">
   <h2>{{ heading }}</h2>
   {{ caller() }}
 </section>
 {%- endmacro %}
 
 {% macro engine_notice(id, heading) -%}
-<section id="{{ id }}" class="engine-notice">
-  <h2>{{ heading }}</h2>
-  {{ caller() }}
-</section>
+{% set body = caller() %}
+{% call disclosure_panel(id, heading, notice=true) %}{{ body }}{% endcall %}
 {%- endmacro %}

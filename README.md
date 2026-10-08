@@ -77,6 +77,26 @@ Type-check `engine2/`, `shell/` and `strain_comparison/` with:
 mypy
 ```
 
+## Visual tests
+A real browser drives the shell and compares each page with approved
+reference images at 1280 and 360 px. They are optional: without the browser
+they skip, saying why, and the core suite runs everywhere.
+
+```
+venv/bin/python -m playwright install chromium
+venv/bin/python -m pytest -m visual
+```
+
+Reference images change only on request:
+
+```
+venv/bin/python -m pytest -m visual --update-visual-references
+```
+
+Review every regenerated image in `tests/visual/references/` before
+committing it: an update accepts whatever the page now looks like, including
+a regression.
+
 ## Documentation
 `docs/` holds the project's working design documentation — architecture,
 domain glossary, ADRs, specs, and engineering log. These are **working

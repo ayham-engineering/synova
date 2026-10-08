@@ -19,9 +19,13 @@
         set nothing and mark no link. aria-current carries the state for
         assistive technology and the underline carries it visually. #}
     {%- set here = nav_current | default("") %}
-    <a href="/engine2/"{% if here == "engine2" %} aria-current="page"{% endif %}>Engine 2 &mdash; candidate genes</a>
-    <a href="/engine1/"{% if here == "engine1" %} aria-current="page"{% endif %}>Engine 1 &mdash; fermentation conditions</a>
-    <a href="/strain-comparison/"{% if here == "strain-comparison" %} aria-current="page"{% endif %}>Strain comparison</a>
+    {%- for key, href, label in [
+      ("engine2", "/engine2/", "Engine 2 &mdash; candidate genes"),
+      ("engine1", "/engine1/", "Engine 1 &mdash; fermentation conditions"),
+      ("strain-comparison", "/strain-comparison/", "Strain comparison"),
+    ] %}
+    <a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %}>{{ label | safe }}</a>
+    {%- endfor %}
   </nav>
 </header>
 
