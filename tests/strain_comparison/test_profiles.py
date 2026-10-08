@@ -8,7 +8,15 @@ import csv
 import pytest
 
 from strain_comparison import profiles
-from strain_comparison.profiles import HINTS_PATH, HintStatus, Profile, hints_for
+from strain_comparison.profiles import (
+    HINTS_PATH,
+    NOTES_PATH,
+    Hint,
+    HintStatus,
+    Profile,
+    hints_for,
+    notes_for,
+)
 
 STATUSES = {
     "sucrose": "wet-lab process (Tasneem, 2026-10-06)",
@@ -49,7 +57,10 @@ def test_sugar_profiles_hints():
         assert _hint(profile, "NaCl_80") is None
 
 
-def test_lignocellulosic_hints_are_relevant_and_unsourced():
+TRIVELLIN = "Trivellin et al. 2023, Life Sci Alliance 7(1):e202302215"
+
+
+def test_lignocellulosic_hints_are_relevant_and_each_cites_its_table_s1_row():
     hints = hints_for(Profile.lignocellulosic)
     expected = {
         "HMF_0.5", "HMF_6", "Furf_1", "Furf_3", "AcAcid_4.5", "AcAcid_6", "FrAcid_1",
@@ -57,7 +68,16 @@ def test_lignocellulosic_hints_are_relevant_and_unsourced():
         "Ara_2", "Ara_4", "Xyl_16", "Xyl_36",
     }
     assert set(hints) == expected
-    assert all(h.hint == "relevant" and h.unsourced for h in hints.values())
+    for h in hints.values():
+        assert h.hint == "relevant"
+        assert h.source.startswith(f"{TRIVELLIN}, Table S1 (inline-supplementary-material-1.xls) row ")
+
+
+def test_a_sourced_hint_quotes_the_text_that_was_read():
+    for h in hints_for(Profile.lignocellulosic).values():
+        if h.status is HintStatus.sourced:
+            assert "Read in full text:" in h.rationale
+            assert '"' in h.rationale
 
 
 def test_none_profile_has_no_hints():
@@ -71,7 +91,7 @@ def test_json_carries_profile_status_and_hints(client: TestClient):
         assert body["profile_status"] == status
     body = post(client, "lignocellulosic", ["HMF_6", "NaCl_80"]).json()
     assert body["hints"]["HMF_6"]["hint"] == "relevant"
-    assert body["hints"]["HMF_6"]["unsourced"] is True
+    assert body["hints"]["HMF_6"]["unsourced"] is False
     assert "NaCl_80" not in body["hints"]
 
 
@@ -119,11 +139,67 @@ def test_profile_selector_lists_every_profile_with_its_status(client: TestClient
     assert 'value="none" selected' in selector
 
 
-def test_unsourced_hint_renders_as_unsourced(client: TestClient):
+@pytest.fixture
+def hints_file(tmp_path, monkeypatch):
+    """Point the loader at a temporary hints file; restore the real one afterwards."""
+    path = tmp_path / "hints.csv"
+
+    def write(*rows: str) -> None:
+        path.write_text("profile,condition,hint,rationale,source,status\n" + "".join(r + "\n" for r in rows))
+        monkeypatch.setattr(profiles, "HINTS_PATH", path)
+        profiles._hints.cache_clear()
+
+    yield write
+    monkeypatch.undo()
+    profiles._hints.cache_clear()
+
+
+S1_SOURCE = f'"{TRIVELLIN}, Table S1 (inline-supplementary-material-1.xls) row 11 (HMF): (Palmqvist et al., 1998)"'
+
+
+def test_unsourced_label_shows_the_table_s1_reference():
+    h = Hint(hint="relevant", rationale="r", source=S1_SOURCE.strip('"'), status=HintStatus.unsourced)
+    assert h.unsourced_label == "unsourced; Trivellin cites Palmqvist et al., 1998, not verified by us"
+
+
+def test_unsourced_label_keeps_todays_text_without_a_table_s1_reference():
+    h = Hint(hint="relevant", rationale="r", source="", status=HintStatus.unsourced)
+    assert h.unsourced_label == "unsourced"
+
+
+def test_only_unsourced_hints_have_an_unsourced_label():
+    for status in (HintStatus.sourced, HintStatus.interpretation):
+        h = Hint(hint="relevant", rationale="r", source=S1_SOURCE.strip('"'), status=status)
+        assert h.unsourced_label is None
+
+
+def test_unsourced_hint_with_a_reference_renders_it(client: TestClient, hints_file):
+    hints_file(f"lignocellulosic,HMF_6,relevant,why,{S1_SOURCE},unsourced")
     html = client.get("/", params={"profile": "lignocellulosic"}).text
     label = html.split('value="HMF_6"')[1].split("</label>")[0]
     assert "relevant" in label
-    assert "unsourced" in label
+    assert "(unsourced; Trivellin cites Palmqvist et al., 1998, not verified by us)" in label
+
+
+def test_unsourced_hint_with_empty_source_renders_plain_unsourced(client: TestClient, hints_file):
+    hints_file("lignocellulosic,HMF_6,relevant,why,,unsourced")
+    html = client.get("/", params={"profile": "lignocellulosic"}).text
+    label = html.split('value="HMF_6"')[1].split("</label>")[0]
+    assert "(unsourced)" in label
+    assert "Trivellin cites" not in label
+
+
+def test_unsourced_label_is_in_the_json(client: TestClient, hints_file):
+    hints_file(f"lignocellulosic,HMF_6,relevant,why,{S1_SOURCE},unsourced")
+    body = post(client, "lignocellulosic", ["HMF_6"]).json()
+    assert body["hints"]["HMF_6"]["unsourced_label"].startswith("unsourced; Trivellin cites Palmqvist")
+
+
+def test_sourced_hint_does_not_render_as_unsourced(client: TestClient):
+    html = client.get("/", params={"profile": "lignocellulosic"}).text
+    label = html.split('value="HMF_6"')[1].split("</label>")[0]
+    assert "relevant" in label
+    assert "unsourced" not in label
 
 
 def test_sugar_profile_hint_renders_beside_its_condition(client: TestClient):
@@ -161,3 +237,58 @@ def test_loader_rejects_an_unknown_hint_status(tmp_path, monkeypatch):
             hints_for(Profile.sucrose)
     finally:
         profiles._hints.cache_clear()
+
+
+def test_notes_live_beside_the_hints_file_and_each_has_a_source():
+    assert NOTES_PATH.parent == HINTS_PATH.parent
+    assert NOTES_PATH.read_text(encoding="utf-8").splitlines()[0] == "profile,note,source"
+    for p in Profile:
+        assert all(n.note and n.source for n in notes_for(p))
+
+
+def test_none_profile_has_no_notes():
+    assert notes_for(Profile.none) == []
+
+
+def test_lignocellulosic_notes_cover_status_verification_and_lactic_acid():
+    text = " ".join(n.note for n in notes_for(Profile.lignocellulosic))
+    assert "untested by us" in text
+    assert "Verified:" in text
+    assert "not read by us" in text
+    assert '"Lactic acid is encountered during bioethanol production because of contamination with Lactobacillus spp."' in text
+
+
+def test_lignocellulosic_note_claims_match_the_hints_file():
+    # The note says all 8 chemicals are verified; keep it true or change the note.
+    hints = hints_for(Profile.lignocellulosic)
+    assert {h.status for h in hints.values()} == {HintStatus.sourced}
+    assert len({c.split("_")[0] for c in hints}) == 8
+    text = " ".join(n.note for n in notes_for(Profile.lignocellulosic))
+    assert "for each of the 8 chemicals" in text
+
+
+def test_sucrose_and_date_flesh_notes_wait_for_issue_40():
+    assert notes_for(Profile.sucrose) == [] and notes_for(Profile.date_flesh) == []
+
+
+def test_json_and_page_carry_the_profile_notes(client: TestClient):
+    body = post(client, "lignocellulosic", ["HMF_6"]).json()
+    assert [n["note"] for n in body["profile_notes"]] == [n.note for n in notes_for(Profile.lignocellulosic)]
+    assert post(client, "none", ["HMF_6"]).json()["profile_notes"] == []
+    html = client.get("/", params={"profile": "lignocellulosic"}).text
+    assert 'id="profile-notes"' in html
+    assert "Literature-based, untested by us" in html
+    assert 'id="profile-notes"' not in client.get("/").text
+
+
+def test_loader_rejects_notes_for_the_none_profile(tmp_path, monkeypatch):
+    bad = tmp_path / "notes.csv"
+    bad.write_text("profile,note,source\nnone,x,y\n")
+    monkeypatch.setattr(profiles, "NOTES_PATH", bad)
+    profiles._notes.cache_clear()
+    try:
+        with pytest.raises(ValueError):
+            notes_for(Profile.none)
+    finally:
+        monkeypatch.undo()
+        profiles._notes.cache_clear()

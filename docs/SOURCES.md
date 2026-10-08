@@ -207,6 +207,27 @@ from the process."
 
 ---
 
+## Strain comparison sources (#41, read 2026-10-08)
+
+Read to source the lignocellulosic hints in `strain_comparison/relevance_hints.csv`. Each quote is in that file's `rationale` column.
+
+### Trivellin et al. 2023, Supplementary Table S1
+
+**Citation:** Trivellin et al. 2023, Life Sci Alliance 7(1):e202302215, Table S1 (`inline-supplementary-material-1.xls`, from the article page). Reference list entries read from the paper's full text (Europe PMC, PMC10618107).
+
+**Used for:** the per-chemical reference strings in the hints' `source` column (rows 3, 5, 7-12) and the two Trivellin sentences quoted in the profile notes (Materials and Methods, Performance measurement; Results). **Verified:** read directly. Table S1 gives author-year strings only, one per chemical.
+
+### Works cited by Table S1, read in full text
+
+- **Koppram et al. 2012**, Biotechnol Biofuels 5:32 (Europe PMC, PMC3408370): Table 1, composition of pretreated spruce hydrolysate. Supports furfural, acetic, formic, levulinic acid and arabinose.
+- **van Dijk et al. 2019**, Bioresour Technol 292:121922 (Chalmers repository copy, version of record): section 2.2, composition of the steam-pretreated wheat straw hydrolysate. Supports HMF and xylose.
+- **Kim 2018** (read as Kim D, Molecules 23:309; Europe PMC, PMC6017906): section 5.3, review statement that lactic acid is found in pretreated hydrolysates. Review, so secondary for the underlying measurements.
+- **Favaro et al. 2013**, Biotechnol Biofuels 6:168 (Europe PMC, PMC4176503): read for the caveat that lactic acid is "not present in high amounts in lignocellulosic hydrolysates".
+
+**Not read:** Palmqvist et al. 1998 (Appl Microbiol Biotechnol 50:545; no open full text found) and Cavka & Jönsson 2013 (Bioresour Technol 136:368; the publisher page refused automated access).
+
+---
+
 ## Engine 1 sources
 
 ### Ghose & Tyagi (1979)

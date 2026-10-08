@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
 
-from strain_comparison.profiles import PROFILES, Hint, Profile
+from strain_comparison.profiles import PROFILES, Hint, Profile, ProfileNote, notes_for
 
 EVIDENCE_TYPE: Literal["measured"] = "measured"
 EVIDENCE_LABEL = "measured — Trivellin et al. 2023"
@@ -253,3 +253,8 @@ class ComparisonResult(BaseModel):
     def profile_status(self) -> str | None:
         """The profile's validation status; None for the "none" profile."""
         return PROFILES[self.profile].status
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def profile_notes(self) -> list[ProfileNote]:
+        return notes_for(self.profile)

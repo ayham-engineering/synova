@@ -90,7 +90,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 |---|---|---|
 | Sucrose medium | Wet-lab process (Tasneem, 2026-10-06) | Glucose controls: "related sugar". Sucrose is hydrolysed to glucose and fructose; Trivellin tested 20–65 g/L glucose. Furans: "possibly relevant", since autoclaving sucrose can hydrolyse it and form some HMF, not measured by us. Weak acids, pentoses, galactose, mannose: "context only". |
 | Date flesh (planned extension) | Planned, untested | Glucose controls: "related sugar". Furans: "possibly relevant", since autoclaving a fructose-rich medium can form HMF, not measured by us. Weak acids, pentoses, galactose, mannose: "context only". |
-| Pretreated lignocellulosic waste (pits/fibres) | Literature-based, untested by us | Furans, weak acids, pentoses: "relevant". Each hint cites the per-row reference Trivellin give in Table S1 (e.g. Palmqvist et al. 1998). Any hint without a verified source is marked "unsourced"; none is invented. |
+| Pretreated lignocellulosic waste (pits/fibres) | Literature-based, untested by us | Furans, weak acids, pentoses: "relevant". Each hint cites the per-row reference Trivellin et al. 2023, Life Sci Alliance 7(1):e202302215, give in Table S1 (e.g. Palmqvist et al. 1998). A hint is `sourced` only if we read a cited paper's own text or tables and quote the passage; otherwise it is "unsourced" and shows Trivellin's reference as "not verified by us". None is invented. |
 | No profile | — | The plain dataset, with no hints. |
 
 - Hints are flags, never filters: all 29 conditions stay selectable under every profile, the same rule as GO matching.
@@ -105,7 +105,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 - **Template.** The three clauses (sugar, osmolarity, ethanol) are rendered as separate statements, with no lead sentence: a sentence claiming which stresses "dominate strain performance" would be a prediction the data cannot support. Example values are sucrose at 300 g/L:
   > This dataset tests sugar only up to 65 g/L ({ratio}× below your hexose-equivalent {hex} g/L), osmotic stress only as NaCl (an ionic, mechanistically different stress; 2.74 osmol/L vs your {osm} osmol/L), and ethanol only up to 90 g/L, below the {etoh} g/L theoretical maximum from full conversion of your sugar.
 - **Where the template doesn't fit:** if a computed value does not exceed the dataset's limit (for example a low concentration), that clause says so instead of claiming a gap.
-- Each profile also carries its own profile-specific notes, held in the hint mapping file. The date-flesh and lignocellulosic notes are written when their hint sources are filled in.
+- Each profile also carries its own profile-specific notes, each with a source, held in `strain_comparison/profile_notes.csv` next to the hint mapping file. The lignocellulosic notes are written (#41). The sucrose and date-flesh notes are added in #40.
 - **Static dataset limits, shown under every profile:**
   - all measurements at 30 °C only;
   - aerobic, shaken 96-well microplates on Delft medium (pH 5, 48 h);
@@ -168,7 +168,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
   - "no data" is left out, and k is reported correctly;
   - the k < N flag appears.
 - **R edge cases:** R is disabled with fewer than 2 conditions; "undefined" appears when all replicates have x̄ = 0; the partial-replicate count is shown.
-- **Profiles:** all 29 conditions are selectable under every profile. Every profile renders its status. A lignocellulosic hint without a source renders as "unsourced".
+- **Profiles:** all 29 conditions are selectable under every profile. Every profile renders its status. An unsourced hint renders as "unsourced"; if it holds a Trivellin Table S1 reference it also shows that reference as "not verified by us". A hint verified against the cited paper renders without the label.
 - **Export and URL:** the CSV header rows are present and complete. A URL round-trip reproduces the phenotype, conditions and profile. An unknown condition or profile in the URL is rejected explicitly, never silently dropped.
 
 ## Out of Scope
