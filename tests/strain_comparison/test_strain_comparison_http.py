@@ -358,10 +358,10 @@ def test_yp_under_ethanol_conditions_is_no_data_for_every_strain(client: TestCli
 def test_a_strain_with_no_result_anywhere_reads_no_result_and_sorts_last(client: TestClient):
     html = client.get("/?phenotype=Yp&condition=EtOH_45&condition=EtOH_90").text
     rows = _rows_by_strain(html)
-    assert rows and all("no result (0 of 2)" in c[-2] for c in rows.values())
-    assert all("0 of 2 conditions" in c[-1] for c in rows.values())
+    assert rows and all("no result (0 of 2)" in c[-3] for c in rows.values())
+    assert all("0 of 2 conditions" in c[-2] for c in rows.values())
     mixed = client.get("/?phenotype=Yp&condition=EtOH_45&condition=HMF_6").text
-    assert all("avg rank (1 of 2)" in c[-2] for c in _rows_by_strain(mixed).values())
+    assert all("avg rank (1 of 2)" in c[-3] for c in _rows_by_strain(mixed).values())
 
 
 def test_single_condition_page_has_no_average_rank_columns(client: TestClient):
@@ -397,10 +397,10 @@ def _rows_by_strain(html: str) -> dict[str, list[str]]:
 def test_page_shows_avg_rank_k_of_n_and_ochre_label_only_when_k_lt_n(client: TestClient):
     html = client.get("/?phenotype=CDW&condition=Gal_2&condition=HMF_6&condition=AcAcid_4.5").text
     rows = _rows_by_strain(html)
-    assert "avg rank (2 of 3)" in rows["ETRED"][-2]
-    assert "status-flagged" in rows["ETRED"][-1] and "2 of 3 conditions" in rows["ETRED"][-1]
-    assert "avg rank (3 of 3)" in rows["CENPK7D"][-2]
-    assert "status-flagged" not in rows["CENPK7D"][-1]
+    assert "avg rank (2 of 3)" in rows["ETRED"][-3]
+    assert "status-flagged" in rows["ETRED"][-2] and "2 of 3 conditions" in rows["ETRED"][-2]
+    assert "avg rank (3 of 3)" in rows["CENPK7D"][-3]
+    assert "status-flagged" not in rows["CENPK7D"][-2]
 
 
 def test_page_shows_each_strains_category(client: TestClient):

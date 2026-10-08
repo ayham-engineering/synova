@@ -20,6 +20,15 @@ DATASET_LIMITS = [
     "No fructose or sucrose tested",
 ]
 
+ROBUSTNESS_DISABLED_MESSAGE = "Select 2 or more conditions to see robustness scores"
+ROBUSTNESS_LABEL = "Robustness R (over your {n} selected conditions)"
+ROBUSTNESS_DIRECTION = "closer to zero = more robust"
+ROBUSTNESS_PAPER_NOTE = "The paper's values correspond to the full set of 29 conditions."
+YP_ETHANOL_NOTE = (
+    "Excludes EtOH_45/EtOH_90, where Yp is not a measurement; "
+    "differs from the paper's published Yp R."
+)
+
 WEAK_SD_NOTE = "SD from two replicates is a very weak estimate of spread"
 LAG_GREW_ONLY_NOTE = (
     "Mean covers only the wells that grew: a well that did not grow has no lag"
@@ -104,6 +113,25 @@ class Cell(BaseModel):
     flags: list[CellFlag] = Field(default_factory=list)
 
 
+class RobustnessEntry(BaseModel):
+    """Robustness R for one strain. R is the mean of the replicates where
+    it is defined (k of n_replicates); undefined in all gives r = None."""
+
+    r: float | None
+    k: int
+    n_replicates: int = 3
+    undefined_reason: str | None = None
+
+
+class RobustnessInfo(BaseModel):
+    """Whether R is shown for this selection, and how it is labelled."""
+
+    enabled: bool
+    label: str
+    disabled_message: str | None = None
+    yp_ethanol_note: str | None = None
+
+
 class StrainRow(BaseModel):
     strain: str
     strain_category: str
@@ -111,6 +139,7 @@ class StrainRow(BaseModel):
     # Per-condition rank (1 = best, ties share the lower rank); absent
     # where the strain has no data. No growth is ranked: last, tied.
     ranks: dict[str, int] = Field(default_factory=dict)
+    robustness: RobustnessEntry | None = None  # None while R is disabled
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -136,3 +165,4 @@ class ComparisonResult(BaseModel):
     n_conditions: int
     conditions: list[Condition]
     strains: list[StrainRow]
+    robustness: RobustnessInfo

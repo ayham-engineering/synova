@@ -152,3 +152,19 @@ Every ordering statement holds on the trimmed fixture, and the untrimmed run fai
 - **CDW.** The text gives −0.9; the code gives −0.97. Unexplained.
 
 **Our tool shows values from the code, not from the paper's text.** Anyone comparing the tool's R values with the numbers quoted in the paper should expect these two differences, and the explanation above applies.
+
+### Yp under ethanol in the paper's R, and what the tool does (#37)
+
+**Finding.** `robusntess.Rmd` (pinned commit) takes `mean()` and `sd()` over every row of its input with no condition or phenotype filter, so Trivellin's Yp R includes the Yp = 0.0 values for `EtOH_45` and `EtOH_90`, although the paper's text says Yp is not reported there. We confirmed it numerically: our R with those zeros in matches the committed fixture to about 1e-14; with them left out, Yp R differs by up to 0.26, mean Yp R moves from −0.92 to −0.79, and 6 strains change Yp rank.
+
+**What the tool does.** `strain_comparison/robustness.py` has one R function with two modes:
+- `paper` includes the zeros. Only the reproduction test uses it; it must match the fixture for every strain × phenotype.
+- `tool` leaves those 144 Yp values out and is used for the page, the JSON and the CSV, so R agrees with the "no data" cells. When Yp and an ethanol condition are selected, the R column says: "Excludes EtOH_45/EtOH_90, where Yp is not a measurement; differs from the paper's published Yp R."
+- A test checks the two modes differ only for Yp with an ethanol condition selected. With all 29 conditions selected, the tool's Yp R is therefore not the paper's, by design; the other four phenotypes are identical.
+
+### Questions for the upstream authors
+
+1. Yp R: the code includes Yp = 0.0 for `EtOH_45` and `EtOH_90`, but the text says Yp is not reported there. Was including them intended?
+2. The text gives lag −0.2 and µmax −0.3 (mean R); the code gives lag −0.33 and µmax −0.22. Are the labels swapped in the text?
+3. The text gives CDW −0.9; the code gives −0.97. What explains it?
+4. `robusntess.Rmd` reads `~/data/data.rds`, which no script writes. Is it `Preprocessing.Rmd`'s trimmed `df_strain_long_tr.rds`?

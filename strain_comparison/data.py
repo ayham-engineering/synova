@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from strain_comparison.robustness import ETHANOL_CHEMICAL, RobustnessMode, robustness
 from strain_comparison.schemas import (
     Cell,
     CellFlag,
@@ -15,14 +16,16 @@ from strain_comparison.schemas import (
     Condition,
     Direction,
     Phenotype,
+    ROBUSTNESS_DISABLED_MESSAGE,
+    ROBUSTNESS_LABEL,
+    YP_ETHANOL_NOTE,
+    RobustnessInfo,
     StrainRow,
     direction_of,
 )
 
 TABLE_PATH = Path(__file__).resolve().parent.parent / "strains" / "data" / "trivellin_phenotypes.csv"
 
-
-ETHANOL_CHEMICAL = "ethanol"  # the chemical column's value for the ethanol stressor
 
 
 class UnknownConditionError(ValueError):
@@ -144,6 +147,20 @@ def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
         # no result at all has nothing to sort on.
         rows.sort(key=lambda r: (r.avg_rank is None, r.avg_rank or 0.0, r.strain))
 
+    enabled = len(chosen) >= 2
+    if enabled:
+        for strain, entry in robustness(full, phenotype, chosen, RobustnessMode.TOOL).items():
+            next(r for r in rows if r.strain == strain).robustness = entry
+    yp_ethanol = phenotype is Phenotype.Yp and any(
+        known[c].chemical == ETHANOL_CHEMICAL for c in chosen
+    )
+    info = RobustnessInfo(
+        enabled=enabled,
+        label=ROBUSTNESS_LABEL.format(n=len(chosen)),
+        disabled_message=None if enabled else ROBUSTNESS_DISABLED_MESSAGE,
+        yp_ethanol_note=YP_ETHANOL_NOTE if enabled and yp_ethanol else None,
+    )
+
     return ComparisonResult(
         phenotype=phenotype,
         direction=direction_of(phenotype),
@@ -151,4 +168,5 @@ def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
         n_conditions=len(chosen),
         conditions=[known[c] for c in chosen],
         strains=rows,
+        robustness=info,
     )

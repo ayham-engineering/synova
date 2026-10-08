@@ -32,6 +32,7 @@
 <section id="comparison-result">
   <h2>{{ result.phenotype_label }} <span id="phenotype-direction">({{ result.direction }})</span></h2>
   {% if result.sort_note %}<p id="sort-note">{{ result.sort_note }}</p>{% endif %}
+  <p id="robustness-note">{{ result.robustness_note }}</p>
   {{ results_table("comparison-table", result.columns, result.rows, "No strains.") }}
 </section>
 {% endif %}

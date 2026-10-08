@@ -21,6 +21,8 @@ from strain_comparison.schemas import (
     EVIDENCE_LABEL,
     LAG_GREW_ONLY_NOTE,
     PHENOTYPE_LABELS,
+    ROBUSTNESS_DIRECTION,
+    ROBUSTNESS_PAPER_NOTE,
     WEAK_SD_NOTE,
     Cell,
     CellFlag,
@@ -28,6 +30,7 @@ from strain_comparison.schemas import (
     ComparisonResult,
     Direction,
     Phenotype,
+    RobustnessEntry,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -86,6 +89,19 @@ def render_cell(cell: Cell, phenotype: Phenotype, *, sorted_on: bool = False) ->
     return out
 
 
+def render_robustness(entry: RobustnessEntry, yp_ethanol_note: str | None) -> Markup:
+    if entry.r is None:
+        return Markup('<span class="cell-undefined">{}</span>').format(entry.undefined_reason)
+    out = Markup("{:.3f}").format(entry.r)
+    if entry.k < entry.n_replicates:
+        out += Markup(' <span class="cell-n">({} of {} replicates)</span>').format(
+            entry.k, entry.n_replicates
+        )
+    if yp_ethanol_note:
+        out = Markup('<span title="{}">{}</span>').format(yp_ethanol_note, out)
+    return out
+
+
 def _grouped_conditions() -> list[dict[str, Any]]:
     groups: dict[str, list[dict[str, str]]] = {}
     for c in all_conditions():
@@ -106,6 +122,10 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
             {"key": "avg_rank", "label": AVG_RANK_COLUMN_LABEL},
             {"key": "status", "label": STATUS_COLUMN_LABEL},
         ]
+    if result.robustness.enabled:
+        columns.append(
+            {"key": "robustness", "label": f"{result.robustness.label} ({ROBUSTNESS_DIRECTION})"}
+        )
     rows = []
     for r in result.strains:
         cells: dict[str, Any] = {
@@ -126,6 +146,8 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
                     "label": PARTIAL_STATUS_LABEL.format(k=r.n_ranked, n=n),
                     "kind": "flagged",
                 }
+        if result.robustness.enabled and r.robustness is not None:
+            cells["robustness"] = render_robustness(r.robustness, result.robustness.yp_ethanol_note)
         rows.append({"cells": cells})
     sorted_condition = next((c for c in result.conditions if c.id == result.sorted_by), None)
     return {
@@ -134,6 +156,13 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
         "sort_note": SORT_NOTE.format(condition=sorted_condition.condition_label)
         if sorted_condition
         else None,
+        "robustness_note": " ".join(
+            [
+                result.robustness.disabled_message
+                or f"{result.robustness.label}: {ROBUSTNESS_DIRECTION}. {ROBUSTNESS_PAPER_NOTE}",
+                *([result.robustness.yp_ethanol_note] if result.robustness.yp_ethanol_note else []),
+            ]
+        ),
         "columns": columns,
         "rows": rows,
     }
