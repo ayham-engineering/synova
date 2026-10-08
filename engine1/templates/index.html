@@ -11,7 +11,16 @@
 
 {% block content %}
 <h1>Engine 1 &mdash; fermentation conditions</h1>
-<p id="ranking-framing" class="lead">This ranking states the relative order the conditions searched would fall into against one another &mdash; it is not a predicted absolute titer for any one of them.</p>
+<p id="ranking-framing" class="lead">This ranking states the relative order the conditions searched would fall into against one another &mdash; it is not a predicted absolute titer for any one of them, and it has not passed validation.</p>
+
+<section id="engine1-notice" class="prose">
+  <h2>Read before using these results</h2>
+  <ul id="engine1-notice-list">
+    {% for notice in notices %}
+    <li id="notice-{{ notice.key }}"><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>{% if notice.key == "validation_failure" %}Validation fails{% else %}Unsourced inputs{% endif %}</span> {{ notice.statement }}</li>
+    {% endfor %}
+  </ul>
+</section>
 
 <form id="grid-form" method="post" action="/engine1/">
   {% for field in fields %}

@@ -1,9 +1,8 @@
 """Enforces the cited measurement range on a grid specification.
 
-See docs/ARCHITECTURE.md: "The search is hard-bounded to the cited
-measurement range... an optimum outside those bounds is not reported at
-all - not reported with a warning." A variable whose bound is still an
-explicit gap (`engine1.bounds.DecisionVariableBounds.status == "gap"`,
+See docs/ARCHITECTURE.md ("The conditions optimizer"): a variable with a
+cited range is refused outside it, never reported with a warning. Not
+every input has one. A variable whose bound is still an explicit gap (`engine1.bounds.DecisionVariableBounds.status == "gap"`,
 currently `initial_sugar_g_per_100g`) has no cited range to enforce yet,
 so it is left unvalidated rather than have a bound invented for it.
 """

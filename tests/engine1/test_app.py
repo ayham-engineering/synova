@@ -83,8 +83,11 @@ def test_temperature_independent_inhibition_limitation_is_stated_in_full(client:
     limitations = {limitation["key"]: limitation["statement"] for limitation in body["notes"]["limitations"]}
 
     statement = limitations["temperature_independent_inhibition"]
-    assert "strengthen with temperature" in statement
-    assert "understates inhibition" in statement
+    # The earlier "molasses work found inhibition strengthens with
+    # temperature" had no source in this repo (issue #43); the statement now
+    # says only what the model does.
+    assert "only the maximum specific growth rate varies" in statement
+    assert "production rate does not vary with temperature" in statement
 
 
 def test_lumped_sugar_limitation_is_phrased_as_an_absence_not_a_denial(client: TestClient):
@@ -96,11 +99,13 @@ def test_lumped_sugar_limitation_is_phrased_as_an_absence_not_a_denial(client: T
     assert "not a claim that" in statement
 
 
-def test_all_three_standing_limitations_are_present_on_every_run(client: TestClient):
+def test_every_standing_limitation_is_present_on_every_run(client: TestClient):
     body = client.post("/runs", json=VALID_GRID_SPECIFICATION).json()
     keys = {limitation["key"] for limitation in body["notes"]["limitations"]}
 
     assert keys == {
+        "validation_failure",
+        "modelling_choices",
         "strain_mismatch",
         "temperature_independent_inhibition",
         "lumped_total_sugar",

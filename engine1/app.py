@@ -17,7 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
-from engine1.notes import build_run_notes
+from engine1.notes import PAGE_NOTICES, build_run_notes
 from engine1.rendering import (
     RANKING_COLUMNS,
     RANKING_EMPTY_MESSAGE,
@@ -97,6 +97,7 @@ def _form_context(
         "empty_message": RANKING_EMPTY_MESSAGE,
         "result": result,
         "error": error,
+        "notices": PAGE_NOTICES,
     }
 
 

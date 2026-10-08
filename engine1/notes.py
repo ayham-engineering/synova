@@ -1,26 +1,30 @@
 """Builds the run-level notes block every Engine 1 run returns.
 
-See docs/ARCHITECTURE.md ("Engine 1") for why each of the three
-limitations below is a standing one, stated on every run rather than only
-when it happens to bind.
+See docs/ARCHITECTURE.md ("Engine 1") for why each limitation below is a
+standing one, stated on every run rather than only when it happens to
+bind. `VALIDATION_FAILURE` and `MODELLING_CHOICES` are also shown on the
+Engine 1 page before any run (issue #43).
 """
 
 from engine1.bounds import DECISION_VARIABLE_BOUNDS
+from engine1.kinetics import T_MAX, T_MIN, T_OPT
 from engine1.parameters import ENGINE1_PARAMETERS
 from engine1.schemas import EnforcedBounds, Limitation, ParameterNote, RunNotes
+from engine1.sweep import SEED_CULTURE_BIOMASS_G_PER_L, SUGAR_G_PER_100G_TO_G_PER_L
 from process_context import PROCESS_FRAMING
 
 STRAIN_MISMATCH = Limitation(
     key="strain_mismatch",
     statement=(
         "Every parameter set behind this run comes from a different strain "
-        "than this project's own: molasses kinetics from a flocculating "
-        "industrial strain, cardinal temperatures averaged across 13 wine "
-        "and industrial strains, the validation target from its own "
-        "isolate. An absolute predicted titer inherits a strain-level "
-        "error that cannot be quantified, while the ordering of conditions "
-        "largely survives it - so results are stated as relative rankings, "
-        "not absolute titers."
+        "than any the user is likely to run: the kinetic constants from S. "
+        "cerevisiae NRRL-Y-132 on bagasse hydrolysate (Ghose and Tyagi "
+        "1979), the cardinal temperatures as ranges across 13 industrial "
+        "strains in chemostats (Lip et al. 2020). An absolute predicted "
+        "titer inherits a strain-level error that cannot be quantified. "
+        "Results are shown as relative rankings, but no source shows that "
+        "the ordering of conditions survives that error either, and the "
+        "one validation check run on it fails (see the validation notice)."
     ),
 )
 
@@ -30,10 +34,10 @@ TEMPERATURE_INDEPENDENT_INHIBITION = Limitation(
         "Inhibition parameters (critical ethanol concentration and the "
         "sugar half-saturation constant) are held constant with "
         "temperature; only the maximum specific growth rate varies with "
-        "it, through the cardinal-temperature relation. The molasses work "
-        "surveyed for this model found that ethanol and sugar inhibition "
-        "both strengthen with temperature, so this model understates "
-        "inhibition at the warm end of its range."
+        "it, through the cardinal-temperature relation. The ethanol "
+        "production rate does not vary with temperature either. Any real "
+        "temperature dependence of inhibition or production is outside "
+        "what this model can express."
     ),
 )
 
@@ -42,7 +46,8 @@ LUMPED_TOTAL_SUGAR = Limitation(
     statement=(
         "Fermentable sugars are modelled as one pooled substrate rather "
         "than glucose and fructose tracked separately. Hydrolysed sucrose "
-        "and date sugars are both roughly equal glucose and fructose "
+        "is equal moles of glucose and fructose by stoichiometry; no date "
+        "sugar composition has been verified against a source "
         f"({PROCESS_FRAMING}). Under this "
         "simplification, a stall in the model can only ever mean ethanol "
         "inhibition - the model cannot represent a fructose-residual "
@@ -52,16 +57,50 @@ LUMPED_TOTAL_SUGAR = Limitation(
     ),
 )
 
+VALIDATION_FAILURE = Limitation(
+    key="validation_failure",
+    statement=(
+        "Validation fails. Checked against the published date-palm-waste "
+        "optimum of Ahmad et al. (2021) (30 C, 25% inoculum), the model's "
+        "top-ranked condition lands at the coldest temperature searched "
+        "instead (docs/ENGINEERING_v2.md, cycle 19). The cause is the "
+        "model's structure, not one parameter value: temperature acts on "
+        "growth only, and growth uses sugar that would otherwise become "
+        "ethanol, so a titer ranking favours the coldest temperature that "
+        "still finishes the fermentation. Varying each parameter by 20% "
+        "does not change this (cycle 20). These rankings are not usable "
+        "for choosing a temperature or an inoculum size."
+    ),
+)
+
+MODELLING_CHOICES = Limitation(
+    key="modelling_choices",
+    statement=(
+        "Modelling choice, no source: the inoculum is converted to "
+        f"starting biomass with an assumed seed-culture density of "
+        f"{SEED_CULTURE_BIOMASS_G_PER_L:g} g/L. "
+        "Modelling choice, no source: initial sugar in g/100 g is read as "
+        f"g/100 mL and multiplied by {SUGAR_G_PER_100G_TO_G_PER_L:g} to give g/L. "
+        "Modelling choice, no source: the cardinal temperatures are the "
+        f"midpoints of the cited ranges (T_min {T_MIN:g} C, T_opt {T_OPT:g} C, "
+        f"T_max {T_MAX:g} C), not any one strain's values."
+    ),
+)
+
 STANDING_LIMITATIONS: list[Limitation] = [
+    VALIDATION_FAILURE,
     STRAIN_MISMATCH,
     TEMPERATURE_INDEPENDENT_INHIBITION,
     LUMPED_TOTAL_SUGAR,
+    MODELLING_CHOICES,
 ]
+
+PAGE_NOTICES: list[Limitation] = [VALIDATION_FAILURE, MODELLING_CHOICES]
 
 
 def build_run_notes() -> RunNotes:
     """The notes block for a run: every cited parameter, every enforced
-    bound, and all three standing limitations in full."""
+    bound, and every standing limitation in full."""
 
     return RunNotes(
         parameters=[ParameterNote(**vars(p)) for p in ENGINE1_PARAMETERS],

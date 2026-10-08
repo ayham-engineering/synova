@@ -29,12 +29,13 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 | Fact | Source | Date |
 |---|---|---|
 | The current wet-lab medium is table sugar (sucrose): 240 g in 800 mL, ~300 g/L. It is autoclaved, and fermentation is sterile. | Wet-lab communication, Tasneem | 2026-10-06 |
+| Superseding the volume above: the wet-lab recipe YPS30 is 300 g sucrose, 20 g tryptone and 10 g yeast extract made up to 1000 mL total (800 mL water added), with a 10% inoculum of *S. cerevisiae* in normal saline, so 300 g/L sucrose. | Wet-lab communication, Tasneem | 2026-10-08 |
 | The current wet-lab process uses no dates. Date-waste fermentation is a planned extension and has not been tested. | Wet-lab communication, Tasneem | 2026-10-06 |
 | The planned date-waste extension uses date flesh only (no pits or fibres, which need costly enzymatic treatment). It will be sterile, with the medium autoclaved. | Wet-lab communication | 2026-10-06 |
 
 **SYNOVA's date-waste framing is a target application, not a tested condition.** The existing codebase and docs contain places that imply otherwise. They are inventoried under Further Notes and will be fixed in a separate ticket.
 
-**Open: the final volume.** "~300 g/L" holds only if the solution was made up *to* 800 mL. If 240 g was dissolved *into* 800 mL of water, the final volume is ~950 mL and the concentration is ~250 g/L. This must be confirmed with the wet lab. The calculation is in docs/DATA.md.
+**Resolved (2026-10-08): 300 g/L.** The YPS30 recipe is made up to 1000 mL, so the ~250 g/L alternative is withdrawn. Still open: whether the 1000 mL includes the 10% inoculum. See docs/DATA.md.
 
 ## User Stories
 

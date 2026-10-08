@@ -367,6 +367,80 @@ was changed to chase this result.
 
 ---
 
+## 20. Rebuilding Engine 1 on a temperature-dependent source: the reproduction gate fails (2026-10-08)
+
+**Design.** Cycle 19 left the validation check failing. A diagnosis on
+2026-10-08 found the cause is structural: in `engine1/kinetics.py`
+temperature scales only the growth rate, the ethanol production rate has
+no temperature term, and every gram of biomass costs 1/Yxs of sugar, so a
+titer ranking favours the coldest temperature that still finishes. Varying
+each of the 13 parameters and the seed-culture density by ±20% one at a
+time never moved the top-ranked temperature off the coldest grid edge
+(25 C) except when T_opt or T_max was squeezed down by 20%. The plan was
+to rebuild Engine 1 on one reference strain whose parameters all come from
+one batch study read in full, with a temperature-dependent production or
+death term - gated: before any model code, simulate the paper's own
+experiments from its printed values, and stop if a core value (initial
+biomass, production-rate constant, yield) cannot be resolved from the
+paper itself.
+
+**Build/Test - source search** (time-boxed, read-only; full text only):
+
+| Candidate | Why it was not used |
+|---|---|
+| Coleman, Fish & Block 2007, Appl Environ Microbiol 73(18):5875, doi:10.1128/AEM.00670-07 (PMC2074923) | Readable; best available. One strain (Premier Cuvee), batch, 11-35 C, 265-300 g/L sugar, temperature-dependent growth, sugar use and death (Table A2). But wine must, nitrogen-limited, inoculum not stated. Taken to the reproduction check. |
+| Rivera et al. 2017, Biochem Eng J 119:42, doi:10.1016/j.bej.2016.12.002 (very-high-gravity sugarcane, temperature) | Full text not reachable this session (publisher paywall; repository copies blocked or missing). |
+| Souza et al. 2018, Bioengineering 5:34 (PMC6027194) | Readable, but its Arrhenius parameters come from Nanba et al. 1987, which is abstract-only; no sugar balance. |
+| Atala et al. 2001; Amillastre et al. 2012; Phisalaphong et al. 2006; an MDPI Mathematics 2025 paper | Abstract or citation only, or the publisher refused access; Amillastre is fed-batch. |
+
+**Build/Test - reproduction check on Coleman 2007.** Equations 1-8 were
+read from the paper's equation images and simulated with the Table A2
+regressions (natural log; checked against the paper's own example,
+mu_max of about 0.05 h^-1 at 11 C). Targets were seven runs read **by
+eye** from the paper's 400-pixel Figs. 6 and 7 - a screening result, not a
+digitisation; a WebPlotDigitizer digitisation with committed calibration
+was planned for the full check and was not done because the gate failed
+first. Criterion fixed before running: the class (reaches 4 g/L, or
+plateaus above it) matches and the time to 4 g/L or the plateau is within
+20%.
+
+| Table A2 value | Printed | Finding | Verdict |
+|---|---|---|---|
+| ln k'_d, a1 | -1.08x10^-3 (outside its own 90% credible region, -1.94x10^-1 to -3.30x10^-2) | -1.08x10^-1 matches the text's "13 times" rise and 7/7 runs; printed value 0/7 | Resolved to -1.08x10^-1 |
+| ln Y_X/N, a1 | -3.61 (credible region about -4x10^-3) | -3.61x10^-3 per mg N/L matches Fig. 4's "about two times"; reproduction also needed nitrogen use scaled x1000, a unit convention the paper does not state | Resolved, unit convention inferred |
+| ln beta_max, a0 | -2.30 (outside its credible region, -3.22 to -2.74) | Printed value 0/7. -2.98 (credible-region midpoint) gives 7/7, -2.74 gives 1/7; the paper does not determine a value, and choosing one by fit would be calibration by us | **Unresolved** |
+| Initial active biomass X_A(0) | not stated anywhere in the text | 0.05-0.1 g/L gives 7/7, 0.2 gives 6/7, 0.5 gives 2/7 (read from Fig. 7 at t = 0) | **Unresolved** |
+| Y_E/S | ln = -0.598, i.e. 0.55 g/g | The paper's own Fig. 7 model curve uses about this (about 80 g/L ethanol from about 148 g/L sugar at 35 C), but it exceeds the 0.511 g/g stoichiometric maximum | Reproduces, physically impossible |
+
+Two of the three core values are unresolved and the yield is impossible
+as printed, so the gate fails: no rebuild. An email listing the four
+table values and the missing initial biomass was sent to the
+corresponding author on [DATE - to be filled].
+
+A further mismatch: the paper quotes the wine-industry definition
+"sluggish" = sugar use takes longer than 7 to 10 days (its ref. 5), yet its
+own "normal" mid-temperature runs take longer than that (about 250 h to
+4 g/L at 25 C, read from Fig. 6). That definition cannot be carried over
+unexamined even within its own source.
+
+The feedstock search for date-variety sugar presets also found no usable
+table: Jbara et al. 2024 (Nabatia 12(2), five Iraqi varieties) gives
+sugars with no unit, basis or split; Siddeeg et al. 2019 (J Food Sci
+Technol, Sukkari) gives glucose, fructose and sucrose summing to 102.5
+g/100 g dry weight against 78.32 g/100 g total carbohydrate in its own
+Table 1; Ali and El-Anany 2025 (Front Nutr) is a review.
+
+**Learn.** A model form being right is not enough: the paper's printed
+numbers must reproduce the paper's own results before they are code. Two
+table entries here are internally inconsistent, one cannot be recovered
+at all, and the inoculum is never stated - each would have become a
+silently wrong default had the model been typed straight from Table A2.
+Engine 1 stays as built, with its validation failure and its three
+unsourced modelling choices now stated on the page before any run
+(issue #43). The rebuild is future work, gated the same way.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known

@@ -34,3 +34,10 @@ was written when date waste was treated as the project's process. Date waste is
 the [target application](../CONTEXT.md), not a tested condition. The decision
 is unchanged: yeast-GEM's validated condition matches neither the team's
 process nor the target application.
+
+**Note (2026-10-08, issue #43).** The yeast-GEM layer this ADR pairs with
+the optimizer has not been built; nothing in the code calls a metabolic
+model. The decision still governs any future genotype side. Simulated
+knockout effects on ethanol yield would themselves be gene-to-yield
+predictions, which the project does not make, so that part of the
+composition above would need its own decision first.

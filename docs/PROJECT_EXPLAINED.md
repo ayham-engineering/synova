@@ -29,11 +29,10 @@ a measurement.
   always labeled as a prediction so nobody mistakes it for something
   that was actually observed.
 
-Right now, **Engine 2 is largely built and working. Engine 1 exists so
-far only as its foundation: the input side (the numbers it will need)
-has been researched and partly filled in, but the actual calculation
-engine — the part that runs the model and produces an answer — has not
-been built yet.** More on exactly what's missing in Section 5.
+Right now (2026-10-08), **Engine 2 is largely built and working. Engine 1
+is built and runs, but it fails its one validation check**, so its
+rankings can't yet be used to choose fermentation conditions. More in
+Section 5.
 
 ---
 
@@ -163,62 +162,47 @@ actually matters — a fermentation that **stalls** (grinds to a halt
 before all the sugar is used, wasting the batch) — can only show up if
 you track the whole timeline, not just the ending.
 
-Once built, an **optimizer** would run this simulation across a grid of
-different temperatures, sugar amounts, and starter-yeast amounts, and
-report which combinations look best — as a *ranking*, deliberately never
+An **optimizer** runs this simulation across a grid of different
+temperatures, sugar amounts, and starter-yeast amounts, and reports
+which combinations rank highest — as a *ranking*, deliberately never
 as one single "guaranteed" ethanol number, because the underlying
 measurements all come from different yeast strains than the one this
 project will actually use, so an exact number would be more confident
 than the evidence supports.
 
-## 5. What's actually done vs. still missing in Engine 1
+## 5. Where Engine 1 stands (2026-10-08)
 
-This is the part most likely to have gotten lost since the Colab days,
-so to be blunt about where things stand right now:
+**Built:** every number the equations need was found in the published
+literature and recorded with its source in `engine1/parameters.py`
+(details in `docs/research/engine1-kinetic-parameters-sourcing.md`). The
+simulation and the optimizer that sweeps conditions are built and run in
+the browser at `/engine1/`.
 
-**Done:** the equations above have been decided on (which model shape to
-use, and why), and every number the equations need has been individually
-hunted down in the published literature, with a note on exactly where
-each one came from — real published papers, checked against their actual
-data tables rather than trusted from a quick summary. This research and
-its results live in `engine1/parameters.py` (the actual numbers, held as
-plain, readable data) and `docs/research/engine1-kinetic-parameters-sourcing.md`
-(the detailed account of what was searched and found).
+**But it fails its validation check.** Checked against a published
+date-waste fermentation (Section 6), the model's best condition is the
+coldest temperature searched, not the published 30 °C. The reason is
+structural: in this model temperature only changes how fast the yeast
+grows, and every gram of yeast grown uses sugar that could have become
+ethanol. So the model always prefers the coldest temperature at which the
+fermentation still finishes, whatever the exact numbers. Changing each
+number by 20% doesn't fix it. The Engine 1 page says this before any run:
+its rankings are not usable for choosing a temperature or how much
+starter yeast to use.
 
-**Update — the core numbers were found.** An earlier pass hit a paywall
-on every attempt to read the Ghose-Tyagi paper's actual data table (the
-paper is well known and its citation is real, but every publisher page
-and mirror checked served only the abstract), leaving seven of the ten
-needed numbers as explicit, honest gaps rather than guesses. A later
-pass located and read the paper's own full text directly, and it turned
-out to describe a richer model than originally planned — sugar itself
-turns out to be inhibiting at high concentration too, not just growth-
-limiting at low concentration, which the earlier simplified plan didn't
-account for — and it reports all ten of the numbers the richer model
-needs, fitted on a real fermentation. Every one of those ten numbers is
-now recorded in `engine1/parameters.py` with the paper's own table it
-came from. The cardinal temperatures are still recorded as a *range*
-across several different lab yeast strains rather than one single
-number for one specific strain — a decision still waiting to be made —
-and every number, cardinal temperatures included, still carries the
-same caveat: it comes from a different yeast strain and a different
-substrate than this project's own, an error nobody can currently put a
-size on. **No number was ever invented or estimated** — the project's
-working rule remains that an honestly-recorded gap is fine, a
-plausible-sounding guess dressed up as data is not, and this update is
-what happens when a genuine search later succeeds rather than an
-exception to that rule.
+**A rebuild was attempted and stopped.** We looked for a published study
+whose model makes ethanol production (or yeast death) depend on
+temperature, and checked the best one found (Coleman et al. 2007, on wine)
+by re-running its own experiments from its printed numbers. Several
+printed numbers don't reproduce the paper's own figures, and two that the
+model needs can't be recovered from the paper. We've written to the
+authors. The full record is in `docs/ENGINEERING_v2.md`, cycle 20.
 
-**Also not built yet:** the actual running simulation (the code that
-solves these equations over time) and the optimizer that sweeps through
-different conditions. Nothing in the project currently produces an
-Engine 1 prediction end-to-end — what exists is the fully-cited
-*ingredient list* the simulation will run on, plus a couple of real test
-papers to check the eventual answer against (see Section 6), plus a
-first HTTP endpoint that returns that ingredient list (with its
-citations and standing limitations) over the network so it can be
-inspected without opening the repo. Building the simulation itself is
-the next piece of work.
+**Some inputs have no source.** Three conversions are modelling choices
+with no published value behind them (how much yeast a given inoculum
+percentage means, how sugar per 100 g becomes g/L, and using the middle
+of each cited temperature range). The page labels each one.
+
+**Not built:** the genotype side (yeast-GEM).
 
 ## 6. The two citation corrections — what actually happened, in plain terms
 
@@ -254,8 +238,9 @@ never take it from the paper's own summary of itself.
 Separately, this project needs a **validation target**: a real,
 published result for fermenting date waste. This is a check on the
 [target application](CONTEXT.md), not on the team's own data. It exists so
-that once Engine 1's simulation exists, its answer can be checked against something already
-known to be true, rather than trusted blindly. A paper informally
+that Engine 1's answer can be checked against something already known to
+be true, rather than trusted blindly. (That check now runs, and fails;
+see Section 5.) A paper informally
 referred to in conversation as "Ahmad 2021" was identified as this
 target, reporting an ideal fermentation temperature, acidity level
 (pH), how long to run the fermentation, how much sugar to start with,
@@ -308,12 +293,11 @@ Engine 2 (built and working) turns a gene-expression dataset into a
 ranked, evidence-backed shortlist of genes worth investigating, with its
 strongest evidence — the 18-gene catalogue, including ENA5 — being genes
 someone has actually tested in a lab and published a real number for.
-Engine 1 (foundation only, not yet running) is meant to instead predict
-which fermentation conditions (temperature, sugar, starter amount) work
-best, using textbook fermentation equations; the equations and their
-citations are worked out, but 7 of the 10 numbers they need are honest,
-documented gaps rather than invented placeholders, and the actual
-running simulation hasn't been built yet. Two separate citation mistakes
+Engine 1 (built, but failing its validation check) ranks fermentation
+conditions (temperature, sugar, starter amount) using published
+fermentation equations with every number cited; because temperature in
+its model only affects growth, it always prefers the coldest workable
+temperature, so its rankings can't yet be used to choose conditions. Two separate citation mistakes
 — ENA5's abstract-vs-results mismatch, and Ahmad 2021's borrowed pH/sugar
 figures — were both caught by the same discipline: never trust a
 paper's summary of a number, always check its own data directly. That

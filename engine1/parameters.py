@@ -419,9 +419,10 @@ DATE_WASTE_VALIDATION_TARGET = ValidationTarget(
         "validation-target values from this citation. A validation test "
         "(issue #18) must be narrowed to the three independently-verified "
         "values only - see `independently_verified_fields()` above. 30 C "
-        "sits inside the cardinal-temperature Topt range verified above "
-        "(29-35 C), so this target is inside the range where the "
-        "temperature relation is entitled to speak. Full citation-chain "
+        "sits inside the cited cardinal-temperature Topt range (29-35 C); "
+        "that range was measured on growth rate in chemostats, so it does "
+        "not make the model valid at 30 C. The check fails "
+        "(docs/ENGINEERING_v2.md cycles 19-20). Full citation-chain "
         "record in docs/SOURCES.md; sourcing notes in "
         "docs/research/engine1-kinetic-parameters-sourcing.md #5."
     ),

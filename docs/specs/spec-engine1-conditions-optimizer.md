@@ -1,3 +1,11 @@
+> **Status (2026-10-08, issue #43).** Built, and its validation check fails (ENGINEERING_v2.md cycles 19-20). Read the statements below against what was built:
+> - The model is Ghose-Tyagi in full (Haldane substrate inhibition plus linear ethanol inhibition, on growth and on production separately), not Monod growth with Luedeking-Piret ethanol formation as written under Solution and Implementation Decisions.
+> - Only temperature and inoculum are bounded; initial sugar has no cited range and is not clamped (stories 25-26, "Hard bounds").
+> - The validation check does not recover the published optimum. "Entitled to speak" (story 34, Testing Decisions) overstated it: the cited cardinal-temperature range covers growth rate in chemostats, not the model.
+> - "The molasses work found ethanol and sugar inhibition both strengthen with temperature" (Temperature dependence) has no source in this repo; the molasses paper was never read in full. Withdrawn.
+> - The parameter values were later found in full text (cycle 17); the "not yet in hand" note under Further Notes is historical.
+> - See "Future work" at the end.
+
 ## Problem Statement
 
 SYNOVA can tell a team which genes are worth investigating, but nothing in the tool says anything about the conditions to actually run a fermentation under. Engine 2 discovers candidates from measured expression data and deliberately refuses to predict yield. That leaves the conditions side of the project — the temperature, sugar load and inoculum a fermentation should use (see the [target application](../CONTEXT.md) for how the team's process and date waste relate) — with no answer at all beyond whatever a single published paper happened to report.
@@ -99,7 +107,7 @@ Every kinetic parameter is taken from a published source and cited individually.
 
 - **One seam: Engine 1's HTTP API**, driven with FastAPI's `TestClient`, exactly as the existing suites drive Engine 2. Engine 1 gets its own client fixture rather than reusing the Engine 2 one, since the existing autouse reference-data fixture is irrelevant here and would misleadingly suggest Engine 1 reads those files.
 
-- **The validation test is the centrepiece**: sweeping a grid that spans the published date-palm-waste optimum (roughly 30 C, high sugar load, large inoculum) must rank conditions near that optimum at the top. It is the one test that fails if the parameter set is wrong, and it is the Engine 1 counterpart of checking a contrast's direction against a gene known to be deleted (ENGINEERING_v2.md, cycle 11). 30 C sits inside the range where the cited temperature relation holds, so the check runs where the model is entitled to speak.
+- **The validation test is the centrepiece**: sweeping a grid that spans the published date-palm-waste optimum (roughly 30 C, high sugar load, large inoculum) must rank conditions near that optimum at the top. It is the one test that fails if the parameter set is wrong, and it is the Engine 1 counterpart of checking a contrast's direction against a gene known to be deleted (ENGINEERING_v2.md, cycle 11). 30 C sits inside the cited Topt range, but that range was measured on growth rate, so this does not make the model valid there. **Outcome: the check fails** and is kept as `xfail(strict=True)` (ENGINEERING_v2.md cycles 19-20).
 
 - **Parameters are the real ones, not fixtures.** Unlike Engine 2's reference data, the kinetic parameters are small, cited, and live in the repo, so tests exercise the same numbers a real run uses. A test that passed against invented parameters would validate nothing.
 
@@ -129,4 +137,13 @@ Every kinetic parameter is taken from a published source and cited individually.
 - **The parameter values are not yet in hand.** The model form and the temperature approach are settled, but the numbers must be read out of the source papers' tables — the full texts were paywalled during design, so structure and activation energies are known from abstracts and the parameter tables are not. Sourcing them, with a citation per parameter, is the first task of implementation and is where the science review belongs. Verify against the papers' tables, not their abstracts — the same standard the verified catalogue holds itself to.
 - The strongest temptation in this feature is to report a confident absolute predicted ethanol titer. It would look far more impressive than a ranking and would be the least defensible number in the project, because every parameter behind it comes from a different strain. Rankings, with the limitation stated.
 - The second temptation is to improve the fit by tuning a parameter until the validation target is recovered. That would convert the one real test into a tautology. If the predicted optimum does not land near the published one, that is a finding about the parameter set, to be recorded in `ENGINEERING_v2.md` as a Design-Build-Test-Learn cycle, not a number to adjust.
-- `docs/DATA.md` is currently a stale copy of an old root `CLAUDE.md` — it still describes the repo as having no tests and no build tooling. It is the doc an implementer would otherwise trust for what yield data exists. Worth fixing, separately from this work.
+- ~~`docs/DATA.md` is currently a stale copy of an old root `CLAUDE.md`.~~ Fixed; DATA.md has since been rewritten.
+
+## Future work
+
+Recorded 2026-10-08 (issue #43); none of this is scheduled.
+
+- **Rebuild Engine 1 on a source that passes the reproduction gate**: one *S. cerevisiae* strain, all parameters from one batch study read in full, with temperature-dependent production or death, and the paper's own experiments reproduced from its printed values before any model code. Candidates: Coleman, Fish & Block 2007 (pending the authors' reply on Table A2 and initial biomass) and Rivera et al. 2017 (pending full-text access). See ENGINEERING_v2.md cycle 20.
+- **Calibration on wet-lab time-course data**: fit the same equations to a strain's own sugar, ethanol and biomass time-courses, labelled as calibrated rather than literature parameters.
+- **Feedstock presets for date varieties**, once a composition table passes (units, fresh/dry basis, moisture in the same table, sugars consistent with total carbohydrate).
+- **Multi-strain comparison**, predicted only, never shown with or merged into Strain comparison's measured data.

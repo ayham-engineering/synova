@@ -72,7 +72,7 @@ class EnforcedBounds(BaseModel):
 
 
 class Limitation(BaseModel):
-    """One of the three standing limitations, stated in full on every run."""
+    """One standing limitation, stated in full on every run."""
 
     key: str
     statement: str

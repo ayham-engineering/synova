@@ -193,9 +193,16 @@ shows - to avoid being a redundant copy, it always foregrounds Engine
 
 Engine 1 is the predicted-evidence counterpart to Engine 2. Where Engine
 2 reports what was measured, Engine 1 reports what a model computes. It
-has two sides: a **conditions side** (this section) and a **genotype
-side** (yeast-GEM, below). They are never combined into one number - see
-ADR-0004.
+has two sides: a **conditions side** (this section) and a planned
+**genotype side** (yeast-GEM, below; not built). They are never combined
+into one number - see ADR-0004.
+
+**Status (2026-10-08, issue #43): the conditions side is built but fails
+its validation check** (ENGINEERING_v2.md cycles 19-20). Temperature acts
+on growth only, so a titer ranking favours the coldest temperature that
+still finishes the fermentation, whatever the parameter values. Its
+rankings are not usable for choosing a temperature or an inoculum size,
+and the Engine 1 page says so before any run.
 
 ### The mechanistic yield model
 
@@ -231,20 +238,16 @@ source is defensible in a way such a fit is not.
 
 Temperature is a decision variable, but published parameter sets are
 measured at a single temperature. We searched for a multi-temperature
-kinetic dataset on date substrate and found none. The closest candidates
-are on cane molasses (Phisalaphong et al. 2006, 12 parameters with
-Arrhenius and polynomial temperature relations) and on sugarcane under
-very-high-gravity conditions. We **declined** to adopt either wholesale:
-doing so would mean replacing Ghose-Tyagi with a different model form and
-inheriting a dozen parameters - including polynomial inhibition fits -
-from a single paper on a single flocculating industrial strain. Instead
+kinetic dataset on date substrate and found none. Multi-temperature
+studies on cane molasses (Phisalaphong et al. 2006) and on sugarcane under
+very-high-gravity conditions (Rivera et al. 2017) exist, but neither has
+been read in full by this project, so nothing is taken from them. Instead
 the maximum specific growth rate is made temperature-dependent through a
-cardinal-temperature relation with cited cardinal values, and the
-inhibition parameters are held temperature-independent. That last point
-is a real limitation, stated in the output wherever a result is shown:
-the molasses work found ethanol and sugar inhibition both *strengthen*
-with temperature, so this model understates inhibition at the warm end of
-its range.
+cardinal-temperature relation with cited cardinal values, and every other
+parameter, including the ethanol production rate, is held
+temperature-independent. That is a real limitation, stated in the output
+wherever a result is shown, and it is the cause of the validation failure
+(cycle 20).
 
 **Sugars are lumped.** Hydrolysed sucrose, like the sugars of date waste
 (the [target application](CONTEXT.md)), is roughly half glucose and half fructose,
@@ -283,35 +286,37 @@ teach you only where that bound was set. The full time-course is reported
 instead, putting the titer-versus-productivity stopping decision in front
 of the user as a curve.
 
-**The search is hard-bounded to the cited measurement range.** Each
-variable is confined to the range over which its parameters were actually
-measured, and an optimum outside those bounds is not reported at all -
-not reported with a warning. Extrapolation past a model's validated
-condition is a hazard this architecture already names for yeast-GEM's
-ethanol flux; Engine 1 does not get to reintroduce it.
+**Where a variable has a cited range, the search is hard-bounded to it.**
+A request outside it is refused, not answered with a warning. Temperature
+(the span of the cited cardinal temperatures) and inoculum (the 5-50%
+Ahmad et al. 2021 tested) have cited ranges. **Initial sugar has none**:
+its bound is an explicit gap and the search is not clamped
+(`engine1/bounds.py`). The temperature bound covers only where growth is
+cited to occur; the kinetic constants were fitted at one temperature, so
+it is not a range over which the model is validated.
 
 **Results are stated as relative rankings, not absolute titers.** Every
 available parameter set comes from a different strain than this
 project's: molasses work from a flocculating industrial strain, cardinal
 temperatures from wine strains, the validation target from its own
 isolate. An absolute predicted g/L inherits a strain-level error nobody
-can quantify, while the *ordering* of conditions largely survives it. The
-strain mismatch is stated as a standing limitation wherever a result is
-shown. This is the same restraint that makes Engine 2 produce a candidate
-list rather than a yield prediction.
+can quantify. Results are shown as an ordering for that reason, but no
+source shows that the ordering survives the mismatch, and the validation
+check below says it does not. The strain mismatch is stated as a standing
+limitation wherever a result is shown.
 
 ### Validation
 
 The optimizer is checked against an independent published date-palm-waste
-fermentation optimum (roughly 30 C, pH 4.5, 36-72 h, high sugar load,
-large inoculum). This is a check on the [target application](CONTEXT.md), not
-on the team's own process. The predicted optimum should land near it; if it does
-not, the parameter set is wrong. 30 C sits inside the temperature range
-where the cited Arrhenius behaviour holds, so the check is run where the
-model is entitled to speak. This is the Engine 1 counterpart of
-validating a contrast's direction against a gene known to be deleted
-(ENGINEERING_v2.md, cycle 11) - test the pipeline against a known answer
-before trusting it on an unknown one.
+fermentation optimum: Ahmad et al. (2021), narrowed to its three
+independently verified fields (30 C, 25% inoculum, 36-72 h). This is a
+check on the [target application](CONTEXT.md). The predicted optimum
+should land near it. **It does not**: the top-ranked condition is the
+coldest temperature searched (cycle 19), and varying each parameter by
+20% does not move it to 30 C (cycle 20). The test stays in the suite as
+`xfail(strict=True)`, so a change that makes it pass must be justified by
+a primary source. This is the Engine 1 counterpart of validating a
+contrast's direction against a gene known to be deleted (cycle 11).
 
 ### Shape
 
@@ -324,7 +329,13 @@ shared package invites exactly the fusion ADR-0004 forbids.
 
 ---
 
-## yeast-GEM: three ways it is used, and why it lives in Engine 1
+## yeast-GEM: planned, not built
+
+**Status (2026-10-08): nothing below exists in the code.** It is the
+recorded design for a genotype side, kept because ADR-0004 rests on it.
+Simulated knockout effects on ethanol yield would be gene-to-yield
+predictions, which this project does not make, so uses 2 and 3 would
+need revisiting before any of it is built.
 
 Engine 2's every claim traces to measured data. A genome-scale metabolic
 model's output is a simulation, computed from stoichiometry, needing no
@@ -332,14 +343,12 @@ expression data at all. Keeping these categories separate is why
 yeast-GEM sits in Engine 1, as a genotype-side prediction alongside the
 existing conditions-side mechanistic yield model - not in Engine 2.
 
-The two engines connect: Engine 2 discovers candidate genes from real
-data; Engine 1's yeast-GEM layer can then simulate the predicted
+The intended connection: Engine 2 discovers candidate genes from real
+data; a yeast-GEM layer in Engine 1 would then simulate the predicted
 mechanistic consequence of editing a specific candidate.
 
 **1. Single-gene knockout growth prediction.** For a given gene, knock
 it out in the model and compare predicted growth rate to wild type.
-Cites yeast-GEM's own validated accuracy: 90.2% agreement with the
-Stanford yeast gene-deletion collection on essentiality.
 
 **2. Ethanol flux under knockout.** Constrain the model to fermentative
 conditions and compare predicted ethanol-production flux with and

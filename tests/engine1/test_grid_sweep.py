@@ -130,7 +130,7 @@ def test_the_notes_block_is_still_present_and_unchanged_in_shape(client: TestCli
     body = client.post("/runs", json=VALID_GRID_SPECIFICATION).json()
     assert body["notes"]["parameters"]
     assert body["notes"]["enforced_bounds"]
-    assert len(body["notes"]["limitations"]) == 3
+    assert len(body["notes"]["limitations"]) == 5  # three model limitations + validation failure + modelling choices (#43)
 
 
 def test_residual_sugar_is_summarised_at_every_grid_point(client: TestClient):

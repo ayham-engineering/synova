@@ -339,3 +339,23 @@ def test_a_server_side_configuration_fault_is_a_500_not_a_400(
 
     assert response.status_code == 500
     assert response.status_code != 400
+
+
+# The validation notice (issue #43)
+
+
+def test_the_validation_failure_and_unsourced_inputs_are_shown_before_any_run(
+    client: TestClient,
+) -> None:
+    for body in (
+        client.get("/engine1/").text,
+        client.post("/engine1/", data=OUT_OF_BOUNDS_FORM_SUBMISSION).text,
+    ):
+        notice = re.search(r'id="engine1-notice-list"[^>]*>(.*?)</ul>', body, re.DOTALL)
+        assert notice is not None
+        text = notice.group(1)
+        assert "Validation fails" in text
+        assert "coldest temperature" in text
+        assert "not usable for choosing a temperature or an inoculum size" in text
+        assert text.count("Modelling choice, no source") == 3
+        assert "5 g/L" in text and "multiplied by 10" in text
