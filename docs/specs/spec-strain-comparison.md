@@ -63,7 +63,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 ## Implementation Decisions
 
 ### Data
-- **Source:** Trivellin, Olsson, Rugbjerg et al., "Performance and robustness analysis reveals phenotypic trade-offs in yeast", *Life Science Alliance* 7(1) e202302215, 2023. DOI 10.26508/lsa.202302215, PMID 37903627. Repo: github.com/cectri/Robustness_Trade-offs, MIT licence.
+- **Source:** Trivellin, Rugbjerg and Olsson, "Performance and robustness analysis reveals phenotypic trade-offs in yeast", *Life Science Alliance* 7(1) e202302215, 2023. DOI 10.26508/lsa.202302215, PMID 37903627. Repo: github.com/cectri/Robustness_Trade-offs, MIT licence.
 - **Pinned upstream commit:** `923a2e872c216c058886bb0678197bf68632dd64` (HEAD on 2026-10-06).
 - **Committed data table:** one row per strain × condition × replicate (24 × 29 × 3 = 2,088 upstream wells, minus the 29 the paper's preprocessing drops = 2,059 rows).
   - Columns: CDW, Yx, Yp, µmax, lag; strain category; condition metadata (chemical, dose, g/L, carbon background).

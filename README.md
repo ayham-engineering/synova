@@ -103,8 +103,8 @@ helpful if it requires external setup, such as starting a Selenium server for te
 Show your appreciation to those who have contributed to the project.
 
 ### Datasets
-- **Strain comparison** reads a derived copy of the phenotype data from Trivellin, Olsson,
-  Rugbjerg et al., "Performance and robustness analysis reveals phenotypic trade-offs in yeast",
+- **Strain comparison** reads a derived copy of the phenotype data from Trivellin, Rugbjerg
+  and Olsson, "Performance and robustness analysis reveals phenotypic trade-offs in yeast",
   *Life Science Alliance* 7(1) e202302215 (2023), [DOI 10.26508/lsa.202302215](https://doi.org/10.26508/lsa.202302215).
   The data come from [cectri/Robustness_Trade-offs](https://github.com/cectri/Robustness_Trade-offs)
   at commit `923a2e8`, under the MIT licence (copied to
