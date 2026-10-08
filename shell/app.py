@@ -17,6 +17,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from jinja2 import StrictUndefined
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from engine1.app import app as engine1_app
@@ -31,6 +32,9 @@ app = FastAPI(title="Al-Nahrain-IRAQ 2026")
 # with Engine 1: a filesystem search path, not a Python import, so
 # ADR-0005 (neither engine imports the shell) is untouched.
 templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
+# A missing template variable is a bug in the caller: fail loudly rather
+# than render an empty string (DESIGN.md section 1).
+templates.env.undefined = StrictUndefined
 
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 app.mount("/engine1", engine1_app)

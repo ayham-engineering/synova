@@ -249,9 +249,25 @@ def test_prose_and_lead_measures_are_applied_to_rendered_content(client: TestCli
 # The layering guarantee
 
 
-def test_no_stylesheet_served_by_the_shell_contains_motion(client: TestClient) -> None:
-    """Layer one is motionless by mechanical rule rather than by promise.
-    This fails loudly the moment layer two begins - which is the intent."""
+def without_reduced_motion_blocks(sheet: str) -> str:
+    """The sheet with every `@media (prefers-reduced-motion: no-preference)`
+    block removed, braces matched, so what remains is what a reader who
+    asked for reduced motion receives."""
+    query = re.compile(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{")
+    while match := query.search(sheet):
+        depth, index = 1, match.end()
+        while depth:
+            depth += {"{": 1, "}": -1}.get(sheet[index], 0)
+            index += 1
+        sheet = sheet[: match.start()] + sheet[index:]
+    return sheet
+
+
+def test_motion_is_confined_to_the_reduced_motion_query(client: TestClient) -> None:
+    """Layer two is open for motion only, and only for a reader who has not
+    asked for reduced motion (DESIGN.md section 4). Replaces layer one's
+    no-motion assertion: anything that moves outside the
+    prefers-reduced-motion: no-preference query fails here."""
     motion = re.compile(
         r"\b(transition|animation|@keyframes|will-change|(?:-\w+-)?(?<!text-)transform"
         r"|translate|rotate|scale|offset-path|view-timeline|scroll-timeline)\b"
@@ -259,11 +275,11 @@ def test_no_stylesheet_served_by_the_shell_contains_motion(client: TestClient) -
 
     for href, sheet in served_stylesheets(client).items():
         without_comments = re.sub(r"/\*.*?\*/", "", sheet, flags=re.DOTALL)
-        found = motion.findall(without_comments)
-        assert not found, f"{href} declares motion: {sorted(set(found))}"
+        found = motion.findall(without_reduced_motion_blocks(without_comments))
+        assert not found, f"{href} declares motion outside the reduced-motion query: {sorted(set(found))}"
 
-    # An inline style attribute is a stylesheet the shell serves too, and
-    # would slip past a check that only reads the .css files.
+    # An inline style attribute cannot carry a media query, so any motion
+    # in one would reach a reader who asked for none.
     for page in ALL_PAGES:
         for inline in re.findall(r'style="([^"]*)"', client.get(page).text):
             assert not motion.search(inline), f"{page} declares motion inline: {inline}"
@@ -345,3 +361,45 @@ def test_landing_strain_comparison_numbers_match_the_committed_table(
     assert f"{table['condition'].nunique()} conditions" in text
     numbers = {int(n) for n in re.findall(r"\b\d+\b", text)}
     assert numbers == {table["strain"].nunique(), table["condition"].nunique(), 2023}
+
+
+# Shared chrome (#45)
+
+
+def test_each_app_marks_its_own_navigation_link_as_current_and_other_pages_mark_none(
+    client: TestClient,
+) -> None:
+    expected = {
+        "/engine1/": "/engine1/",
+        "/engine2/": "/engine2/",
+        "/strain-comparison/": "/strain-comparison/",
+        "/": None,
+        "/no-such-address": None,
+    }
+    for page, current in expected.items():
+        html = client.get(page).text
+        marked = re.findall(r'<a href="([^"]+)" aria-current="page"', html)
+        assert marked == ([current] if current else []), page
+
+
+def test_footer_covers_all_three_apps_and_states_measured_and_predicted(client: TestClient) -> None:
+    footer = re.search(r'<footer id="site-footer">(.*?)</footer>', client.get("/").text, re.S)
+    assert footer
+    text = footer.group(1).replace("&nbsp;", " ").replace("&#8209;", "-")
+    assert "The two" not in text
+    assert "strain comparison report measured evidence" in text
+    assert "Engine 1 reports predicted evidence" in text
+
+
+def test_disclosure_components_have_no_close_control_or_collapsed_state() -> None:
+    from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+    env = Environment(loader=FileSystemLoader(str(pathlib.Path(__file__).parents[2] / "templates")), undefined=StrictUndefined)
+    source = (
+        '{% from "_components.html" import disclosure_panel, engine_notice %}'
+        '{% call disclosure_panel("p", "Limits") %}<p>x</p>{% endcall %}'
+        '{% call engine_notice("n", "Read first") %}<p>y</p>{% endcall %}'
+    )
+    html = env.from_string(source).render()
+    assert 'id="p"' in html and 'id="n"' in html
+    assert not re.search(r"<details|<button|hidden|aria-expanded|close", html, re.I)

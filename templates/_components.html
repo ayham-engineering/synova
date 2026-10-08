@@ -1,0 +1,21 @@
+{#
+  Shared disclosure components (DESIGN.md sections 1 and 3).
+
+  Both are permanent chrome: no close control, no <details>, no collapsed
+  state, nothing that hides them at any breakpoint. Apps adopt them with
+  {% from "_components.html" import disclosure_panel, engine_notice %}.
+#}
+
+{% macro disclosure_panel(id, heading) -%}
+<section id="{{ id }}" class="disclosure-panel">
+  <h2>{{ heading }}</h2>
+  {{ caller() }}
+</section>
+{%- endmacro %}
+
+{% macro engine_notice(id, heading) -%}
+<section id="{{ id }}" class="engine-notice">
+  <h2>{{ heading }}</h2>
+  {{ caller() }}
+</section>
+{%- endmacro %}

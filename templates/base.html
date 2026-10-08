@@ -15,9 +15,13 @@
 <header id="site-header">
   <a id="site-brand" href="/">Al-Nahrain&#8209;IRAQ 2026</a>
   <nav id="site-navigation" aria-label="Engines">
-    <a href="/engine2/">Engine 2 &mdash; candidate genes</a>
-    <a href="/engine1/">Engine 1 &mdash; fermentation conditions</a>
-    <a href="/strain-comparison/">Strain comparison</a>
+    {#- Each app's layout sets `nav_current`; the landing and error pages
+        set nothing and mark no link. aria-current carries the state for
+        assistive technology and the underline carries it visually. #}
+    {%- set here = nav_current | default("") %}
+    <a href="/engine2/"{% if here == "engine2" %} aria-current="page"{% endif %}>Engine 2 &mdash; candidate genes</a>
+    <a href="/engine1/"{% if here == "engine1" %} aria-current="page"{% endif %}>Engine 1 &mdash; fermentation conditions</a>
+    <a href="/strain-comparison/"{% if here == "strain-comparison" %} aria-current="page"{% endif %}>Strain comparison</a>
   </nav>
 </header>
 
@@ -31,7 +35,7 @@
 </main>
 
 <footer id="site-footer">
-  <p>iGEM Team Al-Nahrain&#8209;IRAQ 2026. Engine&nbsp;2 reports measured evidence; Engine&nbsp;1 reports predicted evidence. The two are never combined into one number.</p>
+  <p>iGEM Team Al-Nahrain&#8209;IRAQ 2026. Engine&nbsp;2 and the strain comparison report measured evidence; Engine&nbsp;1 reports predicted evidence. Measured and predicted evidence are never combined into one number.</p>
 </footer>
 </body>
 </html>

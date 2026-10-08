@@ -16,6 +16,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
+from jinja2 import StrictUndefined
 
 from engine1.notes import PAGE_NOTICES, build_run_notes
 from engine1.rendering import (
@@ -36,6 +37,9 @@ app = FastAPI(title="Engine 1")
 # shared with the shell: a filesystem search path, not a Python import,
 # so ADR-0005 (neither engine imports the shell) is untouched.
 templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / "templates")])
+# A missing template variable is a bug in the caller: fail loudly rather
+# than render an empty string (DESIGN.md section 1).
+templates.env.undefined = StrictUndefined
 
 
 @app.exception_handler(RequestValidationError)

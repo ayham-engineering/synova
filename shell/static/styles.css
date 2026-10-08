@@ -1,9 +1,8 @@
 /* The shell's one stylesheet.
  *
- * Layer one: complete, branded, and entirely motionless. There is no
- * transition, animation, keyframe or transform declaration anywhere in
- * this file, and a test asserts that. When layer two begins, that test
- * fails loudly - which is the intent, not a defect.
+ * Layer two is open for motion only (DESIGN.md section 4). Every motion
+ * declaration lives inside the single prefers-reduced-motion block at the
+ * end of this file, and a test asserts that nothing outside it moves.
  */
 
 :root {
@@ -57,6 +56,23 @@
   --lead-measure: 45ch;
   --font-heading: "Inter", "Helvetica Neue", Arial, sans-serif;
   --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* Spacing scale on a 4px step (DESIGN.md section 2). */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Page frame: content is held to one column and centred, with a fixed
+   * gutter that never collapses on a narrow screen. */
+  --page-max: 72rem;
+  --gutter: 1.25rem;
+  --frame-inline: max(var(--gutter), (100% - var(--page-max)) / 2);
+
+  --focus-ring: var(--color-lapis);
 }
 
 /* Both fonts are self-hosted, subsetted to Latin, and served from this
@@ -110,15 +126,91 @@ h1, h2, h3 {
   margin: 1.5rem 0 0.5rem;
 }
 
+h2 {
+  margin-top: var(--space-6);
+}
+
 a {
   color: var(--link-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Browser surfaces carry the palette too: focus, selection, the caret. */
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-lapis-pale);
+  color: var(--color-lapis-deep);
+}
+
+input, select, textarea {
+  caret-color: var(--color-lapis);
+}
+
+/* Form controls, shared by every app. Labels are Inter (set above); the
+ * controls inherit the body face so entered values read as content. */
+
+input, select, textarea, button {
+  font: inherit;
+  color: inherit;
+}
+
+input, select, textarea {
+  background: var(--page-background);
+  border: 1px solid var(--color-lapis);
+  border-radius: 2px;
+  padding: var(--space-1) var(--space-2);
+}
+
+button {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  background: var(--color-lapis-deep);
+  color: var(--color-cream);
+  border: 1px solid var(--color-lapis-deep);
+  border-radius: 2px;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+fieldset {
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+legend {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  padding: 0 var(--space-1);
+}
+
+button:hover {
+  background: var(--color-lapis);
+  border-color: var(--color-lapis);
 }
 
 /* Header, navigation, footer */
 
 #site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+  row-gap: var(--space-2);
   border-bottom: 1px solid var(--hairline);
-  padding: 1rem 1.25rem;
+  padding: var(--space-4) var(--frame-inline);
 }
 
 #site-brand {
@@ -133,18 +225,33 @@ a {
 #site-navigation {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 0.5rem;
+  column-gap: var(--space-5);
+  row-gap: var(--space-2);
 }
 
 #site-navigation a {
   font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  padding-block: var(--space-1);
+  border-bottom: 2px solid transparent;
+}
+
+#site-navigation a:hover {
+  border-bottom-color: var(--hairline);
+}
+
+/* The current app: aria-current carries the state, and the underline
+ * shows it without relying on colour. */
+#site-navigation a[aria-current="page"] {
+  color: var(--heading-text);
+  border-bottom-color: var(--color-lapis);
 }
 
 #site-footer {
   border-top: 1px solid var(--hairline);
-  margin-top: 3rem;
-  padding: 1rem 1.25rem;
+  margin-top: var(--space-7);
+  padding: var(--space-4) var(--frame-inline);
   color: var(--page-text-secondary);
   font-size: 0.9rem;
 }
@@ -161,7 +268,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding: 0.75rem 1.25rem 0;
+  padding: var(--space-4) var(--frame-inline) 0;
 }
 
 .evidence-label {
@@ -186,7 +293,7 @@ a {
 /* Content */
 
 #page-content {
-  padding: 0.5rem 1.25rem 2rem;
+  padding: var(--space-2) var(--frame-inline) var(--space-6);
 }
 
 #page-content p,
@@ -204,12 +311,64 @@ a {
   max-width: var(--prose-measure);
 }
 
+/* The landing page's three apps sit side by side on a wide screen as
+ * peers, each under a hairline rather than in a box. */
 #engine1-card,
-#engine2-card {
+#engine2-card,
+#strain-comparison-card {
   border-top: 1px solid var(--hairline);
-  padding-top: 0.5rem;
-  margin-top: 1.5rem;
+  padding-top: var(--space-2);
+  margin-top: var(--space-5);
   max-width: var(--prose-measure);
+}
+
+#engine1-card h2,
+#engine2-card h2,
+#strain-comparison-card h2 {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 64rem) {
+  #page-content:has(> #engine2-card) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  #page-content:has(> #engine2-card) > #page-lead,
+  #page-content:has(> #engine2-card) > #page-prose {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A disclosure panel: notes, limits, provenance and the Engine 1 notice.
+ * Always open and never dismissable (DESIGN.md section 1), so there is no
+ * close control and no collapsed state to style. */
+.disclosure-panel,
+.engine-notice {
+  background: var(--note-surface);
+  border: 1px solid var(--hairline);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0;
+  max-width: calc(var(--prose-measure) + 2 * var(--space-4));
+}
+
+.disclosure-panel > h2,
+.disclosure-panel > h3,
+.engine-notice > h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+/* The notice outranks an ordinary panel: a heavier rule in the flagged
+ * mark, with its heading in the AA-verified flagged text colour. */
+.engine-notice {
+  border-top: 3px solid var(--status-flagged-mark);
+}
+
+.engine-notice > h2 {
+  color: var(--status-flagged);
 }
 
 /* The status treatment: gold means positive, significant or in-catalogue;
@@ -278,6 +437,15 @@ a {
 .results-table th {
   font-family: var(--font-heading);
   font-weight: 700;
+  font-size: 0.9rem;
+  vertical-align: bottom;
+  border-bottom: 2px solid var(--color-lapis);
+}
+
+/* Figures align digit for digit down a column. */
+.results-table td {
+  font-variant-numeric: tabular-nums;
+  vertical-align: top;
 }
 
 .results-table-empty {
@@ -342,3 +510,25 @@ a {
 .cell-no-growth { font-style: italic; text-decoration: underline; }
 .cell-no-data { color: var(--page-text-secondary); }
 .cell-n { color: var(--page-text-secondary); }
+
+/* ---------------------------------------------------------------
+ * Motion (layer two, motion only - DESIGN.md section 4). The only place
+ * in this file where anything moves, and only for a reader who has not
+ * asked for reduced motion. Hover and focus feedback on controls only:
+ * nothing moves on load, on scroll, or on a disclosure panel.
+ * --------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  #site-navigation a {
+    transition:
+      color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      text-decoration-thickness 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      outline-offset 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}

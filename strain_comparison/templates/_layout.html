@@ -5,6 +5,7 @@
   no page - and no result - can render without it.
 #}
 {% extends "base.html" %}
+{% set nav_current = "strain-comparison" %}
 
 {% block evidence_label %}
 <p id="strain-comparison-evidence-label" class="evidence-label evidence-measured">{{ evidence_label }} (<a href="{{ doi_url }}">DOI {{ doi }}</a>)</p>
