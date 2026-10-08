@@ -14,6 +14,7 @@ from jinja2 import StrictUndefined
 from markupsafe import Markup
 
 from strain_comparison.data import all_conditions
+from strain_comparison.gaps import SCREEN_NOTE
 from strain_comparison.schemas import (
     DATASET_LIMITS,
     DOI,
@@ -202,6 +203,7 @@ def render_index_html(
             "selected_phenotype": selected_phenotype,
             "selected_conditions": selected_conditions or [],
             "error": error,
+            "screen_note": SCREEN_NOTE,
             "sugar_types": [t.value for t in SugarType],
             "selected_sugar_type": _form_value(process.sugar_type),
             "selected_sugar_g_per_l": _form_value(process.sugar_g_per_l),

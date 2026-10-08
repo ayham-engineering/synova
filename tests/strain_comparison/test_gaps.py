@@ -112,3 +112,21 @@ def test_displayed_limits_agree_with_the_gap_constants():
     text = " ".join(DATASET_LIMITS)
     assert f"{g.DATASET_TEMPERATURE_C:g} °C" in text
     assert f"{g.LIMIT_SUGAR_G_PER_L:g} g/L" in text
+
+
+SCREEN_NOTE = (
+    "Your concentration sets the gap statements; the strain data are fixed "
+    "at the conditions Trivellin tested."
+)
+
+
+@pytest.mark.parametrize("params", [
+    {},
+    {"phenotype": "CDW", "condition": "HMF_6"},
+    {"phenotype": "CDW", "condition": "HMF_6", "process_temperature_c": "37"},
+])
+def test_screen_note_shown_with_the_process_inputs(client, params):
+    html = client.get("/", params=params).text
+    fieldset = html.split('class="process-inputs"')[1].split("</fieldset>")[0]
+    assert SCREEN_NOTE in fieldset
+    assert html.count(SCREEN_NOTE) == 1
