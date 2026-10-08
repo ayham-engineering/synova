@@ -106,6 +106,18 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
         }
         for r in result.strains
     ]
+    n = result.n_conditions
+    columns += [
+        {"key": "avg_rank", "label": "Average rank"},
+        {"key": "status", "label": "Status"},
+    ]
+    for view, r in zip(rows, result.strains):
+        if r.avg_rank is None:
+            view["cells"]["avg_rank"] = f"no result (0 of {n})"
+        else:
+            view["cells"]["avg_rank"] = f"avg rank ({r.k} of {n}): {r.avg_rank:.2f}"
+        if r.k < n:
+            view["cells"]["status"] = {"label": f"{r.k} of {n} conditions", "kind": "flagged"}
     sorted_condition = next((c for c in result.conditions if c.id == result.sorted_by), None)
     return {
         "phenotype_label": PHENOTYPE_LABELS[result.phenotype],

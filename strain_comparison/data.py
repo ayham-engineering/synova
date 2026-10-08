@@ -51,6 +51,12 @@ def all_conditions() -> list[Condition]:
     ]
 
 
+def _yp_not_reported(phenotype: Phenotype, condition: Condition) -> bool:
+    """Ethanol is the stressor in the ethanol conditions, so the table's
+    Yp of 0.0 there is not a measurement: no data, as the spec says."""
+    return phenotype is Phenotype.Yp and condition.chemical == "ethanol"
+
+
 def _cell(wells: pd.DataFrame, phenotype: Phenotype) -> Cell:
     if wells.empty:
         return Cell(status=CellStatus.NO_DATA)
@@ -80,6 +86,19 @@ def _cell(wells: pd.DataFrame, phenotype: Phenotype) -> Cell:
     )
 
 
+def _rank_condition(rows: list[StrainRow], cid: str, lower_better: bool) -> None:
+    """Rank on the replicate mean; no growth is last and tied; no data is left out."""
+    means = [r.cells[cid].mean for r in rows if r.cells[cid].status is CellStatus.OK]
+    for row in rows:
+        cell = row.cells[cid]
+        if cell.status is CellStatus.OK:
+            assert cell.mean is not None
+            better = [m for m in means if (m < cell.mean if lower_better else m > cell.mean)]
+            row.ranks[cid] = 1 + len(better)
+        elif cell.status is CellStatus.NO_GROWTH:
+            row.ranks[cid] = 1 + len(means)
+
+
 def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
     known = {c.id: c for c in all_conditions()}
     unknown = [c for c in condition_ids if c not in known]
@@ -96,15 +115,25 @@ def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
         strain_wells = table[table["strain"] == strain]
         cells = {
             cid: _cell(strain_wells[strain_wells["condition"] == cid], phenotype)
+            if not _yp_not_reported(phenotype, known[cid])
+            else Cell(status=CellStatus.NO_DATA)
             for cid in chosen
         }
         rows.append(StrainRow(strain=str(strain), strain_category=str(category), cells=cells))
     rows.sort(key=lambda r: r.strain)
 
+    lower = direction_of(phenotype) is Direction.LOWER_BETTER
+    for cid in chosen:
+        _rank_condition(rows, cid, lower)
+
     sorted_by = None
+    if len(chosen) > 1:
+        # Strains with fewer than N results are flagged, not demoted:
+        # they sort by their average like the rest. Only a strain with
+        # no result at all has nothing to sort on.
+        rows.sort(key=lambda r: (r.avg_rank is None, r.avg_rank or 0.0, r.strain))
     if len(chosen) == 1:
         sorted_by = chosen[0]
-        lower = direction_of(phenotype) is Direction.LOWER_BETTER
 
         def key(row: StrainRow) -> tuple[int, float]:
             # A mean ranks by value; no growth is a real result, ranked
@@ -122,6 +151,7 @@ def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
         phenotype=phenotype,
         direction=direction_of(phenotype),
         sorted_by=sorted_by,
+        n_conditions=len(chosen),
         conditions=[known[c] for c in chosen],
         strains=rows,
     )

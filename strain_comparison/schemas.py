@@ -108,6 +108,20 @@ class StrainRow(BaseModel):
     strain: str
     strain_category: str
     cells: dict[str, Cell]
+    # Per-condition rank (1 = best, ties share the lower rank); absent
+    # where the strain has no data. No growth is ranked: last, tied.
+    ranks: dict[str, int] = Field(default_factory=dict)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def k(self) -> int:
+        """Conditions where the strain has a rank."""
+        return len(self.ranks)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def avg_rank(self) -> float | None:
+        return sum(self.ranks.values()) / len(self.ranks) if self.ranks else None
 
 
 class ComparisonResult(BaseModel):
@@ -119,5 +133,6 @@ class ComparisonResult(BaseModel):
     phenotype: Phenotype
     direction: Direction
     sorted_by: str | None
+    n_conditions: int
     conditions: list[Condition]
     strains: list[StrainRow]
