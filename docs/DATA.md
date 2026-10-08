@@ -155,11 +155,12 @@ Every ordering statement holds on the trimmed fixture, and the untrimmed run fai
 
 ### Yp under ethanol in the paper's R, and what the tool does (#37)
 
-**Finding.** `robusntess.Rmd` (pinned commit) takes `mean()` and `sd()` over every row of its input with no condition or phenotype filter, so Trivellin's Yp R includes the Yp = 0.0 values for `EtOH_45` and `EtOH_90`, although the paper's text says Yp is not reported there. We confirmed it numerically: our R with those zeros in matches the committed fixture to about 1e-14; with them left out, Yp R differs by up to 0.26, mean Yp R moves from −0.92 to −0.79, and 6 strains change Yp rank.
+**Finding.** `robusntess.Rmd` (pinned commit) takes `mean()` and `sd()` over every row of its input with no condition or phenotype filter, so Trivellin's Yp R includes the Yp = 0.0 values for `EtOH_45` and `EtOH_90`, although the paper's text says Yp is not reported there. We confirmed it numerically: our R with those zeros in matches the committed fixture within the test tolerance (relative 1e-9; observed about 1e-14); with them left out, Yp R differs by up to 0.26, mean Yp R moves from −0.92 to −0.79, and 6 strains change Yp rank.
 
 **What the tool does.** `strain_comparison/robustness.py` has one R function with two modes:
 - `paper` includes the zeros. Only the reproduction test uses it; it must match the fixture for every strain × phenotype.
-- `tool` leaves those 144 Yp values out and is used for the page, the JSON and the CSV, so R agrees with the "no data" cells. When Yp and an ethanol condition are selected, the R column says: "Excludes EtOH_45/EtOH_90, where Yp is not a measurement; differs from the paper's published Yp R."
+- `tool` leaves those 144 Yp values out and is used for the page and the JSON (the CSV is planned, ticket #42), so R agrees with the "no data" cells. When Yp and an ethanol condition are selected, each R cell shows the note: "Excludes EtOH_45/EtOH_90, where Yp is not a measurement; differs from the paper's published Yp R."
+- Tool mode computes m after dropping the ethanol Yp values, so m differs from paper mode for Yp whenever an ethanol condition is selected; this is part of why every strain's Yp R moves.
 - A test checks the two modes differ only for Yp with an ethanol condition selected. With all 29 conditions selected, the tool's Yp R is therefore not the paper's, by design; the other four phenotypes are identical.
 
 ### Questions for the upstream authors
