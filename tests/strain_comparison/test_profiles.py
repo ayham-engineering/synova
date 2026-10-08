@@ -269,9 +269,9 @@ def test_lignocellulosic_note_claims_match_the_hints_file():
 
 
 SUCROSE_NOTE = (
-    "Wet-lab medium YPS30: 300 g sucrose, 20 g tryptone and 10 g yeast extract, made up "
-    "to 1000 mL, so 300 g/L sucrose; 10% inoculum. Not yet confirmed: whether the 1000 mL "
-    "includes the inoculum."
+    "Wet-lab medium YPS30: 300 g sucrose, 20 g tryptone and 10 g yeast extract in 1000 mL "
+    "total, including the 10% (100 mL) inoculum, so 300 g/L sucrose at the start of "
+    "fermentation."
 )
 DATE_FLESH_NOTE = (
     "Planned extension, untested: dates are not yet used in our wet-lab process "
@@ -281,7 +281,7 @@ DATE_FLESH_NOTE = (
 
 def test_sucrose_note_gives_the_medium_and_the_open_question():
     notes = notes_for(Profile.sucrose)
-    assert [(n.note, n.source) for n in notes] == [(SUCROSE_NOTE, "wet lab, Tasneem 2026-10-08")]
+    assert [(n.note, n.source) for n in notes] == [(SUCROSE_NOTE, "wet lab, Tasneem 2026-10-08; inoculum volume confirmed by Teeba Waddah 2026-10-08")]
 
 
 def test_date_flesh_note_is_sourced_to_the_wet_lab_and_the_spec():
@@ -292,7 +292,7 @@ def test_date_flesh_note_is_sourced_to_the_wet_lab_and_the_spec():
 
 def test_the_sucrose_note_cites_figures_data_md_holds():
     data_md = (HINTS_PATH.parents[1] / "docs" / "DATA.md").read_text(encoding="utf-8")
-    assert "made up to 1000 mL total" in data_md and "That is 300 g/L sucrose." in data_md
+    assert "in 1000 mL total" in data_md and "300 g/L sucrose at the start of fermentation" in data_md
     assert "~250 g/L alternative" in data_md and "is withdrawn" in data_md
 
 
