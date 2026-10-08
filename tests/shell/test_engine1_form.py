@@ -14,7 +14,17 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-VALID_FORM_SUBMISSION = {
+
+def _form(values: dict[str, float]) -> dict[str, str]:
+    """Form fields as the browser sends them: strings."""
+    return {key: str(value) for key, value in values.items()}
+
+
+def _found(match: re.Match[str] | None) -> re.Match[str]:
+    assert match is not None
+    return match
+
+VALID_FORM_SUBMISSION = _form({
     "temperature_c_low": 25.0,
     "temperature_c_high": 35.0,
     "temperature_c_step": 5.0,
@@ -25,9 +35,9 @@ VALID_FORM_SUBMISSION = {
     "inoculum_percent_high": 30.0,
     "inoculum_percent_step": 10.0,
     "duration_hours": 72.0,
-}
+})
 
-STALLED_FORM_SUBMISSION = {
+STALLED_FORM_SUBMISSION = _form({
     "temperature_c_low": 30.0,
     "temperature_c_high": 31.0,
     "temperature_c_step": 1.0,
@@ -38,21 +48,21 @@ STALLED_FORM_SUBMISSION = {
     "inoculum_percent_high": 21.0,
     "inoculum_percent_step": 1.0,
     "duration_hours": 96.0,
-}
+})
 
 # Reaches outside the cited temperature range (1.0-41.0 C).
-OUT_OF_BOUNDS_FORM_SUBMISSION = {
-    **VALID_FORM_SUBMISSION,
+OUT_OF_BOUNDS_FORM_SUBMISSION = _form({
+    **{k: float(v) for k, v in VALID_FORM_SUBMISSION.items()},
     "temperature_c_low": -5.0,
     "temperature_c_high": 35.0,
-}
+})
 
 # Inverted bounds: low is not less than high.
-MALFORMED_FORM_SUBMISSION = {
-    **VALID_FORM_SUBMISSION,
+MALFORMED_FORM_SUBMISSION = _form({
+    **{k: float(v) for k, v in VALID_FORM_SUBMISSION.items()},
     "temperature_c_low": 35.0,
     "temperature_c_high": 25.0,
-}
+})
 
 
 # The form
@@ -125,7 +135,7 @@ def test_titer_yield_and_productivity_appear_as_three_separate_columns(
 
     table = re.search(r'id="condition-ranking".*?</table>', body, re.DOTALL)
     assert table is not None
-    header = re.search(r"<thead>.*?</thead>", table.group(0), re.DOTALL).group(0)
+    header = _found(re.search(r"<thead>.*?</thead>", table.group(0), re.DOTALL)).group(0)
     assert "Titer" in header
     assert "Yield" in header
     assert "Productivity" in header
@@ -159,8 +169,8 @@ def test_a_stalled_condition_is_labelled_stalled_in_words_with_its_residual_suga
     body = client.post("/engine1/", data=STALLED_FORM_SUBMISSION).text
 
     assert "Stalled" in body
-    table = re.search(r'id="condition-ranking".*?</table>', body, re.DOTALL).group(0)
-    header = re.search(r"<thead>.*?</thead>", table, re.DOTALL).group(0)
+    table = _found(re.search(r'id="condition-ranking".*?</table>', body, re.DOTALL)).group(0)
+    header = _found(re.search(r"<thead>.*?</thead>", table, re.DOTALL)).group(0)
     assert "Residual sugar" in header
 
 

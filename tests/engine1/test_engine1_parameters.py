@@ -118,6 +118,7 @@ def test_date_waste_validation_target_is_present_and_verified():
 
 def test_validation_target_temperature_is_inside_the_cardinal_topt_range():
     topt = next(p for p in ENGINE1_PARAMETERS if p.symbol == "T_opt")
+    assert topt.measured_range is not None
     low, high = topt.measured_range
     assert low <= DATE_WASTE_VALIDATION_TARGET.temperature_c <= high
 

@@ -198,11 +198,12 @@ inside its own citation to Azhar et al. (2017): "Appropriate temperature
 (38 g/100 g), and inoculum size (25%) resulted in maximum ethanol yield."
 Ahmad et al.'s own method fixed pH at 4 with sulfuric acid rather than
 testing it as a variable, and never independently measured sugar
-concentration as an optimum either. This project's own source notes
-already flag Azhar et al. 2017 as an internally contradictory review not
-to be relied on. Citing Ahmad 2021 for pH and sugar would have silently
-laundered an already-flagged-unreliable secondhand claim through a paper
-that looks, at a glance, like it measured it directly.
+concentration as an optimum either. Azhar et al. 2017 has never been read
+by this project. (An earlier version of this entry said project notes
+flagged it as internally contradictory; no such note exists in the repo,
+and that was withdrawn on 2026-10-08, issue #44.) Citing Ahmad 2021 for pH
+and sugar would have silently passed an unread secondhand claim through a
+paper that looks, at a glance, like it measured it directly.
 
 **Learn.** Verifying that a citation names a real, matching paper is not
 the same as verifying that *every value attributed to it* is that
@@ -278,7 +279,7 @@ not lost.
 
 **Design.** `docs/SOURCES.md` had flagged the Trivellin et al.
 Robustness_Trade-offs dataset (24-strain, 29-condition yeast phenotype
-data, companion to *Life Science Alliance* 2024, 7(1):e202302215) as a
+data, companion to *Life Science Alliance* 2023 (online 2023-10-30; vol. 7(1), 2024 issue), e202302215) as a
 candidate source for an Engine 1 strain-ranking feature, with four
 checks identified but not yet run. Before building anything on it, the
 repo (github.com/cectri/Robustness_Trade-offs) was cloned and its

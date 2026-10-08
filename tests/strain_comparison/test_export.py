@@ -23,9 +23,21 @@ from strain_comparison.schemas import (
     YP_ETHANOL_NO_DATA,
     Phenotype,
     ProcessInput,
+    SugarType,
     format_number,
 )
 from strain_comparison.share import query_problem, view_query
+
+
+def _found(match: re.Match[str] | None) -> re.Match[str]:
+    assert match is not None
+    return match
+
+
+def _problem(params: list[tuple[str, str]]) -> str:
+    problem = query_problem(params)
+    assert problem is not None
+    return problem
 
 RICH = [
     ("phenotype", "Yp"),
@@ -289,7 +301,7 @@ ROUND_TRIPS = [
     ("CDW", ["HMF_6"], Profile.none, ProcessInput()),
     ("lag", ["AcAcid_4.5", "Xyl_36", "NaCl_25"], Profile.lignocellulosic, ProcessInput()),
     ("Yp", ["Gal_2", "EtOH_45"], Profile.sucrose,
-     ProcessInput(sugar_type="sucrose", sugar_g_per_l=300.123456789, process_temperature_c=-4.5)),
+     ProcessInput(sugar_type=SugarType.sucrose, sugar_g_per_l=300.123456789, process_temperature_c=-4.5)),
     ("umax", ["Glu_65", "Man_10"], Profile.date_flesh, ProcessInput(process_temperature_c=37.5)),
 ]
 
@@ -300,7 +312,7 @@ def test_url_round_trip_reproduces_every_input(client: TestClient, phenotype, id
     page = client.get("/?" + query)
     assert page.status_code == 200
     # The page's own link is the same view, rebuilt from the validated inputs.
-    link = html.unescape(re.search(r'id="share-link" href="([^"]*)"', page.text).group(1))
+    link = html.unescape(_found(re.search(r'id="share-link" href="([^"]*)"', page.text)).group(1))
     assert link == "?" + query
     again = client.get("/" + link).text
     assert again == page.text
@@ -326,7 +338,7 @@ def test_url_round_trip_reproduces_every_input(client: TestClient, phenotype, id
 
 def test_csv_link_is_the_same_view_as_the_page(client: TestClient):
     page = client.get("/", params=RICH).text
-    link = html.unescape(re.search(r'id="csv-link" href="([^"]*)"', page).group(1))
+    link = html.unescape(_found(re.search(r'id="csv-link" href="([^"]*)"', page)).group(1))
     assert link.startswith("comparison.csv?")
     assert client.get("/" + link).text == get_csv(client, RICH).text
 
@@ -381,9 +393,9 @@ def test_the_blank_form_and_an_empty_submit_still_work(client: TestClient):
 
 def test_query_problem_names_each_kind():
     assert query_problem([("phenotype", "CDW"), ("condition", "A"), ("condition", "B")]) is None
-    assert "x" in query_problem([("x", "1")])
-    assert "phenotype" in query_problem([("phenotype", "a"), ("phenotype", "b")])
-    assert "A" in query_problem([("condition", "A"), ("condition", "A")])
+    assert "x" in _problem([("x", "1")])
+    assert "phenotype" in _problem([("phenotype", "a"), ("phenotype", "b")])
+    assert "A" in _problem([("condition", "A"), ("condition", "A")])
 
 
 # --- nothing is written to disk -----------------------------------------

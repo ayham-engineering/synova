@@ -3,6 +3,7 @@ mode difference, and the edge cases over HTTP."""
 
 import re
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 import pytest
@@ -81,8 +82,9 @@ def test_undefined_when_the_strain_grew_in_none_of_the_selected_conditions(clien
     cond = t[t.no_growth].groupby(["strain", "condition"]).size()
     # a strain with no growth in every well of two conditions
     full = t.groupby(["strain", "condition"]).size()
-    dead = [k for k, n in cond.items() if n == full[k]]
-    by_strain = {}
+    sizes = full.to_dict()
+    dead: list[tuple[str, str]] = [cast(tuple[str, str], k) for k, n in cond.items() if n == sizes[k]]
+    by_strain: dict[str, list[str]] = {}
     for strain, c in dead:
         by_strain.setdefault(strain, []).append(c)
     strain, conds = next((s, c) for s, c in by_strain.items() if len(c) >= 2)

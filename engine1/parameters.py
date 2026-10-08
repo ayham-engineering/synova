@@ -334,10 +334,9 @@ class ValidationTarget:
     `inoculum_percent` and `duration_range_hours` each come from this
     paper's own Table/Figure. `ph` and `initial_sugar_g_per_100g` appear
     in the paper only inside a citation to Azhar et al. (2017) - Ahmad
-    2021 never independently measured or tested either. This project's
-    own domain notes already flag the Azhar 2017 review as internally
-    contradictory and not to be trusted on its own, so a validation test
-    must not rely on these two secondhand values. Each field below
+    2021 never independently measured or tested either, and this project
+    has not read Azhar et al. (2017), so a validation test must not rely
+    on these two secondhand values. Each field below
     carries its own `independently_verified` flag for exactly this
     reason - see `docs/SOURCES.md` for the full citation-chain record.
     """
@@ -413,8 +412,8 @@ DATE_WASTE_VALIDATION_TARGET = ValidationTarget(
         "- Ahmad et al. never independently measured or tested either "
         "value themselves; their own method fixed pH at 4 by adding "
         "sulfuric acid rather than testing it as a variable. This "
-        "project's own sourcing notes already flag the Azhar 2017 review "
-        "as internally contradictory, so pH and initial sugar concentration "
+        "project has not read Azhar et al. (2017), so pH and initial sugar "
+        "concentration "
         "must NOT be attributed to Ahmad 2021 nor used as verified "
         "validation-target values from this citation. A validation test "
         "(issue #18) must be narrowed to the three independently-verified "

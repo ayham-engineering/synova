@@ -23,8 +23,10 @@ Bioproducts*, 18:50. DOI: [10.1186/s13068-025-02653-2](https://doi.org/10.1186/s
 (`Data/literature_gene_catalog (2).csv`) for CRZ1, DAL80, GIS1, TOS8,
 YAP1, MIG1, OPI1, UGA3 - Layer 4's verified-catalogue cross-reference.
 
-**Verification:** Primary - listed as a first-hand source paper in
-`README.md`, not a secondhand citation.
+**Verification:** Unverified. This repo does not record which table or
+figure of the paper each of these eight entries was read from, and a
+listing in `README.md` is not a check. Treat the entries as unverified
+until each is traced to the paper's own Results table or figure.
 
 **Caveat:** None recorded.
 
@@ -77,63 +79,6 @@ anywhere in this project. This is the same lesson cycle 16 re-learned
 for the Ahmad-2021-via-Azhar-2017 chain: a citation being real is not
 the same as a specific value being that source's own, independently
 obtained result.
-
----
-
-### Trivellin et al. 2023 — Robustness_Trade-offs dataset (verified, used by Strain comparison)
-
-**Citation:** Trivellin et al. 2023 (online 2023-10-30), Life Sci Alliance
-7(1):e202302215; companion dataset. Repository:
-[github.com/cectri/Robustness_Trade-offs](https://github.com/cectri/Robustness_Trade-offs)
-
-**What it is:** A 24-strain, 29-condition yeast phenotype dataset
-(ethanol yield, growth rate, robustness measures across conditions).
-
-**Used for:** Strain comparison: the committed derived phenotype table
-(`strains/data/trivellin_phenotypes.csv`, ADR-0007), the upstream-R
-robustness test fixture (`tests/strains/fixtures/`), and the per-chemical
-references in Supplementary Table S1 behind the lignocellulosic hints (see
-"Strain comparison sources (#41)" below). Not used by Engine 1.
-
-**Verification: verified, 4 of 4 checks pass.** The repo was cloned and
-`processed_data/*_phenotype.csv` (2,088 rows across 24 strains) checked
-directly against the paper's own reported values:
-1. **Pass.** PE2 has the highest mean ethanol yield of all 24 strains,
-   at 2.4-2.5x the all-strain average (raw and QC-filtered
-   respectively) - matches the paper's "more than double the average."
-2. **Pass, with an important nuance.** Raw `processed_data/*.csv` files
-   contain physically impossible yields (up to 2.41 g/g). This is not a
-   wrong column or wrong file - `scripts/Preprocessing.Rmd` in the same
-   repo documents the exact QC filter the paper applies before analysis
-   (`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65`, i.e. theoretical max 0.51 g/g
-   + 0.1 margin), and the raw CSVs are deliberately pre-filter output of
-   an earlier script. Applying that filter removes all out-of-range
-   values.
-3. **Pass.** Applying the documented QC filter takes 2,088 rows to
-   exactly **2,059** - matching the paper's stated correlation-analysis
-   count precisely. Separately, loading the raw files reproduces
-   `Preprocessing.html`'s own printed `Rows: 2088 Columns: 13` exactly.
-4. **Pass (reconciled 2026-10-08).** The paper's "~10,295 total
-   phenotypic data points" is a cell count: 24 strains x 29 conditions x
-   3 replicates = 2,088 wells x 5 phenotypes = 10,440 cells, less the 145
-   cells of the 29 wells its preprocessing drops (`docs/DATA.md`, "Wells
-   removed by the paper's preprocessing"; the #33 run of
-   `Preprocessing.Rmd`: 10,440 in, 145 removed) = 10,295. Check 3's 2,059
-   wells x 5 = 10,295. The committed table has 2,059 rows, so this holds
-   on a cell basis. It does not hold as a non-null count: 10,070 of those
-   10,295 cells are non-null, because preprocessing turns lag = 0 into NA
-   for the 225 no-growth wells. The earlier count of 10,433 was the
-   non-null count over the 2,088 unfiltered rows (10,440 cells less 7
-   empty Yp cells, which are among the 145 removed), so it compared an
-   unfiltered count with the paper's filtered one and is superseded.
-
-**Caveat:** Dataset is usable for future strain-ranking work, but only
-via `processed_data/*.csv` **after** applying the documented QC filter
-(`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65`) - never use the unfiltered files
-directly, since they contain values above the theoretical maximum. The
-10,295 figure is a cell count (rows x 5, check 4 above); count non-null
-values from the committed table, not rows x 5, when a value count is
-quoted from this dataset. Strain comparison depends on this data (see Used for).
 
 ---
 
@@ -213,7 +158,66 @@ from the process."
 
 ---
 
-## Strain comparison sources (#41, read 2026-10-08)
+## Strain comparison sources
+
+### Trivellin et al. 2023 — Robustness_Trade-offs dataset (verified, used by Strain comparison)
+
+**Citation:** Trivellin et al. 2023 (online 2023-10-30), Life Sci Alliance
+7(1):e202302215; companion dataset. Repository:
+[github.com/cectri/Robustness_Trade-offs](https://github.com/cectri/Robustness_Trade-offs)
+
+**What it is:** A 24-strain, 29-condition yeast phenotype dataset
+(ethanol yield, growth rate, robustness measures across conditions).
+
+**Used for:** Strain comparison: the committed derived phenotype table
+(`strains/data/trivellin_phenotypes.csv`, ADR-0007), the upstream-R
+robustness test fixture (`tests/strains/fixtures/`), and the per-chemical
+references in Supplementary Table S1 behind the lignocellulosic hints (see
+"Strain comparison sources (#41)" below). Not used by Engine 1.
+
+**Verification: verified, 4 of 4 checks pass.** The repo was cloned and
+`processed_data/*_phenotype.csv` (2,088 rows across 24 strains) checked
+directly against the paper's own reported values:
+1. **Pass.** PE2 has the highest mean ethanol yield of all 24 strains,
+   at 2.4-2.5x the all-strain average (raw and QC-filtered
+   respectively) - matches the paper's "more than double the average."
+2. **Pass, with an important nuance.** Raw `processed_data/*.csv` files
+   contain physically impossible yields (up to 2.41 g/g). This is not a
+   wrong column or wrong file - `scripts/Preprocessing.Rmd` in the same
+   repo documents the exact QC filter the paper applies before analysis
+   (`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65`, i.e. theoretical max 0.51 g/g
+   + 0.1 margin), and the raw CSVs are deliberately pre-filter output of
+   an earlier script. Applying that filter removes all out-of-range
+   values.
+3. **Pass.** Applying the documented QC filter takes 2,088 rows to
+   exactly **2,059** - matching the paper's stated correlation-analysis
+   count precisely. Separately, loading the raw files reproduces
+   `Preprocessing.html`'s own printed `Rows: 2088 Columns: 13` exactly.
+4. **Pass (reconciled 2026-10-08).** The paper's "~10,295 total
+   phenotypic data points" is a cell count: 24 strains x 29 conditions x
+   3 replicates = 2,088 wells x 5 phenotypes = 10,440 cells, less the 145
+   cells of the 29 wells its preprocessing drops (`docs/DATA.md`, "Wells
+   removed by the paper's preprocessing"; the #33 run of
+   `Preprocessing.Rmd`: 10,440 in, 145 removed) = 10,295. Check 3's 2,059
+   wells x 5 = 10,295. The committed table has 2,059 rows, so this holds
+   on a cell basis. It does not hold as a non-null count: 10,070 of those
+   10,295 cells are non-null, because preprocessing turns lag = 0 into NA
+   for the 225 no-growth wells. The earlier count of 10,433 was the
+   non-null count over the 2,088 unfiltered rows (10,440 cells less 7
+   empty Yp cells, which are among the 145 removed), so it compared an
+   unfiltered count with the paper's filtered one and is superseded.
+
+**Caveat:** Dataset is usable for future strain-ranking work, but only
+via `processed_data/*.csv` **after** applying the documented QC filter
+(`Yx<=0.61`, `Yp<=0.61`, `CDW<=39.65`) - never use the unfiltered files
+directly, since they contain values above the theoretical maximum. The
+10,295 figure is a cell count (rows x 5, check 4 above); count non-null
+values from the committed table, not rows x 5, when a value count is
+quoted from this dataset. Strain comparison depends on this data (see Used for).
+
+---
+
+### Lignocellulosic hint sources (#41, read 2026-10-08)
 
 Read to source the lignocellulosic hints in `strain_comparison/relevance_hints.csv`. Each quote is in that file's `rationale` column.
 
@@ -373,17 +377,20 @@ the three primary fields only
 
 ### Azhar et al. 2017 (flagged unreliable, not independently used)
 
-**Citation:** Azhar et al. (2017) - full bibliographic details not yet
-recorded in this repo; known only via Ahmad et al. 2021's citation of it.
+**Citation:** Azhar et al. (2017), as cited in Ahmad et al. 2021 (Food
+Sci Nutr 9(4):2066-2074, doi:10.1002/fsn3.2175). The full reference is
+in Ahmad et al.'s reference list and has not been copied here or read.
 
 **Used for:** Nothing in this project directly - it is cited *within*
 Ahmad et al. 2021 for the pH (4.5) and initial-sugar (38 g/100 g) figures
 above, and this project does not use it as a standalone source.
 
-**Verification:** Not independently verified by this project; flagged
-during the Ahmad-2021 sourcing pass as an internally contradictory
-review (per this project's domain notes) and therefore not to be relied
-on even secondhand.
+**Verification:** Not read by this project. It was earlier described as
+"an internally contradictory review (per this project's domain notes)";
+no such note exists in this repo, so that description is withdrawn
+(issue #44). It stays flagged for a simpler reason: this project has
+never read it, so values reaching us only through Ahmad et al.'s
+citation of it are secondhand and are not used.
 
 **Caveat:** This entry exists specifically so nobody later re-derives
 pH=4.5 or sugar=38g/100g "from Ahmad 2021" without seeing that the real
@@ -415,8 +422,8 @@ Two items mentioned in project conversation were checked against the
 repo and its full git history and were not found committed anywhere.
 The ENA5 and Trivellin items were confirmed real by the team and are
 now recorded above (see "ENA5 condition mislabeling" under Wang et al.
-2022, and "Trivellin et al. — Robustness_Trade-offs dataset" in the
-Engine 2 sources section) - they existed only in conversation until
+2022, and "Trivellin et al. 2023 — Robustness_Trade-offs dataset" in the
+Strain comparison sources section) - they existed only in conversation until
 now, not because they were omitted by mistake. One item remains
 unresolved:
 
