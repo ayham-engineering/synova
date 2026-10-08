@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, Field, computed_field, model_validator
+from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
 
 from strain_comparison.profiles import Hint, Profile
 
@@ -104,10 +104,23 @@ class ProcessInput(BaseModel):
         return self
 
 
-class ComparisonRequest(ProcessInput):
+class ProfileInput(BaseModel):
+    """The process profile: one rule, one message, for the JSON and page routes."""
+
+    profile: Profile = Profile.none
+
+    @field_validator("profile", mode="before")
+    @classmethod
+    def _known_profile(cls, value: object) -> object:
+        try:
+            return Profile(value)
+        except ValueError:
+            raise ValueError(f"Unknown profile: {value}") from None
+
+
+class ComparisonRequest(ProcessInput, ProfileInput):
     phenotype: Phenotype  # required: no default, so no silent choice
     condition_ids: list[str] = Field(min_length=1)
-    profile: Profile = Profile.none  # flags conditions; never filters them
 
 
 class GapStatements(BaseModel):

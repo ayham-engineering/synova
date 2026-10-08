@@ -13,13 +13,14 @@ from pydantic import ValidationError
 
 from strain_comparison.data import UnknownConditionError, compare
 from strain_comparison.gaps import compute_gaps
-from strain_comparison.profiles import PROFILE_STATUS, Profile, hints_for
+from strain_comparison.profiles import PROFILES, Profile, hints_for
 from strain_comparison.rendering import render_index_html
 from strain_comparison.schemas import (
     ComparisonRequest,
     ComparisonResult,
     Phenotype,
     ProcessInput,
+    ProfileInput,
 )
 
 app = FastAPI(title="Strain comparison")
@@ -44,7 +45,7 @@ def comparison(request: ComparisonRequest) -> ComparisonResult:
 def _apply_profile(result: ComparisonResult, profile: Profile) -> None:
     hints = hints_for(profile)
     result.profile = profile
-    result.profile_status = PROFILE_STATUS[profile]
+    result.profile_status = PROFILES[profile].status
     result.hints = {c.id: hints[c.id] for c in result.conditions if c.id in hints}
 
 
@@ -73,11 +74,11 @@ def index(
         process = ProcessInput.model_construct(None, **raw)
         process_error = _process_error(exc)
     try:
-        parsed_profile = Profile(profile or Profile.none.value)
+        parsed_profile = ProfileInput.model_validate({"profile": (profile or "").strip() or Profile.none}).profile
         profile_error = None
-    except ValueError:
+    except ValidationError as exc:
         parsed_profile = Profile.none
-        profile_error = f"Unknown profile: {profile}"
+        profile_error = _process_error(exc)
     if not phenotype and not conditions and not profile_error:
         return HTMLResponse(render_index_html(process=process, profile=parsed_profile))
 

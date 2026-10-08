@@ -15,7 +15,7 @@ from markupsafe import Markup
 
 from strain_comparison.data import all_conditions
 from strain_comparison.gaps import SCREEN_NOTE
-from strain_comparison.profiles import PROFILE_LABELS, PROFILE_STATUS, Profile, hints_for
+from strain_comparison.profiles import PROFILES, Profile, hints_for
 from strain_comparison.schemas import (
     DATASET_LIMITS,
     DOI,
@@ -206,10 +206,10 @@ def render_index_html(
             "dataset_limits": DATASET_LIMITS,
             "phenotypes": [(p.value, PHENOTYPE_LABELS[p]) for p in Phenotype],
             "chemicals": _grouped_conditions(profile),
-            "profiles": [(p.value, PROFILE_LABELS[p], PROFILE_STATUS[p]) for p in Profile],
+            "profiles": [(p.value, PROFILES[p].label, PROFILES[p].status) for p in Profile],
             "selected_profile": profile.value,
-            "profile_label": PROFILE_LABELS[profile],
-            "profile_status": PROFILE_STATUS[profile],
+            "profile_label": PROFILES[profile].label,
+            "profile_status": PROFILES[profile].status,
             "selected_phenotype": selected_phenotype,
             "selected_conditions": selected_conditions or [],
             "error": error,

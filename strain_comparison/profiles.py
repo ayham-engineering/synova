@@ -25,18 +25,19 @@ class Profile(str, Enum):
     none = "none"
 
 
-PROFILE_LABELS = {
-    Profile.sucrose: "Sucrose medium, ~300 g/L",
-    Profile.date_flesh: "Date flesh (planned extension)",
-    Profile.lignocellulosic: "Pretreated lignocellulosic waste (pits/fibres)",
-    Profile.none: "No profile",
-}
+class ProfileInfo(BaseModel):
+    label: str
+    status: str | None  # None for the "none" profile
 
-PROFILE_STATUS: dict[Profile, str | None] = {
-    Profile.sucrose: "wet-lab process (Tasneem, 2026-10-06)",
-    Profile.date_flesh: "planned, untested",
-    Profile.lignocellulosic: "literature-based, untested by us",
-    Profile.none: None,
+
+PROFILES: dict[Profile, ProfileInfo] = {
+    Profile.sucrose: ProfileInfo(label="Sucrose medium", status="wet-lab process (Tasneem, 2026-10-06)"),
+    Profile.date_flesh: ProfileInfo(label="Date flesh (planned extension)", status="planned, untested"),
+    Profile.lignocellulosic: ProfileInfo(
+        label="Pretreated lignocellulosic waste (pits/fibres)",
+        status="literature-based, untested by us",
+    ),
+    Profile.none: ProfileInfo(label="No profile", status=None),
 }
 
 

@@ -88,7 +88,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 ### Process profiles
 | Profile | Validation status | Hints |
 |---|---|---|
-| Sucrose medium, ~300 g/L | Wet-lab process (Tasneem, 2026-10-06) | Glucose controls: "related sugar". Sucrose is hydrolysed to glucose and fructose; Trivellin tested 20–65 g/L glucose, about 5× below our medium. Furans: "possibly relevant", since autoclaving sucrose can hydrolyse it and form some HMF, not measured by us. Weak acids, pentoses, galactose, mannose: "context only". |
+| Sucrose medium | Wet-lab process (Tasneem, 2026-10-06) | Glucose controls: "related sugar". Sucrose is hydrolysed to glucose and fructose; Trivellin tested 20–65 g/L glucose. Furans: "possibly relevant", since autoclaving sucrose can hydrolyse it and form some HMF, not measured by us. Weak acids, pentoses, galactose, mannose: "context only". |
 | Date flesh (planned extension) | Planned, untested | Glucose controls: "related sugar". Furans: "possibly relevant", since autoclaving a fructose-rich medium can form HMF, not measured by us. Weak acids, pentoses, galactose, mannose: "context only". |
 | Pretreated lignocellulosic waste (pits/fibres) | Literature-based, untested by us | Furans, weak acids, pentoses: "relevant". Each hint cites the per-row reference Trivellin give in Table S1 (e.g. Palmqvist et al. 1998). Any hint without a verified source is marked "unsourced"; none is invented. |
 | No profile | — | The plain dataset, with no hints. |
