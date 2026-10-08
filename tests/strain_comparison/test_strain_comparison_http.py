@@ -358,10 +358,11 @@ def test_yp_under_ethanol_conditions_is_no_data_for_every_strain(client: TestCli
 def test_a_strain_with_no_result_anywhere_reads_no_result_and_sorts_last(client: TestClient):
     html = client.get("/?phenotype=Yp&condition=EtOH_45&condition=EtOH_90").text
     rows = _rows_by_strain(html)
-    assert rows and all("no result (0 of 2)" in c[-3] for c in rows.values())
-    assert all("0 of 2 conditions" in c[-2] for c in rows.values())
+    avg, status = _column(html, "Average rank"), _column(html, "Status")
+    assert rows and all("no result (0 of 2)" in c[avg] for c in rows.values())
+    assert all("0 of 2 conditions" in c[status] for c in rows.values())
     mixed = client.get("/?phenotype=Yp&condition=EtOH_45&condition=HMF_6").text
-    assert all("avg rank (1 of 2)" in c[-3] for c in _rows_by_strain(mixed).values())
+    assert all("avg rank (1 of 2)" in c[_column(mixed, "Average rank")] for c in _rows_by_strain(mixed).values())
 
 
 def test_single_condition_page_has_no_average_rank_columns(client: TestClient):
@@ -389,6 +390,12 @@ def test_strains_are_ordered_by_avg_rank_and_k_lt_n_is_not_demoted(client: TestC
     assert any(p < f for p in partial for f in full)
 
 
+def _column(html: str, label: str) -> int:
+    """Index of the column whose header is `label`, so tests do not depend on column order."""
+    headers = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", html, flags=re.S)]
+    return headers.index(label)
+
+
 def _rows_by_strain(html: str) -> dict[str, list[str]]:
     rows = re.findall(r"<tr>(.*?)</tr>", html, flags=re.S)
     return {_cells(r)[0].split(" (")[0].strip(): _cells(r) for r in rows if "<td>" in r}
@@ -397,10 +404,11 @@ def _rows_by_strain(html: str) -> dict[str, list[str]]:
 def test_page_shows_avg_rank_k_of_n_and_ochre_label_only_when_k_lt_n(client: TestClient):
     html = client.get("/?phenotype=CDW&condition=Gal_2&condition=HMF_6&condition=AcAcid_4.5").text
     rows = _rows_by_strain(html)
-    assert "avg rank (2 of 3)" in rows["ETRED"][-3]
-    assert "status-flagged" in rows["ETRED"][-2] and "2 of 3 conditions" in rows["ETRED"][-2]
-    assert "avg rank (3 of 3)" in rows["CENPK7D"][-3]
-    assert "status-flagged" not in rows["CENPK7D"][-2]
+    avg, status = _column(html, "Average rank"), _column(html, "Status")
+    assert "avg rank (2 of 3)" in rows["ETRED"][avg]
+    assert "status-flagged" in rows["ETRED"][status] and "2 of 3 conditions" in rows["ETRED"][status]
+    assert "avg rank (3 of 3)" in rows["CENPK7D"][avg]
+    assert "status-flagged" not in rows["CENPK7D"][status]
 
 
 def test_page_shows_each_strains_category(client: TestClient):

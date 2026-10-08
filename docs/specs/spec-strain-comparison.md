@@ -134,6 +134,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 - **x̄ = 0:** this happens only when a strain grew in none of the selected conditions in that replicate. The paper's code then computes 0/0 = NaN, and `mean(…, na.rm=TRUE)` across replicates silently drops it. Over the full 29 conditions it never occurs. We follow the paper:
   - If all 3 replicates are undefined, R shows "undefined (no growth in: …)".
   - If some replicates are undefined, R is the mean of the remaining ones, as in the paper, and the cell states "(k of 3 replicates)".
+  - Two further undefined cases are ours, not the paper's, and keep the same "undefined (…)" form: "undefined (no data in the selected conditions)" when the strain has no values at all (for example Yp over only the two ethanol conditions), and "undefined (fewer than 2 values per replicate)" when values exist but no replicate has a standard deviation.
 - **Dependence on the selection:** R depends on the conditions selected and, through m, on the strains included. The column is labelled "Robustness R (over your N selected conditions)" and notes that the paper's values correspond to the full set of 29.
 - R is never used for ranking.
 

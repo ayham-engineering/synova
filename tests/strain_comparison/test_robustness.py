@@ -141,3 +141,14 @@ def test_yp_over_only_ethanol_conditions_is_undefined_not_a_number(client: TestC
 def test_yp_r_cells_carry_the_note_as_a_tooltip(client: TestClient):
     page = client.get("/", params={"phenotype": "Yp", "condition": ["EtOH_45", "Glu_20", "HMF_6"]}).text
     assert page.count('title="Excludes EtOH_45/EtOH_90') == 24
+
+
+def test_yp_tool_vs_paper_mode_over_all_29_matches_the_figures_in_data_md():
+    paper = robustness(_table(), Phenotype.Yp, ALL, RobustnessMode.PAPER)
+    tool = robustness(_table(), Phenotype.Yp, ALL, RobustnessMode.TOOL)
+    p = pd.Series({s: e.r for s, e in paper.items()})
+    t = pd.Series({s: e.r for s, e in tool.items()})
+    assert (t - p).abs().max() == pytest.approx(0.26, abs=0.005)
+    assert p.mean() == pytest.approx(-0.92, abs=0.005)
+    assert t.mean() == pytest.approx(-0.79, abs=0.005)
+    assert (p.rank(ascending=False) != t.rank(ascending=False)).sum() == 6
