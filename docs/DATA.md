@@ -82,11 +82,11 @@ Replicate counts were checked against the upstream `replicate` column: every wel
 
 ### Chemistry constants for the computed gap statements
 
-The Strain comparison computes its gap statements from the user's sugar input. These constants assume ideal solutions and complete conversion:
-- glucose and fructose: 180.16 g/mol;
+The Strain comparison computes its gap statements from the user's sugar input (sugar type and concentration, given together). These constants assume ideal solutions and complete conversion:
+- hexoses (glucose and fructose): 180.16 g/mol;
 - sucrose: 342.30 g/mol, with hydrolysis factor 360.32 / 342.30 = 1.053 g hexose per g sucrose;
 - ethanol: 0.511 g per g hexose (Gay-Lussac: 2 × 46.07 / 180.16);
-- NaCl: 58.44 g/mol, 2 osmoles per mole; 80 g/L gives 2.738 osmol/L;
+- NaCl: 58.44 g/mol, 2 osmoles per mole; 80 g/L gives 2.738 osmol/L. For sucrose the fully hydrolysed osmolarity is the one compared with it to decide whether the osmotic clause reports a gap;
 - dataset limits: 65 g/L glucose, 90 g/L ethanol, 80 g/L NaCl, 30 °C (the only temperature tested). They are fixed in `strain_comparison/gaps.py`; the optional process temperature only changes the gap statement, never a result.
 
 ### Derived calculations for the sucrose-profile gap statement
