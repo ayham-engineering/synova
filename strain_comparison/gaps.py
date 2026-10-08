@@ -6,13 +6,11 @@ are in docs/DATA.md. Nothing here touches a rank, mean or R.
 
 from __future__ import annotations
 
-from strain_comparison.schemas import (
-    DATASET_TEMPERATURE_C,
-    GapStatements,
-    SugarType,
-)
+from decimal import ROUND_HALF_UP, Decimal
 
-GLUCOSE_G_PER_MOL = 180.16
+from strain_comparison.schemas import GapStatements, SugarType
+
+HEXOSE_G_PER_MOL = 180.16
 SUCROSE_G_PER_MOL = 342.30
 SUCROSE_HEXOSE_FACTOR = 360.32 / SUCROSE_G_PER_MOL  # 1.053: hydrolysis adds a water
 ETHANOL_G_PER_G_HEXOSE = 0.511
@@ -22,6 +20,7 @@ NACL_OSMOL_PER_MOL = 2
 LIMIT_SUGAR_G_PER_L = 65.0
 LIMIT_ETHANOL_G_PER_L = 90.0
 LIMIT_NACL_G_PER_L = 80.0
+DATASET_TEMPERATURE_C = 30.0
 NACL_OSMOL_PER_L = LIMIT_NACL_G_PER_L / NACL_G_PER_MOL * NACL_OSMOL_PER_MOL  # 2.738
 
 SCREEN_NOTE = (
@@ -46,6 +45,12 @@ def compute_gaps(
     return gaps
 
 
+def _round_half_up(value: float, places: int) -> float:
+    """Half-up on the exact decimal value, so 0.511 x 50 = 25.55 gives 25.6."""
+    exact = Decimal(repr(value))
+    return float(exact.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+
+
 def _temperature_clause(temp: float | None) -> str | None:
     if temp is None:
         return None
@@ -59,7 +64,7 @@ def _fill_sugar(gaps: GapStatements, sugar: SugarType, conc: float) -> None:
     hexose = conc * SUCROSE_HEXOSE_FACTOR if sucrose else conc
     ratio = hexose / LIMIT_SUGAR_G_PER_L
     ethanol_max = ETHANOL_G_PER_G_HEXOSE * hexose
-    osm = conc / (SUCROSE_G_PER_MOL if sucrose else GLUCOSE_G_PER_MOL)
+    osm = conc / (SUCROSE_G_PER_MOL if sucrose else HEXOSE_G_PER_MOL)
     osm_hydrolysed = osm * 2 if sucrose else None
     osm_max = osm_hydrolysed if osm_hydrolysed is not None else osm
 
@@ -67,7 +72,7 @@ def _fill_sugar(gaps: GapStatements, sugar: SugarType, conc: float) -> None:
     gaps.sugar_g_per_l = conc
     gaps.hexose_equivalent_g_per_l = round(hexose, 1)
     gaps.ratio = round(ratio, 2)
-    gaps.ethanol_max_g_per_l = round(ethanol_max + 1e-9, 1)
+    gaps.ethanol_max_g_per_l = _round_half_up(ethanol_max, 1)
     gaps.osmolarity_osmol_per_l = round(osm, 3)
     gaps.osmolarity_hydrolysed_osmol_per_l = (
         round(osm_hydrolysed, 3) if osm_hydrolysed is not None else None
@@ -76,7 +81,7 @@ def _fill_sugar(gaps: GapStatements, sugar: SugarType, conc: float) -> None:
     gaps.note = SCREEN_NOTE
 
     basis = f"{hexose:.1f} g/L hexose-equivalent ({conc:g} g/L {sugar.value}"
-    gaps.basis = basis + (" × 1.053)" if sucrose else ")")
+    gaps.basis = basis + (f" × {SUCROSE_HEXOSE_FACTOR:.3f})" if sucrose else ")")
     gaps.sugar_clause = (
         f"This dataset tests sugar only up to {LIMIT_SUGAR_G_PER_L:g} g/L: "
         f"{ratio:.2f}× below your {gaps.basis}."

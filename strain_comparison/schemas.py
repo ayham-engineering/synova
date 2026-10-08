@@ -20,8 +20,6 @@ DATASET_LIMITS = [
     "No fructose or sucrose tested",
 ]
 
-DATASET_TEMPERATURE_C = 30.0
-
 ETHANOL_CHEMICAL = "ethanol"  # the chemical column's value for the ethanol stressor
 N_REPLICATES = 3  # replicates per strain x condition in the Trivellin data
 

@@ -103,3 +103,12 @@ def test_gaps_sit_inside_the_disclosure_panel(client):
 def test_html_rejects_bad_sugar_inputs(client, params):
     r = client.get("/", params={"phenotype": "CDW", "condition": "HMF_6", **params})
     assert r.status_code == 400
+
+
+def test_displayed_limits_agree_with_the_gap_constants():
+    from strain_comparison import gaps as g
+    from strain_comparison.schemas import DATASET_LIMITS
+
+    text = " ".join(DATASET_LIMITS)
+    assert f"{g.DATASET_TEMPERATURE_C:g} °C" in text
+    assert f"{g.LIMIT_SUGAR_G_PER_L:g} g/L" in text
