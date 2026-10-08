@@ -30,6 +30,7 @@ from strain_comparison.schemas import (
     ComparisonResult,
     Direction,
     Phenotype,
+    ProcessInput,
     RobustnessEntry,
     SugarType,
 )
@@ -170,16 +171,26 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
     }
 
 
+def _form_value(value: object) -> str:
+    """How a process input is echoed into its form field: 300.0 as "300"."""
+    if value is None:
+        return ""
+    if isinstance(value, SugarType):
+        return value.value
+    if isinstance(value, float):
+        return f"{value:g}"
+    return str(value)
+
+
 def render_index_html(
     *,
     selected_phenotype: str | None = None,
     selected_conditions: list[str] | None = None,
     error: str | None = None,
     result: ComparisonResult | None = None,
-    selected_sugar_type: str | None = None,
-    selected_sugar_g_per_l: str | None = None,
-    selected_temperature: str | None = None,
+    process: ProcessInput | None = None,
 ) -> str:
+    process = process or ProcessInput()
     return templates.get_template("index.html").render(
         {
             "evidence_label": EVIDENCE_LABEL,
@@ -192,9 +203,9 @@ def render_index_html(
             "selected_conditions": selected_conditions or [],
             "error": error,
             "sugar_types": [t.value for t in SugarType],
-            "selected_sugar_type": selected_sugar_type,
-            "selected_sugar_g_per_l": selected_sugar_g_per_l or "",
-            "selected_temperature": selected_temperature or "",
+            "selected_sugar_type": _form_value(process.sugar_type),
+            "selected_sugar_g_per_l": _form_value(process.sugar_g_per_l),
+            "selected_temperature_c": _form_value(process.process_temperature_c),
             "gaps": result.gaps if result is not None else None,
             "result": _result_view(result) if result is not None else None,
         }

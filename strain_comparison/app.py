@@ -5,16 +5,21 @@ Runnable with: uvicorn strain_comparison.app:app --reload
 
 from __future__ import annotations
 
-import math
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
+from pydantic import ValidationError
 
 from strain_comparison.data import UnknownConditionError, compare
 from strain_comparison.gaps import compute_gaps
 from strain_comparison.rendering import render_index_html
-from strain_comparison.schemas import ComparisonRequest, ComparisonResult, Phenotype, SugarType
+from strain_comparison.schemas import (
+    ComparisonRequest,
+    ComparisonResult,
+    Phenotype,
+    ProcessInput,
+)
 
 app = FastAPI(title="Strain comparison")
 
@@ -30,9 +35,7 @@ def comparison(request: ComparisonRequest) -> ComparisonResult:
         result = compare(request.phenotype, request.condition_ids)
     except UnknownConditionError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    result.gaps = compute_gaps(
-        request.sugar_type, request.sugar_g_per_l, request.process_temperature_c
-    )
+    result.gaps = compute_gaps(request)
     return result
 
 
@@ -46,16 +49,21 @@ def index(
 ) -> HTMLResponse:
     """The form, and - when it is submitted - the comparison below it."""
     conditions = condition or []
-    sugar_type = sugar_type or None
-    sugar_g_per_l = (sugar_g_per_l or "").strip() or None
-    process_temperature_c = (process_temperature_c or "").strip() or None
-    inputs: dict[str, Any] = {
-        "selected_sugar_type": sugar_type,
-        "selected_sugar_g_per_l": sugar_g_per_l,
-        "selected_temperature": process_temperature_c,
+    # An empty form field means "not given", not an invalid value.
+    raw = {
+        "sugar_type": (sugar_type or "").strip() or None,
+        "sugar_g_per_l": (sugar_g_per_l or "").strip() or None,
+        "process_temperature_c": (process_temperature_c or "").strip() or None,
     }
+    try:
+        process: ProcessInput = ProcessInput.model_validate(raw)
+        process_error = None
+    except ValidationError as exc:
+        # Unvalidated, only so the form echoes back what the user typed.
+        process = ProcessInput.model_construct(None, **raw)
+        process_error = _process_error(exc)
     if not phenotype and not conditions:
-        return HTMLResponse(render_index_html(**inputs))
+        return HTMLResponse(render_index_html(process=process))
 
     def reject(message: str) -> HTMLResponse:
         return HTMLResponse(
@@ -63,7 +71,7 @@ def index(
                 selected_phenotype=phenotype,
                 selected_conditions=conditions,
                 error=message,
-                **inputs,
+                process=process,
             ),
             status_code=400,
         )
@@ -76,34 +84,35 @@ def index(
         return reject(f"Unknown phenotype: {phenotype}")
     if not conditions:
         return reject("Choose at least one condition.")
-    sugar: SugarType | None = None
-    conc: float | None = None
-    temp: float | None = None
-    try:
-        if sugar_type:
-            sugar = SugarType(sugar_type)
-    except ValueError:
-        return reject(f"Unknown sugar type: {sugar_type}")
-    try:
-        if sugar_g_per_l:
-            conc = float(sugar_g_per_l)
-        if process_temperature_c:
-            temp = float(process_temperature_c)
-    except ValueError:
-        return reject("Concentration and temperature must be numbers.")
-    if any(v is not None and not math.isfinite(v) for v in (conc, temp)):
-        return reject("Concentration and temperature must be finite numbers.")
-    if (sugar is None) != (conc is None):
-        return reject("Give both a sugar type and a concentration, or neither.")
-    if conc is not None and conc <= 0:
-        return reject("Sugar concentration must be greater than 0 g/L.")
+    if process_error:
+        return reject(process_error)
     try:
         result = compare(parsed, conditions)
     except UnknownConditionError as exc:
         return reject(str(exc))
-    result.gaps = compute_gaps(sugar, conc, temp)
+    result.gaps = compute_gaps(process)
     return HTMLResponse(
         render_index_html(
-            selected_phenotype=phenotype, selected_conditions=conditions, result=result, **inputs
+            selected_phenotype=phenotype,
+            selected_conditions=conditions,
+            result=result,
+            process=process,
         )
     )
+
+
+PROCESS_FIELD_LABELS = {
+    "sugar_type": "Sugar type",
+    "sugar_g_per_l": "Sugar concentration (g/L)",
+    "process_temperature_c": "Process temperature (°C)",
+}
+
+
+def _process_error(exc: ValidationError) -> str:
+    """One readable line per problem with the process inputs."""
+    messages = []
+    for err in exc.errors():
+        field = PROCESS_FIELD_LABELS.get(str(err["loc"][0]), "") if err["loc"] else ""
+        msg = str(err["msg"]).removeprefix("Value error, ")
+        messages.append(f"{field}: {msg}" if field else msg)
+    return " ".join(messages)

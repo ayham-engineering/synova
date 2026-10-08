@@ -87,19 +87,24 @@ class SugarType(str, Enum):
     fructose = "fructose"
 
 
-class ComparisonRequest(BaseModel):
-    phenotype: Phenotype  # required: no default, so no silent choice
-    condition_ids: list[str] = Field(min_length=1)
-    # Optional, and they change the gap statements only, never a result.
+class ProcessInput(BaseModel):
+    """The user's process, all optional. It changes the gap statements
+    only, never a rank, mean or R."""
+
     sugar_type: SugarType | None = None
     sugar_g_per_l: float | None = Field(default=None, gt=0, allow_inf_nan=False)
     process_temperature_c: float | None = Field(default=None, allow_inf_nan=False)
 
     @model_validator(mode="after")
-    def _sugar_is_a_pair(self) -> ComparisonRequest:
+    def _sugar_is_a_pair(self) -> ProcessInput:
         if (self.sugar_type is None) != (self.sugar_g_per_l is None):
-            raise ValueError("sugar_type and sugar_g_per_l must be given together")
+            raise ValueError("Give both a sugar type and a concentration, or neither.")
         return self
+
+
+class ComparisonRequest(ProcessInput):
+    phenotype: Phenotype  # required: no default, so no silent choice
+    condition_ids: list[str] = Field(min_length=1)
 
 
 class GapStatements(BaseModel):

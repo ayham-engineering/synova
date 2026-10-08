@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal
 
-from strain_comparison.schemas import GapStatements, SugarType
+from strain_comparison.schemas import GapStatements, ProcessInput, SugarType
 
 HEXOSE_G_PER_MOL = 180.16
 SUCROSE_G_PER_MOL = 342.30
@@ -29,19 +29,15 @@ SCREEN_NOTE = (
 )
 
 
-def compute_gaps(
-    sugar_type: SugarType | None,
-    sugar_g_per_l: float | None,
-    process_temperature_c: float | None,
-) -> GapStatements | None:
-    if sugar_type is None and process_temperature_c is None:
+def compute_gaps(process: ProcessInput) -> GapStatements | None:
+    if process.sugar_type is None and process.process_temperature_c is None:
         return None
     gaps = GapStatements(
-        temperature_clause=_temperature_clause(process_temperature_c),
-        process_temperature_c=process_temperature_c,
+        temperature_clause=_temperature_clause(process.process_temperature_c),
+        process_temperature_c=process.process_temperature_c,
     )
-    if sugar_type is not None and sugar_g_per_l is not None:
-        _fill_sugar(gaps, sugar_type, sugar_g_per_l)
+    if process.sugar_type is not None and process.sugar_g_per_l is not None:
+        _fill_sugar(gaps, process.sugar_type, process.sugar_g_per_l)
     return gaps
 
 
