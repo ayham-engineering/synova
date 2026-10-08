@@ -13,6 +13,7 @@ The repo also contains application code (`engine1/`, `engine2/`, `strains/`, `sh
 - Python venv is at `venv/` (Python 3.13). Activate with `source venv/bin/activate`.
 - Dependencies are pinned in `Data/requirements.txt` (openpyxl, pandas, numpy). Notebooks additionally use `matplotlib` and `sklearn` (PCA), which aren't in that requirements file.
 - Notebooks were originally run in Google Colab (`from google.colab import drive; drive.mount(...)`) with data read from a Drive path. When adapting notebook code to run locally, replace those paths with the local `Data/` directory.
+- Run tools through the venv, not whatever is on PATH: `venv/bin/python -m pytest` and `venv/bin/python -m mypy`.
 - Run notebooks with `jupyter lab` / `jupyter notebook` (installed in the venv), or execute cells via the Jupyter extension.
 
 ## Data layout (`Data/`)
