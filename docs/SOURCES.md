@@ -80,18 +80,20 @@ obtained result.
 
 ---
 
-### Trivellin et al. — Robustness_Trade-offs dataset (verified, not yet integrated)
+### Trivellin et al. 2023 — Robustness_Trade-offs dataset (verified, used by Strain comparison)
 
-**Citation:** Trivellin et al., companion dataset to *Life Science
-Alliance*, 2024, 7(1):e202302215. Repository:
+**Citation:** Trivellin et al. 2023 (online 2023-10-30), Life Sci Alliance
+7(1):e202302215; companion dataset. Repository:
 [github.com/cectri/Robustness_Trade-offs](https://github.com/cectri/Robustness_Trade-offs)
 
 **What it is:** A 24-strain, 29-condition yeast phenotype dataset
 (ethanol yield, growth rate, robustness measures across conditions).
 
-**Used for:** Investigated as a candidate data source for an Engine 1
-strain-ranking feature. **Not integrated and not currently used
-anywhere in this project.**
+**Used for:** Strain comparison: the committed derived phenotype table
+(`strains/data/trivellin_phenotypes.csv`, ADR-0007), the upstream-R
+robustness test fixture (`tests/strains/fixtures/`), and the per-chemical
+references in Supplementary Table S1 behind the lignocellulosic hints (see
+"Strain comparison sources (#41)" below). Not used by Engine 1.
 
 **Verification: verified, 3 of 4 checks pass.** The repo was cloned and
 `processed_data/*_phenotype.csv` (2,088 rows across 24 strains) checked
@@ -125,9 +127,7 @@ via `processed_data/*.csv` **after** applying the documented QC filter
 directly, since they contain values above the theoretical maximum. The
 10,295-vs-10,433 discrepancy (#4 above) should be revisited before any
 number derived from a full/unfiltered row count is quoted from this
-dataset. This remains a verified-but-not-yet-integrated source: nothing
-in this project currently depends on Trivellin/Robustness_Trade-offs
-data.
+dataset. Strain comparison depends on this data (see Used for).
 
 ---
 

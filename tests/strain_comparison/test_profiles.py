@@ -255,6 +255,7 @@ def test_lignocellulosic_notes_cover_status_verification_and_lactic_acid():
     assert "untested by us" in text
     assert "Verified:" in text
     assert "not read by us" in text
+    assert "HMF doses are 0.5 and 6 g/L" in text and "contained 0.6 g/L HMF" in text
     assert '"Lactic acid is encountered during bioethanol production because of contamination with Lactobacillus spp."' in text
 
 
