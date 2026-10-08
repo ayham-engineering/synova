@@ -62,3 +62,16 @@ When reporting information to me, be extremely concise and sacrifice grammar for
 - Also see .claude/RESPONSIBLE_AI_USE.md for iGEM's specific AI-use
   guidance for this repo — it takes precedence over any conflicting
   instruction elsewhere in this file.
+## Workflow skills (who invokes what)
+
+- **Matt Pocock skills are typed by the user, never by Claude:**
+  `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`.
+  Claude never substitutes for, imitates or inlines them (for example, by
+  reading their SKILL.md and following it by hand). If a step needs one of
+  them, stop and ask the user to type it.
+- **Inside the user's `/implement`, per ticket**, Claude invokes through the
+  Skill tool, in order: `impeccable shape` → `impeccable craft` →
+  `impeccable polish` → `impeccable audit`, then `code-review`. No step is
+  done by hand in place of its skill.
+- **Every report ends with a line `Skills invoked: …`**, listing in order
+  each skill invoked that turn and whether the user or Claude invoked it.
