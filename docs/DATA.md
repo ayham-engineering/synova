@@ -87,7 +87,7 @@ The Strain comparison computes its gap statements from the user's sugar input. T
 - sucrose: 342.30 g/mol, with hydrolysis factor 360.32 / 342.30 = 1.053 g hexose per g sucrose;
 - ethanol: 0.511 g per g hexose (Gay-Lussac: 2 × 46.07 / 180.16);
 - NaCl: 58.44 g/mol, 2 osmoles per mole; 80 g/L gives 2.738 osmol/L;
-- dataset limits: 65 g/L glucose, 90 g/L ethanol, 80 g/L NaCl.
+- dataset limits: 65 g/L glucose, 90 g/L ethanol, 80 g/L NaCl, 30 °C (the only temperature tested). They are fixed in `strain_comparison/gaps.py`; the optional process temperature only changes the gap statement, never a result.
 
 ### Derived calculations for the sucrose-profile gap statement
 

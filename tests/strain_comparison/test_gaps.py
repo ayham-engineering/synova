@@ -75,3 +75,31 @@ def test_html_shows_gaps_url_roundtrip(client):
                  "Your concentration sets the gap statements; the strain data are fixed at the conditions Trivellin tested.",
                  "this dataset tested only 30 °C", 'value="37"', 'value="300"'):
         assert text in r.text
+
+
+def test_temperature_alone_changes_no_result(client):
+    base = post(client).json()
+    other = post(client, process_temperature_c=37).json()
+    assert other.pop("gaps")["temperature_clause"]
+    base.pop("gaps")
+    assert base == other
+
+
+def test_gaps_sit_inside_the_disclosure_panel(client):
+    r = client.get("/", params={"phenotype": "CDW", "condition": "HMF_6",
+                                "sugar_type": "glucose", "sugar_g_per_l": "200"})
+    panel = r.text.split('id="disclosure-panel"')[1].split("</section>")[0]
+    assert "gap-statements" in panel and "3.08×" in panel
+
+
+@pytest.mark.parametrize("params", [
+    {"sugar_type": "maltose", "sugar_g_per_l": "5"},
+    {"sugar_type": "glucose", "sugar_g_per_l": "abc"},
+    {"sugar_type": "glucose"},
+    {"sugar_g_per_l": "5"},
+    {"sugar_type": "glucose", "sugar_g_per_l": "5", "process_temperature_c": "hot"},
+    {"sugar_type": "glucose", "sugar_g_per_l": "nan"},
+])
+def test_html_rejects_bad_sugar_inputs(client, params):
+    r = client.get("/", params={"phenotype": "CDW", "condition": "HMF_6", **params})
+    assert r.status_code == 400

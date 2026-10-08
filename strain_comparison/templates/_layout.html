@@ -16,6 +16,19 @@
   <ul>
     {% for limit in dataset_limits %}<li>{{ limit }}</li>{% endfor %}
   </ul>
+  {% if gaps %}
+  <div id="gap-statements">
+    <h3>Gap statements</h3>
+    {% if gaps.basis %}
+    <p id="gap-basis">{{ gaps.basis }}</p>
+    <p id="gap-sugar">{{ gaps.sugar_clause }}</p>
+    <p id="gap-ethanol">{{ gaps.ethanol_clause }}</p>
+    <p id="gap-osmolarity">{{ gaps.osmolarity_clause }}</p>
+    {% endif %}
+    {% if gaps.temperature_clause %}<p id="gap-temperature">{{ gaps.temperature_clause }}</p>{% endif %}
+    {% if gaps.note %}<p id="gap-note">{{ gaps.note }}</p>{% endif %}
+  </div>
+  {% endif %}
 </section>
 {% block results_content %}{% endblock %}
 {% endblock %}

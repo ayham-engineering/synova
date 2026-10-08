@@ -49,19 +49,6 @@
   <h2>{{ result.phenotype_label }} <span id="phenotype-direction">({{ result.direction }})</span></h2>
   {% if result.sort_note %}<p id="sort-note">{{ result.sort_note }}</p>{% endif %}
   <p id="robustness-note">{{ result.robustness_note }}</p>
-  {% if gaps %}
-  <section id="gap-statements">
-    <h3>Gap statements</h3>
-    {% if gaps.basis %}
-    <p id="gap-basis">{{ gaps.basis }}</p>
-    <p id="gap-sugar">{{ gaps.sugar_clause }}</p>
-    <p id="gap-ethanol">{{ gaps.ethanol_clause }}</p>
-    <p id="gap-osmolarity">{{ gaps.osmolarity_clause }}</p>
-    {% endif %}
-    {% if gaps.temperature_clause %}<p id="gap-temperature">{{ gaps.temperature_clause }}</p>{% endif %}
-    {% if gaps.note %}<p id="gap-note">{{ gaps.note }}</p>{% endif %}
-  </section>
-  {% endif %}
   {{ results_table("comparison-table", result.columns, result.rows, "No strains.") }}
 </section>
 {% endif %}
