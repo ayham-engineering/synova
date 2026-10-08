@@ -320,6 +320,8 @@ project's standing rule (established in cycles 16-17's sourcing
 discipline) that verification is a precondition for use, not a
 formality to complete after the fact.
 
+Resolved 2026-10-08: see docs/SOURCES.md Trivellin check 4.
+
 ---
 
 ## 19. The Ghose-Tyagi parameter set does not recover the published date-waste optimum
