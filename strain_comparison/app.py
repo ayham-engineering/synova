@@ -5,13 +5,14 @@ Runnable with: uvicorn strain_comparison.app:app --reload
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, NamedTuple
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse, Response
 from pydantic import ValidationError
 
 from strain_comparison.data import UnknownConditionError, compare
+from strain_comparison.export import export_csv
 from strain_comparison.gaps import compute_gaps
 from strain_comparison.profiles import Profile, hints_for
 from strain_comparison.rendering import render_index_html
@@ -22,6 +23,7 @@ from strain_comparison.schemas import (
     ProcessInput,
     ProfileInput,
 )
+from strain_comparison.share import query_problem
 
 app = FastAPI(title="Strain comparison")
 
@@ -48,23 +50,30 @@ def _apply_profile(result: ComparisonResult, profile: Profile) -> None:
     result.hints = {c.id: hints[c.id] for c in result.conditions if c.id in hints}
 
 
-@app.get("/", response_class=HTMLResponse)
-def index(
-    phenotype: str | None = None,
-    condition: Annotated[list[str] | None, Query()] = None,
-    sugar_type: str | None = None,
-    sugar_g_per_l: str | None = None,
-    process_temperature_c: str | None = None,
-    profile: str | None = None,
-) -> HTMLResponse:
-    """The form, and - when it is submitted - the comparison below it."""
-    conditions = condition or []
-    # An empty form field means "not given", not an invalid value.
-    raw = {
-        "sugar_type": (sugar_type or "").strip() or None,
-        "sugar_g_per_l": (sugar_g_per_l or "").strip() or None,
-        "process_temperature_c": (process_temperature_c or "").strip() or None,
-    }
+class _View(NamedTuple):
+    """One request's inputs, read once and checked in one order for the
+    page and the CSV alike."""
+
+    phenotype: str | None
+    conditions: list[str]
+    process: ProcessInput
+    profile: Profile
+    error: str | None = None
+    result: ComparisonResult | None = None
+
+    @property
+    def blank(self) -> bool:
+        """Nothing was asked yet: show the empty form."""
+        return self.error is None and self.result is None
+
+
+def _resolve(
+    request: Request,
+    phenotype: str | None,
+    conditions: list[str],
+    raw: dict[str, str | None],
+    profile: str | None,
+) -> _View:
     try:
         process: ProcessInput = ProcessInput.model_validate(raw)
         process_error = None
@@ -78,47 +87,100 @@ def index(
     except ValidationError as exc:
         parsed_profile = Profile.none
         profile_error = _process_error(exc)
-    if not phenotype and not conditions and not profile_error:
-        return HTMLResponse(render_index_html(process=process, profile=parsed_profile))
 
-    def reject(message: str) -> HTMLResponse:
-        return HTMLResponse(
-            render_index_html(
-                selected_phenotype=phenotype,
-                selected_conditions=conditions,
-                error=message,
-                process=process,
-                profile=parsed_profile,
-            ),
-            status_code=400,
-        )
+    def view(error: str | None = None, result: ComparisonResult | None = None) -> _View:
+        return _View(phenotype, conditions, process, parsed_profile, error, result)
 
+    if problem := query_problem(request.query_params.multi_items()):
+        return view(problem)
     if profile_error:
-        return reject(profile_error)
+        return view(profile_error)
+    if not phenotype and not conditions and not process_error:
+        return view()
     if not phenotype:
-        return reject("Choose a phenotype: there is no default.")
+        return view("Choose a phenotype: there is no default.")
     try:
         parsed = Phenotype(phenotype)
     except ValueError:
-        return reject(f"Unknown phenotype: {phenotype}")
+        return view(f"Unknown phenotype: {phenotype}")
     if not conditions:
-        return reject("Choose at least one condition.")
+        return view("Choose at least one condition.")
     if process_error:
-        return reject(process_error)
+        return view(process_error)
     try:
         result = compare(parsed, conditions)
     except UnknownConditionError as exc:
-        return reject(str(exc))
+        return view(str(exc))
     result.gaps = compute_gaps(process)
     _apply_profile(result, parsed_profile)
-    return HTMLResponse(
-        render_index_html(
-            selected_phenotype=phenotype,
-            selected_conditions=conditions,
-            result=result,
-            process=process,
-            profile=parsed_profile,
-        )
+    return view(result=result)
+
+
+def _raw_process(
+    sugar_type: str | None, sugar_g_per_l: str | None, process_temperature_c: str | None
+) -> dict[str, str | None]:
+    # An empty form field means "not given", not an invalid value.
+    return {
+        "sugar_type": (sugar_type or "").strip() or None,
+        "sugar_g_per_l": (sugar_g_per_l or "").strip() or None,
+        "process_temperature_c": (process_temperature_c or "").strip() or None,
+    }
+
+
+@app.get("/", response_class=HTMLResponse)
+def index(
+    request: Request,
+    phenotype: str | None = None,
+    condition: Annotated[list[str] | None, Query()] = None,
+    sugar_type: str | None = None,
+    sugar_g_per_l: str | None = None,
+    process_temperature_c: str | None = None,
+    profile: str | None = None,
+) -> HTMLResponse:
+    """The form, and - when it is submitted - the comparison below it."""
+    view = _resolve(
+        request,
+        phenotype,
+        condition or [],
+        _raw_process(sugar_type, sugar_g_per_l, process_temperature_c),
+        profile,
+    )
+    html = render_index_html(
+        selected_phenotype=view.phenotype,
+        selected_conditions=view.conditions,
+        error=view.error,
+        result=view.result,
+        process=view.process,
+        profile=view.profile,
+    )
+    return HTMLResponse(html, status_code=400 if view.error else 200)
+
+
+@app.get("/comparison.csv")
+def comparison_csv(
+    request: Request,
+    phenotype: str | None = None,
+    condition: Annotated[list[str] | None, Query()] = None,
+    sugar_type: str | None = None,
+    sugar_g_per_l: str | None = None,
+    process_temperature_c: str | None = None,
+    profile: str | None = None,
+) -> Response:
+    """The same view as the page, as CSV with the caveats in header rows.
+    Built for this request and sent; nothing is written to disk."""
+    view = _resolve(
+        request,
+        phenotype,
+        condition or [],
+        _raw_process(sugar_type, sugar_g_per_l, process_temperature_c),
+        profile,
+    )
+    if view.result is None:
+        raise HTTPException(status_code=400, detail=view.error or "Choose a phenotype: there is no default.")
+    return Response(
+        export_csv(view.result),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="strain-comparison-{view.result.phenotype.value}.csv"'},
     )
 
 

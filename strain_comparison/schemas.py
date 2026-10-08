@@ -11,6 +11,7 @@ from strain_comparison.profiles import PROFILES, Hint, Profile, ProfileNote, not
 
 EVIDENCE_TYPE: Literal["measured"] = "measured"
 EVIDENCE_LABEL = "measured — Trivellin et al. 2023"
+CITATION = "Trivellin et al. 2023 (online 2023-10-30), Life Sci Alliance 7(1):e202302215"
 DOI = "10.26508/lsa.202302215"
 DOI_URL = f"https://doi.org/{DOI}"
 
@@ -29,6 +30,21 @@ ROBUSTNESS_DISABLED_MESSAGE = "Select 2 or more conditions to see robustness sco
 ROBUSTNESS_LABEL = "Robustness R (over your {n} selected conditions)"
 ROBUSTNESS_DIRECTION = "closer to zero = more robust"
 ROBUSTNESS_PAPER_NOTE = "The paper's values correspond to the full set of 29 conditions."
+ROBUSTNESS_DEFINITION = (
+    "Per strain and replicate: mean x̄ and standard deviation σ over your selected conditions "
+    "(missing values removed); Fano factor = -σ²/x̄; divided by m, the mean of x̄ over all "
+    "strains and replicates; R is the mean over the replicates where it is defined. After "
+    "Trivellin's scripts/robusntess.Rmd (docs/DATA.md)."
+)
+ROBUSTNESS_NOT_RANKED = "R is shown beside the table and is never used for ranking or sorting."
+ROBUSTNESS_MODE = (
+    "tool: the Yp = 0.0 the committed table holds for EtOH_45 and EtOH_90 is left out of R; "
+    "the paper's code includes it."
+)
+YP_ETHANOL_NO_DATA = (
+    "Yp is not a measurement in an ethanol condition: ethanol yield cannot be separated "
+    "from the added ethanol"
+)
 YP_ETHANOL_NOTE = (
     "Excludes EtOH_45/EtOH_90, where Yp is not a measurement; "
     "differs from the paper's published Yp R."
@@ -38,6 +54,12 @@ WEAK_SD_NOTE = "SD from two replicates is a very weak estimate of spread"
 LAG_GREW_ONLY_NOTE = (
     "Mean covers only the wells that grew: a well that did not grow has no lag"
 )
+
+
+def format_number(value: float) -> str:
+    """A number exactly as it parses back: 300.0 as "300", never rounded."""
+    text = repr(value)
+    return text.removesuffix(".0")
 
 
 class Phenotype(str, Enum):

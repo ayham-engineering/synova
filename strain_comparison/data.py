@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,10 +24,17 @@ from strain_comparison.schemas import (
 
 TABLE_PATH = Path(__file__).resolve().parent.parent / "strains" / "data" / "trivellin_phenotypes.csv"
 
+PROVENANCE_PATH = TABLE_PATH.with_name("trivellin_phenotypes.provenance.json")
 
 
 class UnknownConditionError(ValueError):
     pass
+
+
+@lru_cache(maxsize=1)
+def upstream_commit() -> str:
+    """The pinned cectri/Robustness_Trade-offs commit the table was built from."""
+    return str(json.loads(PROVENANCE_PATH.read_text(encoding="utf-8"))["upstream_commit"])
 
 
 @lru_cache(maxsize=1)

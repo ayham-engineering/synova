@@ -35,7 +35,9 @@ from strain_comparison.schemas import (
     ProcessInput,
     RobustnessEntry,
     SugarType,
+    format_number,
 )
+from strain_comparison.share import view_query
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -184,7 +186,7 @@ def _form_value(value: object) -> str:
     if isinstance(value, SugarType):
         return value.value
     if isinstance(value, float):
-        return f"{value:g}"
+        return format_number(value)
     return str(value)
 
 
@@ -221,5 +223,10 @@ def render_index_html(
             "selected_temperature_c": _form_value(process.process_temperature_c),
             "gaps": result.gaps if result is not None else None,
             "result": _result_view(result) if result is not None else None,
+            "share_query": view_query(
+                result.phenotype, [c.id for c in result.conditions], result.profile, process
+            )
+            if result is not None
+            else None,
         }
     )
