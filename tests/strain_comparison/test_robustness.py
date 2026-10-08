@@ -139,5 +139,5 @@ def test_yp_over_only_ethanol_conditions_is_undefined_not_a_number(client: TestC
 
 
 def test_yp_r_cells_carry_the_note_as_a_tooltip(client: TestClient):
-    page = client.get("/", params={"phenotype": "Yp", "condition": ["EtOH_45", "Glu_20"]}).text
+    page = client.get("/", params={"phenotype": "Yp", "condition": ["EtOH_45", "Glu_20", "HMF_6"]}).text
     assert page.count('title="Excludes EtOH_45/EtOH_90') == 24
