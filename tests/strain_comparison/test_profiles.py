@@ -273,7 +273,10 @@ SUCROSE_NOTE = (
     "about 250 g/L if dissolved into 800 mL of water (DATA.md, partial specific volume "
     "~0.63 mL/g). Final volume not yet confirmed; enter the concentration that applies."
 )
-DATE_FLESH_NOTE = "Planned extension, untested; no sugar concentration measured yet."
+DATE_FLESH_NOTE = (
+    "Planned extension, untested: dates are not yet used in our wet-lab process "
+    "(Tasneem, 2026-10-06), so there is no date-flesh sugar concentration to enter."
+)
 
 
 def test_sucrose_note_gives_the_medium_and_the_open_volume():
@@ -281,10 +284,10 @@ def test_sucrose_note_gives_the_medium_and_the_open_volume():
     assert [(n.note, n.source) for n in notes] == [(SUCROSE_NOTE, "wet lab, Tasneem 2026-10-06")]
 
 
-def test_date_flesh_note_is_sourced_to_the_spec_profile_table():
+def test_date_flesh_note_is_sourced_to_the_wet_lab_and_the_spec():
     notes = notes_for(Profile.date_flesh)
     assert [n.note for n in notes] == [DATE_FLESH_NOTE]
-    assert notes[0].source.startswith("docs/specs/spec-strain-comparison.md, profile table")
+    assert notes[0].source == "wet lab, Tasneem 2026-10-06; spec profile table"
 
 
 def test_the_sucrose_note_cites_figures_data_md_holds():
