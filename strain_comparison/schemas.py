@@ -5,7 +5,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, Field, computed_field, model_validator
 
 EVIDENCE_TYPE: Literal["measured"] = "measured"
 EVIDENCE_LABEL = "measured — Trivellin et al. 2023"
@@ -19,6 +19,8 @@ DATASET_LIMITS = [
     "Glucose 20–65 g/L",
     "No fructose or sucrose tested",
 ]
+
+DATASET_TEMPERATURE_C = 30.0
 
 ETHANOL_CHEMICAL = "ethanol"  # the chemical column's value for the ethanol stressor
 N_REPLICATES = 3  # replicates per strain x condition in the Trivellin data
@@ -81,9 +83,45 @@ class CellFlag(str, Enum):
     SOME_NO_GROWTH = "some_no_growth"  # some wells grew, some did not
 
 
+class SugarType(str, Enum):
+    sucrose = "sucrose"
+    glucose = "glucose"
+    fructose = "fructose"
+
+
 class ComparisonRequest(BaseModel):
     phenotype: Phenotype  # required: no default, so no silent choice
     condition_ids: list[str] = Field(min_length=1)
+    # Optional, and they change the gap statements only, never a result.
+    sugar_type: SugarType | None = None
+    sugar_g_per_l: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    process_temperature_c: float | None = Field(default=None, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def _sugar_is_a_pair(self) -> ComparisonRequest:
+        if (self.sugar_type is None) != (self.sugar_g_per_l is None):
+            raise ValueError("sugar_type and sugar_g_per_l must be given together")
+        return self
+
+
+class GapStatements(BaseModel):
+    """Chemistry on the user's inputs (docs/DATA.md); no data in here."""
+
+    sugar_type: SugarType | None = None
+    sugar_g_per_l: float | None = None
+    basis: str | None = None
+    hexose_equivalent_g_per_l: float | None = None
+    ratio: float | None = None
+    ethanol_max_g_per_l: float | None = None
+    osmolarity_osmol_per_l: float | None = None
+    osmolarity_hydrolysed_osmol_per_l: float | None = None  # sucrose only
+    nacl_reference_osmol_per_l: float | None = None
+    sugar_clause: str | None = None
+    ethanol_clause: str | None = None
+    osmolarity_clause: str | None = None
+    note: str | None = None
+    process_temperature_c: float | None = None
+    temperature_clause: str | None = None
 
 
 class Condition(BaseModel):
@@ -187,3 +225,4 @@ class ComparisonResult(BaseModel):
     conditions: list[Condition]
     strains: list[StrainRow]
     robustness: RobustnessInfo
+    gaps: GapStatements | None = None  # None until a sugar or temperature is given

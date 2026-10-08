@@ -25,6 +25,22 @@
     {% endfor %}
   </fieldset>
   {% endfor %}
+  <fieldset class="process-inputs">
+    <legend>Your process (optional; changes the gap statements only)</legend>
+    <p>
+      <label for="sugar_type">Sugar type</label>
+      <select id="sugar_type" name="sugar_type">
+        <option value=""{% if not selected_sugar_type %} selected{% endif %}>None</option>
+        {% for t in sugar_types %}<option value="{{ t }}"{% if t == selected_sugar_type %} selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+      <label for="sugar_g_per_l">Concentration (g/L)</label>
+      <input id="sugar_g_per_l" name="sugar_g_per_l" type="number" step="any" min="0" value="{{ selected_sugar_g_per_l }}">
+    </p>
+    <p>
+      <label for="process_temperature_c">Process temperature (°C, no default)</label>
+      <input id="process_temperature_c" name="process_temperature_c" type="number" step="any" value="{{ selected_temperature }}">
+    </p>
+  </fieldset>
   <p><button type="submit">Compare strains</button></p>
 </form>
 
@@ -33,6 +49,19 @@
   <h2>{{ result.phenotype_label }} <span id="phenotype-direction">({{ result.direction }})</span></h2>
   {% if result.sort_note %}<p id="sort-note">{{ result.sort_note }}</p>{% endif %}
   <p id="robustness-note">{{ result.robustness_note }}</p>
+  {% if gaps %}
+  <section id="gap-statements">
+    <h3>Gap statements</h3>
+    {% if gaps.basis %}
+    <p id="gap-basis">{{ gaps.basis }}</p>
+    <p id="gap-sugar">{{ gaps.sugar_clause }}</p>
+    <p id="gap-ethanol">{{ gaps.ethanol_clause }}</p>
+    <p id="gap-osmolarity">{{ gaps.osmolarity_clause }}</p>
+    {% endif %}
+    {% if gaps.temperature_clause %}<p id="gap-temperature">{{ gaps.temperature_clause }}</p>{% endif %}
+    {% if gaps.note %}<p id="gap-note">{{ gaps.note }}</p>{% endif %}
+  </section>
+  {% endif %}
   {{ results_table("comparison-table", result.columns, result.rows, "No strains.") }}
 </section>
 {% endif %}

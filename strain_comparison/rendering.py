@@ -31,6 +31,7 @@ from strain_comparison.schemas import (
     Direction,
     Phenotype,
     RobustnessEntry,
+    SugarType,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -175,6 +176,9 @@ def render_index_html(
     selected_conditions: list[str] | None = None,
     error: str | None = None,
     result: ComparisonResult | None = None,
+    selected_sugar_type: str | None = None,
+    selected_sugar_g_per_l: str | None = None,
+    selected_temperature: str | None = None,
 ) -> str:
     return templates.get_template("index.html").render(
         {
@@ -187,6 +191,11 @@ def render_index_html(
             "selected_phenotype": selected_phenotype,
             "selected_conditions": selected_conditions or [],
             "error": error,
+            "sugar_types": [t.value for t in SugarType],
+            "selected_sugar_type": selected_sugar_type,
+            "selected_sugar_g_per_l": selected_sugar_g_per_l or "",
+            "selected_temperature": selected_temperature or "",
+            "gaps": result.gaps if result is not None else None,
             "result": _result_view(result) if result is not None else None,
         }
     )
