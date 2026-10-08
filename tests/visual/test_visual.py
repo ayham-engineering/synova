@@ -101,7 +101,26 @@ def test_hovering_a_navigation_link_is_not_instantaneous_without_the_preference(
             "getComputedStyle(document.querySelector('#site-navigation a')).transitionDuration"
         )
         assert max(float(v.strip().rstrip("s")) for v in duration.split(",")) > 0, duration
+        before = page.evaluate(
+            "getComputedStyle(document.querySelector('#site-navigation a')).borderBottomColor"
+        )
         page.hover("#site-navigation a")
-        assert re.search(r"[1-9]", duration)
+        page.wait_for_timeout(600)
+        after = page.evaluate(
+            "getComputedStyle(document.querySelector('#site-navigation a')).borderBottomColor"
+        )
+        assert before != after, "hovering a navigation link changed nothing"
+    finally:
+        context.close()
+
+
+def test_no_page_scrolls_horizontally_at_360_px(browser: Any, live_server: str) -> None:
+    context = browser.new_context(viewport={"width": 360, "height": 800})
+    try:
+        page = context.new_page()
+        for path in PAGES.values():
+            page.goto(live_server + path)
+            overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+            assert overflow <= 0, f"{path} scrolls horizontally by {overflow}px at 360 px"
     finally:
         context.close()

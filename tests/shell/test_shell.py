@@ -403,3 +403,22 @@ def test_disclosure_components_have_no_close_control_or_collapsed_state() -> Non
     html = env.from_string(source).render()
     assert 'id="p"' in html and 'id="n"' in html
     assert not re.search(r"<details|<button|hidden|aria-expanded|close", html, re.I)
+
+
+def test_motion_check_fails_on_motion_added_outside_the_query(client: TestClient) -> None:
+    """Mutation check: the confinement rule must bite, so a sheet with a
+    transition outside the query is flagged while one inside is not."""
+    motion = re.compile(r"\btransition\b")
+    query = "@media (prefers-reduced-motion: no-preference) { a { transition: color 1s; } }"
+    assert not motion.findall(without_reduced_motion_blocks(query))
+    assert motion.findall(without_reduced_motion_blocks(query + " b { transition: color 1s; }"))
+
+
+def test_shell_and_engine1_templates_fail_loudly_on_a_missing_variable() -> None:
+    from jinja2 import StrictUndefined
+
+    from engine1.app import templates as engine1_templates
+    from shell.app import templates as shell_templates
+
+    assert shell_templates.env.undefined is StrictUndefined
+    assert engine1_templates.env.undefined is StrictUndefined

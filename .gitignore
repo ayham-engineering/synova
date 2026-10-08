@@ -3,3 +3,6 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+tests/visual/references/*.actual.png
+tests/visual/references/*.diff.png
