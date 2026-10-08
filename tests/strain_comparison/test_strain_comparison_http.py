@@ -218,14 +218,44 @@ def test_partial_no_growth_is_flagged_beside_the_value(client: TestClient):
     assert f"{cell['n_no_growth']} replicate(s) no growth" in html
 
 
-def test_sorted_page_says_no_growth_is_ranked_last_and_no_data_not_ranked(client: TestClient):
-    html = client.get("/?phenotype=CDW&condition=Gal_2").text
-    assert "not ranked (no data)" in html
-    ranked_last = "".join(
-        client.get(f"/?phenotype=umax&condition={c}").text for c in _all_condition_ids(client)
+def _sorted_column_cells(html: str) -> list[str]:
+    """The sorted condition's cell in each body row, in page order."""
+    rows = re.findall(r"<tr>(.*?)</tr>", html, flags=re.S)
+    return [_cells(row)[1] for row in rows if "<td>" in row]
+
+
+def test_sorted_page_says_ranked_last_on_no_growth_cells_and_not_ranked_on_no_data(
+    client: TestClient,
+):
+    seen = set()
+    for cond in _all_condition_ids(client):
+        for phenotype in ("umax", "CDW"):
+            strains = post(client, phenotype, [cond]).json()["strains"]
+            html = client.get(f"/?phenotype={phenotype}&condition={cond}").text
+            cells = _sorted_column_cells(html)
+            assert len(cells) == len(strains)
+            for row, cell in zip(strains, cells):
+                status = row["cells"][cond]["status"]
+                seen.add(status)
+                assert ("ranked last (no growth)" in cell) == (status == "no_growth")
+                assert ("not ranked (no data)" in cell) == (status == "no_data")
+                assert "unranked" not in cell
+    assert {"no_growth", "no_data"} <= seen
+
+
+def test_lag_cell_with_one_grown_well_and_two_no_growth_wells(client: TestClient):
+    """LBCM1001 x Ara_4: 3 wells, 2 did not grow. Lag is NA where a well
+    did not grow, so the lag mean rests on one value."""
+    body = post(client, "lag", ["Ara_4"]).json()
+    cell = next(r for r in body["strains"] if r["strain"] == "LBCM1001")["cells"]["Ara_4"]
+    assert (cell["n"], cell["n_no_growth"], cell["sd"]) == (1, 2, None)
+    html = client.get("/?phenotype=lag&condition=Ara_4").text
+    row = next(
+        r for r in re.findall(r"<tr>(.*?)</tr>", html, flags=re.S) if "LBCM1001 (" in r
     )
-    assert "ranked last (no growth)" in ranked_last
-    assert "unranked" not in html + ranked_last
+    lag = _cells(row)[1]
+    assert "n = 1: single replicate, no spread estimate" in lag
+    assert "2 replicate(s) no growth" in lag
 
 
 def test_single_condition_order_is_means_then_no_growth_then_no_data(client: TestClient):
