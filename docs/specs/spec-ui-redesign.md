@@ -135,6 +135,20 @@ architecture is unchanged, and nothing an engine claims changes.
     presentational.
 35. As the project lead, I want no new text claim added without a source, so
     that the redesign cannot quietly overstate the science.
+36. As the project lead, I want each page's appearance at desktop and phone
+    widths compared automatically against an approved reference image, so that
+    an unintended visual change fails a test instead of slipping through.
+37. As the project lead, I want a test that loads pages with reduced motion
+    requested and confirms nothing animates, so that the motion boundary is
+    checked in a real browser and not only in the stylesheet text.
+38. As a team member, I want approving a deliberate visual change to be one
+    explicit command that rewrites the reference images, so that a redesign
+    ticket updates its references on purpose and the diff shows them.
+39. As a team member without the browser installed, I want the visual tests
+    to skip with a clear reason and not fail, so that the core suite stays
+    runnable everywhere.
+40. As a team member, I want Engine 1 type-checked like the other packages, so
+    that its templates and handlers get the same static checks.
 
 ## Implementation Decisions
 
@@ -171,9 +185,26 @@ architecture is unchanged, and nothing an engine claims changes.
 - **Ticket order.** The shared layer (#45) lands first. Engine 1 (#46),
   Engine 2 (#47) and Strain comparison (#48) each depend only on it and are
   independent of each other.
-- **Per-ticket workflow.** Impeccable shape, then build, then polish, then
-  audit, then code review. The Impeccable detector runs once over the changed
-  files.
+- **Per-ticket workflow.** The user types the workflow skills (grill, spec,
+  tickets, implement). Inside each implement run, Claude invokes Impeccable
+  shape, craft, polish and audit, then code review. The Impeccable detector
+  runs once over the changed files.
+- **Visual seam.** A browser-driven test layer is added: Playwright for
+  Python driving its Firefox build against the shell started in-process on a
+  free local port. It is a new dependency, so the pinned lockfile is updated.
+  Browser binaries are installed outside the repo and never committed.
+- **Reference images.** One per page per width (1280 and 360 px), covering the
+  landing, error, and each app's entry page, plus pages that need posted input
+  as each app ticket reaches them. Fonts are self-hosted, so rendering is
+  stable on one machine. Comparison allows a small per-pixel tolerance to
+  absorb anti-aliasing noise, and a failure writes the actual image and a diff
+  image beside the reference. The images are small PNGs, well inside the
+  repo-size cap, and live under the tests directory.
+- **Updating references** is an explicit opt-in flag on the test run. It is
+  never automatic, and each UI ticket's commit includes its regenerated images
+  for review.
+- **Engine 1 joins type checking** in #45, and whatever that reveals is fixed
+  there.
 - **No AI model is used in the tool**, so no README AI disclosure change is
   needed.
 
@@ -183,9 +214,19 @@ architecture is unchanged, and nothing an engine claims changes.
   and stable element IDs, through HTTP. Tests never name a template, macro or
   CSS class. This is the discipline that lets a redesign leave the suite
   untouched.
-- **Seam: the shell's HTTP surface** (the existing shell suite), which reaches
-  every route. The engine-level suites stay where they are, unchanged. No new
-  seam is introduced. This reuses the seam chosen in the layer-one spec.
+- **Two seams, both at the top.** (1) The shell's HTTP surface (the existing
+  shell suite), which reaches every route and asserts on content and IDs.
+  (2) A new **visual seam**: the same shell, served on a real port and driven
+  by a real browser, asserting on rendered pixels and computed styles. The
+  engine-level suites stay where they are, unchanged.
+- **Visual tests assert three things only**: the page matches its approved
+  reference image at each width; with reduced motion requested, no element
+  has a non-zero transition or animation duration; and with no reduced-motion
+  preference, hovering a navigation link is not instantaneous. They never
+  assert on class names or markup.
+- **Visual tests carry their own marker** and skip with a stated reason when
+  the browser is not installed. The ordinary suite run still includes them
+  where the browser exists.
 - **All existing tests pass unchanged**, with one agreed exception. Layer one's
   no-motion assertion is replaced by an assertion that every motion
   declaration in every served stylesheet sits inside the reduced-motion query,
@@ -196,13 +237,10 @@ architecture is unchanged, and nothing an engine claims changes.
 - **Per-app tickets add assertions only for new observable content**, such as
   a panel's presence by its ID or an inline error's text. They never assert on
   styling.
-- **Visual verification is manual and required.** Before and after
-  screenshots at 1280 and 360 px for every page a ticket touches, plus one
-  check with reduced motion on. A test client cannot see layout, contrast or
-  motion.
-- Type checking runs over the configured packages. Engine 1 is currently
-  outside that configuration, which is recorded as a known gap and not fixed
-  in this work.
+- **Human review stays required as well.** Before and after screenshots at
+  1280 and 360 px for every page a ticket touches. The reference images catch
+  regressions; only a person can judge whether a change is good.
+- Type checking covers Engine 1 from #45 onward.
 - **Prior art**: the layer-one shell suite (palette, measure and no-script
   assertions) and the Engine 1 form tests.
 
@@ -215,7 +253,8 @@ architecture is unchanged, and nothing an engine claims changes.
   a claim.
 - Dark mode.
 - New fonts, new colours or a re-tuned palette.
-- Adding Engine 1 to the type-checking configuration (a separate small fix).
+- Cross-browser or cross-machine pixel matching: references are produced
+  and compared on the project's own machine with one browser.
 
 ## Further Notes
 
@@ -227,5 +266,7 @@ architecture is unchanged, and nothing an engine claims changes.
   each issue's "Blocked by" section and the issues are linked as related.
 - The spec is not published as its own issue (no new issues by instruction).
   The committed spec file is the tickets' parent.
+- The test seams were checked with the user during to-spec on 2026-10-08,
+  who chose to add the visual seam.
 - Tickets: #45 shared layer · #46 Engine 1 · #47 Engine 2 · #48 Strain
   comparison.
