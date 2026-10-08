@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from strain_comparison.data import UnknownConditionError, compare
 from strain_comparison.gaps import compute_gaps
+from strain_comparison.profiles import PROFILE_STATUS, Profile, hints_for
 from strain_comparison.rendering import render_index_html
 from strain_comparison.schemas import (
     ComparisonRequest,
@@ -36,7 +37,15 @@ def comparison(request: ComparisonRequest) -> ComparisonResult:
     except UnknownConditionError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     result.gaps = compute_gaps(request)
+    _apply_profile(result, request.profile)
     return result
+
+
+def _apply_profile(result: ComparisonResult, profile: Profile) -> None:
+    hints = hints_for(profile)
+    result.profile = profile
+    result.profile_status = PROFILE_STATUS[profile]
+    result.hints = {c.id: hints[c.id] for c in result.conditions if c.id in hints}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -46,6 +55,7 @@ def index(
     sugar_type: str | None = None,
     sugar_g_per_l: str | None = None,
     process_temperature_c: str | None = None,
+    profile: str | None = None,
 ) -> HTMLResponse:
     """The form, and - when it is submitted - the comparison below it."""
     conditions = condition or []
@@ -62,8 +72,14 @@ def index(
         # Unvalidated, only so the form echoes back what the user typed.
         process = ProcessInput.model_construct(None, **raw)
         process_error = _process_error(exc)
-    if not phenotype and not conditions:
-        return HTMLResponse(render_index_html(process=process))
+    try:
+        parsed_profile = Profile(profile or Profile.none.value)
+        profile_error = None
+    except ValueError:
+        parsed_profile = Profile.none
+        profile_error = f"Unknown profile: {profile}"
+    if not phenotype and not conditions and not profile_error:
+        return HTMLResponse(render_index_html(process=process, profile=parsed_profile))
 
     def reject(message: str) -> HTMLResponse:
         return HTMLResponse(
@@ -72,10 +88,13 @@ def index(
                 selected_conditions=conditions,
                 error=message,
                 process=process,
+                profile=parsed_profile,
             ),
             status_code=400,
         )
 
+    if profile_error:
+        return reject(profile_error)
     if not phenotype:
         return reject("Choose a phenotype: there is no default.")
     try:
@@ -91,12 +110,14 @@ def index(
     except UnknownConditionError as exc:
         return reject(str(exc))
     result.gaps = compute_gaps(process)
+    _apply_profile(result, parsed_profile)
     return HTMLResponse(
         render_index_html(
             selected_phenotype=phenotype,
             selected_conditions=conditions,
             result=result,
             process=process,
+            profile=parsed_profile,
         )
     )
 

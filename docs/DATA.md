@@ -44,7 +44,7 @@ The table is `strains/data/trivellin_phenotypes.csv`, with the pinned commit and
 
 **Carbon background: most conditions also contain glucose.** Only galactose and mannose are the sole sugar (0 g/L glucose). The pentose conditions contain 5 g/L glucose besides the pentose (e.g. Xyl_36 is xylose 36 g/L + glucose 5 g/L). Every inhibitor, salt and ethanol condition sits on 20 g/L glucose. Growth in a pentose condition is therefore not growth on the pentose alone, and relevance hints (#39) must read accordingly.
 
-The constraint exists for large and unpublished artifacts. Neither applies here. The raw upstream plate data is **not** vendored. The relevance-hint mapping (profile × condition) is a separate file. It holds our interpretation, not upstream data.
+The constraint exists for large and unpublished artifacts. Neither applies here. The raw upstream plate data is **not** vendored. The relevance-hint mapping (profile × condition) is a separate file, `strain_comparison/relevance_hints.csv` (columns: profile, condition, hint, rationale, source, status). It holds our interpretation, not upstream data. Sucrose and date-flesh hints have status `interpretation` (our reasoning, from the spec). Every lignocellulosic hint has status `unsourced` and an empty source until the per-row Trivellin Table S1 reference is verified. The app shows those hints as "unsourced".
 
 ### Wells removed by the paper's preprocessing
 

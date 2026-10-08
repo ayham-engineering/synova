@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, computed_field, model_validator
 
+from strain_comparison.profiles import Hint, Profile
+
 EVIDENCE_TYPE: Literal["measured"] = "measured"
 EVIDENCE_LABEL = "measured — Trivellin et al. 2023"
 DOI = "10.26508/lsa.202302215"
@@ -105,6 +107,7 @@ class ProcessInput(BaseModel):
 class ComparisonRequest(ProcessInput):
     phenotype: Phenotype  # required: no default, so no silent choice
     condition_ids: list[str] = Field(min_length=1)
+    profile: Profile = Profile.none  # flags conditions; never filters them
 
 
 class GapStatements(BaseModel):
@@ -229,3 +232,6 @@ class ComparisonResult(BaseModel):
     strains: list[StrainRow]
     robustness: RobustnessInfo
     gaps: GapStatements | None = None  # None until a sugar or temperature is given
+    profile: Profile = Profile.none
+    profile_status: str | None = None  # None for the "none" profile
+    hints: dict[str, Hint] = Field(default_factory=dict)  # selected conditions only

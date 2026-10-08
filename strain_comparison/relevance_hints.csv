@@ -1,0 +1,63 @@
+profile,condition,hint,rationale,source,status
+sucrose,Glu_20,related sugar,Sucrose is hydrolysed to glucose and fructose; Trivellin tested 20-65 g/L glucose.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Glu_30,related sugar,Sucrose is hydrolysed to glucose and fructose; Trivellin tested 20-65 g/L glucose.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Glu_65,related sugar,Sucrose is hydrolysed to glucose and fructose; Trivellin tested 20-65 g/L glucose.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,HMF_0.5,possibly relevant,"Autoclaving sucrose can hydrolyse it and form some HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,HMF_6,possibly relevant,"Autoclaving sucrose can hydrolyse it and form some HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Furf_1,possibly relevant,"Autoclaving sucrose can hydrolyse it and form some HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Furf_3,possibly relevant,"Autoclaving sucrose can hydrolyse it and form some HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,AcAcid_4.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,AcAcid_6,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,FrAcid_1,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,FrAcid_3.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,LacAcid_2,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,LacAcid_7,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,LevAcid_2.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,LevAcid_5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Ara_2,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Ara_4,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Xyl_16,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Xyl_36,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Gal_2,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Gal_4.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Man_10,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+sucrose,Man_16,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Glu_20,related sugar,Trivellin tested 20-65 g/L glucose only.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Glu_30,related sugar,Trivellin tested 20-65 g/L glucose only.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Glu_65,related sugar,Trivellin tested 20-65 g/L glucose only.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,HMF_0.5,possibly relevant,"Autoclaving a fructose-rich medium can form HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,HMF_6,possibly relevant,"Autoclaving a fructose-rich medium can form HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Furf_1,possibly relevant,"Autoclaving a fructose-rich medium can form HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Furf_3,possibly relevant,"Autoclaving a fructose-rich medium can form HMF, a furan; not measured by us. Furfural is flagged with the furans.",our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,AcAcid_4.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,AcAcid_6,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,FrAcid_1,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,FrAcid_3.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,LacAcid_2,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,LacAcid_7,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,LevAcid_2.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,LevAcid_5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Ara_2,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Ara_4,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Xyl_16,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Xyl_36,context only,Not expected in this process; shown for context. The condition also contains 5 g/L glucose (docs/DATA.md).,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Gal_2,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Gal_4.5,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Man_10,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+date_flesh,Man_16,context only,Not expected in this process; shown for context.,our interpretation (docs/specs/spec-strain-comparison.md),interpretation
+lignocellulosic,HMF_0.5,relevant,Furans form during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,HMF_6,relevant,Furans form during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,Furf_1,relevant,Furans form during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,Furf_3,relevant,Furans form during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,AcAcid_4.5,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,AcAcid_6,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,FrAcid_1,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,FrAcid_3.5,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,LacAcid_2,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,LacAcid_7,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,LevAcid_2.5,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,LevAcid_5,relevant,Weak acids are released during pretreatment of lignocellulose. Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,Ara_2,relevant,Pentoses come from hemicellulose; the condition also contains 5 g/L glucose (docs/DATA.md). Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,Ara_4,relevant,Pentoses come from hemicellulose; the condition also contains 5 g/L glucose (docs/DATA.md). Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,Xyl_16,relevant,Pentoses come from hemicellulose; the condition also contains 5 g/L glucose (docs/DATA.md). Per-row reference (Trivellin Table S1) not yet verified.,,unsourced
+lignocellulosic,Xyl_36,relevant,Pentoses come from hemicellulose; the condition also contains 5 g/L glucose (docs/DATA.md). Per-row reference (Trivellin Table S1) not yet verified.,,unsourced

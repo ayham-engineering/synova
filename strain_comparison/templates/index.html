@@ -17,11 +17,20 @@
       {% endfor %}
     </select>
   </p>
+  <p>
+    <label for="profile">Process profile</label>
+    <select id="profile" name="profile">
+      {% for value, label, status in profiles %}
+      <option value="{{ value }}"{% if value == selected_profile %} selected{% endif %}>{{ label }}{% if status %} ({{ status }}){% endif %}</option>
+      {% endfor %}
+    </select>
+    {% if profile_status %}<span id="profile-status">Validation status: {{ profile_status }}. Hints flag conditions; every condition stays selectable.</span>{% endif %}
+  </p>
   {% for group in chemicals %}
   <fieldset>
     <legend>{{ group.chemical }}</legend>
     {% for c in group.conditions %}
-    <label><input type="checkbox" name="condition" value="{{ c.id }}"{% if c.id in selected_conditions %} checked{% endif %}> {{ c.label }}</label>
+    <label><input type="checkbox" name="condition" value="{{ c.id }}"{% if c.id in selected_conditions %} checked{% endif %}> {{ c.label }}{% if c.hint %} <span class="condition-hint" title="{{ c.hint.rationale }}">{{ c.hint.hint }}{% if c.hint.unsourced %} (unsourced){% endif %}</span>{% endif %}</label>
     {% endfor %}
   </fieldset>
   {% endfor %}

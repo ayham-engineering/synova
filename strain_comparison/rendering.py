@@ -15,6 +15,7 @@ from markupsafe import Markup
 
 from strain_comparison.data import all_conditions
 from strain_comparison.gaps import SCREEN_NOTE
+from strain_comparison.profiles import PROFILE_LABELS, PROFILE_STATUS, Profile, hints_for
 from strain_comparison.schemas import (
     DATASET_LIMITS,
     DOI,
@@ -106,10 +107,14 @@ def render_robustness(entry: RobustnessEntry, yp_ethanol_note: str | None) -> Ma
     return out
 
 
-def _grouped_conditions() -> list[dict[str, Any]]:
-    groups: dict[str, list[dict[str, str]]] = {}
+def _grouped_conditions(profile: Profile) -> list[dict[str, Any]]:
+    """Every condition, each with its profile hint if it has one."""
+    hints = hints_for(profile)
+    groups: dict[str, list[dict[str, Any]]] = {}
     for c in all_conditions():
-        groups.setdefault(c.chemical, []).append({"id": c.id, "label": c.condition_label})
+        groups.setdefault(c.chemical, []).append(
+            {"id": c.id, "label": c.condition_label, "hint": hints.get(c.id)}
+        )
     return [{"chemical": chem, "conditions": items} for chem, items in groups.items()]
 
 
@@ -190,6 +195,7 @@ def render_index_html(
     error: str | None = None,
     result: ComparisonResult | None = None,
     process: ProcessInput | None = None,
+    profile: Profile = Profile.none,
 ) -> str:
     process = process or ProcessInput()
     return templates.get_template("index.html").render(
@@ -199,7 +205,11 @@ def render_index_html(
             "doi_url": DOI_URL,
             "dataset_limits": DATASET_LIMITS,
             "phenotypes": [(p.value, PHENOTYPE_LABELS[p]) for p in Phenotype],
-            "chemicals": _grouped_conditions(),
+            "chemicals": _grouped_conditions(profile),
+            "profiles": [(p.value, PROFILE_LABELS[p], PROFILE_STATUS[p]) for p in Profile],
+            "selected_profile": profile.value,
+            "profile_label": PROFILE_LABELS[profile],
+            "profile_status": PROFILE_STATUS[profile],
             "selected_phenotype": selected_phenotype,
             "selected_conditions": selected_conditions or [],
             "error": error,
