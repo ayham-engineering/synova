@@ -273,28 +273,42 @@ def test_json_conditions_carry_a_condition_label(client: TestClient):
 # --- multi-condition average rank (#36) ---
 
 
-def _expected_ranks(client: TestClient, phenotype: str, cond: str) -> dict[str, int]:
-    body = post(client, phenotype, [cond]).json()
-    lower = body["direction"] == "lower_better"
-    cells = {r["strain"]: r["cells"][cond] for r in body["strains"]}
-    means = [c["mean"] for c in cells.values() if c["status"] == "ok"]
-    out = {}
-    for strain, c in cells.items():
-        if c["status"] == "ok":
-            out[strain] = 1 + sum(m < c["mean"] if lower else m > c["mean"] for m in means)
-        elif c["status"] == "no_growth":
-            out[strain] = 1 + len(means)
-    return out
-
-
-def test_ranks_follow_the_means_in_the_phenotypes_direction(client: TestClient):
+def test_ranks_are_consistent_with_the_means_and_ties_share_a_rank(client: TestClient):
+    conds = ["HMF_6", "AcAcid_4.5"]
     for phenotype in ("CDW", "lag"):
-        conds = ["HMF_6", "AcAcid_4.5"]
         body = post(client, phenotype, conds).json()
+        lower = body["direction"] == "lower_better"
         for cond in conds:
-            expected = _expected_ranks(client, phenotype, cond)
-            for row in body["strains"]:
-                assert row["ranks"].get(cond) == expected.get(row["strain"])
+            ok = [
+                (r["ranks"][cond], r["cells"][cond]["mean"])
+                for r in body["strains"]
+                if r["cells"][cond]["status"] == "ok"
+            ]
+            for rank_a, mean_a in ok:
+                for rank_b, mean_b in ok:
+                    ahead = mean_a < mean_b if lower else mean_a > mean_b
+                    assert (rank_a < rank_b) == ahead
+                    assert (rank_a == rank_b) == (mean_a == mean_b)
+            assert min(rank for rank, _ in ok) == 1
+
+
+def test_equal_means_share_a_rank():
+    from strain_comparison.data import _ranks
+    from strain_comparison.schemas import Cell, CellStatus, StrainRow
+
+    def row(name, status, mean=None):
+        return StrainRow(strain=name, strain_category="lab", cells={"c": Cell(status=status, mean=mean)})
+
+    rows = [
+        row("a", CellStatus.OK, 2.0),
+        row("b", CellStatus.OK, 2.0),
+        row("c", CellStatus.OK, 1.0),
+        row("d", CellStatus.NO_GROWTH),
+        row("e", CellStatus.NO_GROWTH),
+        row("f", CellStatus.NO_DATA),
+    ]
+    assert _ranks(rows, "c", lower_better=False) == {"a": 1, "b": 1, "c": 3, "d": 4, "e": 4}
+    assert _ranks(rows, "c", lower_better=True) == {"c": 1, "a": 2, "b": 2, "d": 4, "e": 4}
 
 
 def test_lag_ranks_shortest_first_and_cdw_largest_first(client: TestClient):
@@ -315,7 +329,7 @@ def test_no_growth_ranks_last_in_the_condition_and_tied(client: TestClient):
         body = post(client, "umax", [cond, "HMF_6"]).json()
         grown = [r for r in body["strains"] if r["cells"][cond]["status"] == "ok"]
         dead = [r for r in body["strains"] if r["cells"][cond]["status"] == "no_growth"]
-        if not dead:
+        if not dead or not grown:
             continue
         found = True
         assert len({r["ranks"][cond] for r in dead}) == 1
@@ -327,33 +341,52 @@ def test_no_data_is_left_out_of_the_rank(client: TestClient):
     body = post(client, "CDW", ["Gal_2", "HMF_6"]).json()
     etred = next(r for r in body["strains"] if r["strain"] == "ETRED")
     assert "Gal_2" not in etred["ranks"]
-    assert (etred["k"], body["n_conditions"]) == (1, 2)
+    assert (etred["n_ranked"], body["n_conditions"]) == (1, 2)
     assert etred["avg_rank"] == etred["ranks"]["HMF_6"]
 
 
 def test_yp_under_ethanol_conditions_is_no_data_for_every_strain(client: TestClient):
-    ethanol = [c for c in _all_condition_ids(client) if c.startswith("EtOH")]
-    assert ethanol
-    body = post(client, "Yp", [ethanol[0], "HMF_6"]).json()
-    assert all(ethanol[0] not in r["ranks"] for r in body["strains"])
+    conditions = post(client, "Yp", _all_condition_ids(client)).json()["conditions"]
+    ethanol = [c["id"] for c in conditions if c["chemical"] == "ethanol"]
+    assert len(ethanol) == 2
+    body = post(client, "Yp", [*ethanol, "HMF_6"]).json()
+    for cond in ethanol:
+        assert all(r["cells"][cond]["status"] == "no_data" for r in body["strains"])
+        assert all(cond not in r["ranks"] for r in body["strains"])
+
+
+def test_a_strain_with_no_result_anywhere_reads_no_result_and_sorts_last(client: TestClient):
+    html = client.get("/?phenotype=Yp&condition=EtOH_45&condition=EtOH_90").text
+    rows = _rows_by_strain(html)
+    assert rows and all("no result (0 of 2)" in c[-2] for c in rows.values())
+    assert all("0 of 2 conditions" in c[-1] for c in rows.values())
+    mixed = client.get("/?phenotype=Yp&condition=EtOH_45&condition=HMF_6").text
+    assert all("avg rank (1 of 2)" in c[-2] for c in _rows_by_strain(mixed).values())
+
+
+def test_single_condition_page_has_no_average_rank_columns(client: TestClient):
+    html = client.get("/?phenotype=CDW&condition=HMF_6").text
+    assert "Average rank" not in html and "avg rank" not in html
 
 
 def test_avg_rank_is_the_mean_over_the_k_conditions_with_a_result(client: TestClient):
     body = post(client, "CDW", ["Gal_2", "HMF_6", "AcAcid_4.5"]).json()
     for row in body["strains"]:
         ranks = list(row["ranks"].values())
-        assert row["k"] == len(ranks)
+        assert row["n_ranked"] == len(ranks)
         assert row["avg_rank"] == sum(ranks) / len(ranks)
 
 
 def test_strains_are_ordered_by_avg_rank_and_k_lt_n_is_not_demoted(client: TestClient):
     body = post(client, "CDW", ["Gal_2", "HMF_6", "AcAcid_4.5"]).json()
-    avgs = [r["avg_rank"] for r in body["strains"]]
-    assert avgs == sorted(avgs)
-    assert any(r["k"] < body["n_conditions"] for r in body["strains"])
-    etred = next(i for i, r in enumerate(body["strains"]) if r["strain"] == "ETRED")
-    others_worse = [r for r in body["strains"] if r["avg_rank"] > body["strains"][etred]["avg_rank"]]
-    assert all(body["strains"].index(r) > etred for r in others_worse)
+    strains = body["strains"]
+    avgs = [r["avg_rank"] for r in strains]
+    assert None not in avgs and avgs == sorted(avgs)
+    partial = [i for i, r in enumerate(strains) if r["n_ranked"] < body["n_conditions"]]
+    full = [i for i, r in enumerate(strains) if r["n_ranked"] == body["n_conditions"]]
+    assert partial and full
+    # A partial strain sits ahead of a full one it beats: not pushed down.
+    assert any(p < f for p in partial for f in full)
 
 
 def _rows_by_strain(html: str) -> dict[str, list[str]]:
@@ -375,4 +408,5 @@ def test_page_shows_each_strains_category(client: TestClient):
     html = client.get("/?phenotype=CDW&condition=HMF_6&condition=Gal_2").text
     rows = _rows_by_strain(html)
     for row in body["strains"]:
-        assert row["strain_category"] in rows[row["strain"]][0]
+        assert row["strain_category"] in {"lab", "industrial", "culture-collection"}
+        assert f"({row['strain_category']})" in rows[row["strain"]][0]

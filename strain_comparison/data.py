@@ -22,6 +22,9 @@ from strain_comparison.schemas import (
 TABLE_PATH = Path(__file__).resolve().parent.parent / "strains" / "data" / "trivellin_phenotypes.csv"
 
 
+ETHANOL_CHEMICAL = "ethanol"  # the chemical column's value for the ethanol stressor
+
+
 class UnknownConditionError(ValueError):
     pass
 
@@ -54,7 +57,7 @@ def all_conditions() -> list[Condition]:
 def _yp_not_reported(phenotype: Phenotype, condition: Condition) -> bool:
     """Ethanol is the stressor in the ethanol conditions, so the table's
     Yp of 0.0 there is not a measurement: no data, as the spec says."""
-    return phenotype is Phenotype.Yp and condition.chemical == "ethanol"
+    return phenotype is Phenotype.Yp and condition.chemical == ETHANOL_CHEMICAL
 
 
 def _cell(wells: pd.DataFrame, phenotype: Phenotype) -> Cell:
@@ -86,17 +89,21 @@ def _cell(wells: pd.DataFrame, phenotype: Phenotype) -> Cell:
     )
 
 
-def _rank_condition(rows: list[StrainRow], cid: str, lower_better: bool) -> None:
-    """Rank on the replicate mean; no growth is last and tied; no data is left out."""
-    means = [r.cells[cid].mean for r in rows if r.cells[cid].status is CellStatus.OK]
-    for row in rows:
-        cell = row.cells[cid]
-        if cell.status is CellStatus.OK:
-            assert cell.mean is not None
-            better = [m for m in means if (m < cell.mean if lower_better else m > cell.mean)]
-            row.ranks[cid] = 1 + len(better)
-        elif cell.status is CellStatus.NO_GROWTH:
-            row.ranks[cid] = 1 + len(means)
+def _standing(cell: Cell, lower_better: bool) -> tuple[int, float]:
+    """Sort key within a condition: a mean ranks by value; no growth is a
+    real result, last and tied; no data is not ranked, so it follows."""
+    if cell.status is CellStatus.NO_GROWTH:
+        return (1, 0.0)
+    if cell.mean is None:
+        return (2, 0.0)
+    return (0, cell.mean if lower_better else -cell.mean)
+
+
+def _ranks(rows: list[StrainRow], cid: str, lower_better: bool) -> dict[str, int]:
+    """1 + the strains strictly ahead, so ties share a rank; no data is absent."""
+    keys = {r.strain: _standing(r.cells[cid], lower_better) for r in rows}
+    ranked = [k for k in keys.values() if k[0] < 2]
+    return {strain: 1 + sum(o < k for o in ranked) for strain, k in keys.items() if k[0] < 2}
 
 
 def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
@@ -124,28 +131,18 @@ def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
 
     lower = direction_of(phenotype) is Direction.LOWER_BETTER
     for cid in chosen:
-        _rank_condition(rows, cid, lower)
+        for strain, rank in _ranks(rows, cid, lower).items():
+            next(r for r in rows if r.strain == strain).ranks[cid] = rank
 
     sorted_by = None
-    if len(chosen) > 1:
+    if len(chosen) == 1:
+        sorted_by = chosen[0]
+        rows.sort(key=lambda r: _standing(r.cells[sorted_by], lower))
+    else:
         # Strains with fewer than N results are flagged, not demoted:
         # they sort by their average like the rest. Only a strain with
         # no result at all has nothing to sort on.
         rows.sort(key=lambda r: (r.avg_rank is None, r.avg_rank or 0.0, r.strain))
-    if len(chosen) == 1:
-        sorted_by = chosen[0]
-
-        def key(row: StrainRow) -> tuple[int, float]:
-            # A mean ranks by value; no growth is a real result, ranked
-            # last and tied; no data is not ranked, so it follows.
-            cell = row.cells[sorted_by]
-            if cell.status is CellStatus.NO_GROWTH:
-                return (1, 0.0)
-            if cell.mean is None:
-                return (2, 0.0)
-            return (0, cell.mean if lower else -cell.mean)
-
-        rows.sort(key=key)
 
     return ComparisonResult(
         phenotype=phenotype,

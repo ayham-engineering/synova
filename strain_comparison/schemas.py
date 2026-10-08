@@ -114,7 +114,7 @@ class StrainRow(BaseModel):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
-    def k(self) -> int:
+    def n_ranked(self) -> int:
         """Conditions where the strain has a rank."""
         return len(self.ranks)
 

@@ -43,6 +43,11 @@ SINGLE_REPLICATE_LABEL = "n = 1: single replicate, no spread estimate"
 # strain went, because no growth is ranked (last, tied) and no data is not.
 NO_GROWTH_LABELS = {False: "no growth", True: "ranked last (no growth)"}
 NO_DATA_LABELS = {False: "no data", True: "not ranked (no data)"}
+AVG_RANK_COLUMN_LABEL = "Average rank"
+STATUS_COLUMN_LABEL = "Status"
+NO_RESULT_LABEL = "no result (0 of {n})"
+AVG_RANK_LABEL = "avg rank ({k} of {n}): {avg:.2f}"
+PARTIAL_STATUS_LABEL = "{k} of {n} conditions"
 SORT_NOTE = (
     "Sorted by {condition}, best first. A strain that did not grow reads "
     f"\"{NO_GROWTH_LABELS[True]}\", tied with any other; a strain with no data "
@@ -93,31 +98,35 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
     columns = [{"key": "strain", "label": "Strain"}] + [
         {"key": c.id, "label": c.condition_label} for c in result.conditions
     ]
-    rows = [
-        {
-            "cells": {
-                "strain": f"{r.strain} ({r.strain_category})",
-                **{
-                    cid: render_cell(cell, result.phenotype, sorted_on=cid == result.sorted_by)
-                    for cid, cell in r.cells.items()
-                },
-            },
-            "status": None,
-        }
-        for r in result.strains
-    ]
     n = result.n_conditions
-    columns += [
-        {"key": "avg_rank", "label": "Average rank"},
-        {"key": "status", "label": "Status"},
-    ]
-    for view, r in zip(rows, result.strains):
-        if r.avg_rank is None:
-            view["cells"]["avg_rank"] = f"no result (0 of {n})"
-        else:
-            view["cells"]["avg_rank"] = f"avg rank ({r.k} of {n}): {r.avg_rank:.2f}"
-        if r.k < n:
-            view["cells"]["status"] = {"label": f"{r.k} of {n} conditions", "kind": "flagged"}
+    # One condition is ordered by its mean, so only several get an average.
+    with_average = n > 1
+    if with_average:
+        columns += [
+            {"key": "avg_rank", "label": AVG_RANK_COLUMN_LABEL},
+            {"key": "status", "label": STATUS_COLUMN_LABEL},
+        ]
+    rows = []
+    for r in result.strains:
+        cells: dict[str, Any] = {
+            "strain": f"{r.strain} ({r.strain_category})",
+            **{
+                cid: render_cell(cell, result.phenotype, sorted_on=cid == result.sorted_by)
+                for cid, cell in r.cells.items()
+            },
+        }
+        if with_average:
+            cells["avg_rank"] = (
+                AVG_RANK_LABEL.format(k=r.n_ranked, n=n, avg=r.avg_rank)
+                if r.avg_rank is not None
+                else NO_RESULT_LABEL.format(n=n)
+            )
+            if r.n_ranked < n:
+                cells["status"] = {
+                    "label": PARTIAL_STATUS_LABEL.format(k=r.n_ranked, n=n),
+                    "kind": "flagged",
+                }
+        rows.append({"cells": cells, "status": None})
     sorted_condition = next((c for c in result.conditions if c.id == result.sorted_by), None)
     return {
         "phenotype_label": PHENOTYPE_LABELS[result.phenotype],
