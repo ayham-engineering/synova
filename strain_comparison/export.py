@@ -13,7 +13,7 @@ from __future__ import annotations
 import csv
 import io
 
-from strain_comparison.data import upstream_commit
+from strain_comparison.data import upstream_commit, yp_not_reported
 from strain_comparison.profiles import PROFILES
 from strain_comparison.schemas import (
     CITATION,
@@ -21,12 +21,18 @@ from strain_comparison.schemas import (
     DOI_URL,
     EVIDENCE_LABEL,
     LAG_GREW_ONLY_NOTE,
+    NO_DATA_LABELS,
+    NO_GROWTH_LABELS,
+    NO_RESULT_LABEL,
     PHENOTYPE_LABELS,
+    REPLICATES_LABEL,
     ROBUSTNESS_DEFINITION,
     ROBUSTNESS_DIRECTION,
     ROBUSTNESS_MODE,
     ROBUSTNESS_NOT_RANKED,
     ROBUSTNESS_PAPER_NOTE,
+    SINGLE_REPLICATE_LABEL,
+    SORT_NOTE,
     WEAK_SD_NOTE,
     YP_ETHANOL_NO_DATA,
     Cell,
@@ -41,9 +47,7 @@ from strain_comparison.schemas import (
 
 UPSTREAM_REPO = "https://github.com/cectri/Robustness_Trade-offs"
 TABLE_START = "strain"
-AVG_RANK_NONE = "no result (0 of {n})"
 AVG_RANK_BASIS = "({k} of {n})"
-SINGLE_REPLICATE_FLAG = "n = 1: single replicate, no spread estimate"
 HINT_FIELDS = ("condition id", "condition", "hint", "status", "source", "rationale", "shown as")
 
 GAP_VALUES = (
@@ -70,18 +74,24 @@ def _num(value: float | int | None) -> str:
     return str(value) if isinstance(value, int) else format_number(value)
 
 
-def _status_text(status: CellStatus) -> str:
-    return status.value.replace("_", " ")
+def _status_text(status: CellStatus, *, sorted_on: bool) -> str:
+    """The page's wording: under a single-condition sort a cell without a
+    mean also says where the strain went."""
+    if status is CellStatus.NO_GROWTH:
+        return NO_GROWTH_LABELS[sorted_on]
+    if status is CellStatus.NO_DATA:
+        return NO_DATA_LABELS[sorted_on]
+    return status.value
 
 
 def _flags(cell: Cell, condition: Condition, phenotype: Phenotype) -> str:
     flags = []
-    if cell.status is CellStatus.NO_DATA and phenotype is Phenotype.Yp and condition.chemical == "ethanol":
+    if cell.status is CellStatus.NO_DATA and yp_not_reported(phenotype, condition):
         flags.append(YP_ETHANOL_NO_DATA)
     if cell.status is CellStatus.OK and phenotype is Phenotype.lag:
         flags.append(LAG_GREW_ONLY_NOTE)
     if CellFlag.SINGLE_REPLICATE in cell.flags:
-        flags.append(SINGLE_REPLICATE_FLAG)
+        flags.append(SINGLE_REPLICATE_LABEL)
     if CellFlag.WEAK_SD in cell.flags:
         flags.append(WEAK_SD_NOTE)
     if CellFlag.SOME_NO_GROWTH in cell.flags:
@@ -90,7 +100,7 @@ def _flags(cell: Cell, condition: Condition, phenotype: Phenotype) -> str:
 
 
 def _robustness_note(entry: RobustnessEntry, yp_ethanol_note: str | None) -> str:
-    note = entry.undefined_text or f"({entry.k} of {entry.n_replicates} replicates)"
+    note = entry.undefined_text or REPLICATES_LABEL.format(k=entry.k, n=entry.n_replicates)
     return f"{note} {yp_ethanol_note}" if yp_ethanol_note else note
 
 
@@ -106,6 +116,9 @@ def _header_rows(result: ComparisonResult) -> list[list[str]]:
     ]
     rows += [["# condition", c.id, c.condition_label] for c in result.conditions]
     rows.append(["# sorted_by", result.sorted_by or "average rank over the selected conditions"])
+    sorted_condition = next((c for c in result.conditions if c.id == result.sorted_by), None)
+    if sorted_condition is not None:
+        rows.append(["# sort_note", SORT_NOTE.format(condition=sorted_condition.condition_label)])
     rows += [
         ["# profile", result.profile.value, profile.label],
         ["# profile_status", result.profile_status or "none (no profile selected; no hints)"],
@@ -180,7 +193,7 @@ def _table_rows(result: ComparisonResult) -> list[list[str]]:
                 _num(cell.mean),
                 _num(cell.sd),
                 _num(cell.n),
-                _status_text(cell.status),
+                _status_text(cell.status, sorted_on=c.id == result.sorted_by),
                 _flags(cell, c, result.phenotype),
             ]
         if with_average:
@@ -188,9 +201,13 @@ def _table_rows(result: ComparisonResult) -> list[list[str]]:
                 _num(s.avg_rank),
                 AVG_RANK_BASIS.format(k=s.n_ranked, n=result.n_conditions)
                 if s.avg_rank is not None
-                else AVG_RANK_NONE.format(n=result.n_conditions),
+                else NO_RESULT_LABEL.format(n=result.n_conditions),
             ]
-        if result.robustness.enabled and s.robustness is not None:
+        if result.robustness.enabled:
+            if s.robustness is None:
+                # An invariant: robustness() answers for every strain. A
+                # missing entry must stop the export, not shorten a row.
+                raise RuntimeError(f"R is enabled but {s.strain} has no R entry")
             row += [
                 _num(s.robustness.r),
                 _robustness_note(s.robustness, result.robustness.yp_ethanol_note),

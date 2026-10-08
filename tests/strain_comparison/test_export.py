@@ -405,3 +405,89 @@ def test_the_csv_is_generated_per_request_and_never_written(client: TestClient, 
     second = get_csv(client, RICH).text
     assert first == second
     assert writes == []
+
+
+# --- review fixes -------------------------------------------------------
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
+
+
+def test_header_keys_in_data_md_are_the_keys_the_code_writes():
+    source = (REPO / "strain_comparison" / "export.py").read_text(encoding="utf-8")
+    emitted = re.findall(r'\["# (\w+)"', source)
+    doc = (REPO / "docs" / "DATA.md").read_text(encoding="utf-8")
+    line = next(l for l in doc.splitlines() if l.startswith("**Header keys (complete list"))
+    documented = re.findall(r"`([a-z_]+)`", line)
+    assert documented == list(dict.fromkeys(emitted))
+
+
+def test_rich_and_single_condition_requests_emit_only_documented_keys(client: TestClient):
+    doc = (REPO / "docs" / "DATA.md").read_text(encoding="utf-8")
+    line = next(l for l in doc.splitlines() if l.startswith("**Header keys (complete list"))
+    documented = set(re.findall(r"`([a-z_]+)`", line))
+    seen = set()
+    for params in (RICH, [("phenotype", "CDW"), ("condition", "HMF_6")]):
+        header, _, _ = parse(get_csv(client, params).text)
+        seen |= set(header)
+    assert seen <= documented
+    assert documented - seen == set(), "every documented key is reachable by one of these requests"
+
+
+def test_json_rejects_a_repeated_condition_with_the_url_message(client: TestClient):
+    response = client.post("/comparison", json={"phenotype": "CDW", "condition_ids": ["Gal_2", "HMF_6", "Gal_2"]})
+    assert response.status_code == 422
+    assert "Condition(s) given more than once: Gal_2." in response.text
+    url = client.get("/comparison.csv?phenotype=CDW&condition=Gal_2&condition=HMF_6&condition=Gal_2")
+    assert url.json()["detail"] == "Condition(s) given more than once: Gal_2."
+
+
+def _single_condition_with(client: TestClient, status: str) -> tuple[str, str]:
+    for phenotype in ("umax", "CDW", "Yx"):
+        for cid in ALL_IDS:
+            body = body_for(client, phenotype, [cid])
+            if any(s["cells"][cid]["status"] == status for s in body["strains"]):
+                return phenotype, cid
+    raise AssertionError(f"no single condition has a {status} strain")
+
+
+@pytest.mark.parametrize("status,label", [
+    ("no_growth", "ranked last (no growth)"),
+    ("no_data", "not ranked (no data)"),
+])
+def test_single_condition_csv_reads_like_the_page(client: TestClient, status, label):
+    phenotype, cid = _single_condition_with(client, status)
+    params = [("phenotype", phenotype), ("condition", cid)]
+    header, columns, rows = parse(get_csv(client, params).text)
+    page = client.get("/", params=params).text
+    page_note = html.unescape(page.split('id="sort-note">')[1].split("</p>")[0])
+    assert header["sort_note"] == [[page_note]]
+    statuses = [r[columns.index(f"{cid} status")] for r in rows]
+    assert label in statuses
+    assert set(statuses) <= {"ok", "ranked last (no growth)", "not ranked (no data)"}
+    page_labels = re.findall(r'class="cell-no-(?:growth|data)">([^<]*)<', page)
+    assert sorted(s for s in statuses if s != "ok") == sorted(page_labels)
+    # Strain order is the page's order too.
+    page_strains = re.findall(r'data-column-key="strain">\s*(\S+) \(', page)
+    assert [r[0] for r in rows] == page_strains
+
+
+def test_several_conditions_keep_the_plain_status_words(client: TestClient):
+    _, columns, rows = parse(get_csv(client, RICH).text)
+    header, _, _ = parse(get_csv(client, RICH).text)
+    assert "sort_note" not in header
+    assert {r[columns.index("Gal_2 status")] for r in rows} <= {"ok", "no growth", "no data"}
+
+
+def test_a_missing_r_entry_stops_the_export(client: TestClient, monkeypatch):
+    from strain_comparison import data
+
+    real = data.robustness
+
+    def missing_one(*args, **kwargs):
+        entries = real(*args, **kwargs)
+        entries.pop(sorted(entries)[0])
+        return entries
+
+    monkeypatch.setattr(data, "robustness", missing_one)
+    with pytest.raises(RuntimeError, match="has no R entry"):
+        client.get("/comparison.csv", params=RICH)

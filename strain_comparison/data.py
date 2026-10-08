@@ -62,7 +62,7 @@ def all_conditions() -> list[Condition]:
     ]
 
 
-def _yp_not_reported(phenotype: Phenotype, condition: Condition) -> bool:
+def yp_not_reported(phenotype: Phenotype, condition: Condition) -> bool:
     """Ethanol is the stressor in the ethanol conditions, so the table's
     Yp of 0.0 there is not a measurement: no data, as the spec says."""
     return phenotype is Phenotype.Yp and condition.chemical == ETHANOL_CHEMICAL
@@ -130,7 +130,7 @@ def compare(phenotype: Phenotype, condition_ids: list[str]) -> ComparisonResult:
         strain_wells = table[table["strain"] == strain]
         cells = {
             cid: _cell(strain_wells[strain_wells["condition"] == cid], phenotype)
-            if not _yp_not_reported(phenotype, known[cid])
+            if not yp_not_reported(phenotype, known[cid])
             else Cell(status=CellStatus.NO_DATA)
             for cid in chosen
         }

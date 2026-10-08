@@ -326,7 +326,8 @@ def test_lag_ranks_shortest_first_and_cdw_largest_first(client: TestClient):
 def test_no_growth_ranks_last_in_the_condition_and_tied(client: TestClient):
     found = False
     for cond in _all_condition_ids(client):
-        body = post(client, "umax", [cond, "HMF_6"]).json()
+        partner = "HMF_6" if cond != "HMF_6" else "Furf_1"  # a condition may not repeat
+        body = post(client, "umax", [cond, partner]).json()
         grown = [r for r in body["strains"] if r["cells"][cond]["status"] == "ok"]
         dead = [r for r in body["strains"] if r["cells"][cond]["status"] == "no_growth"]
         if not dead or not grown:

@@ -61,10 +61,6 @@ class _View(NamedTuple):
     error: str | None = None
     result: ComparisonResult | None = None
 
-    @property
-    def blank(self) -> bool:
-        """Nothing was asked yet: show the empty form."""
-        return self.error is None and self.result is None
 
 
 def _resolve(
@@ -88,32 +84,32 @@ def _resolve(
         parsed_profile = Profile.none
         profile_error = _process_error(exc)
 
-    def view(error: str | None = None, result: ComparisonResult | None = None) -> _View:
+    def answer(error: str | None = None, result: ComparisonResult | None = None) -> _View:
         return _View(phenotype, conditions, process, parsed_profile, error, result)
 
     if problem := query_problem(request.query_params.multi_items()):
-        return view(problem)
+        return answer(problem)
     if profile_error:
-        return view(profile_error)
+        return answer(profile_error)
     if not phenotype and not conditions and not process_error:
-        return view()
+        return answer()
     if not phenotype:
-        return view("Choose a phenotype: there is no default.")
+        return answer("Choose a phenotype: there is no default.")
     try:
         parsed = Phenotype(phenotype)
     except ValueError:
-        return view(f"Unknown phenotype: {phenotype}")
+        return answer(f"Unknown phenotype: {phenotype}")
     if not conditions:
-        return view("Choose at least one condition.")
+        return answer("Choose at least one condition.")
     if process_error:
-        return view(process_error)
+        return answer(process_error)
     try:
         result = compare(parsed, conditions)
     except UnknownConditionError as exc:
-        return view(str(exc))
+        return answer(str(exc))
     result.gaps = compute_gaps(process)
     _apply_profile(result, parsed_profile)
-    return view(result=result)
+    return answer(result=result)
 
 
 def _raw_process(

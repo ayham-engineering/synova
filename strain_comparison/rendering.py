@@ -22,9 +22,15 @@ from strain_comparison.schemas import (
     DOI_URL,
     EVIDENCE_LABEL,
     LAG_GREW_ONLY_NOTE,
+    NO_DATA_LABELS,
+    NO_GROWTH_LABELS,
+    NO_RESULT_LABEL,
     PHENOTYPE_LABELS,
     ROBUSTNESS_DIRECTION,
+    REPLICATES_LABEL,
     ROBUSTNESS_PAPER_NOTE,
+    SINGLE_REPLICATE_LABEL,
+    SORT_NOTE,
     WEAK_SD_NOTE,
     Cell,
     CellFlag,
@@ -47,21 +53,10 @@ templates.env.undefined = StrictUndefined
 
 DIRECTION_ARROWS = {Direction.LOWER_BETTER: "↓ better", Direction.HIGHER_BETTER: "↑ better"}
 
-SINGLE_REPLICATE_LABEL = "n = 1: single replicate, no spread estimate"
-# How a cell without a mean reads; with a sort it also says where the
-# strain went, because no growth is ranked (last, tied) and no data is not.
-NO_GROWTH_LABELS = {False: "no growth", True: "ranked last (no growth)"}
-NO_DATA_LABELS = {False: "no data", True: "not ranked (no data)"}
 AVG_RANK_COLUMN_LABEL = "Average rank"
 STATUS_COLUMN_LABEL = "Status"
-NO_RESULT_LABEL = "no result (0 of {n})"
 AVG_RANK_LABEL = "avg rank ({k} of {n}): {avg:.2f}"
 PARTIAL_STATUS_LABEL = "{k} of {n} conditions"
-SORT_NOTE = (
-    "Sorted by {condition}, best first. A strain that did not grow reads "
-    f"\"{NO_GROWTH_LABELS[True]}\", tied with any other; a strain with no data "
-    f"reads \"{NO_DATA_LABELS[True]}\"."
-)
 
 
 def _flag(label: str) -> Markup:
@@ -101,8 +96,8 @@ def render_robustness(entry: RobustnessEntry, yp_ethanol_note: str | None) -> Ma
     else:
         out = Markup("{:.3f}").format(entry.r)
         if entry.k < entry.n_replicates:
-            out += Markup(' <span class="cell-n">({} of {} replicates)</span>').format(
-                entry.k, entry.n_replicates
+            out += Markup(' <span class="cell-n">{}</span>').format(
+                REPLICATES_LABEL.format(k=entry.k, n=entry.n_replicates)
             )
     if yp_ethanol_note:
         out += Markup('<br><small class="cell-note">{}</small>').format(yp_ethanol_note)

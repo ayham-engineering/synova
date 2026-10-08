@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from enum import Enum
 from typing import Literal
 
@@ -50,10 +51,32 @@ YP_ETHANOL_NOTE = (
     "differs from the paper's published Yp R."
 )
 
+# Labels the page and the CSV share, so the two cannot drift apart.
+SINGLE_REPLICATE_LABEL = "n = 1: single replicate, no spread estimate"
+NO_RESULT_LABEL = "no result (0 of {n})"
+REPLICATES_LABEL = "({k} of {n} replicates)"
+# How a cell without a mean reads; with a sort it also says where the
+# strain went, because no growth is ranked (last, tied) and no data is not.
+NO_GROWTH_LABELS = {False: "no growth", True: "ranked last (no growth)"}
+NO_DATA_LABELS = {False: "no data", True: "not ranked (no data)"}
+SORT_NOTE = (
+    "Sorted by {condition}, best first. A strain that did not grow reads "
+    f"\"{NO_GROWTH_LABELS[True]}\", tied with any other; a strain with no data "
+    f"reads \"{NO_DATA_LABELS[True]}\"."
+)
+
 WEAK_SD_NOTE = "SD from two replicates is a very weak estimate of spread"
 LAG_GREW_ONLY_NOTE = (
     "Mean covers only the wells that grew: a well that did not grow has no lag"
 )
+
+
+def repeated_conditions(condition_ids: list[str]) -> str | None:
+    """The one message for a condition chosen twice, for the URL and the JSON."""
+    twice = [c for c, n in Counter(condition_ids).items() if n > 1]
+    if not twice:
+        return None
+    return f"Condition(s) given more than once: {', '.join(twice)}."
 
 
 def format_number(value: float) -> str:
@@ -143,6 +166,13 @@ class ProfileInput(BaseModel):
 class ComparisonRequest(ProcessInput, ProfileInput):
     phenotype: Phenotype  # required: no default, so no silent choice
     condition_ids: list[str] = Field(min_length=1)
+
+    @field_validator("condition_ids")
+    @classmethod
+    def _each_condition_once(cls, value: list[str]) -> list[str]:
+        if message := repeated_conditions(value):
+            raise ValueError(message)
+        return value
 
 
 class GapStatements(BaseModel):

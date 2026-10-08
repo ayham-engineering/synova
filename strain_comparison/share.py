@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from urllib.parse import urlencode
 
 from strain_comparison.profiles import Profile
-from strain_comparison.schemas import Phenotype, ProcessInput, format_number
+from strain_comparison.schemas import Phenotype, ProcessInput, format_number, repeated_conditions
 
 SINGLE_PARAMS = (
     "phenotype",
@@ -56,8 +56,4 @@ def query_problem(items: Iterable[tuple[str, str]]) -> str | None:
     repeated = [name for name in SINGLE_PARAMS if counts[name] > 1]
     if repeated:
         return f"Query parameter(s) given more than once: {', '.join(repeated)}."
-    conditions = Counter(value for name, value in items if name == CONDITION_PARAM)
-    twice = [c for c, n in conditions.items() if n > 1]
-    if twice:
-        return f"Condition(s) given more than once: {', '.join(twice)}."
-    return None
+    return repeated_conditions([value for name, value in items if name == CONDITION_PARAM])
