@@ -3,10 +3,12 @@
 Runnable with: uvicorn engine2.app:app --reload
 """
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from engine2.annotation import ReferenceDataError
 from engine2.layers import analyze
@@ -44,6 +46,17 @@ from engine2.schemas import (
 from engine2.store import UploadStore
 
 app = FastAPI(title="Engine 2")
+
+# Engine 2's pages load the shared stylesheet, the page scripts and the
+# example files from /static. The shell serves them at its own /static;
+# mounting the same directory here (a filesystem path, not an import, so
+# ADR-0005 is untouched) keeps the engine's pages whole when it runs on
+# its own.
+app.mount(
+    "/static",
+    StaticFiles(directory=str(Path(__file__).resolve().parent.parent / "shell" / "static")),
+    name="static",
+)
 uploads = UploadStore()
 
 

@@ -333,3 +333,48 @@ def test_the_time_course_is_fully_drawn_once_its_animation_has_played(
         assert page.evaluate("getComputedStyle(document.querySelector('.end-label')).opacity") == "1"
     finally:
         context.close()
+
+
+def test_the_status_column_is_fully_reachable_at_phone_width_and_visible_on_desktop(
+    browser: Any, live_server: str
+) -> None:
+    """The ranking's Status header and its "Stalled" cells: on desktop they
+    are in view without scrolling; at 360px they are reached by scrolling the
+    table's own wrapper, never clipped, and the page itself never scrolls."""
+    for width in (1280, 360):
+        context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+        try:
+            page = context.new_page()
+            open_engine1(page, live_server, SUBMISSIONS["engine1-ranking"])
+            wrapper = page.locator("#ranking-section .results-table-scroll")
+            header = page.locator("#condition-ranking th[data-column-key='status']")
+            stalled = page.locator("#condition-ranking td[data-column-key='status']", has_text="Stalled").first
+            assert stalled.count() == 1 and header.count() == 1
+            wrapper.scroll_into_view_if_needed()
+
+            if width == 1280:
+                assert wrapper.evaluate("el => el.scrollWidth <= el.clientWidth"), "the table fits its column"
+
+            # Where the table is wider than its wrapper, a reader must be able
+            # to scroll the wrapper (mouse, touch or keyboard), not just have
+            # a script scroll it for them.
+            reachable = wrapper.evaluate(
+                """el => el.scrollWidth <= el.clientWidth ||
+                    (['auto', 'scroll'].includes(getComputedStyle(el).overflowX) && el.tabIndex === 0)"""
+            )
+            assert reachable, f"the table wrapper cannot be scrolled by a reader at {width}px"
+
+            for target in (header, stalled):
+                target.scroll_into_view_if_needed()
+                inside = page.evaluate(
+                    """([wrapper, target]) => {
+                        const w = document.querySelector(wrapper).getBoundingClientRect();
+                        const t = target.getBoundingClientRect();
+                        return t.left >= w.left - 1 && t.right <= w.right + 1 && t.right <= window.innerWidth + 1;
+                    }""",
+                    ["#ranking-section .results-table-scroll", target.element_handle()],
+                )
+                assert inside, f"a Status cell is clipped at {width}px"
+            assert page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
+        finally:
+            context.close()

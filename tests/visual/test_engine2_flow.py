@@ -74,3 +74,47 @@ def test_a_file_the_server_refuses_is_refused_in_words_on_the_page(page: Any, tm
     page.wait_for_selector("#rejection-section")
     assert "rejected" in page.inner_text("#rejection-heading").lower()
     assert page.locator("#rejection-reason").count() == 1
+
+
+@pytest.fixture(scope="module")
+def standalone_server() -> Any:
+    """Engine 2 on its own app, with no shell in front of it."""
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+
+    from engine2.app import app as engine2_app
+    from tests.conftest import ENGINE2_REFERENCE_DATA_PATHS
+
+    patch = pytest.MonkeyPatch()
+    for variable, path in ENGINE2_REFERENCE_DATA_PATHS.items():
+        patch.setenv(variable, path)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(engine2_app, host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 10
+    while not server.started:
+        assert time.monotonic() < deadline
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit = True
+    thread.join(timeout=10)
+    patch.undo()
+
+
+def test_the_example_button_works_when_engine_2_runs_on_its_own(browser: Any, standalone_server: str) -> None:
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.goto(standalone_server + "/")
+        page.click("[data-example-button]")
+        page.wait_for_url("**/contrasts")
+        assert page.locator("#contrast-list").count() == 1
+        assert not page.is_visible("#upload-error")
+    finally:
+        context.close()
