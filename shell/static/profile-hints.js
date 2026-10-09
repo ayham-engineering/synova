@@ -6,10 +6,10 @@
  */
 (function () {
   var select = document.getElementById("profile");
-  var dataEl = document.getElementById("profile-data");
-  if (!select || !dataEl) return;
+  var form = document.getElementById("comparison-form");
+  if (!select || !form) return;
   var data;
-  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  try { data = JSON.parse(form.getAttribute("data-profiles")); } catch (e) { return; }
 
   var summary = document.getElementById("profile-hints");
   var status = document.getElementById("profile-status");

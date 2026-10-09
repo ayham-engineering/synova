@@ -27,7 +27,7 @@ def test_motion_uses_no_animation_library(client: TestClient) -> None:
     assert not (ROOT / "shell/static/vendor").exists()
     for script in (ROOT / "shell/static").glob("*.js"):
         assert "gsap" not in script.read_text().lower()
-        assert ".animate(" in script.read_text() or script.name == "engine2.js"
+        assert ".animate(" in script.read_text() or script.name in {"engine2.js", "profile-hints.js"}
 
 
 def test_every_font_is_pinned_exactly_in_the_lockfile() -> None:

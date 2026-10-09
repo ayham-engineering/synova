@@ -51,7 +51,7 @@
 <h2 class="band-title compare-title">Compare strains on chosen conditions</h2>
 {% if error %}<p id="comparison-error" class="field-error status-label status-flagged" role="alert"><span class="status-mark" aria-hidden="true"></span>{{ error }}</p>{% endif %}
 
-<form id="comparison-form" class="strain-form" method="get" action="">
+<form id="comparison-form" class="strain-form" method="get" action="" data-profiles="{{ profile_data|tojson|forceescape }}">
   <p>
     <label for="phenotype">Phenotype</label>
     <select id="phenotype" name="phenotype">
@@ -113,6 +113,5 @@
 {% endif %}
 {% endblock %}
 {% block scripts %}
-<script type="application/json" id="profile-data">{{ profile_data|tojson }}</script>
 <script src="/static/profile-hints.js" defer></script>
 {% endblock %}
