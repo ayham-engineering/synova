@@ -1,131 +1,291 @@
 {% extends "base.html" %}
 {% set nav_current = "engine1" %}
 {% from "_results_table.html" import results_table, status_label %}
-{% from "_components.html" import disclosure_panel, engine_notice %}
 
 {% block title %}Engine 1 &mdash; fermentation conditions{% endblock %}
 
 {% block evidence_label %}
-{% if result %}
-<p id="engine1-evidence-label" class="evidence-label evidence-predicted">Engine 1: {{ result.evidence_type }} evidence</p>
-{% endif %}
+<p id="engine1-evidence-label" class="evidence-label evidence-predicted">Engine 1 &middot; Predicted evidence</p>
 {% endblock %}
-
-{% block content %}
-<h1>Engine 1 &mdash; fermentation conditions</h1>
-<p id="ranking-framing" class="lead">This ranking states the relative order the conditions searched would fall into against one another &mdash; it is not a predicted absolute titer for any one of them, and it has not passed validation.</p>
-
-{% call engine_notice("engine1-notice", "Read before using these results") %}
-<ul id="engine1-notice-list" class="notice-list">
-  <li id="notice-validation_failure">
-    <p>{{ status_label({"kind": "flagged", "label": "Validation fails"}) }}</p>
-    <p>{{ notice.failed }}</p>
-    <p>{{ notice.why }}</p>
-    <p>{{ notice.meaning }}</p>
-  </li>
-  <li id="notice-modelling_choices">
-    <p>{{ status_label({"kind": "flagged", "label": "Unsourced inputs"}) }}</p>
-    <ul class="notice-choices">
-      {% for choice in notice.choices %}
-      <li>{{ choice }}</li>
-      {% endfor %}
-    </ul>
-  </li>
-</ul>
-{% endcall %}
 
 {% macro field_error(key) -%}
 {% if error and error_field == key %}
-    <p id="run-error" class="field-error" role="alert">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {{ error }}</p>
+<p id="run-error" class="field-error" role="alert">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {{ error|typeset }}</p>
 {% endif %}
 {%- endmacro %}
 
-{% if error and not error_field %}
-<p id="run-error" class="field-error" role="alert">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {{ error }}</p>
+{% macro invalid(key) -%}
+{% if error and error_field == key %} aria-invalid="true" aria-describedby="run-error"{% endif %}
+{%- endmacro %}
+
+{% macro marker(series, x, y) -%}
+{%- if series.marker == "circle" -%}<circle class="m-{{ series.name }}" cx="{{ x }}" cy="{{ y }}" r="3.6"/>
+{%- elif series.marker == "square" -%}<rect class="m-{{ series.name }}" x="{{ x - 3.5 }}" y="{{ y - 3.5 }}" width="7" height="7"/>
+{%- else -%}<path class="m-{{ series.name }}" d="M{{ x }} {{ y - 5 }} L{{ x + 4.5 }} {{ y + 3 }} L{{ x - 4.5 }} {{ y + 3 }} Z"/>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro swatch(series) -%}<span class="sw sw-{{ series.name }}" aria-hidden="true"></span>{%- endmacro %}
+
+{% block content %}
+<div data-state="{% if error %}refused{% elif result %}result{% else %}empty{% endif %}">
+
+<section class="hero-split">
+  <div class="intro">
+    <h1 data-rise>Fermentation conditions</h1>
+    <p id="ranking-framing" class="lead">This ranking states the relative order the conditions searched would fall into against one another &mdash; it is not a predicted absolute titer for any one of them, and it has not passed validation.</p>
+    {% if error %}
+    <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your grid was not run. <a href="#run-error">Go to the reason</a>.</p>
+    {% endif %}
+  </div>
+
+  <aside id="engine1-notice" class="engine-notice" data-notice aria-labelledby="notice-heading">
+    <p id="notice-heading" class="caps notice-head">Read before using these results</p>
+    <ul id="engine1-notice-list" class="notice-list">
+      <li id="notice-validation_failure">
+        <h2>Validation fails</h2>
+        <dl class="kv">
+          <dt>What failed</dt><dd>{{ notice.failed|typeset }}</dd>
+          <dt>Why</dt><dd>{{ notice.why|typeset }}</dd>
+          <dt>For you</dt><dd class="for-you">{{ notice.meaning|typeset }}</dd>
+        </dl>
+      </li>
+      <li id="notice-modelling_choices">
+        <p class="caps notice-choices-head">Three modelling choices, no source</p>
+        <ol class="notice-choices">
+          {% for choice in notice.choices %}
+          <li>{{ choice|typeset }}</li>
+          {% endfor %}
+        </ol>
+      </li>
+    </ul>
+  </aside>
+</section>
+
+<section class="band" aria-labelledby="grid-heading">
+  <div class="band-head">
+    <h2 id="grid-heading" class="band-title">Specify the search grid</h2>
+    <p class="aside-note">Each range is drawn against its cited measurement range.</p>
+  </div>
+
+  {% if error and not error_field %}
+  <p id="run-error" class="field-error" role="alert">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {{ error|typeset }}</p>
+  {% endif %}
+
+  {#- novalidate: the server's bounds check is authoritative, so a request
+      outside a cited range reaches it and is refused in words beside the
+      field, rather than being stopped by the browser's own tooltip. -#}
+  <form id="grid-form" method="post" action="/engine1/" novalidate>
+    {% for field in fields %}
+    {% set ruler = rulers[field.key] %}
+    <fieldset id="{{ field.key }}-field" class="grid-row" data-reveal>
+      <legend><span class="var-name">{{ field.label }}</span><span class="var-unit">{{ field.unit|typeset }}</span></legend>
+      <div class="range">
+        <label class="field" for="{{ field.key }}-low">Low
+          <input type="number" step="any" id="{{ field.key }}-low" name="{{ field.key }}_low" value="{{ values[field.key].low }}"{{ invalid(field.key) }}{% if field.bounds.status == "verified" %} min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
+        </label>
+        <label class="field" for="{{ field.key }}-high">High
+          <input type="number" step="any" id="{{ field.key }}-high" name="{{ field.key }}_high" value="{{ values[field.key].high }}"{{ invalid(field.key) }}{% if field.bounds.status == "verified" %} min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
+        </label>
+        <label class="field" for="{{ field.key }}-step">Step
+          <input type="number" step="any" min="0" id="{{ field.key }}-step" name="{{ field.key }}_step" value="{{ values[field.key].step }}"{{ invalid(field.key) }}>
+        </label>
+      </div>
+      <div class="bounds-col">
+        <svg class="ruler" viewBox="0 0 420 44" role="img" aria-label="{{ ruler.label|typeset }}">
+          <line class="base" x1="0" y1="22" x2="420" y2="22"/>
+          {% if ruler.cited %}
+          <rect class="cited" x="{{ ruler.cited.x }}" y="14" width="{{ ruler.cited.w }}" height="16"/>
+          <text class="cited-text" x="{{ ruler.cited.x }}" y="10">{{ ruler.cited.text }}</text>
+          {% endif %}
+          <rect class="{{ 'mine-out' if ruler.outside else 'mine' }}" x="{{ ruler.mine_x }}" y="18" width="{{ ruler.mine_w }}" height="8"/>
+          <text class="{{ 'mine-out-text' if ruler.outside else 'mine-text' }}" x="{{ ruler.mine_x }}" y="42">{{ ruler.mine_text }}</text>
+        </svg>
+        {% if field.bounds.status == "verified" %}
+        <p id="{{ field.key }}-bounds" class="bounds-note">Cited measurement range: {{ field.bounds.low }}&ndash;{{ field.bounds.high }}&nbsp;{{ field.unit|typeset }}. Source: <a href="#reference-{{ field.bounds.reference_id }}">{{ field.bounds.short_citation|typeset }}</a>.</p>
+        {% else %}
+        <p id="{{ field.key }}-bounds" class="bounds-note">GAP &mdash; no cited measurement range exists yet for this variable, so the search is not clamped to one. See <a href="#reference-{{ field.bounds.reference_id }}">{{ field.bounds.short_citation|typeset }}</a>.</p>
+        <p class="gap-note">{{ field.bounds.note|typeset }}</p>
+        {% endif %}
+        {{ field_error(field.key) }}
+      </div>
+    </fieldset>
+    {% endfor %}
+
+    <fieldset id="duration-field" class="form-foot">
+      <legend class="sr-only">Fixed horizon</legend>
+      <label class="field" for="duration_hours">Fixed horizon (h)
+        <input type="number" step="any" min="0" id="duration_hours" name="duration_hours" value="{{ values.duration_hours }}"{{ invalid("duration_hours") }}>
+      </label>
+      {{ field_error("duration_hours") }}
+      {% if count %}<p class="count num">{{ count.expression }} = <strong>{{ count.total }} conditions</strong> at {{ horizon|round|int }}&nbsp;h</p>{% endif %}
+      <button class="btn" type="submit">Run sweep</button>
+    </fieldset>
+  </form>
+</section>
+
+{% if heatmap %}
+<section class="band" aria-labelledby="result-heading">
+  <div class="band-head">
+    <h2 id="result-heading" class="band-title">Result &middot; {{ heatmap.count }} conditions</h2>
+    <span class="evidence-label evidence-predicted">Predicted &middot; not validated</span>
+  </div>
+
+  <figure id="titer-heatmap" class="figure-predicted" data-reveal>
+    <div class="heat-panels">
+      {% for panel in heatmap.panels %}
+      <div class="heat-panel">
+        <h3>Inoculum {{ panel.inoculum }}<span class="unit">&nbsp;% v/v</span></h3>
+        <div class="heat" style="--cols: {{ heatmap.sugars|length }}">
+          <span></span>{% for sugar in heatmap.sugars %}<span class="axis">{{ sugar }}</span>{% endfor %}
+          {% for row in panel.rows %}
+          <span class="axis axis-row">{{ row.temperature }}&nbsp;°C</span>
+          {% for cell in row.cells %}
+          {% if cell %}
+          <div class="cell r{{ cell.step }}{% if cell.stalled %} stalled{% endif %}" data-cell data-rank="{{ cell.rank }}" title="{{ cell.title }}">
+            <span class="rank">#{{ cell.rank }}</span>
+            <span class="value">{{ cell.value }}</span>
+            {% if cell.stalled %}<span class="flag">Stalled</span>{% endif %}
+          </div>
+          {% else %}<div class="cell"></div>{% endif %}
+          {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="legend">
+      <span>Columns: initial sugar, g/100&nbsp;g. Rows: temperature.</span>
+      <span>{{ heatmap.low }}<span class="ramp" aria-hidden="true"><i class="ramp-0"></i><i class="ramp-1"></i><i class="ramp-2"></i><i class="ramp-3"></i><i class="ramp-4"></i></span>{{ heatmap.high }}&nbsp;g/L titer</span>
+      {% if heatmap.stalled %}<span><span class="dash" aria-hidden="true"></span>Stalled: sugar left at the end of the run</span>{% endif %}
+    </div>
+    <figcaption class="figure-caption caption-below"><span class="fig-num">Figure 1.</span> Predicted ethanol titer at the end of the run for every condition searched; the number in each cell is the value, and # is its rank. Predicted evidence; the ordering has not passed validation. {{ heatmap.caption_spread|typeset }}</figcaption>
+  </figure>
+
+  {% if tc %}
+  <figure id="time-course-figure" class="tc figure-predicted" data-tc data-reveal data-plot-left="{{ tc.plot_left }}" data-plot-right="{{ tc.plot_right }}" data-duration="{{ tc.duration }}">
+    <div class="tc-chart">
+      <p id="time-course-readout" class="readout">
+        <span class="t">t&nbsp;=&nbsp;<span data-r="time">{{ tc.final_time }}</span>&nbsp;h</span>
+        {% for key in ("sugar_g_per_l", "ethanol_g_per_l", "biomass_g_per_l") %}
+        <span>{{ swatch(tc.final[key]) }}{{ tc.final[key].label }}&nbsp;<span data-r="{{ key }}">{{ tc.final[key].end_value }}</span>&nbsp;g/L</span>
+        {% endfor %}
+      </p>
+      <svg class="chart" viewBox="0 0 {{ tc.width }} {{ tc.height }}" role="img" aria-labelledby="tc-title tc-desc">
+        <title id="tc-title">Predicted time course, first-ranked condition</title>
+        <desc id="tc-desc">{{ top.temperature_c|round(1) }}&nbsp;°C, {{ top.initial_sugar_g_per_100g|round(1) }}&nbsp;g/100&nbsp;g initial sugar, {{ top.inoculum_percent|round(1) }}% inoculum. {{ tc.summary }}</desc>
+        <g aria-hidden="true">
+          {% for panel in (tc.upper, tc.lower) %}
+          {% for tick in panel.ticks %}
+          <line class="grid-line" x1="{{ tc.plot_left }}" x2="{{ tc.plot_right }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+          <text class="tick" x="{{ tc.plot_left - 8 }}" y="{{ tick.y + 4 }}" text-anchor="end">{{ tick.text }}</text>
+          {% endfor %}
+          {% endfor %}
+          {% for tick in tc.x_ticks %}
+          <text class="tick" x="{{ tick.x }}" y="{{ tc.axis_y + 22 }}" text-anchor="middle">{{ tick.text }}</text>
+          {% endfor %}
+          <text class="axis-title" x="{{ (tc.plot_left + tc.plot_right) / 2 }}" y="{{ tc.x_label_y }}" text-anchor="middle">Time (h)</text>
+          <text class="axis-title" transform="rotate(-90 14 {{ (tc.upper.top + tc.upper.bottom) / 2 }})" x="14" y="{{ (tc.upper.top + tc.upper.bottom) / 2 }}" text-anchor="middle">Concentration (g/L)</text>
+          <text class="axis-title" transform="rotate(-90 14 {{ (tc.lower.top + tc.lower.bottom) / 2 }})" x="14" y="{{ (tc.lower.top + tc.lower.bottom) / 2 }}" text-anchor="middle">Biomass (g/L)</text>
+        </g>
+        <defs><clipPath id="tc-clip"><rect class="clip-reveal" data-clip x="50" y="0" width="{{ tc.clip_width }}" height="{{ tc.height }}" data-width="{{ tc.clip_width }}"/></clipPath></defs>
+        <g clip-path="url(#tc-clip)" aria-hidden="true">
+          {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}
+          <path class="line l-{{ series.name }}" d="{{ series.path }}"/>
+          {% endfor %}{% endfor %}
+          {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}{% for point in series.markers %}{{ marker(series, point.x, point.y) }}{% endfor %}{% endfor %}{% endfor %}
+        </g>
+        <line class="playhead" data-play x1="{{ tc.plot_right }}" x2="{{ tc.plot_right }}" y1="14" y2="{{ tc.axis_y }}"/>
+        <g aria-hidden="true">
+          {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}
+          <g class="end-label end-{{ series.name }}" data-label>
+            {{ marker(series, tc.plot_right + 14, series.end_y - 4) }}
+            <text x="{{ tc.plot_right + 26 }}" y="{{ series.end_y }}">{{ series.label }} {{ series.end_value }}</text>
+          </g>
+          {% endfor %}{% endfor %}
+        </g>
+      </svg>
+    </div>
+    <figcaption class="figure-caption tc-copy"><span class="fig-num">Figure 2.</span> Predicted concentrations over the {{ tc.duration|round|int }}&nbsp;h horizon for the first-ranked condition: {{ top.temperature_c|round(1) }}&nbsp;°C, {{ top.initial_sugar_g_per_100g|round(1) }}&nbsp;g/100&nbsp;g initial sugar, {{ top.inoculum_percent|round(1) }}% inoculum. Biomass has its own axis, scaled to its own range. Each series differs by line, marker shape and label as well as colour. The readout shows only the {{ tc.sample_count }} computed sample points listed in the table beneath.
+      <span class="evidence-label evidence-predicted">Predicted &middot; validation fails</span>
+      <button class="btn-ghost" type="button" id="replay" data-replay hidden>Replay 0&ndash;{{ tc.duration|round|int }}&nbsp;h</button>
+    </figcaption>
+  </figure>
+
+  <section id="time-course-twin" class="twin" data-reveal>
+    <h3>Data behind Figure&nbsp;2</h3>
+    {{ results_table("time-course-table", tc.twin_columns, tc.twin_rows, "") }}
+  </section>
+  {% endif %}
+</section>
 {% endif %}
 
-<form id="grid-form" method="post" action="/engine1/">
-  {% for field in fields %}
-  <fieldset id="{{ field.key }}-field">
-    <legend>{{ field.label }} ({{ field.unit }})</legend>
-    {{ field_error(field.key) }}
-    {% if field.bounds.status == "verified" %}
-    <p id="{{ field.key }}-bounds" class="bounds-note">Cited measurement range: {{ field.bounds.low }}&ndash;{{ field.bounds.high }} {{ field.unit }}. Source: <a href="#reference-{{ field.bounds.reference_id }}">{{ field.bounds.short_citation }}</a>.</p>
-    {% else %}
-    <p id="{{ field.key }}-bounds" class="bounds-note">GAP &mdash; no cited measurement range exists yet for this variable, so the search is not clamped to one. {{ field.bounds.note }}</p>
-    {% endif %}
-    <label for="{{ field.key }}-low">Low</label>
-    <input type="number" step="any" id="{{ field.key }}-low" name="{{ field.key }}_low"{% if error and error_field == field.key %} aria-invalid="true" aria-describedby="run-error"{% endif %}
-      value="{{ values[field.key].low }}"
-      {% if field.bounds.status == "verified" %}min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
-    <label for="{{ field.key }}-high">High</label>
-    <input type="number" step="any" id="{{ field.key }}-high" name="{{ field.key }}_high"{% if error and error_field == field.key %} aria-invalid="true" aria-describedby="run-error"{% endif %}
-      value="{{ values[field.key].high }}"
-      {% if field.bounds.status == "verified" %}min="{{ field.bounds.low }}" max="{{ field.bounds.high }}"{% endif %}>
-    <label for="{{ field.key }}-step">Step</label>
-    <input type="number" step="any" min="0" id="{{ field.key }}-step" name="{{ field.key }}_step"{% if error and error_field == field.key %} aria-invalid="true" aria-describedby="run-error"{% endif %} value="{{ values[field.key].step }}">
-  </fieldset>
-  {% endfor %}
-
-  <fieldset id="duration-field">
-    <legend>Fixed horizon</legend>
-    {{ field_error("duration_hours") }}
-    <label for="duration_hours">Duration (hours)</label>
-    <input type="number" step="any" min="0" id="duration_hours" name="duration_hours"{% if error and error_field == "duration_hours" %} aria-invalid="true" aria-describedby="run-error"{% endif %} value="{{ values.duration_hours }}">
-  </fieldset>
-
-  <button type="submit">Run sweep</button>
-</form>
-
-
-<section id="ranking-section">
-  <h2>Condition ranking</h2>
+<section id="ranking-section" class="band" data-reveal>
+  <div class="band-head"><h2 class="band-title">Condition ranking</h2></div>
   {{ results_table("condition-ranking", columns, rows, empty_message) }}
 </section>
 
 {% if result %}
-<div id="run-notes">
-  {% call disclosure_panel("enforced-bounds", "Enforced bounds") %}
-  <ul id="enforced-bounds-list">
-    {% for bound in result.notes.enforced_bounds %}
-    <li id="enforced-bound-{{ bound.variable }}">
-      {{ bound.variable }}:
-      {% if bound.status == "verified" %}{{ bound.low }}&ndash;{{ bound.high }} {{ bound.unit }}{% else %}GAP &mdash; not enforced{% endif %}
-    </li>
+<section id="run-notes" class="band" aria-labelledby="notes-heading">
+  <h2 id="notes-heading" class="band-title">Run notes</h2>
+  <div class="notes-grid">
+    <div class="col-a">
+      <div id="enforced-bounds">
+        <h3 class="caps panel-title">Enforced bounds</h3>
+        <ul id="enforced-bounds-list" class="kvlist">
+          {% for bound in result.notes.enforced_bounds %}
+          <li id="enforced-bound-{{ bound.variable }}"><span>{{ bound.variable }}:</span>
+            {% if bound.status == "verified" %}<span>{{ bound.low }}&ndash;{{ bound.high }}&nbsp;{{ bound.unit|typeset }}</span>{% else %}<span class="gap">GAP &mdash; not enforced</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div id="source-references" class="sources">
+        <h3 class="caps panel-title">Sources</h3>
+        <ul id="source-references-list" class="plain">
+          {% for reference in references %}
+          <li id="reference-{{ reference.id }}"><p>{{ reference.citation|typeset }}</p></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-b">
+      <div id="standing-limitations">
+        <h3 class="caps panel-title">Standing limitations</h3>
+        <ul id="limitations-list" class="lim">
+          {% for limitation in result.notes.limitations %}
+          <li id="limitation-{{ limitation.key }}">{{ limitation.statement|typeset }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div id="kinetic-parameters" class="kinetic">
+    <h3 class="caps panel-title">Kinetic parameters</h3>
+    <ul id="parameter-notes-list" class="params">
+      {% for parameter in result.notes.parameters %}
+      <li id="parameter-note-{{ parameter.symbol }}">
+        {{ parameter.name }} ({{ parameter.symbol }}):
+        {% if parameter.status != "verified" %}GAP
+        {% elif parameter.value is not none %}{{ parameter.value }}&nbsp;{{ parameter.unit|typeset }}
+        {% elif parameter.measured_range %}GAP &mdash; no single cited value; measured range {{ parameter.measured_range[0] }}&ndash;{{ parameter.measured_range[1] }}&nbsp;{{ parameter.unit|typeset }}
+        {% else %}GAP{% endif %}
+        &mdash; {{ parameter.strain|typeset }}, {{ parameter.substrate|typeset }}. {{ parameter.citation|typeset }} Source: {{ parameter.source_location|typeset }}.
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% else %}
+<section id="source-references" class="band sources">
+  <h3 class="caps panel-title">Sources for the cited ranges</h3>
+  <ul id="source-references-list" class="plain">
+    {% for reference in references %}
+    <li id="reference-{{ reference.id }}"><p>{{ reference.citation|typeset }}</p></li>
     {% endfor %}
   </ul>
-  {% endcall %}
-
-  {% call disclosure_panel("kinetic-parameters", "Kinetic parameters") %}
-  <ul id="parameter-notes-list">
-    {% for parameter in result.notes.parameters %}
-    <li id="parameter-note-{{ parameter.symbol }}">
-      {{ parameter.name }} ({{ parameter.symbol }}):
-      {% if parameter.status != "verified" %}GAP
-      {% elif parameter.value is not none %}{{ parameter.value }} {{ parameter.unit }}
-      {% elif parameter.measured_range %}GAP &mdash; no single cited value; measured range {{ parameter.measured_range[0] }}&ndash;{{ parameter.measured_range[1] }} {{ parameter.unit }}
-      {% else %}GAP{% endif %}
-      &mdash; {{ parameter.strain }}, {{ parameter.substrate }}. {{ parameter.citation }} Source: {{ parameter.source_location }}.
-    </li>
-    {% endfor %}
-  </ul>
-  {% endcall %}
-
-  {% call disclosure_panel("standing-limitations", "Standing limitations") %}
-  <ul id="limitations-list">
-    {% for limitation in result.notes.limitations %}
-    <li id="limitation-{{ limitation.key }}">{{ limitation.statement }}</li>
-    {% endfor %}
-  </ul>
-  {% endcall %}
-</div>
+</section>
 {% endif %}
 
-{% call disclosure_panel("source-references", "Sources for the cited ranges") %}
-<ul id="source-references-list">
-  {% for reference in references %}
-  <li id="reference-{{ reference.id }}">{{ reference.citation }}</li>
-  {% endfor %}
-</ul>
-{% endcall %}
+</div>
 {% endblock %}

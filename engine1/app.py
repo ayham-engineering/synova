@@ -19,6 +19,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 
+from engine1 import figures
 from engine1.bounds import bounds_for
 from engine1.notes import (
     MODELLING_CHOICE_ITEMS,
@@ -37,6 +38,7 @@ from engine1.rendering import (
 from engine1.schemas import GridSpecification, RunResult, VariableGrid
 from engine1.sweep import sweep
 from engine1.validation import DECISION_VARIABLES, OutOfCitedBoundsError, validate_within_cited_bounds
+from typography import typeset
 
 # The fieldsets a refusal can be shown inside; anything else is shown above
 # the form.
@@ -53,6 +55,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # A missing template variable is a bug in the caller: fail loudly rather
 # than render an empty string (DESIGN.md section 1).
 templates.env.undefined = StrictUndefined
+templates.env.filters["typeset"] = typeset
 
 
 @app.exception_handler(RequestValidationError)
@@ -123,6 +126,20 @@ def _form_context(
             "choices": MODELLING_CHOICE_ITEMS,
         },
         "references": source_references(),
+        "rulers": {
+            field.key: figures.ruler(
+                field.bounds,
+                values[field.key]["low"],
+                values[field.key]["high"],
+                field.unit,
+            )
+            for field in variable_form_fields()
+        },
+        "count": figures.condition_count(values, list(DECISION_VARIABLES)),
+        "horizon": values["duration_hours"],
+        "heatmap": figures.heatmap(result.ranking) if result is not None else None,
+        "tc": figures.time_course(result.time_course) if result is not None and result.time_course else None,
+        "top": result.ranking[0] if result is not None and result.ranking else None,
     }
 
 

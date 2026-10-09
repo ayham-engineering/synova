@@ -114,6 +114,12 @@ def source_references() -> list[dict]:
     return [{"id": key, "citation": citation} for key, citation in seen.items()]
 
 
+def _fixed(value: float, places: int) -> str:
+    """A fixed-point figure that never prints negative zero: a tiny
+    negative residual from the solver reads "0.00", not "-0.00"."""
+    return f"{round(value, places) + 0.0:.{places}f}"
+
+
 def _status_cell(row: dict) -> dict | None:
     if row["stalled"]:
         return {"label": "Stalled", "kind": "flagged"}
@@ -132,10 +138,10 @@ def ranking_rows(ranking: list[dict]) -> list[dict]:
                 "temperature_c": f"{row['temperature_c']:.1f}",
                 "initial_sugar_g_per_100g": f"{row['initial_sugar_g_per_100g']:.1f}",
                 "inoculum_percent": f"{row['inoculum_percent']:.1f}",
-                "titer_g_per_l": f"{row['titer_g_per_l']:.2f}",
-                "yield_g_per_g": f"{row['yield_g_per_g']:.3f}",
-                "productivity_g_per_l_per_h": f"{row['productivity_g_per_l_per_h']:.3f}",
-                "residual_sugar_g_per_l": f"{row['residual_sugar_g_per_l']:.2f}",
+                "titer_g_per_l": _fixed(row["titer_g_per_l"], 2),
+                "yield_g_per_g": _fixed(row["yield_g_per_g"], 3),
+                "productivity_g_per_l_per_h": _fixed(row["productivity_g_per_l_per_h"], 3),
+                "residual_sugar_g_per_l": _fixed(row["residual_sugar_g_per_l"], 2),
                 "status": _status_cell(row),
             },
         }
