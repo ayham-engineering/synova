@@ -1,6 +1,6 @@
 # iGEM software requirements: install, run, test and reproduce from a clean clone.
-# Needs Python 3.12 or newer. `make reproduce` also needs network access (GitHub).
-PYTHON ?= python3
+# Needs Python 3.12 (the version the pins and mypy.ini target). `make reproduce` also needs network access (GitHub).
+PYTHON ?= python3.12
 VENV   ?= venv
 PORT   ?= 8000
 PY     := $(VENV)/bin/python
@@ -10,6 +10,8 @@ PY     := $(VENV)/bin/python
 install: $(VENV)/.installed
 
 $(VENV)/.installed: requirements.txt requirements-dev.txt
+	@command -v $(PYTHON) >/dev/null || { echo "make: $(PYTHON) not found. This project needs Python 3.12: install it, or run 'make install PYTHON=/path/to/python3.12'." >&2; exit 1; }
+	@$(PYTHON) -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))' || { echo "make: $(PYTHON) is not Python 3.12. Run 'make install PYTHON=/path/to/python3.12'." >&2; exit 1; }
 	$(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install -r requirements-dev.txt
 	touch $@
