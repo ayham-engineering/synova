@@ -22,7 +22,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
+from shell.landing import engine1_sparkline, strain_counts
 from strain_comparison.app import app as strain_comparison_app
+from typography import typeset
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -35,6 +37,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # A missing template variable is a bug in the caller: fail loudly rather
 # than render an empty string (DESIGN.md section 1).
 templates.env.undefined = StrictUndefined
+templates.env.filters["typeset"] = typeset
 
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 app.mount("/engine1", engine1_app)
@@ -46,7 +49,11 @@ app.mount("/strain-comparison", strain_comparison_app)
 def landing(request: Request) -> HTMLResponse:
     """Names both engines and teaches measured versus predicted before a
     visitor reaches either engine's results."""
-    return templates.TemplateResponse(request, "landing.html")
+    return templates.TemplateResponse(
+        request,
+        "landing.html",
+        {"spark": engine1_sparkline(), "counts": strain_counts()},
+    )
 
 
 @app.exception_handler(StarletteHTTPException)

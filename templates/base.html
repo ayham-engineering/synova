@@ -10,36 +10,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Al-Nahrain-IRAQ 2026{% endblock %}</title>
 <link rel="stylesheet" href="/static/styles.css">
+<script src="/static/motion.js"></script>
+<script src="/static/figures.js" defer></script>
 </head>
 <body>
 <header id="site-header">
-  <a id="site-brand" href="/">Al-Nahrain&#8209;IRAQ 2026</a>
-  <nav id="site-navigation" aria-label="Engines">
-    {#- Each app's layout sets `nav_current`; the landing and error pages
-        set nothing and mark no link. aria-current carries the state for
-        assistive technology and the underline carries it visually. #}
-    {%- set here = nav_current | default("") %}
-    {%- for key, href, label in [
-      ("engine2", "/engine2/", "Engine 2 &mdash; candidate genes"),
-      ("engine1", "/engine1/", "Engine 1 &mdash; fermentation conditions"),
-      ("strain-comparison", "/strain-comparison/", "Strain comparison"),
-    ] %}
-    <a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %}>{{ label | safe }}</a>
-    {%- endfor %}
-  </nav>
+  <div class="header-inner">
+    <a id="site-brand" href="/"><span class="wordmark">SYNOVA</span><span class="caps brand-team">Al-Nahrain-IRAQ&nbsp;&middot; iGEM&nbsp;2026</span></a>
+    <nav id="site-navigation" aria-label="Instruments">
+      {#- Each app's layout sets `nav_current`; the landing and error pages
+          set nothing and mark no link. aria-current carries the state for
+          assistive technology and an underline carries it visually. #}
+      {%- set here = nav_current | default("") %}
+      {%- for key, href, label in [
+        ("engine1", "/engine1/", "Engine 1"),
+        ("engine2", "/engine2/", "Engine 2"),
+        ("strain-comparison", "/strain-comparison/", "Strain comparison"),
+      ] %}
+      <a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %} data-app="{{ key }}">{{ label }}</a>
+      {%- endfor %}
+    </nav>
+  </div>
+  {%- block header_rule %}{% endblock %}
 </header>
 
-{# The evidence-label slot. Structural chrome, never a dismissable banner:
-   an engine result page fills it with the kind of evidence that result is,
-   read from the engine's own response rather than fixed here. #}
-<div id="evidence-label-slot">{% block evidence_label %}{% endblock %}</div>
 
 <main id="page-content">
+{# The evidence-label slot. Structural chrome, never a dismissable banner:
+   an app page fills it with the kind of evidence that page gives, read from
+   the app's own response rather than fixed here. #}
+<div id="evidence-label-slot">{% block evidence_label %}{% endblock %}</div>
 {% block content %}{% endblock %}
 </main>
 
 <footer id="site-footer">
   <p>iGEM Team Al-Nahrain&#8209;IRAQ 2026. Engine&nbsp;2 and the strain comparison report measured evidence; Engine&nbsp;1 reports predicted evidence. Measured and predicted evidence are never combined into one number.</p>
 </footer>
+{% block scripts %}{% endblock %}
 </body>
 </html>

@@ -27,7 +27,7 @@
 {%- endmacro %}
 
 {% macro results_table(id, columns, rows, empty_message) %}
-<div class="results-table-scroll">
+<div class="results-table-scroll" role="region" tabindex="0" aria-label="{{ id|replace('-', ' ') }}, scrollable table">
 <table id="{{ id }}" class="results-table">
   <thead>
     <tr>
