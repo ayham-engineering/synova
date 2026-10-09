@@ -204,17 +204,18 @@ def smallest_target(browser: Any, live_server: str, width: int, path: str) -> fl
         context.close()
 
 
-@pytest.mark.parametrize("path", ["/engine1/", "/strain-comparison/"])
-def test_controls_are_at_least_44px_tall_at_phone_width_and_unchanged_on_desktop(
+@pytest.mark.parametrize("path", ["/engine1/", "/engine2/", "/strain-comparison/"])
+def test_controls_are_at_least_44px_tall_at_every_width(
     browser: Any, live_server: str, path: str
 ) -> None:
-    assert smallest_target(browser, live_server, 360, path) >= 44
-    assert smallest_target(browser, live_server, 480, path) >= 44
-    assert smallest_target(browser, live_server, 1280, path) < 44
+    """DESIGN.md section 5: the approved design sets every control at 44px
+    or more on desktop as well as on a phone."""
+    for width in (360, 480, 1280):
+        assert smallest_target(browser, live_server, width, path) >= 44, (path, width)
 
 
 @pytest.mark.parametrize("name", ENGINE1_PAGES)
-def test_status_label_text_holds_aa_contrast_on_its_surface(
+def test_labels_and_notices_hold_aa_contrast_on_their_surface(
     browser: Any, live_server: str, name: str
 ) -> None:
     context = browser.new_context(viewport={"width": 1280, "height": 800})
@@ -223,24 +224,112 @@ def test_status_label_text_holds_aa_contrast_on_its_surface(
         open_engine1(page, live_server, ENGINE1_PAGES[name])
         ratios = page.evaluate(
             """() => {
-              const rgb = c => c.match(/[\\d.]+/g).map(Number);
+              const parse = c => { const m = c.match(/[\\d.]+/g).map(Number); return m.length === 3 ? [...m, 1] : m; };
               const lum = ([r, g, b]) => {
                 const f = v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
                 return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
               };
+              // The surface a text sits on: every ancestor background,
+              // composited from the page down.
               const surface = el => {
-                for (let n = el; n; n = n.parentElement) {
-                  const c = getComputedStyle(n).backgroundColor;
-                  if (!/rgba\\(.*, 0\\)|transparent/.test(c)) return rgb(c);
-                }
-                return [255, 255, 255];
+                const stack = [];
+                for (let n = el; n; n = n.parentElement) stack.push(parse(getComputedStyle(n).backgroundColor));
+                let base = [255, 255, 255];
+                for (const [r, g, b, a] of stack.reverse()) base = [r * a + base[0] * (1 - a), g * a + base[1] * (1 - a), b * a + base[2] * (1 - a)];
+                return base;
               };
-              return [...document.querySelectorAll('.status-label')].map(el => {
-                const a = lum(rgb(getComputedStyle(el).color)), b = lum(surface(el));
+              const sel = '.status-label, .evidence-label, .field-error, .refusal-summary, .engine-notice p, .engine-notice dd';
+              return [...document.querySelectorAll(sel)].map(el => {
+                const a = lum(parse(getComputedStyle(el).color).slice(0, 3)), b = lum(surface(el));
                 return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
               });
             }"""
         )
         assert ratios and min(ratios) >= 4.5, ratios
+    finally:
+        context.close()
+
+
+MOTION_HIDDEN = "[data-rise],[data-card],[data-reveal],[data-notice],[data-panel],[data-lane]"
+
+
+@pytest.mark.parametrize("path", [*PAGES.values()])
+def test_reduced_motion_shows_every_element_in_its_final_state_at_once(
+    browser: Any, live_server: str, path: str
+) -> None:
+    context = browser.new_context(reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.goto(live_server + path)
+        assert page.evaluate("document.documentElement.classList.contains('motion')") is False
+        hidden = page.evaluate(
+            """sel => [...document.querySelectorAll(sel)]
+                .filter(el => getComputedStyle(el).opacity !== '1').map(el => el.tagName)""",
+            MOTION_HIDDEN,
+        )
+        assert not hidden, hidden
+    finally:
+        context.close()
+
+
+def test_with_motion_allowed_everything_still_ends_visible(browser: Any, live_server: str) -> None:
+    context = browser.new_context(reduced_motion="no-preference")
+    try:
+        page = context.new_page()
+        page.goto(live_server + "/")
+        assert page.evaluate("document.documentElement.classList.contains('motion')") is True
+        page.wait_for_timeout(4500)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_timeout(2500)
+        hidden = page.evaluate(
+            """sel => [...document.querySelectorAll(sel)]
+                .filter(el => getComputedStyle(el).opacity !== '1').map(el => el.tagName)""",
+            MOTION_HIDDEN,
+        )
+        assert not hidden, hidden
+    finally:
+        context.close()
+
+
+def test_the_time_course_readout_only_ever_shows_a_computed_sample_point(
+    browser: Any, live_server: str
+) -> None:
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page = context.new_page()
+        open_engine1(page, live_server, SUBMISSIONS["engine1-ranking"])
+        sample_times = page.evaluate(
+            "[...document.querySelectorAll('#time-course-table tbody tr td:first-child')].map(td => td.textContent.trim())"
+        )
+        page.locator("#time-course-figure").scroll_into_view_if_needed()
+        seen = set()
+        for _ in range(30):
+            seen.add(page.inner_text("[data-r='time']").strip())
+            page.wait_for_timeout(200)
+        assert seen and seen <= set(sample_times), seen - set(sample_times)
+        # When the animation has finished the readout rests on the last sample.
+        page.wait_for_timeout(6000)
+        assert page.inner_text("[data-r='time']").strip() == sample_times[-1]
+    finally:
+        context.close()
+
+
+def test_the_time_course_is_fully_drawn_once_its_animation_has_played(
+    browser: Any, live_server: str
+) -> None:
+    """Guards the draw-in: the clip that reveals the lines must end at its
+    full width, or the chart is left blank."""
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page = context.new_page()
+        open_engine1(page, live_server, SUBMISSIONS["engine1-ranking"])
+        page.locator("#time-course-figure").scroll_into_view_if_needed()
+        page.wait_for_timeout(7500)
+        widths = page.evaluate(
+            """() => { const c = document.querySelector('[data-clip]');
+                       return [parseFloat(getComputedStyle(c).width), parseFloat(c.dataset.width)]; }"""
+        )
+        assert widths[0] > 0 and abs(widths[0] - widths[1]) < 2, widths
+        assert page.evaluate("getComputedStyle(document.querySelector('.end-label')).opacity") == "1"
     finally:
         context.close()

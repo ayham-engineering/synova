@@ -285,10 +285,17 @@ def test_motion_is_confined_to_the_reduced_motion_query(client: TestClient) -> N
             assert not motion.search(inline), f"{page} declares motion inline: {inline}"
 
 
-def test_the_shell_serves_no_script(client: TestClient) -> None:
+def test_the_shell_serves_only_its_own_scripts(client: TestClient) -> None:
+    """Amended for the motion layer (DESIGN.md section 4): the page
+    scripts are served from this origin's /static/. Inline scripts,
+    off-origin scripts and event-handler attributes remain forbidden on
+    every page."""
     for page in ALL_PAGES:
         body = client.get(page).text
-        assert "<script" not in body.lower(), f"{page} carries a script"
+        for tag in re.findall(r"<script\b[^>]*>", body, flags=re.IGNORECASE):
+            assert re.search(r'\bsrc="/static/[^"]+\.js"', tag), f"{page} carries {tag}"
+        assert not re.search(r"<script\b[^>]*>\s*[^<\s]", body, flags=re.IGNORECASE), f"{page} has an inline script"
+        assert not re.search(r"\son[a-z]+=\"", body), f"{page} has an event-handler attribute"
 
 
 def relative_luminance(hex_colour: str) -> float:

@@ -363,7 +363,7 @@ def test_the_validation_failure_and_unsourced_inputs_are_shown_before_any_run(
     ):
         notice = re.search(r'id="engine1-notice-list"[^>]*>(.*?)</ul>', body, re.DOTALL)
         assert notice is not None
-        text = notice.group(1)
+        text = notice.group(1).replace("\u00a0", " ")  # a number and its unit are bound by a no-break space
         assert "Validation fails" in text
         assert "coldest temperature" in text
         assert "not usable for choosing a temperature or an inoculum size" in text

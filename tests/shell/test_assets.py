@@ -1,0 +1,70 @@
+"""Where the fonts and the motion library come from: this origin, pinned."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+
+from fastapi.testclient import TestClient
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+def test_motion_uses_no_animation_library(client: TestClient) -> None:
+    """Motion is the browser's Web Animations API (DESIGN.md section 4)."""
+    for page in ("/", "/engine1/", "/engine2/", "/strain-comparison/"):
+        body = client.get(page).text
+        assert "gsap" not in body.lower()
+        assert re.findall(r'<script[^>]*src="([^"]+)"', body)  # the page scripts are there
+        assert all(src.startswith("/static/") and "vendor" not in src for src in re.findall(r'<script[^>]*src="([^"]+)"', body))
+    package = json.loads((ROOT / "package.json").read_text())
+    assert set(package["dependencies"]) == {
+        "@fontsource-variable/fraunces",
+        "@fontsource-variable/ibm-plex-sans",
+        "@fontsource-variable/source-serif-4",
+    }
+    assert not (ROOT / "shell/static/vendor").exists()
+    for script in (ROOT / "shell/static").glob("*.js"):
+        assert "gsap" not in script.read_text().lower()
+        assert ".animate(" in script.read_text() or script.name == "engine2.js"
+
+
+def test_every_font_is_pinned_exactly_in_the_lockfile() -> None:
+    package = json.loads((ROOT / "package.json").read_text())
+    lock = json.loads((ROOT / "package-lock.json").read_text())
+    for name, version in package["dependencies"].items():
+        assert re.fullmatch(r"\d+\.\d+\.\d+", version), f"{name} must be an exact version"
+        assert lock["packages"][f"node_modules/{name}"]["version"] == version
+
+
+def test_the_three_families_are_declared_and_each_file_is_served(client: TestClient) -> None:
+    sheet = client.get("/static/styles.css").text
+    for family in ("Fraunces", "Source Serif 4", "IBM Plex Sans"):
+        assert f'font-family: "{family}";' in sheet
+    for url in re.findall(r'url\("(/static/fonts/[^"]+\.woff2)"\)', sheet):
+        assert client.get(url).status_code == 200
+
+
+def test_every_font_has_its_licence_beside_it() -> None:
+    names = {p.name for p in (ROOT / "shell/static/fonts").iterdir()}
+    for family in ("Fraunces", "SourceSerif4", "IBMPlexSans"):
+        assert f"{family}-OFL.txt" in names
+
+
+def test_no_stylesheet_or_page_names_a_retired_face(client: TestClient) -> None:
+    sheet = client.get("/static/styles.css").text
+    assert "Inter" not in re.sub(r"Intersection", "", sheet)
+
+
+def test_the_stylesheet_uses_no_pattern_or_gradient() -> None:
+    """A single gold rule is the only decoration (DESIGN.md section 2)."""
+    sheet = (ROOT / "shell/static/styles.css").read_text()
+    assert "gradient" not in re.sub(r"/\*.*?\*/", "", sheet, flags=re.S)
+    assert "brick" not in sheet.lower()
+
+
+def test_the_example_files_are_the_test_fixtures_byte_for_byte(client: TestClient) -> None:
+    for name in ("precomputed_ranked_genes_3x2.csv", "clean_standard_input_200x6.csv"):
+        served = client.get(f"/static/examples/{name}").content
+        assert served == (ROOT / "tests/engine2/fixtures" / name).read_bytes()
