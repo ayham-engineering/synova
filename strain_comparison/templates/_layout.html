@@ -22,6 +22,7 @@
   <ul class="limits-list">
     {% for limit in dataset_limits %}<li>{{ limit }}</li>{% endfor %}
   </ul>
+  <p id="future-work">{{ future_work }}</p>
   {% if profile_status %}<p id="disclosure-profile">Process profile: {{ profile_label }} — {{ profile_status }}.</p>{% endif %}
   {% if gaps %}
   <div id="gap-statements">

@@ -25,6 +25,15 @@ DATASET_LIMITS = [
 ]
 
 ETHANOL_CHEMICAL = "ethanol"  # the chemical column's value for the ethanol stressor
+FUTURE_WORK = (
+    "Future work: add Iraqi S. cerevisiae isolates, measured under the same 29 conditions "
+    "with reference strains as controls, so they can be ranked alongside the published strains."
+)
+UNKNOWN_PROFILE_NOTICE = (
+    "The process profile \u201c{profile}\u201d is not available (it may have been removed). "
+    "Showing No profile."
+)
+
 N_REPLICATES = 3  # replicates per strain x condition in the Trivellin data
 
 ROBUSTNESS_DISABLED_MESSAGE = "Select 2 or more conditions to see robustness scores"

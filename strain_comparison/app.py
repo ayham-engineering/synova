@@ -20,6 +20,7 @@ from strain_comparison.profiles import Profile, hints_for
 import mountpoint
 from strain_comparison.rendering import render_index_html, templates
 from strain_comparison.schemas import (
+    UNKNOWN_PROFILE_NOTICE,
     ComparisonRequest,
     ComparisonResult,
     Phenotype,
@@ -74,6 +75,7 @@ class _View(NamedTuple):
     profile: Profile
     error: str | None = None
     result: ComparisonResult | None = None
+    notice: str | None = None
 
 
 
@@ -91,20 +93,20 @@ def _resolve(
         # Unvalidated, only so the form echoes back what the user typed.
         process = ProcessInput.model_construct(None, **raw)
         process_error = _process_error(exc)
+    # An unknown profile in a URL (for example one removed since the link
+    # was shared) falls back to "none" with a notice; it is never an error.
+    notice = None
     try:
         parsed_profile = ProfileInput.model_validate({"profile": (profile or "").strip() or Profile.none}).profile
-        profile_error = None
-    except ValidationError as exc:
+    except ValidationError:
         parsed_profile = Profile.none
-        profile_error = _process_error(exc)
+        notice = UNKNOWN_PROFILE_NOTICE.format(profile=(profile or "").strip()[:40])
 
     def answer(error: str | None = None, result: ComparisonResult | None = None) -> _View:
-        return _View(phenotype, conditions, process, parsed_profile, error, result)
+        return _View(phenotype, conditions, process, parsed_profile, error, result, notice)
 
     if problem := query_problem(request.query_params.multi_items()):
         return answer(problem)
-    if profile_error:
-        return answer(profile_error)
     if not phenotype and not conditions and not process_error:
         return answer()
     if not phenotype:
@@ -162,6 +164,7 @@ def index(
         result=view.result,
         process=view.process,
         profile=view.profile,
+        notice=view.notice,
     )
     return HTMLResponse(html, status_code=400 if view.error else 200)
 

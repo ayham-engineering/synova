@@ -28,10 +28,10 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 
 | Fact | Source | Date |
 |---|---|---|
-| The current wet-lab medium is table sugar (sucrose): 240 g in 800 mL, ~300 g/L. It is autoclaved, and fermentation is sterile. | Wet-lab communication, Tasneem | 2026-10-06 |
-| Superseding the volume above: the wet-lab recipe YPS30 is 300 g sucrose, 20 g tryptone and 10 g yeast extract made up to 1000 mL total (800 mL water added), with a 10% inoculum of *S. cerevisiae* in normal saline, so 300 g/L sucrose. | Wet-lab communication, Tasneem | 2026-10-08 |
+| The current wet-lab medium is table sugar (sucrose): 240 g in 800 mL, ~300 g/L. It is autoclaved, and fermentation is sterile. | Wet-lab communication, Teeba Waddah | 2026-10-06 |
+| Superseding the volume above: the wet-lab recipe YPS30 is 300 g sucrose, 20 g tryptone and 10 g yeast extract made up to 1000 mL total (800 mL water added), with a 10% inoculum of *S. cerevisiae* in normal saline, so 300 g/L sucrose. | Wet-lab communication, Teeba Waddah | 2026-10-08 |
 | The 1000 mL total includes the 10% (100 mL) inoculum, so 300 g/L sucrose at the start of fermentation. | Wet-lab communication, Teeba Waddah (via Ayham) | 2026-10-08 |
-| The current wet-lab process uses no dates. Date-waste fermentation is a planned extension and has not been tested. | Wet-lab communication, Tasneem | 2026-10-06 |
+| The current wet-lab process uses no dates. Date-waste fermentation is a planned extension and has not been tested. | Wet-lab communication, Teeba Waddah | 2026-10-06 |
 | The planned date-waste extension uses date flesh only (no pits or fibres, which need costly enzymatic treatment). It will be sterile, with the medium autoclaved. | Wet-lab communication | 2026-10-06 |
 
 **SYNOVA's date-waste framing is a target application, not a tested condition.** The existing codebase and docs contain places that imply otherwise. They are inventoried under Further Notes and will be fixed in a separate ticket.
@@ -53,7 +53,7 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 11. As a team member, I want R disabled with the note "Select 2 or more conditions to see robustness scores" when fewer than two conditions are selected, so that I am not shown a number that cannot be computed.
 12. As a team member, I want R shown as "undefined (no growth in: …)" where the paper's formula is undefined, so that no convention is invented on my behalf.
 13. As a team member, I want each strain's category (lab, industrial or culture-collection) shown in the results, so that genetic-tractability differences are visible at the point of decision.
-14. As a team member, I want to pick a process profile (sucrose medium, date flesh, pretreated lignocellulosic waste, or none), so that relevance hints match the process I am planning.
+14. As a team member, I want to pick a process profile (pretreated lignocellulosic waste, or none), so that relevance hints match the process I am planning.
 15. As a team member, I want each profile's validation status shown on screen, so that no profile looks more verified than it is.
 16. As a team member, I want hints to flag conditions rather than hide them, so that the profile never decides what I am allowed to look at.
 17. As a team member, I want an always-visible disclosure panel stating the dataset's limits and the selected profile's gap statement, so that the caveats cannot be dismissed or scrolled past.
@@ -88,17 +88,18 @@ The tool does not merely mirror the current wet-lab process. It supports the ran
 - **Hint mapping file:** kept separate from the data table, because hints are our interpretation and not upstream data. It is keyed by profile × condition, and each entry holds a hint, a rationale, a source and a status.
 
 ### Process profiles
+
+*Amended 2026-10-09 (#49): the Sucrose medium and Date flesh profiles were removed (their 46 hints were interpretation only; they are kept, marked unsourced, in docs/research/unverified-profile-hints.md). An unknown profile in a URL falls back to none with a notice. A line of future work (Iraqi isolates under the same 29 conditions) sits below the dataset limits.*
+
 | Profile | Validation status | Hints |
 |---|---|---|
-| Sucrose medium | Wet-lab process (Tasneem, 2026-10-06) | Glucose controls: "related sugar". Sucrose is hydrolysed to glucose and fructose; Trivellin tested 20–65 g/L glucose. Furans: "possibly relevant", since autoclaving sucrose can hydrolyse it and form some HMF, not measured by us. Weak acids, pentoses, galactose, mannose: "context only". |
-| Date flesh (planned extension) | Planned, untested | Glucose controls: "related sugar". Furans: "possibly relevant", since autoclaving a fructose-rich medium can form HMF, not measured by us. Weak acids, pentoses, galactose, mannose: "context only". |
-| Pretreated lignocellulosic waste (pits/fibres) | Literature-based, untested by us | Furans, weak acids, pentoses: "relevant". Each hint cites the per-row reference Trivellin et al. 2023, Life Sci Alliance 7(1):e202302215, give in Table S1 (e.g. Palmqvist et al. 1998). A hint is `sourced` only if we read a cited paper's own text or tables and quote the passage; otherwise it is "unsourced" and shows Trivellin's reference as "not verified by us". None is invented. |
+| Pretreated lignocellulosic waste | Literature-based, untested by us | Furans, weak acids, pentoses: "relevant". Each hint cites the per-row reference Trivellin et al. 2023, Life Sci Alliance 7(1):e202302215, give in Table S1 (e.g. Palmqvist et al. 1998). A hint is `sourced` only if we read a cited paper's own text or tables and quote the passage; otherwise it is "unsourced" and shows Trivellin's reference as "not verified by us". None is invented. |
 | No profile | — | The plain dataset, with no hints. |
 
 - Hints are flags, never filters: all 29 conditions stay selectable under every profile, the same rule as GO matching.
 ### Sugar input and computed gap statements
 - **Inputs:** a sugar-type selector (sucrose, glucose, fructose) and a concentration in g/L. Neither is fixed to the wet-lab value. Both are optional, but they must be given together: a sugar without a concentration, or a concentration without a sugar, is rejected.
-- **No pre-filled inputs:** a profile pre-fills no sugar type, sugar concentration or process temperature. They stay pure user inputs (#38). The sucrose profile's note gives the wet-lab medium and its open final volume, so the user can enter the concentration that applies.
+- **No pre-filled inputs:** a profile pre-fills no sugar type, sugar concentration or process temperature. They stay pure user inputs (#38). The wet-lab medium (YPS30, 300 g/L sucrose) is in docs/DATA.md, so the user can enter the concentration that applies.
 - **Calculations:** the gap statements are computed from the inputs. Each is chemistry, not data, with the constants given in docs/DATA.md:
   1. **Hexose-equivalent concentration and ratio:** for sucrose, multiply by 1.053 (hydrolysis adds one water per sucrose, 360.32 / 342.30). The ratio is this hexose-equivalent concentration ÷ 65 g/L, the dataset's highest sugar. The basis is named on screen, e.g. "315.8 g/L hexose-equivalent (300 g/L sucrose × 1.053)", so nobody mistakes 4.9× for an error against their own raw-g/L calculation.
   2. **Theoretical maximum ethanol:** 0.511 g ethanol per g hexose × the hexose-equivalent concentration. It is compared with the dataset's highest ethanol condition, 90 g/L.

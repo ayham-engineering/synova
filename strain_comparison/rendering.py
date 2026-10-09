@@ -25,6 +25,7 @@ from strain_comparison.schemas import (
     DOI,
     DOI_URL,
     EVIDENCE_LABEL,
+    FUTURE_WORK,
     LAG_GREW_ONLY_NOTE,
     NO_DATA_LABELS,
     NO_GROWTH_LABELS,
@@ -227,6 +228,7 @@ def render_index_html(
     result: ComparisonResult | None = None,
     process: ProcessInput | None = None,
     profile: Profile = Profile.none,
+    notice: str | None = None,
 ) -> str:
     process = process or ProcessInput()
     return templates.get_template("index.html").render(
@@ -249,6 +251,8 @@ def render_index_html(
             "selected_phenotype": selected_phenotype,
             "selected_conditions": selected_conditions or [],
             "error": error,
+            "notice": notice,
+            "future_work": FUTURE_WORK,
             "screen_note": SCREEN_NOTE,
             "sugar_types": [t.value for t in SugarType],
             "selected_sugar_type": _form_value(process.sugar_type),

@@ -43,16 +43,26 @@ def test_with_javascript_hints_follow_the_selector_without_compare(browser: Any,
         assert "Compare" not in summary  # the wording that is false once hints are live
         assert page.is_visible("#profile-notes")
 
-        page.select_option("#profile", "sucrose")
-        shown = shown_hints(page)
-        assert len(shown) == 23
-        assert all(t.endswith("(our interpretation)") for t in shown.values())
-        assert "No sourced hints for this profile yet" in page.inner_text("#profile-hints")
-
         page.select_option("#profile", "none")
         assert shown_hints(page) == {}
         assert not page.is_visible("#profile-notes")
         assert not page.is_visible("#profile-status")
+    finally:
+        context.close()
+
+
+def test_the_page_data_and_selector_hold_only_the_two_profiles(browser: Any, strain_alone: str) -> None:
+    context = browser.new_context(reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.goto(strain_alone + "/")
+        keys = page.evaluate("Object.keys(JSON.parse(document.getElementById('comparison-form').dataset.profiles))")
+        assert sorted(keys) == ["lignocellulosic", "none"]
+        options = page.evaluate("[...document.querySelectorAll('#profile option')].map(o => o.value)")
+        assert sorted(options) == ["lignocellulosic", "none"]
+        page.goto(strain_alone + "/?profile=sucrose")
+        assert page.is_visible("#profile-notice")
+        assert page.input_value("#profile") == "none"
     finally:
         context.close()
 
@@ -72,18 +82,18 @@ def test_without_javascript_hints_need_compare_and_say_so(browser: Any, strain_a
     context = browser.new_context(java_script_enabled=False)
     try:
         page = context.new_page()
-        page.goto(strain_alone + "/?profile=sucrose")
+        page.goto(strain_alone + "/?profile=lignocellulosic")
         slots = page.locator("[data-hint-for]:not([hidden])")
-        assert slots.count() == 23
-        assert slots.first.inner_text().endswith("(our interpretation)")
+        assert slots.count() == 16
+        assert slots.first.inner_text().endswith("(sourced)")
         assert "only after you press Compare strains" in page.inner_text("#profile-hints")
 
         # Changing the selector does nothing without the script: nothing is stale or invented.
-        page.select_option("#profile", "lignocellulosic")
-        assert page.locator("[data-hint-for]:not([hidden])").count() == 23
+        page.select_option("#profile", "none")
+        assert page.locator("[data-hint-for]:not([hidden])").count() == 16
 
         page.click("button[type=submit]")  # Compare: a plain GET, the server renders the new profile
         page.wait_for_load_state()
-        assert page.locator("[data-hint-for]:not([hidden])").count() == 16
+        assert page.locator("[data-hint-for]:not([hidden])").count() == 0
     finally:
         context.close()

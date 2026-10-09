@@ -57,7 +57,7 @@ The third capability in the shell: a side-by-side comparison of the 24 *S. cerev
 _Avoid_: strain ranking (clashes with **Relative ranking**), best strain, strain recommendation
 
 **Process profile**
-A named process context (sucrose medium, date flesh, pretreated lignocellulosic waste, or none) that sets which conditions in the Strain comparison carry relevance hints and which gap statement is shown, together with its validation status: wet-lab process, planned and untested, or literature-based and untested. A profile flags conditions; it never hides them. The dataset's own limits do not change with the profile.
+A named process context (pretreated lignocellulosic waste, or none; the Sucrose and Date flesh profiles were removed on 2026-10-09 because their hints were interpretation only) that sets which conditions in the Strain comparison carry relevance hints and which gap statement is shown, together with its validation status: literature-based and untested by us. A profile flags conditions; it never hides them. The dataset's own limits do not change with the profile.
 
 **Target application**
 Date-waste fermentation's status in this project: the process SYNOVA is aimed at, not one it has run. The current wet-lab process is a sucrose medium. Evidence "on date waste" is evidence about the target application, never a description of the team's own fermentation.

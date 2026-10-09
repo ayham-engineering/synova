@@ -300,9 +300,9 @@ def test_gap_values_equal_json_exactly(client: TestClient):
 ROUND_TRIPS = [
     ("CDW", ["HMF_6"], Profile.none, ProcessInput()),
     ("lag", ["AcAcid_4.5", "Xyl_36", "NaCl_25"], Profile.lignocellulosic, ProcessInput()),
-    ("Yp", ["Gal_2", "EtOH_45"], Profile.sucrose,
+    ("Yp", ["Gal_2", "EtOH_45"], Profile.none,
      ProcessInput(sugar_type=SugarType.sucrose, sugar_g_per_l=300.123456789, process_temperature_c=-4.5)),
-    ("umax", ["Glu_65", "Man_10"], Profile.date_flesh, ProcessInput(process_temperature_c=37.5)),
+    ("umax", ["Glu_65", "Man_10"], Profile.lignocellulosic, ProcessInput(process_temperature_c=37.5)),
 ]
 
 
@@ -352,7 +352,6 @@ def test_view_query_leaves_out_what_was_not_given():
 BAD_QUERIES = [
     ("phenotype=umax2&condition=HMF_6", "umax2"),
     ("phenotype=CDW&condition=HMF_6&condition=Nope_1", "Nope_1"),
-    ("phenotype=CDW&condition=HMF_6&profile=made_up", "made_up"),
     ("phenotype=CDW&condition=HMF_6&sugar_type=maltose&sugar_g_per_l=10", "Sugar type"),
     ("phenotype=CDW&condition=HMF_6&sugar_type=glucose&sugar_g_per_l=lots", "Sugar concentration"),
     ("phenotype=CDW&condition=HMF_6&sugar_g_per_l=10", "both a sugar type"),
@@ -360,7 +359,7 @@ BAD_QUERIES = [
     ("phenotype=CDW&condtion=HMF_6&condition=HMF_6", "condtion"),
     ("phenotype=CDW&condition=HMF_6&colour=red", "colour"),
     ("phenotype=CDW&phenotype=Yx&condition=HMF_6", "phenotype"),
-    ("phenotype=CDW&condition=HMF_6&profile=none&profile=sucrose", "profile"),
+    ("phenotype=CDW&condition=HMF_6&profile=none&profile=lignocellulosic", "profile"),
     ("phenotype=CDW&condition=HMF_6&condition=HMF_6", "HMF_6"),
     ("phenotype=CDW&condition=HMF_6&sugar_type=glucose&sugar_type=sucrose&sugar_g_per_l=5", "sugar_type"),
     ("sugar_g_per_l=abc", "Choose a phenotype"),

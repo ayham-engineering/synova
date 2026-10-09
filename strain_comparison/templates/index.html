@@ -49,6 +49,7 @@
 </section>
 
 <h2 class="band-title compare-title">Compare strains on chosen conditions</h2>
+{% if notice %}<p id="profile-notice" class="status-label status-flagged" role="status"><span class="status-mark" aria-hidden="true"></span>{{ notice }}</p>{% endif %}
 {% if error %}<p id="comparison-error" class="field-error status-label status-flagged" role="alert"><span class="status-mark" aria-hidden="true"></span>{{ error }}</p>{% endif %}
 
 <form id="comparison-form" class="strain-form" method="get" action="" data-profiles="{{ profile_data|tojson|forceescape }}">

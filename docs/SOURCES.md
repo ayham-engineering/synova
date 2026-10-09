@@ -219,7 +219,7 @@ quoted from this dataset. Strain comparison depends on this data (see Used for).
 
 ### Lignocellulosic hint sources (#41, read 2026-10-08)
 
-Read to source the lignocellulosic hints in `strain_comparison/relevance_hints.csv`. Each quote is in that file's `rationale` column.
+Read to source the lignocellulosic hints in `strain_comparison/relevance_hints.csv`. Each quote is in that file's `rationale` column. These are the only hints the app now shows. The 46 hints of the removed Sucrose and Date flesh profiles have no source (our interpretation) and live, marked as such, in `docs/research/unverified-profile-hints.md` (#49). The wet-lab facts used in the sucrose gap statement (recipe YPS30, inoculum volume) come from the wet-lab contact Teeba Waddah (2026-10-06 and 2026-10-08); they are communications, not publications.
 
 ### Trivellin et al. 2023, Supplementary Table S1
 

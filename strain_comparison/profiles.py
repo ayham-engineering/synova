@@ -20,8 +20,6 @@ NOTES_PATH = Path(__file__).resolve().parent / "profile_notes.csv"
 
 
 class Profile(str, Enum):
-    sucrose = "sucrose"
-    date_flesh = "date_flesh"
     lignocellulosic = "lignocellulosic"
     none = "none"
 
@@ -32,10 +30,8 @@ class ProfileInfo(BaseModel):
 
 
 PROFILES: dict[Profile, ProfileInfo] = {
-    Profile.sucrose: ProfileInfo(label="Sucrose medium", status="wet-lab process (Tasneem, 2026-10-06)"),
-    Profile.date_flesh: ProfileInfo(label="Date flesh (planned extension)", status="planned, untested"),
     Profile.lignocellulosic: ProfileInfo(
-        label="Pretreated lignocellulosic waste (pits/fibres)",
+        label="Pretreated lignocellulosic waste",
         status="literature-based, untested by us",
     ),
     Profile.none: ProfileInfo(label="No profile", status=None),
