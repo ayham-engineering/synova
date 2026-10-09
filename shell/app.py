@@ -38,6 +38,8 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # than render an empty string (DESIGN.md section 1).
 templates.env.undefined = StrictUndefined
 templates.env.filters["typeset"] = typeset
+# The shell's own pages are always the shell: nothing is mounted under them.
+templates.env.globals.update(mount=lambda: "", in_shell=lambda: True)
 
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 app.mount("/engine1", engine1_app)

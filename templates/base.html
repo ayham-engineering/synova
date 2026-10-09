@@ -17,11 +17,12 @@
 <header id="site-header">
   <div class="header-inner">
     <a id="site-brand" href="/"><span class="wordmark">SYNOVA</span><span class="caps brand-team">Al-Nahrain-IRAQ&nbsp;&middot; iGEM&nbsp;2026</span></a>
+    {%- set here = nav_current | default("") %}
+    {%- if in_shell() %}
     <nav id="site-navigation" aria-label="Instruments">
       {#- Each app's layout sets `nav_current`; the landing and error pages
           set nothing and mark no link. aria-current carries the state for
           assistive technology and an underline carries it visually. #}
-      {%- set here = nav_current | default("") %}
       {%- for key, href, label in [
         ("engine1", "/engine1/", "Engine 1"),
         ("engine2", "/engine2/", "Engine 2"),
@@ -30,7 +31,17 @@
       <a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %} data-app="{{ key }}">{{ label }}</a>
       {%- endfor %}
     </nav>
+    {%- else %}
+    {#- Running on its own the other apps are not here, so nothing links to
+        them: just this app's name. -#}
+    <nav id="site-navigation" aria-label="This app">
+      <span class="app-name" aria-current="page" data-app="{{ here }}">{{ {"engine1": "Engine 1", "engine2": "Engine 2", "strain-comparison": "Strain comparison"}.get(here, "") }}</span>
+    </nav>
+    {%- endif %}
   </div>
+  {%- if not in_shell() %}
+  <p class="standalone-note"><span class="ui">This app is running on its own.</span> The full tool runs the three apps together through the shell: <code>uvicorn shell.app:app --reload</code></p>
+  {%- endif %}
   {%- block header_rule %}{% endblock %}
 </header>
 

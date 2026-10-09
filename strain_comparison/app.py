@@ -17,7 +17,8 @@ from strain_comparison.data import UnknownConditionError, compare
 from strain_comparison.export import export_csv
 from strain_comparison.gaps import compute_gaps
 from strain_comparison.profiles import Profile, hints_for
-from strain_comparison.rendering import render_index_html
+import mountpoint
+from strain_comparison.rendering import render_index_html, templates
 from strain_comparison.schemas import (
     ComparisonRequest,
     ComparisonResult,
@@ -28,6 +29,7 @@ from strain_comparison.schemas import (
 from strain_comparison.share import query_problem
 
 app = FastAPI(title="Strain comparison")
+mountpoint.install(app, templates)
 
 # The pages load the shared stylesheet, fonts and page scripts from /static.
 # The shell serves them at its own /static; mounting the same directory here

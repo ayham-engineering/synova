@@ -1405,3 +1405,10 @@ input[type="radio"] { border: 1px solid var(--control-border); }
 @media (max-width: 40rem) {
   .ruler .cited-text, .ruler .mine-text, .ruler .mine-out-text { font-size: 14px; }
 }
+
+/* Running on its own: this app's name in place of the three-app navigation,
+ * and a line saying how to run the whole tool. */
+.app-name { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 2px solid var(--evidence-measured); padding: 12px 4px; font-size: 15px; }
+.app-name[data-app="engine1"] { border-bottom-color: var(--evidence-predicted); }
+.standalone-note { flex: 1 1 100%; margin: 0 0 6px; padding-bottom: 6px; font-family: var(--font-ui); font-size: 14px; color: var(--text-muted); }
+.header-inner { flex-wrap: wrap; }

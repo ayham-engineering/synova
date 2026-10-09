@@ -27,6 +27,7 @@ from engine2.raw_counts import (
     run_raw_counts_deseq2,
     validate_sample_roles,
 )
+import mountpoint
 from engine2.rendering import (
     render_checklist_html,
     render_confirm_reference_html,
@@ -34,6 +35,7 @@ from engine2.rendering import (
     render_index_html,
     render_rejection_html,
     render_result_html,
+    templates,
 )
 from engine2.schemas import (
     AnalysisResult,
@@ -46,6 +48,7 @@ from engine2.schemas import (
 from engine2.store import UploadStore
 
 app = FastAPI(title="Engine 2")
+mountpoint.install(app, templates)
 
 # Engine 2's pages load the shared stylesheet, the page scripts and the
 # example files from /static. The shell serves them at its own /static;

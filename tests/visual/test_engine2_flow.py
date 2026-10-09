@@ -117,6 +117,6 @@ def test_the_example_button_works_when_engine_2_runs_on_its_own(browser: Any, st
         assert page.locator("#contrast-list").count() == 1
         assert not page.is_visible("#upload-error")
         # Links back into the engine point at this app's own root, not the shell's mount.
-        assert page.get_attribute("a[data-path]", "href") == "/"
+        assert page.get_attribute("a.btn-ghost", "href") == "/"
     finally:
         context.close()

@@ -39,6 +39,7 @@ from engine1.rendering import (
 from engine1.schemas import GridSpecification, RunResult, VariableGrid
 from engine1.sweep import sweep
 from engine1.validation import DECISION_VARIABLES, OutOfCitedBoundsError, validate_within_cited_bounds
+import mountpoint
 from typography import typeset
 
 # The fieldsets a refusal can be shown inside; anything else is shown above
@@ -67,6 +68,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # than render an empty string (DESIGN.md section 1).
 templates.env.undefined = StrictUndefined
 templates.env.filters["typeset"] = typeset
+mountpoint.install(app, templates)
 
 
 @app.exception_handler(RequestValidationError)
