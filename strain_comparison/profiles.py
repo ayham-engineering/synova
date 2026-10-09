@@ -120,21 +120,39 @@ HINTS_WHEN = (
     "Hints appear beside the condition checkboxes below, and only after you press "
     "Compare strains; changing the profile alone does not update them."
 )
+HINTS_WHEN_LIVE = "Hints appear beside the condition checkboxes below as soon as you pick a profile."
+
+HINT_STATUS_LABELS = {
+    HintStatus.sourced: "sourced",
+    HintStatus.interpretation: "our interpretation",
+}
 
 
-def hint_summary(profile: Profile) -> str:
-    """Words for the selector: how many hints this profile has, of what kind, and when they show."""
+def hint_label(hint: Hint) -> str:
+    """The evidence label shown on every hint: what kind of claim it is."""
+    if hint.unsourced:
+        assert hint.unsourced_label is not None
+        return hint.unsourced_label
+    return HINT_STATUS_LABELS[hint.status]
+
+
+def hint_summary(profile: Profile, *, live: bool = False) -> str:
+    """Words for the selector: how many hints this profile has, of what kind, and when they show.
+
+    `live` is the wording once the page's script updates hints as the profile changes;
+    without it, hints show only after the form is submitted."""
+    when = HINTS_WHEN_LIVE if live else HINTS_WHEN
     if profile is Profile.none:
-        return "No profile chosen, so no hints. Choose a profile, then press Compare strains."
+        tail = "Choose a profile to see hints." if live else "Choose a profile, then press Compare strains."
+        return f"No profile chosen, so no hints. {tail}"
     hints = hints_for(profile).values()
-    sourced = [h for h in hints if h.status is HintStatus.sourced]
-    if not sourced:
+    if not any(h.status is HintStatus.sourced for h in hints):
         counts = _count_by_status(hints)
         lead = "No sourced hints for this profile yet"
         if counts:
             lead += f"; {len(hints)} hints in all ({counts})"
-        return f"{lead}. {HINTS_WHEN}"
-    return f"{len(hints)} hints ({_count_by_status(hints)}). {HINTS_WHEN}"
+        return f"{lead}. {when}"
+    return f"{len(hints)} hints ({_count_by_status(hints)}). {when}"
 
 
 def _count_by_status(hints) -> str:

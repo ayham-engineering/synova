@@ -68,16 +68,16 @@
       <option value="{{ value }}"{% if value == selected_profile %} selected{% endif %}>{{ label }}{% if status %} ({{ status }}){% endif %}</option>
       {% endfor %}
     </select>
-    {% if profile_status %}<span id="profile-status">Validation status: {{ profile_status }}. Hints flag conditions; every condition stays selectable.</span>{% endif %}
+    <span id="profile-status"{% if not profile_status %} hidden{% endif %}>{% if profile_status %}Validation status: {{ profile_status }}. Hints flag conditions; every condition stays selectable.{% endif %}</span>
   </p>
   <p id="profile-hints">{{ profile_hint_summary }}</p>
-  {% if profile_notes %}<ul id="profile-notes">{% for n in profile_notes %}<li>{{ n.note }} <small>Source: {{ n.source }}</small></li>{% endfor %}</ul>{% endif %}
+  <ul id="profile-notes"{% if not profile_notes %} hidden{% endif %}>{% for n in profile_notes %}<li>{{ n.note }} <small>Source: {{ n.source }}</small></li>{% endfor %}</ul>
   <div class="chem-grid">
   {% for group in chemicals %}
   <fieldset>
     <legend>{{ group.chemical }}</legend>
     {% for c in group.conditions %}
-    <label><input type="checkbox" name="condition" value="{{ c.id }}"{% if c.id in selected_conditions %} checked{% endif %}> {{ c.label }}{% if c.hint %} <span class="condition-hint" title="{{ c.hint.rationale }}">{{ c.hint.hint }}{% if c.hint.unsourced %} ({{ c.hint.unsourced_label }}){% endif %}</span>{% endif %}</label>
+    <label><input type="checkbox" name="condition" value="{{ c.id }}"{% if c.id in selected_conditions %} checked{% endif %}> {{ c.label }}<span class="condition-hint" data-hint-for="{{ c.id }}"{% if c.hint %} title="{{ c.hint.rationale }}"{% else %} hidden{% endif %}>{% if c.hint %}{{ c.hint.hint }} ({{ c.hint_label }}){% endif %}</span></label>
     {% endfor %}
   </fieldset>
   {% endfor %}
@@ -111,4 +111,8 @@
   {{ results_table("comparison-table", result.columns, result.rows, "No strains.") }}
 </section>
 {% endif %}
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="profile-data">{{ profile_data|tojson }}</script>
+<script src="/static/profile-hints.js" defer></script>
 {% endblock %}

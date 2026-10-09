@@ -34,6 +34,11 @@ def post(client: TestClient, profile=None, conditions=("HMF_6",)):
     return client.post("/comparison", json=body)
 
 
+def visible_hint_slots(html: str) -> list[str]:
+    """Condition IDs whose hint slot is shown (not `hidden`), with its text."""
+    return re.findall(r'<span class="condition-hint" data-hint-for="([^"]+)" title="[^"]*">([^<]*)</span>', html)
+
+
 def _hint(profile: str, condition: str) -> str | None:
     h = hints_for(Profile(profile)).get(condition)
     return h.hint if h else None
@@ -213,7 +218,7 @@ def test_sugar_profile_hint_renders_beside_its_condition(client: TestClient):
 
 def test_none_profile_renders_no_hints(client: TestClient):
     html = client.get("/").text
-    assert 'class="condition-hint"' not in html
+    assert visible_hint_slots(html) == []
 
 
 def test_every_condition_in_the_hints_file_is_a_known_condition():
@@ -335,7 +340,7 @@ def test_json_and_page_carry_the_profile_notes(client: TestClient):
     html = client.get("/", params={"profile": "lignocellulosic"}).text
     assert 'id="profile-notes"' in html
     assert "Literature-based, untested by us" in html
-    assert 'id="profile-notes"' not in client.get("/").text
+    assert re.search(r'<ul id="profile-notes" hidden></ul>', client.get("/").text)
 
 
 def test_loader_rejects_notes_for_the_none_profile(tmp_path, monkeypatch):
@@ -372,3 +377,21 @@ def test_selector_states_hint_count_and_when_they_appear(client: TestClient):
 def test_zero_sourced_hint_profile_says_so(monkeypatch):
     monkeypatch.setattr(profiles, "_hints", lambda: {p: {} for p in Profile})
     assert profiles.hint_summary(Profile.sucrose).startswith("No sourced hints for this profile yet. ")
+
+
+def test_without_script_hints_are_in_the_html_with_their_evidence_label(client: TestClient):
+    """Progressive enhancement: the server renders the profile's hints, each
+    labelled with what kind of claim it is, with no JavaScript involved."""
+    sucrose = dict(visible_hint_slots(client.get("/", params={"profile": "sucrose"}).text))
+    assert len(sucrose) == len(hints_for(Profile.sucrose)) == 23
+    assert all(text.endswith("(our interpretation)") for text in sucrose.values())
+
+    ligno = dict(visible_hint_slots(client.get("/", params={"profile": "lignocellulosic"}).text))
+    assert len(ligno) == 16
+    assert all(text.endswith("(sourced)") for text in ligno.values())
+    assert "only after you press Compare strains" in client.get("/", params={"profile": "sucrose"}).text
+
+
+def test_unsourced_hint_label_survives(monkeypatch):
+    h = Hint(hint="x", rationale="r", source="Table S1 (Smith et al. 2010)", status=HintStatus.unsourced)
+    assert profiles.hint_label(h) == "unsourced; Trivellin cites Smith et al. 2010, not verified by us"

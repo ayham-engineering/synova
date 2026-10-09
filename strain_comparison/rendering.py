@@ -19,7 +19,7 @@ import pandas as pd
 from strain_comparison.data import TABLE_PATH, all_conditions
 from strain_comparison.gaps import SCREEN_NOTE
 from strain_comparison.heatmap import heatmap_data
-from strain_comparison.profiles import PROFILES, Profile, hint_summary, hints_for, notes_for
+from strain_comparison.profiles import PROFILES, Profile, hint_label, hint_summary, hints_for, notes_for
 from strain_comparison.schemas import (
     DATASET_LIMITS,
     DOI,
@@ -114,9 +114,32 @@ def _grouped_conditions(profile: Profile) -> list[dict[str, Any]]:
     groups: dict[str, list[dict[str, Any]]] = {}
     for c in all_conditions():
         groups.setdefault(c.chemical, []).append(
-            {"id": c.id, "label": c.condition_label, "hint": hints.get(c.id)}
+            {
+                "id": c.id,
+                "label": c.condition_label,
+                "hint": hints.get(c.id),
+                "hint_label": hint_label(hints[c.id]) if c.id in hints else None,
+            }
         )
     return [{"chemical": chem, "conditions": items} for chem, items in groups.items()]
+
+
+def _profile_data() -> dict[str, Any]:
+    """Every profile's hints, notes and wording, for the page's script to swap
+    in when the profile changes. The server-rendered page carries the same
+    text for the profile in the URL, so it works without the script."""
+    return {
+        p.value: {
+            "status": PROFILES[p].status,
+            "summary": hint_summary(p, live=True),
+            "notes": [n.model_dump() for n in notes_for(p)],
+            "hints": {
+                cid: {"hint": h.hint, "rationale": h.rationale, "label": hint_label(h)}
+                for cid, h in hints_for(p).items()
+            },
+        }
+        for p in Profile
+    }
 
 
 def _result_view(result: ComparisonResult) -> dict[str, Any]:
@@ -222,6 +245,7 @@ def render_index_html(
             "profile_status": PROFILES[profile].status,
             "profile_notes": notes_for(profile),
             "profile_hint_summary": hint_summary(profile),
+            "profile_data": _profile_data(),
             "selected_phenotype": selected_phenotype,
             "selected_conditions": selected_conditions or [],
             "error": error,
