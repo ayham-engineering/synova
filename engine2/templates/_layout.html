@@ -1,6 +1,7 @@
 {#
   Engine 2's shared layout: fills the shell's evidence-label slot once,
-  so every Engine 2 screen carries it without repeating the markup.
+  so every Engine 2 screen carries it without repeating the markup, and
+  carries the page heading and the progress list.
   Every render_* function in engine2/rendering.py passes `evidence_type`
   explicitly - the pre-result screens (upload, checklist, contrast
   selection, confirmation) pass the schema's own EVIDENCE_TYPE constant,
@@ -8,10 +9,36 @@
   (ADR-0005). There is no template-side default: a missing value is a
   bug in the caller and must fail loudly rather than silently render
   "measured".
+
+  A child sets `steps` (a list of labels) and `step` (the 1-based current
+  one) before this layout renders, or overrides `progress` itself.
 #}
 {% extends "base.html" %}
 {% set nav_current = "engine2" %}
 
 {% block evidence_label %}
-<p id="engine2-evidence-label" class="evidence-label evidence-{{ evidence_type }}">Engine 2: {{ evidence_type }} evidence</p>
+<p id="engine2-evidence-label" class="evidence-label evidence-{{ evidence_type }}">Engine 2 &middot; {{ evidence_type|capitalize }} evidence</p>
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <h1 data-rise>Candidate genes</h1>
+  <p class="lead" data-rise>Bring your own RNA-seq experiment. You say which samples are the reference; Engine 2 never guesses it. It then ranks the genes that changed and shows what is already known about each.</p>
+</section>
+
+{% block progress %}
+{% if steps %}
+<nav aria-label="Progress" class="progress">
+  <ol class="steps">
+    {% for label in steps %}
+    <li{% if loop.index == step %} aria-current="step"{% elif loop.index < step %} class="done"{% endif %}><span class="n num">{{ loop.index }}</span>&nbsp;{{ label }}</li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+{% endblock %}
+
+<section class="workspace"{% if panel_motion | default(true) %} data-panel{% endif %}>
+{% block workspace %}{% endblock %}
+</section>
 {% endblock %}

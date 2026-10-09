@@ -1,8 +1,61 @@
 {% extends "_layout.html" %}
 
-{% block title %}Engine 2{% endblock %}
+{% block title %}Engine 2 &mdash; candidate genes{% endblock %}
 
-{% block content %}
-<h1>Engine 2</h1>
-<p>Start by posting a file to <code>uploads/raw-counts</code> or <code>uploads/precomputed</code>.</p>
+{% block progress %}
+<nav aria-label="Progress" class="progress">
+  <ol class="steps" id="steps-precomputed" data-path-steps="precomputed">
+    <li aria-current="step"><span class="n num">1</span>&nbsp;Upload</li>
+    <li><span class="n num">2</span>&nbsp;Select contrast</li>
+    <li><span class="n num">3</span>&nbsp;Confirm reference</li>
+    <li><span class="n num">4</span>&nbsp;Ranked genes</li>
+  </ol>
+  <ol class="steps" id="steps-raw" data-path-steps="raw-counts" hidden>
+    <li aria-current="step"><span class="n num">1</span>&nbsp;Upload</li>
+    <li><span class="n num">2</span>&nbsp;Assign sample roles</li>
+    <li><span class="n num">3</span>&nbsp;Ranked genes</li>
+  </ol>
+</nav>
 {% endblock %}
+
+{% block workspace %}
+<h2>What are you bringing?</h2>
+<form id="upload-form" data-engine2-upload novalidate>
+  <fieldset>
+    <legend class="sr-only">Input path</legend>
+    <div class="choices">
+      <label class="choice">
+        <input type="radio" name="path" value="precomputed" data-endpoint="/uploads/precomputed" data-example="precomputed_ranked_genes_3x2.csv" data-hint="DESeq2 results, CSV, one row per gene" data-example-note="precomputed_ranked_genes_3x2.csv &mdash; a synthetic test file" data-default>
+        <span class="caps path">Path A</span>
+        <span class="path-name">DESeq2 results</span>
+        <span class="path-about">A wide CSV: <code>Geneid</code>, then <code>log2FC_X_vs_Y</code> and <code>padj_X_vs_Y</code> pairs. You pick a contrast and confirm its reference group.</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="path" value="raw-counts" data-endpoint="/uploads/raw-counts" data-example="clean_standard_input_200x6.csv" data-hint="Integer counts, CSV, one column per sample" data-example-note="clean_standard_input_200x6.csv &mdash; a synthetic test file, samples s1&ndash;s6">
+        <span class="caps path">Path B</span>
+        <span class="path-name">Raw counts</span>
+        <span class="path-about"><code>Geneid</code> plus one integer column per sample. You assign each sample a role; DESeq2 runs here.</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <label class="dropzone" data-dropzone>
+    <svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <span class="drop-title" data-file-name>Drop a CSV here, or choose a file</span>
+    <span class="drop-hint" data-drop-hint>DESeq2 results, CSV, one row per gene</span>
+    <input type="file" name="file" accept=".csv,text/csv" aria-label="Choose a CSV file">
+  </label>
+
+  <p id="upload-error" class="field-error" role="alert" hidden></p>
+
+  <div class="upload-actions">
+    <button class="btn btn-measured" type="submit" data-submit disabled>Upload this file</button>
+    <button class="btn-ghost" type="button" data-example-button>Use the example file</button>
+    <span class="note" data-example-note-text>precomputed_ranked_genes_3x2.csv &mdash; a synthetic test file</span>
+  </div>
+  <noscript><p class="refusals">This step needs JavaScript to send your file. The same upload can be made by posting a file to <code>uploads/raw-counts</code> or <code>uploads/precomputed</code>.</p></noscript>
+  <p class="refusals">Refused with a reason, never silently fixed: non-integer counts, duplicate sample IDs, a file with no matching contrast columns, or a legacy group-hint file.</p>
+</form>
+{% endblock %}
+
+{% block scripts %}<script src="/static/engine2.js" defer></script>{% endblock %}

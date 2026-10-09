@@ -1,14 +1,29 @@
 {% extends "_layout.html" %}
+{% set steps = ["Upload", "Select contrast", "Confirm reference", "Ranked genes"] %}
+{% set step = 3 %}
 
 {% block title %}Engine 2 &mdash; confirm reference group{% endblock %}
 
-{% block content %}
-<h1>Engine 2 &mdash; confirm reference group</h1>
-<p>Contrast: {{ contrast }}</p>
-<p>Test group: {{ test_group }}</p>
-<p>Implied reference group: {{ reference_group }}</p>
-<form id="confirm-reference" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/contrast/confirm">
-<input type="hidden" name="contrast" value="{{ contrast }}">
-<label><input type="checkbox" name="confirmed" value="true"> I confirm {{ reference_group }} is the reference group</label>
+{% block workspace %}
+<h2>Confirm the reference group</h2>
+<form id="confirm-reference" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/contrast/confirm" data-engine2-step="confirm">
+  <div class="confirm-box">
+    <div class="confirm-lines">
+      <p>Contrast: <b>{{ contrast }}</b></p>
+      <p>Test group: {{ test_group }}</p>
+      <p>Implied reference group: {{ reference_group }}</p>
+    </div>
+    <p class="warn">Every fold change is read against the reference. If {{ reference_group }} is not your control, go back: a wrong reference flips every &ldquo;up&rdquo; to &ldquo;down&rdquo;.</p>
+    <input type="hidden" name="contrast" value="{{ contrast }}">
+    <label class="pick"><input type="checkbox" name="confirmed" value="true"> I confirm {{ reference_group }} is the reference group</label>
+  </div>
+  <p id="step-error" class="field-error" role="alert" hidden></p>
+  <div class="actions">
+    <a class="btn-ghost" href="/engine2/uploads/{{ upload_id }}/contrasts" data-back>Back</a>
+    <button class="btn btn-measured" type="submit" disabled data-needs-confirm>Rank genes</button>
+  </div>
+  <noscript><p class="refusals">This step needs JavaScript to send your confirmation.</p></noscript>
 </form>
 {% endblock %}
+
+{% block scripts %}<script src="/static/engine2.js" defer></script>{% endblock %}

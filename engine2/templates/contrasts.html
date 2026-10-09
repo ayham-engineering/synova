@@ -1,20 +1,33 @@
 {% extends "_layout.html" %}
+{% set steps = ["Upload", "Select contrast", "Confirm reference", "Ranked genes"] %}
+{% set step = 2 %}
 
 {% block title %}Engine 2 &mdash; select a contrast{% endblock %}
 
-{% block content %}
-<h1>Engine 2 &mdash; select a contrast</h1>
-<form id="contrast-selection" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/contrast">
-<table id="contrast-list">
-<thead><tr><th>Contrast</th><th>Reference group</th></tr></thead>
-<tbody>
-{% for contrast, reference_group in contrasts_with_reference %}
-<tr>
-<td><input type="radio" name="contrast" value="{{ contrast }}"> {{ contrast }}</td>
-<td>Implied reference group: {{ reference_group }}</td>
-</tr>
-{% endfor %}
-</tbody>
-</table>
+{% block workspace %}
+<h2>Select a contrast</h2>
+<form id="contrast-selection" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/contrast" data-engine2-step="contrast">
+  <fieldset class="contrast-box">
+    <legend class="caps panel-title">Contrasts found in the file</legend>
+    <table id="contrast-list" class="plain-table">
+      <thead><tr><th class="sr-only">Contrast</th><th class="sr-only">Reference group</th></tr></thead>
+      <tbody>
+      {% for contrast, reference_group in contrasts_with_reference %}
+      <tr>
+        <td><label class="pick"><input type="radio" name="contrast" value="{{ contrast }}" required><span><b>{{ contrast }}</b></span></label></td>
+        <td class="detail">Implied reference group: {{ reference_group }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </fieldset>
+  <p id="step-error" class="field-error" role="alert" hidden></p>
+  <div class="actions">
+    <a class="btn-ghost" href="/engine2/">Back</a>
+    <button class="btn btn-measured" type="submit">Continue</button>
+  </div>
+  <noscript><p class="refusals">This step needs JavaScript to send your choice.</p></noscript>
 </form>
 {% endblock %}
+
+{% block scripts %}<script src="/static/engine2.js" defer></script>{% endblock %}

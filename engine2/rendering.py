@@ -18,6 +18,9 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 from markupsafe import Markup
 
+from typography import typeset
+
+from engine2.figures import fold_change_figure
 from engine2.schemas import (
     EVIDENCE_TYPE,
     AnalysisResult,
@@ -44,6 +47,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # from the engine's own response... rather than hard-coded in a
 # template").
 templates.env.undefined = StrictUndefined
+templates.env.filters["typeset"] = typeset
 
 UNRESOLVED_LABEL = "unresolved"
 
@@ -57,6 +61,7 @@ RANKED_GENE_COLUMNS = [
     {"key": "rank", "label": "Rank"},
     {"key": "gene_id", "label": "Gene ID"},
     {"key": "fold_change", "label": "Fold change"},
+    {"key": "padj", "label": "padj"},
     {"key": "systematic_name", "label": "Systematic name"},
     {"key": "common_name", "label": "Common name"},
     {"key": "description", "label": "Description"},
@@ -80,6 +85,12 @@ REJECTION_EMPTY_MESSAGE = "No reason was given."
 
 def _fold_change_cell(row: RankedGeneRow) -> str:
     return f"{row.log2FoldChange:+.2f} ({row.direction.value})"
+
+
+def _padj_cell(row: RankedGeneRow) -> str:
+    """The adjusted p-value the engine already holds for every ranked gene,
+    shown so a later volcano plot has it on the page."""
+    return f"{row.padj:.3f}" if row.padj >= 0.001 else f"{row.padj:.1e}"
 
 
 def _locus_cell(locus: Locus | None) -> str:
@@ -162,6 +173,7 @@ def ranked_gene_rows(rows: list[RankedGeneRow]) -> list[dict]:
                     "rank": row.rank,
                     "gene_id": row.Geneid,
                     "fold_change": _fold_change_cell(row),
+                    "padj": _padj_cell(row),
                     "systematic_name": UNRESOLVED_LABEL if unresolved else (row.systematic_name or ""),
                     "common_name": UNRESOLVED_LABEL if unresolved else (row.common_name or ""),
                     "description": UNRESOLVED_LABEL if unresolved else (row.description or ""),
@@ -290,4 +302,5 @@ def render_result_html(result: NormalizedResult, analysis: AnalysisResult) -> st
         rows=ranked_gene_rows(analysis.rows),
         empty_message=RANKED_GENE_EMPTY_MESSAGE,
         layer_notes=analysis.layer_notes,
+        fold=fold_change_figure(analysis.rows),
     )

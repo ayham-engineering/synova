@@ -1,12 +1,15 @@
 {% extends "_layout.html" %}
 {% from "_results_table.html" import results_table %}
+{% set steps = ["Upload", "Select contrast or assign roles", "Ranked genes"] %}
+{% set panel_motion = false %}
+{% set step = 1 %}
 
 {% block title %}Engine 2 &mdash; {% if status_code == 500 %}fault{% else %}upload rejected{% endif %}{% endblock %}
 
-{% block content %}
-<h1 id="rejection-heading">{% if status_code == 500 %}This is a fault on our side, not a problem with what you uploaded{% else %}This upload was rejected{% endif %}</h1>
+{% block workspace %}
+<h2 id="rejection-heading">{% if status_code == 500 %}This is a fault on our side, not a problem with what you uploaded{% else %}This upload was rejected{% endif %}</h2>
 <section id="rejection-section">
   {{ results_table("rejection-reason", columns, rows, empty_message) }}
 </section>
-<p><a href="/engine2/">Upload a different file</a></p>
+<div class="actions"><a class="btn-ghost" href="/engine2/">Upload a different file</a></div>
 {% endblock %}

@@ -1,11 +1,20 @@
 {% extends "_layout.html" %}
 {% from "_results_table.html" import results_table %}
+{% set steps = (["Upload", "Select contrast", "Confirm reference", "Ranked genes"] if input_path == "precomputed" else ["Upload", "Assign sample roles", "Ranked genes"]) %}
+{% set panel_motion = false %}
+{% set step = steps|length %}
 
 {% block title %}Engine 2 result{% endblock %}
 
-{% block content %}
-<h1>Engine 2 result</h1>
-<section id="provenance">
+{% block workspace %}
+<p id="example-note" class="example-note" role="note" hidden><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>Synthetic test file.</span> The genes&rsquo; descriptions, journals and DOIs below come from the repository&rsquo;s test file and are placeholders, not real biology.</p>
+
+<div class="band-head">
+  <h2 class="band-title">Ranked genes &middot; {{ test_group|typeset }} vs {{ reference_group|typeset }}</h2>
+  <span class="evidence-label evidence-measured">Measured evidence</span>
+</div>
+
+<section id="provenance" class="provenance" aria-label="Provenance">
 <p>Input path: {{ input_path }}</p>
 <p>Reference group: {{ reference_group }}</p>
 <p>Test group: {{ test_group }}</p>
@@ -14,25 +23,57 @@
 <p>Filters applied by us: {{ filters_applied_by_us|join(", ") }}</p>
 <p>Filters unknown upstream: {{ filters_unknown_upstream|join(", ") if filters_unknown_upstream else "none" }}</p>
 </section>
+
+{% if fold %}
+<figure id="fold-change-figure" class="fc-figure figure-measured" data-reveal>
+  <svg class="fc-chart" viewBox="0 0 {{ fold.width }} {{ fold.height }}" role="img" aria-labelledby="fc-title fc-desc">
+    <title id="fc-title">log2 fold change per ranked gene</title>
+    <desc id="fc-desc">{{ fold.summary }}</desc>
+    <g aria-hidden="true">
+      {% for tick in fold.ticks %}
+      <line class="{{ 'grid-zero' if tick.zero else 'grid-line' }}" x1="{{ tick.x }}" x2="{{ tick.x }}" y1="10" y2="{{ fold.plot_bottom }}"/>
+      <text class="tick" x="{{ tick.x }}" y="{{ fold.axis_y }}" text-anchor="middle">{{ tick.text }}</text>
+      {% endfor %}
+      <text class="axis-title" x="{{ fold.centre }}" y="{{ fold.title_y }}" text-anchor="middle">log<tspan font-size="9" dy="3">2</tspan><tspan dy="-3"> fold change ({{ test_group }} vs {{ reference_group }})</tspan></text>
+      {% for bar in fold.bars %}
+      <text class="gene" x="{{ fold.label_right - 12 }}" y="{{ bar.text_y }}" text-anchor="end">{{ bar.id }}</text>
+      <rect data-bar class="bar-{{ bar.kind }}" x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.w }}" height="22"/>
+      <text class="bar-label" x="{{ bar.label_x }}" y="{{ bar.text_y }}" text-anchor="{{ bar.anchor }}">{{ bar.label }}</text>
+      {% endfor %}
+    </g>
+  </svg>
+  <figcaption class="figure-caption"><span class="fig-num">Figure 1.</span> Fold change of each ranked gene, read against the confirmed reference group. Bars left of zero went down; right went up; the sign is also written.{% if fold.any_unresolved %} A dashed bar is an identifier that did not resolve to a systematic name.{% endif %}{% if fold.total > fold.shown %} The {{ fold.shown }} top-ranked of {{ fold.total }} genes are drawn; all are in the table.{% endif %} Measured evidence; the table beneath is the figure&rsquo;s data, with each gene&rsquo;s adjusted p-value in its own column.</figcaption>
+</figure>
+{% endif %}
+
+<div class="table-wrap" data-reveal>
 {{ results_table("ranked-genes", columns, rows, empty_message) }}
+</div>
 
-<section id="layer-notes" class="prose">
-<h2>Layer notes</h2>
-<p id="significance-rule">Significance rule: padj &lt; {{ layer_notes.padj_threshold }} and |log2FoldChange| &gt; {{ layer_notes.log2fc_threshold }}. {{ layer_notes.rationale }}</p>
-<p id="gene-counts">{{ layer_notes.tested_count }} genes tested, {{ layer_notes.not_testable_count }} not testable, {{ layer_notes.passed_count }} passed.</p>
+<section id="layer-notes" class="layer-notes">
+<div class="col">
+<h3 class="caps">Significance rule</h3>
+<p id="significance-rule" class="num">Significance rule: padj &lt; {{ layer_notes.padj_threshold }} and |log2FoldChange| &gt; {{ layer_notes.log2fc_threshold }}. {{ layer_notes.rationale|typeset }}</p>
+<p id="gene-counts" class="num">{{ layer_notes.tested_count }} genes tested, {{ layer_notes.not_testable_count }} not testable, {{ layer_notes.passed_count }} passed.</p>
+</div>
 
-<h3>GO terms checked</h3>
-<p id="go-scope-note">{{ layer_notes.go_scope_note }}</p>
+<div class="col col-wide">
+<h3 class="caps">GO terms checked</h3>
+<p id="go-scope-note">{{ layer_notes.go_scope_note|typeset }}</p>
 <ul id="go-terms-checked-list">
 {% for term in layer_notes.go_terms_checked %}
-<li id="go-term-{{ term.go_id|replace(':', '-') }}">{{ term.name }} ({{ term.go_id }}){% if term.caveat %} &mdash; {{ term.caveat }}{% endif %}</li>
+<li id="go-term-{{ term.go_id|replace(':', '-') }}">{{ term.name }} ({{ term.go_id }}){% if term.caveat %} &mdash; {{ term.caveat|typeset }}{% endif %}</li>
 {% endfor %}
 </ul>
 {% if layer_notes.go_unindexable_note %}
-<p id="go-unindexable-note">{{ layer_notes.go_unindexable_note }}</p>
+<p id="go-unindexable-note">{{ layer_notes.go_unindexable_note|typeset }}</p>
 {% endif %}
-
-<h3>Verified catalogue</h3>
-<p id="catalog-notes">{{ layer_notes.catalog_size }}-entry catalogue. Inclusion bar: {{ layer_notes.catalog_inclusion_bar }}.</p>
+<h3 class="caps">Verified catalogue</h3>
+<p id="catalog-notes">{{ layer_notes.catalog_size }}-entry catalogue. Inclusion bar: {{ layer_notes.catalog_inclusion_bar|typeset }}.</p>
+</div>
 </section>
+
+<div class="actions"><a class="btn-ghost" href="/engine2/">Start again with another file</a></div>
 {% endblock %}
+
+{% block scripts %}<script src="/static/engine2.js" defer></script>{% endblock %}

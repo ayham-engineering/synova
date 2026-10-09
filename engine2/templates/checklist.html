@@ -1,25 +1,36 @@
 {% extends "_layout.html" %}
+{% set steps = ["Upload", "Assign sample roles", "Ranked genes"] %}
+{% set step = 2 %}
 
 {% block title %}Engine 2 &mdash; assign sample roles{% endblock %}
 
-{% block content %}
-<h1>Engine 2 &mdash; assign sample roles</h1>
+{% block workspace %}
+<h2>Assign sample roles</h2>
+<p class="hint">Each group needs at least two samples. Nothing is inferred from sample names.</p>
 {% if error %}
-<p id="checklist-error" class="lead">{{ error }}</p>
+<p id="checklist-error" class="field-error" role="alert"><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>Refused</span> {{ error }}</p>
 {% endif %}
-<form id="checklist" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/roles">
-<table id="sample-checklist">
-<thead><tr><th>Sample</th><th>Reference/control</th><th>Test/treatment</th><th>Excluded</th></tr></thead>
-<tbody>
+<form id="checklist" data-upload-id="{{ upload_id }}" data-action="/uploads/{{ upload_id }}/roles" data-engine2-step="roles">
+<div id="sample-checklist" class="roles">
 {% for sample in samples %}
-<tr>
-<td>{{ sample }}</td>
-<td><input type="radio" name="{{ sample }}" value="reference" {% if selected_roles.get(sample) == "reference" %}checked{% endif %}> Reference/control</td>
-<td><input type="radio" name="{{ sample }}" value="test" {% if selected_roles.get(sample) == "test" %}checked{% endif %}> Test/treatment</td>
-<td><input type="radio" name="{{ sample }}" value="excluded" {% if selected_roles.get(sample) == "excluded" %}checked{% endif %}> Excluded</td>
-</tr>
+<div class="role-row" role="group" aria-label="Role for {{ sample }}">
+<span class="sample-id num">{{ sample }}</span>
+<div class="seg-group">
+<label class="seg"><input type="radio" name="{{ sample }}" value="reference" {% if selected_roles.get(sample) == "reference" %}checked{% endif %}> Reference / control</label>
+<label class="seg"><input type="radio" name="{{ sample }}" value="test" {% if selected_roles.get(sample) == "test" %}checked{% endif %}> Test / treatment</label>
+<label class="seg"><input type="radio" name="{{ sample }}" value="excluded" {% if selected_roles.get(sample) == "excluded" %}checked{% endif %}> Excluded</label>
+</div>
+</div>
 {% endfor %}
-</tbody>
-</table>
+</div>
+<p class="role-tally num" aria-live="polite">Reference <b data-tally="reference">0</b> &middot; Test <b data-tally="test">0</b> &middot; Excluded <b data-tally="excluded">0</b> <span class="tally-error" data-tally-error></span></p>
+<p id="step-error" class="field-error" role="alert" hidden></p>
+<div class="actions">
+  <a class="btn-ghost" href="/engine2/">Back</a>
+  <button class="btn btn-measured" type="submit" data-needs-roles>Run DESeq2 and rank</button>
+</div>
+<noscript><p class="refusals">This step needs JavaScript to send your choices.</p></noscript>
 </form>
 {% endblock %}
+
+{% block scripts %}<script src="/static/engine2.js" defer></script>{% endblock %}
