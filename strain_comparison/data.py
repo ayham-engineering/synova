@@ -42,6 +42,11 @@ def _table() -> pd.DataFrame:
     return pd.read_csv(TABLE_PATH)
 
 
+def table() -> pd.DataFrame:
+    """The committed Trivellin table (read once)."""
+    return _table()
+
+
 @lru_cache(maxsize=1)
 def all_conditions() -> list[Condition]:
     """The 29 conditions, grouped by chemical then ascending concentration."""

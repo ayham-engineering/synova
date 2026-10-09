@@ -4,10 +4,54 @@
 {% block title %}Strain comparison{% endblock %}
 
 {% block results_content %}
-<h1>Strain comparison</h1>
-{% if error %}<p id="comparison-error" class="status-label status-flagged" role="alert"><span class="status-mark" aria-hidden="true"></span>{{ error }}</p>{% endif %}
+<section id="strain-heatmap" class="band" aria-labelledby="heatmap-heading">
+  <figure class="hm-figure figure-measured" data-reveal>
+    {% for panel in heatmap.panels %}
+    <input class="hm-tab" type="radio" name="hm-phenotype" id="hm-tab-{{ panel.phenotype }}" aria-label="{{ panel.label }}">
+    {% endfor %}
+    <div class="band-head">
+      <h2 id="heatmap-heading" class="band-title">Every strain &times; every condition</h2>
+      <span class="aside-note">Median of replicates</span>
+    </div>
+    <div class="hm-controls">
+      <p class="caps panel-title">Phenotype</p>
+      <div class="seg-row">
+        {% for panel in heatmap.panels %}<label class="seg" for="hm-tab-{{ panel.phenotype }}">{{ panel.label }}</label>{% endfor %}
+      </div>
+    </div>
+    <div class="hm-panels">
+      {% for panel in heatmap.panels %}
+      <div class="hm-panel" id="hm-panel-{{ panel.phenotype }}">
+        <div class="heatmap-scroll" role="region" tabindex="0" aria-label="{{ panel.label }} heatmap, scrollable">
+          <div class="hm" style="--cols: {{ heatmap.conditions|length }}">
+            <span></span>
+            {% for condition in heatmap.conditions %}<span class="col-head">{{ condition }}</span>{% endfor %}
+            {% for row in panel.rows %}
+            <span class="row-head">{{ row.strain }}</span>
+            {% for cell in row.cells %}
+            {% if cell.kind == "value" %}<span class="hc r{{ cell.step }}" title="{{ cell.title }}">{{ cell.text }}</span>
+            {% elif cell.kind == "nogrowth" %}<span class="hc none nogrowth" title="{{ cell.title }}">{{ cell.text }}</span>
+            {% else %}<span class="hc none" title="{{ cell.title }}">{{ cell.text }}</span>{% endif %}
+            {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+        <div class="legend">
+          <span>{{ panel.low }}<span class="ramp" aria-hidden="true"><i class="ramp-0"></i><i class="ramp-1"></i><i class="ramp-2"></i><i class="ramp-3"></i><i class="ramp-4"></i></span>{{ panel.high }} {{ panel.label }}</span>
+          {% if panel.has_no_growth %}<span><b>NG</b> no growth in every replicate</span>{% endif %}
+          {% if panel.has_none %}<span><b>&ndash;</b> no data</span>{% endif %}
+        </div>
+        <p class="figure-caption caption-below"><span class="fig-num">Figure 1.</span> Measured {{ panel.label }} for each strain and condition, from Trivellin et&nbsp;al. (2023): the median of each cell&rsquo;s replicate wells, to {{ panel.places }} decimal place{{ '' if panel.places == 1 else 's' }}. Each cell prints its value; colour only repeats it. Hover or focus a cell for its replicate count. Measured evidence; the comparison below gives every cell&rsquo;s mean, spread and replicate count.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </figure>
+</section>
 
-<form id="comparison-form" method="get" action="">
+<h2 class="band-title compare-title">Compare strains on chosen conditions</h2>
+{% if error %}<p id="comparison-error" class="field-error status-label status-flagged" role="alert"><span class="status-mark" aria-hidden="true"></span>{{ error }}</p>{% endif %}
+
+<form id="comparison-form" class="strain-form" method="get" action="">
   <p>
     <label for="phenotype">Phenotype</label>
     <select id="phenotype" name="phenotype">
@@ -27,6 +71,7 @@
     {% if profile_status %}<span id="profile-status">Validation status: {{ profile_status }}. Hints flag conditions; every condition stays selectable.</span>{% endif %}
   </p>
   {% if profile_notes %}<ul id="profile-notes">{% for n in profile_notes %}<li>{{ n.note }} <small>Source: {{ n.source }}</small></li>{% endfor %}</ul>{% endif %}
+  <div class="chem-grid">
   {% for group in chemicals %}
   <fieldset>
     <legend>{{ group.chemical }}</legend>
@@ -35,6 +80,7 @@
     {% endfor %}
   </fieldset>
   {% endfor %}
+  </div>
   <fieldset class="process-inputs">
     <legend>Your process (optional; changes the gap statements only)</legend>
     <p id="process-note">{{ screen_note }}</p>
@@ -52,7 +98,7 @@
       <input id="process_temperature_c" name="process_temperature_c" type="number" step="any" value="{{ selected_temperature_c }}">
     </p>
   </fieldset>
-  <p><button type="submit">Compare strains</button></p>
+  <p><button class="btn btn-measured" type="submit">Compare strains</button></p>
 </form>
 
 {% if result %}

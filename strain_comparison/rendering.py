@@ -6,6 +6,7 @@ through the shared results table.
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +14,11 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 from markupsafe import Markup
 
-from strain_comparison.data import all_conditions
+import pandas as pd
+
+from strain_comparison.data import TABLE_PATH, all_conditions
 from strain_comparison.gaps import SCREEN_NOTE
+from strain_comparison.heatmap import heatmap_data
 from strain_comparison.profiles import PROFILES, Profile, hints_for, notes_for
 from strain_comparison.schemas import (
     DATASET_LIMITS,
@@ -174,6 +178,13 @@ def _result_view(result: ComparisonResult) -> dict[str, Any]:
     }
 
 
+@lru_cache(maxsize=1)
+def _counts() -> dict[str, str]:
+    """The strain and condition counts the page states, read from the table."""
+    table = pd.read_csv(TABLE_PATH)
+    return {"strains": str(table["strain"].nunique()), "conditions": str(len(all_conditions()))}
+
+
 def _form_value(value: object) -> str:
     """How a process input is echoed into its form field: 300.0 as "300"."""
     if value is None:
@@ -198,6 +209,8 @@ def render_index_html(
     return templates.get_template("index.html").render(
         {
             "evidence_label": EVIDENCE_LABEL,
+            "heatmap": heatmap_data(),
+            "counts": _counts(),
             "doi": DOI,
             "doi_url": DOI_URL,
             "dataset_limits": DATASET_LIMITS,

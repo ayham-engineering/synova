@@ -8,13 +8,18 @@
 {% set nav_current = "strain-comparison" %}
 
 {% block evidence_label %}
-<p id="strain-comparison-evidence-label" class="evidence-label evidence-measured">{{ evidence_label }} (<a href="{{ doi_url }}">DOI {{ doi }}</a>)</p>
+<p id="strain-comparison-evidence-label" class="evidence-label evidence-measured"><span>{{ evidence_label }} (<a href="{{ doi_url }}">DOI {{ doi }}</a>)</span></p>
 {% endblock %}
 
 {% block content %}
-<section id="disclosure-panel" class="prose" aria-label="Dataset limits">
-  <h2>What this dataset cannot tell you</h2>
-  <ul>
+<section class="page-head">
+  <h1 data-rise>Strain comparison</h1>
+  <p class="lead" data-rise>How {{ counts.strains }} yeast strains grew under {{ counts.conditions }} inhibitor and sugar conditions, read from the published phenotype table. Every value is a measured replicate; nothing here is modelled.</p>
+</section>
+
+<section id="disclosure-panel" class="panel prose" aria-label="Dataset limits">
+  <h2 class="panel-title caps">What this dataset cannot tell you</h2>
+  <ul class="limits-list">
     {% for limit in dataset_limits %}<li>{{ limit }}</li>{% endfor %}
   </ul>
   {% if profile_status %}<p id="disclosure-profile">Process profile: {{ profile_label }} — {{ profile_status }}.</p>{% endif %}
