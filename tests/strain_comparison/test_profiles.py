@@ -34,8 +34,8 @@ def post(client: TestClient, profile=None, conditions=("HMF_6",)):
     return client.post("/comparison", json=body)
 
 
-def visible_hint_slots(html: str) -> list[str]:
-    """Condition IDs whose hint slot is shown (not `hidden`), with its text."""
+def visible_hint_slots(html: str) -> list[tuple[str, str]]:
+    """(condition ID, text) for each hint slot that is shown (not `hidden`)."""
     return re.findall(r'<span class="condition-hint" data-hint-for="([^"]+)" title="[^"]*">([^<]*)</span>', html)
 
 
@@ -359,7 +359,9 @@ def test_loader_rejects_notes_for_the_none_profile(tmp_path, monkeypatch):
 def test_selector_states_hint_count_and_when_they_appear(client: TestClient):
     def summary(profile: str) -> str:
         html = client.get(f"/?profile={profile}").text
-        return re.search(r'<p id="profile-hints">(.*?)</p>', html, re.S).group(1)
+        found = re.search(r'<p id="profile-hints">(.*?)</p>', html, re.S)
+        assert found is not None
+        return found.group(1)
 
     for profile in Profile:
         assert summary(profile.value)  # always present, never silent

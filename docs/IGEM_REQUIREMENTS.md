@@ -1,0 +1,63 @@
+# iGEM software requirements: compliance checklist
+
+Maps each requirement to the file or command that satisfies it. The list follows
+the team's brief and this repo's hard constraints ([CLAUDE.md](../CLAUDE.md)); check it
+against the official [Software Project](https://teams.igem.org/go/deliverables/software)
+page before submission. Audited 2026-10-09 (#49).
+
+Status: **done** = verified from a clean clone; **pending — Ayham** = README prose
+the team lead is writing.
+
+| # | Requirement | Status | Where / how to check |
+|---|---|---|---|
+| 1 | OSI-approved open-source licence | done | [LICENSE](../LICENSE): Apache 2.0 (OSI-approved), notice filled in as `Copyright 2026 iGEM Al-Nahrain-IRAQ 2026` |
+| 2 | Third-party licences respected | done | Trivellin et al. 2023 article: CC BY 4.0. Upstream code and data repo (cectri/Robustness_Trade-offs): MIT, kept at [strains/data/LICENSE-Trivellin](../strains/data/LICENSE-Trivellin). Fonts: OFL texts in `shell/static/fonts/`. See below |
+| 3 | Dependencies pinned exactly | done | [requirements.txt](../requirements.txt) (runtime, 57 packages) and [requirements-dev.txt](../requirements-dev.txt) (adds tests, mypy, browser tests, notebooks; 102 more). Every line is `==`, transitive packages included. Check: `grep -vE '^(#\|-r\|$)' requirements*.txt \| grep -vc '=='` prints 0 for each file |
+| 4 | Installs on a fresh machine | done | `make install` (creates `venv/`, installs `requirements-dev.txt`). Verified in a clean clone with Python 3.12 |
+| 5 | Runs | done | `make run` serves the shell at http://127.0.0.1:8000 (`PORT=…` to change) |
+| 6 | Tests pass | done | `make test` runs pytest, then mypy. Browser tests skip themselves until `venv/bin/python -m playwright install chromium` is run |
+| 7 | Results reproducible | done | `make reproduce` rebuilds [strains/data/trivellin_phenotypes.csv](../strains/data/trivellin_phenotypes.csv) from the pinned upstream commit (needs network), fails if the file differs from the committed one, checks its SHA-256, then runs the Engine 1 date-waste validation check, which reports its known, expected failure (2 xfailed; [ENGINEERING_v2.md](ENGINEERING_v2.md) cycle 19) |
+| 8 | Repo size under 50 MB | done | `.git` is about 17 MB (`du -sh .git`). Largest files are visual-test reference images; see below |
+| 9 | No data, weights or large artefacts in git | done | [.gitignore](../.gitignore). One documented exception: the 308 KB Trivellin table and its test fixture ([ADR-0007](adr/0007-commit-derived-trivellin-table.md)) |
+| 10 | No compiled binaries committed | done | Tracked files by type: `.py .md .html .csv .png .txt .woff2 .json .js .ipynb .ini`. No `.so .dll .exe .whl .pyc .pkl .zip` or other executables. PNGs are visual-test references; woff2 are the self-hosted fonts |
+| 11 | No secrets or `.env` | done | Nothing tracked matches; keep it that way |
+| 12 | Source on the team's iGEM GitLab main branch | done | `origin` is `gitlab.igem.org/2026/software/al-nahrain-iraq/synova.git` |
+| 13 | AI use disclosed (model, data source, evaluation, limitations) | pending — Ayham | A disclosure paragraph exists in [README.md](../README.md) (top, and "Tools and Data Sources"). Ayham to review the wording |
+| 14 | README: what the tool is and does | pending — Ayham | README "Description" |
+| 15 | README: install and usage | pending — Ayham | README "Installation" and "Usage" still say `pip install -r requirements.txt` and `uvicorn …`. That installs runtime only; for tests use `make install`, `make run`, `make test`, `make reproduce` |
+| 16 | README: licence statement | pending — Ayham | README "License" (the file is Apache 2.0) |
+| 17 | README: data sources and attribution | pending — Ayham | README "Datasets"; add the Trivellin attribution below |
+| 18 | README: known limitations | pending — Ayham | README "Known limitations and future work" (Engine 1 fails its validation check) |
+| 19 | README: contributing and authors | pending — Ayham | README "Contributing" and "Authors and acknowledgment" |
+| 20 | Attributions Form | pending — Ayham | iGEM form, outside the repo |
+
+## Trivellin et al. 2023: licence and attribution
+
+- **Article** (Life Science Alliance 7(1):e202302215, DOI 10.26508/lsa.202302215): the
+  journal page says "© 2023 Trivellin et al." and "available under a Creative Commons
+  License (Attribution 4.0 International)", **CC BY 4.0**. (Read from the journal's
+  page, the first 100,000 of 175,734 characters, which held the licence statement.)
+- **Code and data we actually pull** (github.com/cectri/Robustness_Trade-offs at commit
+  `923a2e8`): **MIT**, © 2023 cectri. MIT requires the copyright and permission notice
+  to travel with copies; that is [strains/data/LICENSE-Trivellin](../strains/data/LICENSE-Trivellin).
+- **For redistributing our derived table**, CC BY 4.0 requires: credit the authors,
+  cite the paper, link the licence (https://creativecommons.org/licenses/by/4.0/),
+  and **say the data were changed**. Ours are: wells dropped by the paper's preprocessing,
+  lag = 0 set to NA, a no-growth flag and a derived dose column added
+  ([DATA.md](DATA.md)). It must not suggest the authors endorse the tool. The MIT
+  notice stays beside the table.
+- Suggested README wording (Ayham to edit): "Phenotype data: Trivellin et al. (2023), Life
+  Sci Alliance 7(1):e202302215, CC BY 4.0, obtained via cectri/Robustness_Trade-offs
+  (MIT). Modified: filtered and reshaped as described in docs/DATA.md."
+
+## Repo size
+
+- `.git`: about 17 MB; pack 14.8 MB.
+- Over 1 MB at HEAD: `tests/visual/references/engine1-ranking-1280.png` (1.56 MB) and
+  `engine1-ranking-360.png` (1.49 MB). The other reference images are 0.2 to 0.4 MB.
+- History: older versions of the reference images account for about 15 MB uncompressed;
+  the largest old blobs are 1.7 MB and 1.5 MB, both from the same two files.
+- Neither is essential at that size. Option, no history rewrite: lossless
+  recompression of the two images (`oxipng -o4`), typically a third smaller; or have the
+  ranking screenshots show fewer rows. History stays as it is unless Ayham asks
+  for a rewrite. At 17 MB there is no need.

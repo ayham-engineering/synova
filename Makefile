@@ -2,6 +2,7 @@
 # Needs Python 3.12 or newer. `make reproduce` also needs network access (GitHub).
 PYTHON ?= python3
 VENV   ?= venv
+PORT   ?= 8000
 PY     := $(VENV)/bin/python
 
 .PHONY: install run test reproduce
@@ -15,7 +16,7 @@ $(VENV)/.installed: requirements.txt requirements-dev.txt
 
 # The shell: landing page plus Engine 1, Engine 2 and Strain comparison.
 run: install
-	$(VENV)/bin/uvicorn shell.app:app --reload
+	$(VENV)/bin/uvicorn shell.app:app --reload --port $(PORT)
 
 # Browser tests skip themselves if Chromium is missing: `$(PY) -m playwright install chromium`.
 test: install
