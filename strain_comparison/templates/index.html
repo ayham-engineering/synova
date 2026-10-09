@@ -70,6 +70,7 @@
     </select>
     {% if profile_status %}<span id="profile-status">Validation status: {{ profile_status }}. Hints flag conditions; every condition stays selectable.</span>{% endif %}
   </p>
+  <p id="profile-hints">{{ profile_hint_summary }}</p>
   {% if profile_notes %}<ul id="profile-notes">{% for n in profile_notes %}<li>{{ n.note }} <small>Source: {{ n.source }}</small></li>{% endfor %}</ul>{% endif %}
   <div class="chem-grid">
   {% for group in chemicals %}

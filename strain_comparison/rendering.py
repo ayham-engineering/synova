@@ -19,7 +19,7 @@ import pandas as pd
 from strain_comparison.data import TABLE_PATH, all_conditions
 from strain_comparison.gaps import SCREEN_NOTE
 from strain_comparison.heatmap import heatmap_data
-from strain_comparison.profiles import PROFILES, Profile, hints_for, notes_for
+from strain_comparison.profiles import PROFILES, Profile, hint_summary, hints_for, notes_for
 from strain_comparison.schemas import (
     DATASET_LIMITS,
     DOI,
@@ -221,6 +221,7 @@ def render_index_html(
             "profile_label": PROFILES[profile].label,
             "profile_status": PROFILES[profile].status,
             "profile_notes": notes_for(profile),
+            "profile_hint_summary": hint_summary(profile),
             "selected_phenotype": selected_phenotype,
             "selected_conditions": selected_conditions or [],
             "error": error,

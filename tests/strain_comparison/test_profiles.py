@@ -1,5 +1,7 @@
 """Process profiles: relevance hints are flags from a separate mapping file."""
 
+import re
+
 from fastapi.testclient import TestClient
 
 from strain_comparison.data import all_conditions
@@ -347,3 +349,26 @@ def test_loader_rejects_notes_for_the_none_profile(tmp_path, monkeypatch):
     finally:
         monkeypatch.undo()
         profiles._notes.cache_clear()
+
+
+def test_selector_states_hint_count_and_when_they_appear(client: TestClient):
+    def summary(profile: str) -> str:
+        html = client.get(f"/?profile={profile}").text
+        return re.search(r'<p id="profile-hints">(.*?)</p>', html, re.S).group(1)
+
+    for profile in Profile:
+        assert summary(profile.value)  # always present, never silent
+
+    assert "no hints" in summary("none")
+    assert "only after you press Compare strains" in summary("sucrose")
+    assert "23 hints" in summary("sucrose")
+    assert "23 hints" in summary("date_flesh")
+    assert "16 hints (16 sourced)" in summary("lignocellulosic")
+    # Profiles with only interpretation hints say, in words, that none are sourced.
+    assert "No sourced hints for this profile yet" in summary("sucrose")
+    assert "No sourced hints" not in summary("lignocellulosic")
+
+
+def test_zero_sourced_hint_profile_says_so(monkeypatch):
+    monkeypatch.setattr(profiles, "_hints", lambda: {p: {} for p in Profile})
+    assert profiles.hint_summary(Profile.sucrose).startswith("No sourced hints for this profile yet. ")

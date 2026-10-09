@@ -114,3 +114,34 @@ def _notes() -> dict[Profile, list[ProfileNote]]:
 def notes_for(profile: Profile) -> list[ProfileNote]:
     """Profile-level notes, each with its source."""
     return _notes()[profile]
+
+
+HINTS_WHEN = (
+    "Hints appear beside the condition checkboxes below, and only after you press "
+    "Compare strains; changing the profile alone does not update them."
+)
+
+
+def hint_summary(profile: Profile) -> str:
+    """Words for the selector: how many hints this profile has, of what kind, and when they show."""
+    if profile is Profile.none:
+        return "No profile chosen, so no hints. Choose a profile, then press Compare strains."
+    hints = hints_for(profile).values()
+    sourced = [h for h in hints if h.status is HintStatus.sourced]
+    if not sourced:
+        counts = _count_by_status(hints)
+        lead = "No sourced hints for this profile yet"
+        if counts:
+            lead += f"; {len(hints)} hints in all ({counts})"
+        return f"{lead}. {HINTS_WHEN}"
+    return f"{len(hints)} hints ({_count_by_status(hints)}). {HINTS_WHEN}"
+
+
+def _count_by_status(hints) -> str:
+    labels = {
+        HintStatus.sourced: "sourced",
+        HintStatus.interpretation: "our interpretation, not sourced to a paper",
+        HintStatus.unsourced: "unsourced",
+    }
+    n = {s: sum(h.status is s for h in hints) for s in HintStatus}
+    return ", ".join(f"{n[s]} {labels[s]}" for s in HintStatus if n[s])
