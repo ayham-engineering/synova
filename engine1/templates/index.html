@@ -75,7 +75,9 @@
   {#- novalidate: the server's bounds check is authoritative, so a request
       outside a cited range reaches it and is refused in words beside the
       field, rather than being stopped by the browser's own tooltip. -#}
-  <form id="grid-form" method="post" action="/engine1/" novalidate>
+  {#- No action: the form posts to the page it is on, so it works under the
+      shell's /engine1/ mount and when the app runs on its own. -#}
+  <form id="grid-form" method="post" novalidate>
     {% for field in fields %}
     {% set ruler = rulers[field.key] %}
     <fieldset id="{{ field.key }}-field" class="grid-row" data-reveal>
@@ -124,13 +126,14 @@
   </form>
 </section>
 
-{% if heatmap %}
+{% if result %}
 <section class="band" aria-labelledby="result-heading">
   <div class="band-head">
-    <h2 id="result-heading" class="band-title">Result &middot; {{ heatmap.count }} conditions</h2>
+    <h2 id="result-heading" class="band-title">Result &middot; {{ result.ranking|length }} conditions</h2>
     <span class="evidence-label evidence-predicted">Predicted &middot; not validated</span>
   </div>
 
+  {% if heatmap %}
   <figure id="titer-heatmap" class="figure-predicted" data-reveal>
     <div class="heat-panels">
       {% for panel in heatmap.panels %}
@@ -161,6 +164,9 @@
     </div>
     <figcaption class="figure-caption caption-below"><span class="fig-num">Figure 1.</span> Predicted ethanol titer at the end of the run for every condition searched; the number in each cell is the value, and # is its rank. Predicted evidence; the ordering has not passed validation. {{ heatmap.caption_spread|typeset }}</figcaption>
   </figure>
+  {% else %}
+  <p id="heatmap-omitted" class="aside-note">This grid has too many conditions to draw as a heatmap; every condition is in the ranking table below.</p>
+  {% endif %}
 
   {% if tc %}
   <figure id="time-course-figure" class="tc figure-predicted" data-tc data-reveal data-plot-left="{{ tc.plot_left }}" data-plot-right="{{ tc.plot_right }}" data-duration="{{ tc.duration }}">

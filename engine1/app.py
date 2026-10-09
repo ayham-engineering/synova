@@ -16,6 +16,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 
@@ -48,6 +49,16 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
 
 app = FastAPI(title="Engine 1")
+
+# The pages load the shared stylesheet, fonts and page scripts from /static.
+# The shell serves them at its own /static; mounting the same directory here
+# (a filesystem path, not an import, so ADR-0005 is untouched) keeps this
+# app's pages whole when it runs on its own.
+app.mount(
+    "/static",
+    StaticFiles(directory=str(Path(__file__).resolve().parent.parent / "shell" / "static")),
+    name="static",
+)
 # The engine's own templates first, then the top-level `templates/`
 # shared with the shell: a filesystem search path, not a Python import,
 # so ADR-0005 (neither engine imports the shell) is untouched.

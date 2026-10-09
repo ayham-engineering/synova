@@ -5,10 +5,12 @@ Runnable with: uvicorn strain_comparison.app:app --reload
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Annotated, NamedTuple
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from strain_comparison.data import UnknownConditionError, compare
@@ -26,6 +28,16 @@ from strain_comparison.schemas import (
 from strain_comparison.share import query_problem
 
 app = FastAPI(title="Strain comparison")
+
+# The pages load the shared stylesheet, fonts and page scripts from /static.
+# The shell serves them at its own /static; mounting the same directory here
+# (a filesystem path, not an import, so ADR-0005 is untouched) keeps this
+# app's pages whole when it runs on its own.
+app.mount(
+    "/static",
+    StaticFiles(directory=str(Path(__file__).resolve().parent.parent / "shell" / "static")),
+    name="static",
+)
 
 
 @app.get("/health")

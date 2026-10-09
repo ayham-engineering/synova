@@ -292,7 +292,16 @@
     if (note && remembered()) note.hidden = false;
   }
 
+  // Links back into the engine carry the shell's /engine2 mount in their
+  // markup; point them at wherever this page is actually served.
+  function links() {
+    document.querySelectorAll("a[data-path]").forEach(function (a) {
+      a.setAttribute("href", base + a.getAttribute("data-path"));
+    });
+  }
+
   function init() {
+    links();
     upload();
     contrast();
     confirmReference();

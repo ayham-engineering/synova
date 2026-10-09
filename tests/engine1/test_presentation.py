@@ -107,3 +107,15 @@ def test_the_page_carries_the_figures_their_twins_and_a_refusal_summary() -> Non
     refused = client.post("/engine1/", data={**SMALL_GRID, "temperature_c_low": "-5"}).text
     assert 'class="refusal-summary"' in refused and 'id="run-error"' in refused
     assert 'aria-invalid="true"' in refused
+
+
+def test_a_large_grid_still_gets_its_time_course_and_says_why_it_has_no_heatmap() -> None:
+    """The default grid is the whole cited range (405 conditions): too many
+    cells to print legibly, so the heatmap is left to the table, but the
+    time course and its data table still render."""
+    client = TestClient(app)
+    form = client.get("/engine1/").text
+    values = dict(re.findall(r'name="([a-z_0-9]+)"[^>]*value="([^"]*)"', form))
+    page = client.post("/engine1/", data=values).text
+    assert 'id="titer-heatmap"' not in page and 'id="heatmap-omitted"' in page
+    assert 'id="time-course-figure"' in page and 'id="time-course-table"' in page
