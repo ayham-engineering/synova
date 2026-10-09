@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engine 1 — fermentation conditions</title>
+<script src="./support.js"></script>
+<script src="/_blob/b32f029adae644e88290fdc7f72015fd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0F2E5C;color:#F2E6C9;font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:1.45;font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:optimizeLegibility}
+a{color:#D4A845;text-underline-offset:3px}a:hover{color:#E9C66B}
+.ui{font-family:'IBM Plex Sans',sans-serif}
+.caps{font-family:'IBM Plex Sans',sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.navlink{color:#F2E6C9;text-decoration:none;padding:12px 4px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+.navlink:hover{color:#D4A845}
+.navlink[aria-current="page"]{border-bottom-color:#D4A845}
+.field{display:flex;flex-direction:column;gap:6px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:rgba(242,230,201,.78)}
+.field input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;background:#0B2448;border:1px solid rgba(242,230,201,.3);color:#F2E6C9;font:500 17px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums}
+.field input:focus{border-color:#D4A845;outline:none}
+.field input[aria-invalid="true"]{border-color:#E08A3C;border-width:2px}
+.btn{min-height:48px;padding:0 26px;background:#D4A845;color:#0F2E5C;border:0;font:600 16px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.btn:hover{background:#E9C66B}
+.btn2{min-height:44px;padding:0 16px;background:transparent;color:#F2E6C9;border:1px solid rgba(242,230,201,.35);font:500 14px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.btn2:hover{border-color:#D4A845}
+:focus-visible{outline:2px solid #D4A845;outline-offset:3px}
+table.rank{width:100%;border-collapse:collapse;font-family:'IBM Plex Sans',sans-serif;font-size:15px;font-variant-numeric:tabular-nums lining-nums}
+table.rank th{position:sticky;top:0;background:#0B2448;text-align:right;font-weight:600;font-size:12px;color:rgba(242,230,201,.78);padding:10px 12px;border-bottom:1px solid rgba(242,230,201,.3);vertical-align:bottom}
+table.rank td{text-align:right;padding:8px 12px;border-bottom:1px solid rgba(242,230,201,.09);white-space:nowrap}
+table.rank tr:hover td{background:rgba(212,168,69,.07)}
+table.rank th:last-child,table.rank td:last-child{text-align:left}
+ul.lim{margin:0;padding:0;list-style:none;counter-reset:l}
+ul.lim li{counter-increment:l;padding:14px 0 14px 40px;border-top:1px solid rgba(242,230,201,.14);position:relative;font-size:17px}
+ul.lim li::before{content:counter(l);position:absolute;left:0;top:14px;font:600 13px 'IBM Plex Sans',sans-serif;color:#D4A845}
+/* Typography (Butterick) */
+body{font-optical-sizing:auto;font-variant-numeric:oldstyle-nums proportional-nums;-webkit-font-smoothing:antialiased}
+p,li,dd,figcaption{text-wrap:pretty;hanging-punctuation:first}
+h1,h2,h3{text-wrap:balance;font-optical-sizing:auto}
+.ui,.caps,button,input,label,svg,table{font-variant-numeric:lining-nums proportional-nums}
+.num,table td,table th{font-variant-numeric:lining-nums tabular-nums}
+b,strong{font-weight:600}
+b i,i b,strong em,em strong{font-style:normal}
+.fig{font-family:'IBM Plex Sans',sans-serif;font-weight:500;color:#D4A845;letter-spacing:.01em}
+code{font-family:inherit;font-weight:500;color:#F2E6C9;background:rgba(242,230,201,.08);padding:0 .25em}
+</style>
+</helmet>
+<div style="min-height: 100vh">
+
+<header style="padding: 0 clamp(16px, 4vw, 56px); border-bottom: 1px solid rgba(242,230,201,.14)">
+  <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding: 6px 0">
+    <a href="Main.dc.html" style="display: flex; gap: 12px; text-decoration: none; color: #F2E6C9; min-height: 44px; align-items: center">
+      <span style="font-family: Fraunces, serif; font-weight: 800; font-size: 22px; letter-spacing: .02em">SYNOVA</span>
+      <span class="caps" style="color: rgba(242,230,201,.72); font-size: 11px">Al-Nahrain-IRAQ · iGEM 2026</span>
+    </a>
+    <nav aria-label="Instruments" class="ui" style="display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 15px">
+      <a class="navlink" href="Engine1.dc.html" aria-current="page">Engine 1</a>
+      <a class="navlink" href="Engine2.dc.html">Engine 2</a>
+      <a class="navlink" href="Strains.dc.html">Strain comparison</a>
+    </nav>
+  </div>
+</header>
+
+<main style="padding: 0 clamp(16px, 4vw, 56px)">
+  <section style="max-width: 1200px; margin: 0 auto; padding: 36px 0 40px; display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: start">
+    <div style="flex: 1 1 420px; min-width: 0">
+      <span data-rise class="caps" style="display: inline-block; padding: 6px 10px; background: rgba(212,168,69,.14); color: #D4A845">◆ Engine 1 · Predicted evidence</span>
+      <h1 data-rise style="margin: 18px 0 0; font-family: Fraunces, serif; font-weight: 600; font-size: clamp(38px, 5vw, 60px); line-height: 1.04; letter-spacing: -.01em">Fermentation conditions</h1>
+      <p data-rise id="ranking-framing" style="margin: 18px 0 0; max-width: 30em; font-size: 19px; color: rgba(242,230,201,.86)">This ranking states the relative order the conditions searched would fall into against one another — it is not a predicted absolute titer for any one of them, and it has not passed validation.</p>
+    </div>
+
+    <aside data-notice id="engine1-notice" aria-labelledby="notice-h" style="flex: 1 1 520px; min-width: 0; border: 1px solid #D4A845; background: #0B2448; padding: 22px 26px 20px; box-sizing: border-box">
+      <p id="notice-h" class="caps" style="margin: 0; color: #D4A845">Read before using these results</p>
+      <h2 style="margin: 8px 0 12px; font-family: Fraunces, serif; font-weight: 600; font-size: 28px; line-height: 1.15">Validation fails</h2>
+      <dl class="ui" style="margin: 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 16px; font-size: 16px; line-height: 1.42">
+        <dt style="font-weight: 600; color: rgba(242,230,201,.72)">What failed</dt>
+        <dd style="margin: 0">Against the published date-palm-waste optimum of Ahmad et&#160;al. (2021), 30&#160;°C and 25% inoculum, the top-ranked condition lands at the coldest temperature searched instead (ENGINEERING_v2, cycle&#160;19).</dd>
+        <dt style="font-weight: 600; color: rgba(242,230,201,.72)">Why</dt>
+        <dd style="margin: 0">The model’s structure, not one parameter: temperature acts on growth only, so a titer ranking favours the coldest temperature that still finishes. Varying each parameter by 20% does not change this (cycle&#160;20).</dd>
+        <dt style="font-weight: 600; color: rgba(242,230,201,.72)">For you</dt>
+        <dd style="margin: 0; color: #F2E6C9; font-weight: 500">These rankings are not usable for choosing a temperature or an inoculum size.</dd>
+      </dl>
+      <p class="caps" style="margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid rgba(242,230,201,.16); color: rgba(242,230,201,.72)">Three modelling choices, no source</p>
+      <ol class="ui" style="margin: 0; padding-left: 20px; font-size: 15.5px; line-height: 1.42">
+        <li>Inoculum → starting biomass at an assumed seed density of 5&#160;g/L.</li>
+        <li>Sugar in g/100&#160;g read as g/100&#160;mL, ×&#160;10 to give g/L.</li>
+        <li>Cardinal temperatures are range midpoints: T<sub>min</sub>&#160;4.5&#160;°C, T<sub>opt</sub>&#160;32&#160;°C, T<sub>max</sub>&#160;40&#160;°C.</li>
+      </ol>
+    </aside>
+  </section>
+
+  <section aria-labelledby="grid-h" style="max-width: 1200px; margin: 0 auto; padding: 0 0 56px">
+    <div style="border-top: 1px solid rgba(242,230,201,.2); padding-top: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h2 id="grid-h" style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 30px">Specify the search grid</h2>
+      <p class="ui" style="margin: 0; font-size: 14px; color: rgba(242,230,201,.72)">Each range is drawn against its cited measurement range.</p>
+    </div>
+    <form id="grid-form" onSubmit="{{run}}" style="margin-top: 20px; display: flex; flex-direction: column">
+      <sc-for list="{{vars}}" as="v" hint-placeholder-count="3">
+        <fieldset data-row style="margin: 0; padding: 22px 0; border: 0; border-bottom: 1px solid rgba(242,230,201,.12); display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: start">
+          <legend style="float: left; width: 100%; padding: 0; margin-bottom: 4px; display: flex; align-items: baseline; gap: 10px"><span style="font-family: Fraunces, serif; font-weight: 600; font-size: 22px">{{v.label}}</span><span class="ui" style="font-size: 14px; color: rgba(242,230,201,.72)">{{v.unit}}</span></legend>
+          <div style="flex: 1 1 380px; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+            <label class="field">Low<input type="number" step="any" defaultValue="{{v.low}}" aria-invalid="{{v.invalid}}"></label>
+            <label class="field">High<input type="number" step="any" defaultValue="{{v.high}}"></label>
+            <label class="field">Step<input type="number" step="any" min="0" defaultValue="{{v.step}}"></label>
+          </div>
+          <div style="flex: 1 1 420px; min-width: 0">
+            <svg viewBox="0 0 420 44" role="img" aria-label="{{v.rulerLabel}}" style="width: 100%; height: auto; display: block; overflow: visible">
+              <line x1="0" y1="22" x2="420" y2="22" stroke="rgba(242,230,201,.25)"></line>
+              <sc-if value="{{v.hasCited}}" hint-placeholder-val="{{true}}">
+                <rect data-cited x="{{v.citedX}}" y="14" width="{{v.citedW}}" height="16" fill="rgba(157,184,227,.22)" stroke="#9DB8E3" stroke-width="1"></rect>
+                <text x="{{v.citedX}}" y="10" fill="#9DB8E3" font-family="IBM Plex Sans" font-size="11">cited {{v.citedTxt}}</text>
+              </sc-if>
+              <rect data-sel x="{{v.selX}}" y="18" width="{{v.selW}}" height="8" fill="{{v.selFill}}"></rect>
+              <text x="{{v.selX}}" y="42" fill="{{v.selFill}}" font-family="IBM Plex Sans" font-size="11">your grid {{v.selTxt}}</text>
+            </svg>
+            <p id="{{v.boundsId}}" class="ui" style="margin: 8px 0 0; font-size: 16px; line-height: 1.42; color: rgba(242,230,201,.86); max-width: 62ch">{{v.bounds}} <a href="#sources">{{v.cite}}</a></p>
+            <sc-if value="{{v.isGap}}" hint-placeholder-val="{{false}}">
+              <p class="ui" style="margin: 6px 0 0; font-size: 15px; line-height: 1.42; color: rgba(242,230,201,.72); max-width: 60ch">Ahmad et&#160;al. (2021) report 38&#160;g/100&#160;g only inside their citation of Azhar et&#160;al. (2017); they ran no trial over a range of sugar concentrations, so no cited range exists to enforce. An unsourced bound is recorded as a gap, not filled with a plausible number.</p>
+            </sc-if>
+            <sc-if value="{{v.hasError}}" hint-placeholder-val="{{false}}">
+              <p id="run-error" role="alert" class="ui" style="margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid #E08A3C; background: rgba(224,138,60,.12); font-size: 16px; color: #F2E6C9"><span style="font-weight: 600; color: #F0A35E">Refused.</span> temperature_c must fall within the cited measurement range [1.0, 41.0]; the requested grid reaches outside it (low −5.0&#160;°C).</p>
+            </sc-if>
+          </div>
+        </fieldset>
+      </sc-for>
+      <div style="display: flex; flex-wrap: wrap; align-items: end; gap: 18px 28px; padding-top: 22px">
+        <label class="field" style="width: 180px">Fixed horizon (h)<input type="number" step="any" min="0" defaultValue="72"></label>
+        <p class="ui num" style="margin: 0 0 12px; font-size: 14px; color: rgba(242,230,201,.72); flex: 1 1 260px">3 × 3 × 3 = <span style="color: #F2E6C9; font-weight: 600">27 conditions</span> at 72&#160;h</p>
+        <button class="btn" type="submit">Run sweep</button>
+        <button class="btn2" type="button" onClick="{{showRefusal}}">Example: a refused grid</button>
+      </div>
+    </form>
+  </section>
+
+  <sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+    <section style="max-width: 1200px; margin: 0 auto; padding: 0 0 96px">
+      <p class="ui" style="margin: 0; padding: 40px; border: 1px dashed rgba(242,230,201,.3); text-align: center; color: rgba(242,230,201,.78)">No sweep has been run yet. Fill in the grid above and submit it to see a condition ranking.</p>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{isResult}}" hint-placeholder-val="{{true}}">
+    <section aria-labelledby="res-h" style="max-width: 1200px; margin: 0 auto; padding: 0 0 64px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid rgba(242,230,201,.2); padding-top: 28px">
+        <h2 id="res-h" style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 30px">Result · 27 conditions</h2>
+        <span class="caps" style="padding: 6px 10px; background: rgba(212,168,69,.14); color: #D4A845">◆ Predicted · not validated</span>
+      </div>
+
+      <figure style="margin: 28px 0 0">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px">
+          <sc-for list="{{panels}}" as="p" hint-placeholder-count="3">
+            <div>
+              <p class="ui" style="margin: 0 0 10px; font-size: 14px"><span style="font-weight: 600">Inoculum {{p.inoc}}</span><span style="color: rgba(242,230,201,.72)">&#160;% v/v</span></p>
+              <div class="ui num" style="display: grid; grid-template-columns: 56px repeat(3, minmax(0, 1fr)); gap: 4px; font-size: 12px">
+                <span></span><span style="text-align: center; color: rgba(242,230,201,.72)">20</span><span style="text-align: center; color: rgba(242,230,201,.72)">30</span><span style="text-align: center; color: rgba(242,230,201,.72)">40</span>
+                <sc-for list="{{p.rows}}" as="r" hint-placeholder-count="3">
+                  <span style="align-self: center; color: rgba(242,230,201,.72)">{{r.temp}}&#160;°C</span>
+                  <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3">
+                    <div data-cell data-rank="{{c.rank}}" title="{{c.title}}" style="background: {{c.bg}}; color: {{c.fg}}; border: {{c.border}}; height: 64px; box-sizing: border-box; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between">
+                      <span style="font-size: 11px; opacity: .85">#{{c.rank}}</span>
+                      <span style="font-size: 18px; font-weight: 600">{{c.txt}}</span>
+                      <sc-if value="{{c.stalled}}" hint-placeholder-val="{{false}}"><span style="font-size: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600">Stalled</span></sc-if>
+                    </div>
+                  </sc-for>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div class="ui" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 16px; font-size: 13px; color: rgba(242,230,201,.78)">
+          <span>Columns: initial sugar, g/100&#160;g. Rows: temperature.</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px">42.6<span aria-hidden="true" style="display: inline-flex"><span style="width: 22px; height: 10px; background: #183E73"></span><span style="width: 22px; height: 10px; background: #4E5E78"></span><span style="width: 22px; height: 10px; background: #86774F"></span><span style="width: 22px; height: 10px; background: #D4A845"></span></span>114.0&#160;g/L titer</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 18px; height: 12px; border: 2px dashed #F0A35E"></span>Stalled: sugar left at 72&#160;h</span>
+        </div>
+        <figcaption style="margin-top: 14px; font-size: 17px; max-width: 64ch; color: rgba(242,230,201,.86)"><span class="fig">Figure 1.</span> Predicted ethanol titer at 72&#160;h for every condition searched; the number in each cell is the value, #&#160;is its rank. Predicted evidence; the ordering has not passed validation. In this model’s output, initial sugar sets most of the spread, and inoculum moves titer by less than 0.5&#160;g/L within any temperature and sugar pair.</figcaption>
+      </figure>
+
+      <figure data-tc style="margin: 56px 0 0; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: start">
+        <div style="flex: 2 1 560px; min-width: 0">
+          <svg viewBox="0 0 760 470" role="img" aria-labelledby="tc-t tc-d" style="width: 100%; height: auto; display: block; font-family: 'IBM Plex Sans', sans-serif">
+            <title id="tc-t">Predicted time course, rank-1 condition</title>
+            <desc id="tc-d">35 °C, 40 g/100 g initial sugar, 30% inoculum. Upper panel: sugar falls from 400 to 6.8 g/L and ethanol rises to 114.0 g/L by 72 h. Lower panel: biomass rises from 1.5 to 15.1 g/L and is flat after about 25 h.</desc>
+            <sc-for list="{{yTicks}}" as="k" hint-placeholder-count="5">
+              <line x1="56" x2="700" y1="{{k.y}}" y2="{{k.y}}" stroke="rgba(242,230,201,.1)"></line>
+              <text x="48" y="{{k.ty}}" text-anchor="end" fill="rgba(242,230,201,.72)" font-size="12">{{k.v}}</text>
+            </sc-for>
+            <sc-for list="{{bTicks}}" as="k" hint-placeholder-count="4">
+              <line x1="56" x2="700" y1="{{k.y}}" y2="{{k.y}}" stroke="rgba(242,230,201,.1)"></line>
+              <text x="48" y="{{k.ty}}" text-anchor="end" fill="rgba(242,230,201,.72)" font-size="12">{{k.v}}</text>
+            </sc-for>
+            <sc-for list="{{xTicks}}" as="k" hint-placeholder-count="7">
+              <text x="{{k.x}}" y="452" text-anchor="middle" fill="rgba(242,230,201,.72)" font-size="12">{{k.v}}</text>
+            </sc-for>
+            <text x="378" y="470" text-anchor="middle" fill="rgba(242,230,201,.72)" font-size="12">Time (h)</text>
+            <text x="14" y="160" transform="rotate(-90 14 160)" text-anchor="middle" fill="rgba(242,230,201,.72)" font-size="12">Concentration (g/L)</text>
+            <text x="14" y="380" transform="rotate(-90 14 380)" text-anchor="middle" fill="rgba(242,230,201,.72)" font-size="12">Biomass (g/L)</text>
+            <defs><clipPath id="tc-clip"><rect data-clip x="50" y="0" width="680" height="440"></rect></clipPath></defs>
+            <g clip-path="url(#tc-clip)">
+            <path d="{{sPath}}" fill="none" stroke="#F2E6C9" stroke-width="2.5"></path>
+            <path d="{{ePath}}" fill="none" stroke="#D4A845" stroke-width="3"></path>
+            <path d="{{bPath}}" fill="none" stroke="#9DB8E3" stroke-width="2.5"></path>
+            <sc-for list="{{eDots}}" as="d" hint-placeholder-count="6"><rect x="{{d.x}}" y="{{d.y}}" width="7" height="7" fill="#D4A845"></rect></sc-for>
+            <sc-for list="{{sDots}}" as="d" hint-placeholder-count="6"><circle cx="{{d.x}}" cy="{{d.y}}" r="3.6" fill="#F2E6C9"></circle></sc-for>
+            <sc-for list="{{bDots}}" as="d" hint-placeholder-count="6"><path d="{{d.tri}}" fill="#9DB8E3"></path></sc-for>
+            </g>
+            <line data-play x1="700" x2="700" y1="14" y2="432" stroke="rgba(242,230,201,.6)" stroke-dasharray="3 4" opacity="0"></line>
+            <text x="60" y="12" font-size="13" fill="rgba(242,230,201,.9)">t&#160;=&#160;{{tc.t}}&#160;h · ● sugar {{tc.s}} · ■ ethanol {{tc.e}} · ▲ biomass {{tc.b}} g/L</text>
+            <text data-label x="706" y="{{sEndY}}" fill="#F2E6C9" font-size="13" font-weight="600">● Sugar 6.8</text>
+            <text data-label x="706" y="{{eEndY}}" fill="#D4A845" font-size="13" font-weight="600">■ Ethanol 114.0</text>
+            <text data-label x="706" y="{{bEndY}}" fill="#9DB8E3" font-size="13" font-weight="600">▲ Biomass 15.1</text>
+          </svg>
+        </div>
+        <figcaption style="flex: 1 1 280px; min-width: 0; font-size: 17px; color: rgba(242,230,201,.86)"><span class="fig">Figure 2.</span> Predicted concentrations over the 72&#160;h horizon for the first-ranked condition: 35&#160;°C, 40&#160;g/100&#160;g initial sugar, 30% inoculum. Biomass has its own axis because its values are about twenty times smaller. Each series differs by line, marker shape and label as well as colour. <span class="caps" style="display: inline-block; margin-top: 10px; color: #D4A845">◆ Predicted · validation fails</span><br><button class="btn2" type="button" onClick="{{replay}}" style="margin-top: 16px">Replay 0–72&#160;h</button></figcaption>
+      </figure>
+
+      <div style="margin-top: 56px">
+        <h3 style="margin: 0 0 14px; font-family: Fraunces, serif; font-weight: 600; font-size: 24px">Condition ranking</h3>
+        <div style="overflow-x: auto; border: 1px solid rgba(242,230,201,.16); max-height: 520px; overflow-y: auto">
+          <table class="rank" id="condition-ranking">
+            <thead><tr><th>Rank</th><th>Temperature<br>(°C)</th><th>Initial sugar<br>(g/100&#160;g)</th><th>Inoculum<br>(% v/v)</th><th>Titer<br>(g/L)</th><th>Yield<br>(g/g sugar)</th><th>Productivity<br>(g/L/h)</th><th>Residual sugar<br>(g/L)</th><th>Status</th></tr></thead>
+            <tbody>
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="27">
+                <tr data-tr><td>{{r.rank}}</td><td>{{r.t}}</td><td>{{r.s}}</td><td>{{r.i}}</td><td>{{r.titer}}</td><td>{{r.y}}</td><td>{{r.p}}</td><td>{{r.res}}</td><td style="color: {{r.stColor}}; font-weight: {{r.stWeight}}">{{r.status}}</td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section data-reveal id="run-notes" aria-labelledby="notes-h" style="max-width: 1200px; margin: 0 auto; padding: 0 0 112px">
+      <h2 id="notes-h" style="margin: 0; padding-top: 28px; border-top: 1px solid rgba(242,230,201,.2); font-family: Fraunces, serif; font-weight: 600; font-size: 30px">Run notes</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 40px 56px; margin-top: 24px">
+        <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+          <div>
+            <h3 class="caps" style="margin: 0 0 12px; color: rgba(242,230,201,.72)">Enforced bounds</h3>
+            <ul id="enforced-bounds-list" class="ui num" style="margin: 0; padding: 0; list-style: none; font-size: 16px">
+              <li style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(242,230,201,.14)"><span>Temperature</span><span>1.0–41.0&#160;°C</span></li>
+              <li style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(242,230,201,.14)"><span>Inoculum</span><span>5.0–50.0&#160;% v/v</span></li>
+              <li style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(242,230,201,.14)"><span>Initial sugar</span><span style="color: #F0A35E">Gap — not enforced</span></li>
+            </ul>
+          </div>
+          <div id="sources">
+            <h3 class="caps" style="margin: 0 0 12px; color: rgba(242,230,201,.72)">Sources</h3>
+            <p style="margin: 0 0 14px; font-size: 16.5px; line-height: 1.42">Lip, K.Y.F., Garcia-Rios, E., Costa, C.E., Guillamon, J.M., Domingues, L., Teixeira, J., van Gulik, W.M. (2020). “Selection and subsequent physiological characterisation of industrial <i>Saccharomyces cerevisiae</i> strains during continuous growth at sub- and supra-optimal temperatures.” bioRxiv preprint. <a href="https://doi.org/10.1101/2020.01.30.926709">doi.org/10.1101/2020.01.30.926709</a></p>
+            <p style="margin: 0; font-size: 16.5px; line-height: 1.42">Ahmad, A., Naqvi, S.A., Jaskani, M.J., Waseem, M., Ali, E., Khan, I.A., Manzoor, M.F., Siddeeg, A., Aadil, R.M. (2021). “Efficient utilization of date palm waste for the bioethanol production through <i>Saccharomyces cerevisiae</i> strain.” <i>Food Science &amp; Nutrition</i>, 9(4), 2066–2074. <a href="https://doi.org/10.1002/fsn3.2175">doi.org/10.1002/fsn3.2175</a></p>
+          </div>
+        </div>
+        <div style="flex: 2 1 520px; min-width: 0">
+          <h3 class="caps" style="margin: 0 0 4px; color: rgba(242,230,201,.72)">Standing limitations</h3>
+          <ul class="lim" id="limitations-list">
+            <li>Validation fails. The model’s top-ranked condition lands at the coldest temperature searched instead of the published optimum (30&#160;°C, 25% inoculum). These rankings are not usable for choosing a temperature or an inoculum size.</li>
+            <li>Every parameter set comes from a different strain than any the user is likely to run: kinetic constants from <i>S.&#160;cerevisiae</i> NRRL-Y-132 on bagasse hydrolysate (Ghose and Tyagi 1979), cardinal temperatures as ranges across 13 industrial strains in chemostats (Lip et&#160;al. 2020). An absolute titer inherits a strain-level error that cannot be quantified.</li>
+            <li>Inhibition parameters are held constant with temperature; only the maximum specific growth rate varies with it. The ethanol production rate does not vary with temperature either.</li>
+            <li>Fermentable sugars are one pooled substrate, not glucose and fructose tracked separately. A stall in the model can only mean ethanol inhibition. This is an absence of representation, not a claim that fructose-residual stalling does not occur.</li>
+            <li>Three modelling choices have no source: the 5&#160;g/L seed density, the ×&#160;10 sugar conversion and the cardinal-temperature midpoints.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["result","refusal","empty"],"default":"result"},"$preview":{"width":1280,"height":4300}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { view: null, tick: 0, ti: 20 };
+    this.T = [0,3.636,7.273,10.909,14.545,18.182,21.818,25.455,29.091,32.727,36.364,40,43.636,47.273,50.909,54.545,58.182,61.818,65.455,69.091,72];
+    this.S = [400,381.936,354.486,313.947,257.1,185.013,110.676,61.675,37.723,23.837,16.017,11.766,9.467,8.228,7.565,7.199,7.001,6.892,6.831,6.798,6.782];
+    this.E = [0,4.12,10.413,19.793,33.183,50.824,70.809,88.183,99.447,105.973,109.648,111.646,112.727,113.309,113.621,113.793,113.886,113.937,113.966,113.981,113.989];
+    this.B = [1.5,2.337,3.602,5.455,8.007,11.117,13.98,15.063,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062];
+  }
+  reduced() { return !window.gsap || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentDidMount() { this.animate(true); }
+  componentDidUpdate(pp, ps) { if (ps.tick !== this.state.tick) this.animate(false); }
+  play() {
+    if (this.reduced()) return;
+    var g = window.gsap, self = this, T = this.T;
+    var clip = document.querySelector('[data-clip]'), ph = document.querySelector('[data-play]');
+    if (!clip || !ph) return;
+    if (this.tl) this.tl.kill();
+    var o = { h: 0 };
+    g.set(ph, { opacity: 1 });
+    this.tl = g.to(o, { h: 72, duration: 4.8, ease: 'none',
+      onUpdate: function () {
+        var x = 56 + o.h / 72 * 644;
+        clip.setAttribute('width', String(x - 50 + 3));
+        ph.setAttribute('x1', String(x)); ph.setAttribute('x2', String(x));
+        var i = 0; while (i < T.length - 1 && T[i + 1] <= o.h) i++;
+        if (i !== self.state.ti) self.setState({ ti: i });
+      },
+      onComplete: function () {
+        clip.setAttribute('width', '680');
+        g.to(ph, { opacity: 0, duration: 0.5 });
+        self.setState({ ti: 20 });
+        g.fromTo('[data-label]', { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.12 });
+      } });
+  }
+  watchTC() {
+    var self = this, el = document.querySelector('[data-tc]');
+    if (this.reduced() || !el) return;
+    var clip = document.querySelector('[data-clip]'); if (clip) clip.setAttribute('width', '0');
+    window.gsap.set('[data-label]', { opacity: 0 });
+    if (!('IntersectionObserver' in window)) { this.play(); return; }
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); self.play(); } }, { threshold: 0.35 });
+    io.observe(el);
+  }
+  revealOnView(sel) {
+    if (this.reduced() || !('IntersectionObserver' in window)) return;
+    var g = window.gsap, els = [].slice.call(document.querySelectorAll(sel));
+    els.forEach(function (el) { g.set(el, { opacity: 0, y: 28 }); });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); g.to(e.target, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }); } });
+    }, { threshold: 0.1 });
+    els.forEach(function (el) { io.observe(el); });
+    setTimeout(function () { g.to(els, { opacity: 1, y: 0, duration: 0.3, overwrite: 'auto' }); }, 10000);
+  }
+  animate(first) {
+    if (this.reduced()) return;
+    var g = window.gsap, self = this;
+    if (first) {
+      g.from('[data-rise]', { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' });
+      g.from('[data-notice]', { opacity: 0, duration: 0.5, delay: 0.1 });
+      g.from('[data-row]', { opacity: 0, y: 16, duration: 0.6, stagger: 0.1, delay: 0.3 });
+      g.from('[data-sel]', { scaleX: 0, transformOrigin: 'left center', duration: 1, stagger: 0.15, ease: 'expo.out', delay: 0.6 });
+      g.from('[data-cited]', { opacity: 0, duration: 0.6, stagger: 0.15, delay: 0.5 });
+    }
+    var cells = [].slice.call(document.querySelectorAll('[data-cell]'));
+    cells.sort(function (a, b) { return (+a.getAttribute('data-rank')) - (+b.getAttribute('data-rank')); });
+    g.from(cells, { opacity: 0, scale: 0.6, duration: 0.5, stagger: 0.045, ease: 'back.out(1.7)', delay: first ? 0.9 : 0.15 });
+    g.from('[data-tr]', { opacity: 0, x: -10, duration: 0.35, stagger: 0.025, delay: first ? 1.2 : 0.4 });
+    setTimeout(function () { self.watchTC(); self.revealOnView('[data-reveal]'); }, 0);
+  }
+  renderVals() {
+    var self = this;
+    var view = this.state.view || this.props.view || 'result';
+    var raw = [
+      [35,40,30,113.98864,0.28989,1.58318,6.78228,1],[35,40,20,113.97451,0.28983,1.58298,6.74717,0],[25,40,30,113.92488,0.30991,1.58229,32.3895,1],
+      [35,40,10,113.92248,0.28974,1.58226,6.81344,0],[25,40,20,113.83319,0.30976,1.58102,32.51617,1],[25,40,10,113.4967,0.30947,1.57634,33.25749,1],
+      [30,40,10,112.20895,0.28052,1.55846,-6.1e-9,0],[30,40,30,112.16227,0.28041,1.55781,-2.3e-10,0],[30,40,20,112.12344,0.28031,1.55727,-3.8e-10,0],
+      [25,30,30,79.86904,0.26623,1.10929,-4e-20,0],[25,30,10,79.86066,0.2662,1.10918,9e-16,0],[25,30,20,79.85714,0.26619,1.10913,-1.3e-16,0],
+      [35,30,30,71.48293,0.23828,0.99282,-2.8e-20,0],[35,30,10,71.48103,0.23827,0.99279,-1.9e-20,0],[35,30,20,71.47856,0.23826,0.99276,-3.4e-20,0],
+      [30,30,20,68.59013,0.22863,0.95264,-1.6e-20,0],[30,30,10,68.58577,0.22862,0.95258,-3.9e-8,0],[30,30,30,68.58227,0.22861,0.95253,-8e-21,0],
+      [25,20,10,48.7147,0.24357,0.67659,-1.5e-20,0],[25,20,20,48.71,0.24355,0.67653,-1.1e-20,0],[25,20,30,48.70825,0.24354,0.6765,-6.8e-21,0],
+      [35,20,30,44.19735,0.22099,0.61385,-1.3e-23,0],[35,20,10,44.19701,0.22099,0.61385,-3.3e-22,0],[35,20,20,44.1954,0.22098,0.61383,-2.4e-23,0],
+      [30,20,30,42.57039,0.21285,0.59126,-4.6e-24,0],[30,20,10,42.5693,0.21285,0.59124,-2.4e-23,0],[30,20,20,42.55881,0.21279,0.59109,-1.1e-23,0]
+    ];
+    // stalled flags from the engine: ranks 3, 5, 6 only
+    var stalledRank = { 3: 1, 5: 1, 6: 1 };
+    var nb = ' ';
+    function fmtRes(x) { return (Math.abs(x) < 0.005 ? 0 : x).toFixed(2); }
+    var rows = raw.map(function (r, i) {
+      var st = !!stalledRank[i + 1];
+      return { rank: i + 1, t: r[0].toFixed(1), s: r[1].toFixed(1), i: r[2].toFixed(1), titer: r[3].toFixed(2), y: r[4].toFixed(3), p: r[5].toFixed(3), res: fmtRes(r[6]),
+        status: st ? 'Stalled' : '—', stColor: st ? '#F0A35E' : 'rgba(242,230,201,.5)', stWeight: st ? 600 : 400 };
+    });
+    var lo = 42.55881, hi = 113.98864;
+    function mix(t) {
+      var a = [24, 62, 115], b = [212, 168, 69];
+      var c = a.map(function (v, k) { return Math.round(v + (b[k] - v) * t); });
+      return 'rgb(' + c.join(',') + ')';
+    }
+    var panels = [10, 20, 30].map(function (inoc) {
+      return { inoc: inoc, rows: [25, 30, 35].map(function (temp) {
+        return { temp: temp, cells: [20, 30, 40].map(function (sug) {
+          var idx = raw.findIndex(function (r) { return r[0] === temp && r[1] === sug && r[2] === inoc; });
+          var r = raw[idx]; var tt = (r[3] - lo) / (hi - lo); var st = !!stalledRank[idx + 1];
+          return { rank: idx + 1, txt: r[3].toFixed(1), bg: mix(tt), fg: tt > 0.6 ? '#0F2E5C' : '#F2E6C9', stalled: st,
+            border: st ? '2px dashed #F0A35E' : '1px solid transparent',
+            title: temp + ' °C, ' + sug + ' g/100 g, ' + inoc + '% inoculum: ' + r[3].toFixed(2) + ' g/L, rank ' + (idx + 1) + (st ? ', stalled with ' + r[6].toFixed(1) + ' g/L sugar left' : '') };
+        }) };
+      }) };
+    });
+    // time course (rank 1)
+    var t = [0,3.636,7.273,10.909,14.545,18.182,21.818,25.455,29.091,32.727,36.364,40,43.636,47.273,50.909,54.545,58.182,61.818,65.455,69.091,72];
+    var s = [400,381.936,354.486,313.947,257.1,185.013,110.676,61.675,37.723,23.837,16.017,11.766,9.467,8.228,7.565,7.199,7.001,6.892,6.831,6.798,6.782];
+    var e = [0,4.12,10.413,19.793,33.183,50.824,70.809,88.183,99.447,105.973,109.648,111.646,112.727,113.309,113.621,113.793,113.886,113.937,113.966,113.981,113.989];
+    var b = [1.5,2.337,3.602,5.455,8.007,11.117,13.98,15.063,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062,15.062];
+    function X(v) { return 56 + v / 72 * 644; }
+    function Y(v) { return 290 - v / 400 * 270; }
+    function YB(v) { return 430 - v / 16 * 100; }
+    function path(ys, f) { return ys.map(function (y, i) { return (i ? 'L' : 'M') + X(t[i]).toFixed(1) + ' ' + f(y).toFixed(1); }).join(' '); }
+    var pick = [0, 4, 8, 12, 16, 20];
+    var V = this.state.view || this.props.view || 'result';
+    var vars = [
+      { label: 'Temperature', unit: '°C', low: V === 'refusal' ? '-5.0' : '25.0', high: '35.0', step: '5.0', boundsId: 'temperature_c-bounds',
+        bounds: 'Cited measurement range: 1.0–41.0' + nb + '°C. Source:', cite: 'Lip et' + nb + 'al. 2020, Table' + nb + '1',
+        hasCited: true, citedX: 1 / 45 * 420, citedW: 40 / 45 * 420, citedTxt: '1–41' + nb + '°C',
+        selX: (V === 'refusal' ? 0 : 25 / 45 * 420), selW: (V === 'refusal' ? 35 / 45 * 420 : 10 / 45 * 420), selTxt: (V === 'refusal' ? '−5 to 35' : '25–35') + nb + '°C',
+        selFill: V === 'refusal' ? '#F0A35E' : '#D4A845', rulerLabel: V === 'refusal' ? 'Requested −5 to 35 °C reaches below the cited 1 to 41 °C range.' : 'Requested 25 to 35 °C lies inside the cited 1 to 41 °C range.',
+        isGap: false, hasError: V === 'refusal', invalid: V === 'refusal' ? 'true' : 'false' },
+      { label: 'Initial sugar', unit: 'g/100' + nb + 'g', low: '20.0', high: '40.0', step: '10.0', boundsId: 'initial_sugar_g_per_100g-bounds',
+        bounds: 'GAP — no cited measurement range exists yet for this variable, so the search is not clamped to one. See', cite: 'Ahmad et' + nb + 'al. 2021',
+        hasCited: false, citedX: 0, citedW: 0, citedTxt: '', selX: 20 / 60 * 420, selW: 20 / 60 * 420, selTxt: '20–40' + nb + 'g/100' + nb + 'g (no cited range)',
+        selFill: '#D4A845', rulerLabel: 'Requested 20 to 40 g/100 g; no cited range exists to compare against.', isGap: true, hasError: false, invalid: 'false' },
+      { label: 'Inoculum', unit: '% v/v', low: '10.0', high: '30.0', step: '10.0', boundsId: 'inoculum_percent-bounds',
+        bounds: 'Cited measurement range: 5.0–50.0' + nb + '% (v/v). Source:', cite: 'Ahmad et' + nb + 'al. 2021, Table' + nb + '2',
+        hasCited: true, citedX: 5 / 55 * 420, citedW: 45 / 55 * 420, citedTxt: '5–50' + nb + '%', selX: 10 / 55 * 420, selW: 20 / 55 * 420, selTxt: '10–30' + nb + '%',
+        selFill: '#D4A845', rulerLabel: 'Requested 10 to 30% lies inside the cited 5 to 50% range.', isGap: false, hasError: false, invalid: 'false' }
+    ];
+    return {
+      vars: vars, rows: rows, panels: panels,
+      isResult: V === 'result', isEmpty: V !== 'result',
+      tc: { t: self.T[self.state.ti].toFixed(1), s: self.S[self.state.ti].toFixed(1), e: self.E[self.state.ti].toFixed(1), b: self.B[self.state.ti].toFixed(1) },
+      replay: function () { self.play(); },
+      run: function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); self.setState({ view: 'result', tick: self.state.tick + 1 }); },
+      showRefusal: function () { self.setState({ view: 'refusal' }); },
+      sPath: path(s, Y), ePath: path(e, Y), bPath: path(b, YB),
+      sDots: pick.map(function (i) { return { x: X(t[i]).toFixed(1), y: Y(s[i]).toFixed(1) }; }),
+      eDots: pick.map(function (i) { return { x: (X(t[i]) - 3.5).toFixed(1), y: (Y(e[i]) - 3.5).toFixed(1) }; }),
+      bDots: pick.map(function (i) { var x = X(t[i]), y = YB(b[i]); return { tri: 'M' + x + ' ' + (y - 5) + ' L' + (x + 4.5) + ' ' + (y + 3) + ' L' + (x - 4.5) + ' ' + (y + 3) + ' Z' }; }),
+      sEndY: (Y(6.782) + 4).toFixed(1), eEndY: (Y(113.989) + 4).toFixed(1), bEndY: (YB(15.062) + 4).toFixed(1),
+      yTicks: [0, 100, 200, 300, 400].map(function (v) { return { v: v, y: Y(v), ty: Y(v) + 4 }; }),
+      bTicks: [0, 5, 10, 15].map(function (v) { return { v: v, y: YB(v), ty: YB(v) + 4 }; }),
+      xTicks: [0, 12, 24, 36, 48, 60, 72].map(function (v) { return { v: v, x: X(v) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>

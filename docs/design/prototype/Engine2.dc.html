@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engine 2 — candidate genes</title>
+<script src="./support.js"></script>
+<script src="/_blob/b32f029adae644e88290fdc7f72015fd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0F2E5C;color:#F2E6C9;font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:1.45;font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:optimizeLegibility}
+a{color:#D4A845;text-underline-offset:3px}a:hover{color:#E9C66B}
+.ui{font-family:'IBM Plex Sans',sans-serif}
+.caps{font-family:'IBM Plex Sans',sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.navlink{color:#F2E6C9;text-decoration:none;padding:12px 4px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+.navlink:hover{color:#D4A845}
+.navlink[aria-current="page"]{border-bottom-color:#9DB8E3}
+.btn{min-height:48px;padding:0 26px;background:#9DB8E3;color:#0F2E5C;border:0;font:600 16px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.btn:hover{background:#BCD0EE}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn2{min-height:44px;padding:0 16px;background:transparent;color:#F2E6C9;border:1px solid rgba(242,230,201,.35);font:500 14px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.btn2:hover{border-color:#9DB8E3}
+.choice{flex:1 1 280px;min-width:0;text-align:left;padding:22px 24px;background:#0B2448;color:#F2E6C9;cursor:pointer;font:inherit}
+.seg{min-height:44px;padding:0 14px;background:transparent;color:#F2E6C9;border:1px solid rgba(242,230,201,.3);font:500 14px 'IBM Plex Sans',sans-serif;cursor:pointer}
+:focus-visible{outline:2px solid #D4A845;outline-offset:3px}
+table.genes{width:100%;border-collapse:collapse;font-family:'IBM Plex Sans',sans-serif;font-size:15px;font-variant-numeric:tabular-nums lining-nums}
+table.genes th{text-align:left;font-weight:600;font-size:12px;color:rgba(242,230,201,.78);padding:10px 12px;border-bottom:1px solid rgba(242,230,201,.3);vertical-align:bottom;background:#0B2448}
+table.genes td{text-align:left;padding:12px;border-bottom:1px solid rgba(242,230,201,.1);vertical-align:top;line-height:1.4}
+/* Typography (Butterick) */
+body{font-optical-sizing:auto;font-variant-numeric:oldstyle-nums proportional-nums;-webkit-font-smoothing:antialiased}
+p,li,dd,figcaption{text-wrap:pretty;hanging-punctuation:first}
+h1,h2,h3{text-wrap:balance;font-optical-sizing:auto}
+.ui,.caps,button,input,label,svg,table{font-variant-numeric:lining-nums proportional-nums}
+.num,table td,table th{font-variant-numeric:lining-nums tabular-nums}
+b,strong{font-weight:600}
+b i,i b,strong em,em strong{font-style:normal}
+.fig{font-family:'IBM Plex Sans',sans-serif;font-weight:500;color:#D4A845;letter-spacing:.01em}
+code{font-family:inherit;font-weight:500;color:#F2E6C9;background:rgba(242,230,201,.08);padding:0 .25em}
+</style>
+</helmet>
+<div style="min-height: 100vh">
+<header style="padding: 0 clamp(16px, 4vw, 56px); border-bottom: 1px solid rgba(242,230,201,.14)">
+  <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding: 6px 0">
+    <a href="Main.dc.html" style="display: flex; gap: 12px; text-decoration: none; color: #F2E6C9; min-height: 44px; align-items: center">
+      <span style="font-family: Fraunces, serif; font-weight: 800; font-size: 22px; letter-spacing: .02em">SYNOVA</span>
+      <span class="caps" style="color: rgba(242,230,201,.72); font-size: 11px">Al-Nahrain-IRAQ · iGEM 2026</span>
+    </a>
+    <nav aria-label="Instruments" class="ui" style="display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 15px">
+      <a class="navlink" href="Engine1.dc.html">Engine 1</a>
+      <a class="navlink" href="Engine2.dc.html" aria-current="page">Engine 2</a>
+      <a class="navlink" href="Strains.dc.html">Strain comparison</a>
+    </nav>
+  </div>
+</header>
+
+<main style="padding: 0 clamp(16px, 4vw, 56px)">
+  <section style="max-width: 1200px; margin: 0 auto; padding: 40px 0 28px; display: flex; flex-wrap: wrap; gap: 24px 64px; align-items: end">
+    <div style="flex: 1 1 520px; min-width: 0">
+      <span data-rise class="caps" style="display: inline-block; padding: 6px 10px; background: rgba(157,184,227,.14); color: #9DB8E3">■ Engine 2 · Measured evidence</span>
+      <h1 data-rise style="margin: 18px 0 0; font-family: Fraunces, serif; font-weight: 600; font-size: clamp(38px, 5vw, 60px); line-height: 1.04">Candidate genes</h1>
+      <p data-rise style="margin: 16px 0 0; max-width: 34em; font-size: 19px; color: rgba(242,230,201,.86)">Bring your own RNA-seq experiment. You say which samples are the reference; Engine 2 never guesses it. It then ranks the genes that changed and shows what is already known about each.</p>
+    </div>
+  </section>
+
+  <section aria-label="Progress" style="max-width: 1200px; margin: 0 auto">
+    <ol class="ui" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+        <li aria-current="{{s.current}}" style="border-top: 4px solid {{s.bar}}; padding: 10px 0 0; font-size: 14px; color: {{s.fg}}"><span class="num" style="font-weight: 600">{{s.n}}</span>&#160;{{s.label}}</li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <section data-panel style="max-width: 1200px; margin: 0 auto; padding: 36px 0 112px">
+
+    <sc-if value="{{atUpload}}" hint-placeholder-val="{{true}}">
+      <h2 style="margin: 0 0 18px; font-family: Fraunces, serif; font-weight: 600; font-size: 30px">What are you bringing?</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <button type="button" class="choice" onClick="{{pickPre}}" aria-pressed="{{prePressed}}" style="border: {{preBorder}}">
+          <span class="caps" style="color: #9DB8E3">Path A</span>
+          <span style="display: block; margin-top: 6px; font-family: Fraunces, serif; font-size: 24px; font-weight: 600">DESeq2 results</span>
+          <span class="ui" style="display: block; margin-top: 8px; font-size: 14px; color: rgba(242,230,201,.8)">A wide CSV: <code>Geneid</code>, then <code>log2FC_X_vs_Y</code> and <code>padj_X_vs_Y</code> pairs. You pick a contrast and confirm its reference group.</span>
+        </button>
+        <button type="button" class="choice" onClick="{{pickRaw}}" aria-pressed="{{rawPressed}}" style="border: {{rawBorder}}">
+          <span class="caps" style="color: #9DB8E3">Path B</span>
+          <span style="display: block; margin-top: 6px; font-family: Fraunces, serif; font-size: 24px; font-weight: 600">Raw counts</span>
+          <span class="ui" style="display: block; margin-top: 8px; font-size: 14px; color: rgba(242,230,201,.8)"><code>Geneid</code> plus one integer column per sample. You assign each sample a role; DESeq2 runs here.</span>
+        </button>
+      </div>
+      <label style="margin-top: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 200px; border: 2px dashed rgba(157,184,227,.55); background: rgba(157,184,227,.05); text-align: center; padding: 24px; cursor: pointer">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9DB8E3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+        <span style="font-family: Fraunces, serif; font-size: 22px">Drop a CSV here, or choose a file</span>
+        <span class="ui" style="font-size: 14px; color: rgba(242,230,201,.75)">{{dropHint}}</span>
+        <input type="file" accept=".csv,text/csv" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+      </label>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 20px">
+        <button class="btn" type="button" onClick="{{next}}">Use the example file</button>
+        <span class="ui" style="font-size: 14px; color: rgba(242,230,201,.72)">{{exampleNote}}</span>
+      </div>
+      <p class="ui" style="margin: 22px 0 0; font-size: 14px; color: rgba(242,230,201,.75); max-width: 64ch">Refused with a reason, never silently fixed: non-integer counts, duplicate sample IDs, a file with no matching contrast columns, or a legacy group-hint file.</p>
+    </sc-if>
+
+    <sc-if value="{{atContrast}}" hint-placeholder-val="{{false}}">
+      <h2 style="margin: 0 0 18px; font-family: Fraunces, serif; font-weight: 600; font-size: 30px">Select a contrast</h2>
+      <fieldset style="border: 1px solid rgba(242,230,201,.2); padding: 18px 22px; margin: 0; max-width: 640px">
+        <legend class="caps" style="padding: 0 8px; color: rgba(242,230,201,.72)">Contrasts found in the file</legend>
+        <label class="ui" style="display: flex; gap: 14px; align-items: center; min-height: 44px; font-size: 16px"><input type="radio" name="contrast" checked style="width: 20px; height: 20px; accent-color: #9DB8E3"><span><b style="font-weight: 600">TEST_vs_CTRL</b><span style="color: rgba(242,230,201,.72)"> · implied reference group: CTRL</span></span></label>
+      </fieldset>
+      <div style="display: flex; gap: 12px; margin-top: 22px"><button class="btn2" type="button" onClick="{{back}}">Back</button><button class="btn" type="button" onClick="{{next}}">Continue</button></div>
+    </sc-if>
+
+    <sc-if value="{{atConfirm}}" hint-placeholder-val="{{false}}">
+      <h2 style="margin: 0 0 18px; font-family: Fraunces, serif; font-weight: 600; font-size: 30px">Confirm the reference group</h2>
+      <div style="max-width: 640px; border: 1px solid #9DB8E3; padding: 22px 24px; background: #0B2448">
+        <dl class="ui" style="margin: 0; display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 16px; font-size: 16px">
+          <dt style="color: rgba(242,230,201,.72)">Contrast</dt><dd style="margin: 0; font-weight: 600">TEST_vs_CTRL</dd>
+          <dt style="color: rgba(242,230,201,.72)">Test group</dt><dd style="margin: 0">TEST</dd>
+          <dt style="color: rgba(242,230,201,.72)">Implied reference</dt><dd style="margin: 0">CTRL</dd>
+        </dl>
+        <p style="margin: 16px 0 0; font-size: 17px; color: rgba(242,230,201,.86)">Every fold change is read against the reference. If CTRL is not your control, go back: a wrong reference flips every “up” to “down”.</p>
+        <label class="ui" style="display: flex; gap: 12px; align-items: center; min-height: 44px; margin-top: 12px; font-size: 16px"><input type="checkbox" onChange="{{toggle}}" style="width: 22px; height: 22px; accent-color: #9DB8E3">I confirm CTRL is the reference group</label>
+      </div>
+      <div style="display: flex; gap: 12px; margin-top: 22px"><button class="btn2" type="button" onClick="{{back}}">Back</button><button class="btn" type="button" disabled="{{notConfirmed}}" onClick="{{next}}">Rank genes</button></div>
+    </sc-if>
+
+    <sc-if value="{{atRoles}}" hint-placeholder-val="{{false}}">
+      <h2 style="margin: 0 0 6px; font-family: Fraunces, serif; font-weight: 600; font-size: 30px">Assign sample roles</h2>
+      <p class="ui" style="margin: 0 0 18px; font-size: 14px; color: rgba(242,230,201,.75)">Each group needs at least two samples. Nothing is inferred from sample names.</p>
+      <div class="ui" style="max-width: 760px; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{samples}}" as="s" hint-placeholder-count="6">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 0; border-bottom: 1px solid rgba(242,230,201,.1)">
+            <span class="num" style="flex: 0 0 60px; font-weight: 600">{{s.id}}</span>
+            <div role="radiogroup" aria-label="Role for {{s.id}}" style="display: flex; flex-wrap: wrap; gap: 6px">
+              <button type="button" class="seg" role="radio" aria-checked="{{s.isRef}}" onClick="{{s.ref}}" style="background: {{s.refBg}}; color: {{s.refFg}}">Reference / control</button>
+              <button type="button" class="seg" role="radio" aria-checked="{{s.isTest}}" onClick="{{s.test}}" style="background: {{s.testBg}}; color: {{s.testFg}}">Test / treatment</button>
+              <button type="button" class="seg" role="radio" aria-checked="{{s.isEx}}" onClick="{{s.ex}}" style="background: {{s.exBg}}; color: {{s.exFg}}">Excluded</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <p class="ui num" style="margin: 16px 0 0; font-size: 15px">Reference <b>{{nRef}}</b> · Test <b>{{nTest}}</b> · Excluded <b>{{nEx}}</b> <span style="color: #F0A35E">{{roleError}}</span></p>
+      <div style="display: flex; gap: 12px; margin-top: 18px"><button class="btn2" type="button" onClick="{{back}}">Back</button><button class="btn" type="button" disabled="{{rolesBad}}" onClick="{{next}}">Run DESeq2 and rank</button></div>
+    </sc-if>
+
+    <sc-if value="{{atResult}}" hint-placeholder-val="{{false}}">
+      <p role="note" class="ui" style="margin: 0 0 24px; padding: 12px 16px; border: 1px solid #F0A35E; font-size: 14.5px"><span style="font-weight: 600; color: #F0A35E">Synthetic test fixture.</span> The genes’ descriptions, journals and DOIs below come from the repository’s test file and are placeholders, not real biology.</p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">
+        <h2 style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 30px">Ranked genes · TEST vs CTRL</h2>
+        <span class="caps" style="padding: 6px 10px; background: rgba(157,184,227,.14); color: #9DB8E3">■ Measured evidence</span>
+      </div>
+      <dl class="ui" style="margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 14px">
+        <div><dt style="display: inline; color: rgba(242,230,201,.72)">Input path </dt><dd style="display: inline; margin: 0">precomputed (example shown for both paths)</dd></div>
+        <div><dt style="display: inline; color: rgba(242,230,201,.72)">Reference </dt><dd style="display: inline; margin: 0">CTRL</dd></div>
+        <div><dt style="display: inline; color: rgba(242,230,201,.72)">Test </dt><dd style="display: inline; margin: 0">TEST</dd></div>
+        <div><dt style="display: inline; color: rgba(242,230,201,.72)">Excluded </dt><dd style="display: inline; margin: 0">none</dd></div>
+        <div><dt style="display: inline; color: rgba(242,230,201,.72)">Filters applied by us </dt><dd style="display: inline; margin: 0">none</dd></div>
+        <div><dt style="display: inline; color: rgba(242,230,201,.72)">Filters unknown upstream </dt><dd style="display: inline; margin: 0">low_count_drop</dd></div>
+      </dl>
+
+      <figure style="margin: 32px 0 0; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: start">
+        <svg viewBox="0 0 640 250" role="img" aria-labelledby="fc-t fc-d" style="flex: 2 1 520px; min-width: 0; height: auto; font-family: 'IBM Plex Sans', sans-serif">
+          <title id="fc-t">log2 fold change per ranked gene</title>
+          <desc id="fc-d">YAL002W −3.00 down; YAL001C +2.00 up; NOT_A_REAL_ID +1.80 up, unresolved; YAL003C +1.50 up; YAL004W +1.20 up.</desc>
+          <sc-for list="{{fcTicks}}" as="k" hint-placeholder-count="7">
+            <line x1="{{k.x}}" x2="{{k.x}}" y1="10" y2="214" stroke="{{k.stroke}}"></line>
+            <text x="{{k.x}}" y="232" text-anchor="middle" font-size="12" fill="rgba(242,230,201,.72)">{{k.v}}</text>
+          </sc-for>
+          <text x="400" y="249" text-anchor="middle" font-size="12" fill="rgba(242,230,201,.72)">log₂ fold change (TEST vs CTRL)</text>
+          <sc-for list="{{fc}}" as="g" hint-placeholder-count="5">
+            <text x="128" y="{{g.ty}}" text-anchor="end" font-size="13" fill="#F2E6C9">{{g.id}}</text>
+            <rect data-bar x="{{g.x}}" y="{{g.y}}" width="{{g.w}}" height="22" fill="{{g.fill}}" stroke="{{g.stroke}}" stroke-dasharray="{{g.dash}}"></rect>
+            <text x="{{g.lx}}" y="{{g.ty}}" text-anchor="{{g.anchor}}" font-size="13" font-weight="600" fill="#F2E6C9">{{g.lab}}</text>
+          </sc-for>
+        </svg>
+        <figcaption style="flex: 1 1 260px; min-width: 0; font-size: 17px; color: rgba(242,230,201,.86)"><span class="fig">Figure 1.</span> Fold change of each ranked gene, read against the confirmed reference group. Bars left of zero went down; right went up; the sign is also written. The dashed bar is an identifier that did not resolve to a systematic name. A volcano plot needs padj, which the engine holds but does not yet expose.</figcaption>
+      </figure>
+
+      <div style="margin-top: 40px; overflow-x: auto; border: 1px solid rgba(242,230,201,.16)">
+        <table class="genes">
+          <thead><tr><th>Rank</th><th>Gene ID</th><th>log₂ FC</th><th>Common</th><th>Locus</th><th>GO term matches</th><th>Verified catalogue</th></tr></thead>
+          <tbody>
+            <sc-for list="{{genes}}" as="g" hint-placeholder-count="5">
+              <tr><td class="num">{{g.rank}}</td><td style="font-weight: 600">{{g.id}}</td><td class="num" style="white-space: nowrap">{{g.fcTxt}}</td><td>{{g.common}}</td><td class="num" style="white-space: nowrap">{{g.locus}}</td><td style="min-width: 200px">{{g.go}}</td><td style="min-width: 280px">{{g.cat}}</td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 32px 56px; margin-top: 44px">
+        <div style="flex: 1 1 300px; min-width: 0">
+          <h3 class="caps" style="margin: 0 0 10px; color: rgba(242,230,201,.72)">Significance rule</h3>
+          <p class="ui num" style="margin: 0; font-size: 16px">padj&#160;&lt;&#160;0.05 and |log₂FC|&#160;&gt;&#160;1.0</p>
+          <p class="ui num" style="margin: 8px 0 0; font-size: 15px; color: rgba(242,230,201,.8)">5 genes tested · 0 not testable · 5 passed</p>
+        </div>
+        <div style="flex: 2 1 460px; min-width: 0">
+          <h3 class="caps" style="margin: 0 0 10px; color: rgba(242,230,201,.72)">GO terms checked</h3>
+          <ul class="ui num" style="margin: 0; padding: 0; list-style: none; columns: 2 260px; column-gap: 32px; font-size: 14.5px">
+            <li style="padding: 4px 0">Ethanol metabolic process <span style="color: rgba(242,230,201,.65)">GO:0006067</span></li>
+            <li style="padding: 4px 0">Cellular response to ethanol <span style="color: rgba(242,230,201,.65)">GO:0071361</span></li>
+            <li style="padding: 4px 0">Response to heat <span style="color: rgba(242,230,201,.65)">GO:0009408</span></li>
+            <li style="padding: 4px 0">Hexose transport <span style="color: rgba(242,230,201,.65)">GO:0008645</span></li>
+            <li style="padding: 4px 0">Hexose metabolic process <span style="color: rgba(242,230,201,.65)">GO:0019318</span></li>
+            <li style="padding: 4px 0">Response to osmotic stress <span style="color: rgba(242,230,201,.65)">GO:0006970</span></li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top: 28px"><button class="btn2" type="button" onClick="{{restart}}">Start again with another file</button></div>
+    </sc-if>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { path: 'pre', step: 0, ok: false, roles: { s1: 'reference', s2: 'reference', s3: 'reference', s4: 'test', s5: 'test', s6: 'test' } };
+  }
+  componentDidMount() {
+    var g = window.gsap; if (!g) return;
+    g.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
+      g.from('[data-rise]', { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' });
+      g.from('[data-panel]', { y: 20, opacity: 0, duration: 0.8, delay: 0.3, ease: 'power3.out' });
+    });
+  }
+  componentDidUpdate(pp, ps) {
+    var g0 = window.gsap;
+    if (g0 && ps.ok !== this.state.ok && this.state.ok && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      g0.fromTo('.btn:not([disabled])', { boxShadow: '0 0 0 0 rgba(157,184,227,.7)' }, { boxShadow: '0 0 0 14px rgba(157,184,227,0)', duration: 0.9, ease: 'power2.out', clearProps: 'boxShadow' });
+    }
+    if (ps.step === this.state.step && ps.path === this.state.path) return;
+    var g = window.gsap; if (!g) return;
+    g.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
+      g.from('[data-panel]', { x: 32, opacity: 0, duration: 0.55, ease: 'power3.out' });
+      g.fromTo('li[aria-current="step"]', { borderTopColor: 'rgba(242,230,201,.18)' }, { borderTopColor: '#9DB8E3', duration: 0.7, ease: 'power2.out', clearProps: 'borderTopColor' });
+      g.from('[data-panel] h2', { y: 14, opacity: 0, duration: 0.6, delay: 0.1, ease: 'power3.out' });
+      g.from('[data-bar]', { scaleX: 0, transformOrigin: '50% 50%', duration: 0.9, stagger: 0.1, ease: 'power3.out', delay: 0.2 });
+    });
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var labels = st.path === 'pre' ? ['Upload', 'Select contrast', 'Confirm reference', 'Ranked genes'] : ['Upload', 'Assign sample roles', 'Ranked genes'];
+    var last = labels.length - 1;
+    var steps = labels.map(function (l, i) {
+      return { n: i + 1, label: l, current: i === st.step ? 'step' : 'false', bar: i <= st.step ? '#9DB8E3' : 'rgba(242,230,201,.18)', fg: i <= st.step ? '#F2E6C9' : 'rgba(242,230,201,.6)' };
+    });
+    var name = labels[st.step];
+    var roles = st.roles;
+    var counts = { reference: 0, test: 0, excluded: 0 };
+    Object.keys(roles).forEach(function (k) { counts[roles[k]]++; });
+    var rolesBad = counts.reference < 2 || counts.test < 2;
+    function setRole(id, r) { return function () { var n = Object.assign({}, self.state.roles); n[id] = r; self.setState({ roles: n }); }; }
+    function on(b) { return b ? ['#9DB8E3', '#0F2E5C'] : ['transparent', '#F2E6C9']; }
+    var samples = ['s1', 's2', 's3', 's4', 's5', 's6'].map(function (id) {
+      var r = roles[id], a = on(r === 'reference'), b = on(r === 'test'), c = on(r === 'excluded');
+      return { id: id, isRef: String(r === 'reference'), isTest: String(r === 'test'), isEx: String(r === 'excluded'),
+        ref: setRole(id, 'reference'), test: setRole(id, 'test'), ex: setRole(id, 'excluded'),
+        refBg: a[0], refFg: a[1], testBg: b[0], testFg: b[1], exBg: c[0], exFg: c[1] };
+    });
+    var roleError = counts.reference < 2 ? 'reference/control group has fewer than two samples (' + counts.reference + ')' : (counts.test < 2 ? 'test/treatment group has fewer than two samples (' + counts.test + ')' : '');
+    var Z = 380, S = 70;
+    var data = [
+      { id: 'YAL002W', v: -3.0, common: '(none)', locus: 'I:300–400 (+)', go: 'Response to osmotic stress — covers salt and high-sugar stress; not evidence specific to high-sugar fermentation.', cat: 'Catalogue hit (secondary): knockout, +16.67% ethanol vs control, heat stress. Not independently verified — reported by a review citing another paper.' },
+      { id: 'YAL001C', v: 2.0, common: 'TFC3', locus: 'I:100–200 (−)', go: 'Ethanol metabolic process', cat: 'Catalogue hit (primary): overexpression, +9.58% ethanol vs control at 43 °C, heat stress.' },
+      { id: 'NOT_A_REAL_ID', v: 1.8, common: 'unresolved', locus: '—', go: 'Not checked — identifier not resolved to a systematic name', cat: 'Not checked — identifier not resolved', un: true },
+      { id: 'YAL003C', v: 1.5, common: 'EFB1', locus: 'I:500–600 (−)', go: 'No match among the terms checked', cat: 'Absent from the verified catalogue (2-entry list)' },
+      { id: 'YAL004W', v: 1.2, common: '(none)', locus: '(none)', go: 'No match among the terms checked', cat: 'Absent from the verified catalogue (2-entry list)' }
+    ];
+    function sgn(v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2) + (v < 0 ? ' (down)' : ' (up)'); }
+    var fc = data.map(function (d, i) {
+      var y = 20 + i * 40, w = Math.abs(d.v) * S, x = d.v < 0 ? Z - w : Z;
+      return { id: d.id, x: x, y: y, w: w, ty: y + 16, fill: d.un ? 'transparent' : (d.v < 0 ? '#E08A3C' : '#9DB8E3'), stroke: d.un ? '#9DB8E3' : 'none', dash: d.un ? '4 3' : 'none',
+        lab: sgn(d.v), lx: d.v < 0 ? x - 8 : x + w + 8, anchor: d.v < 0 ? 'end' : 'start' };
+    });
+    var fcTicks = [-3, -2, -1, 0, 1, 2, 3].map(function (v) { return { v: v, x: Z + v * S, stroke: v === 0 ? 'rgba(242,230,201,.6)' : 'rgba(242,230,201,.1)' }; });
+    var genes = data.map(function (d, i) { return { rank: i + 1, id: d.id, fcTxt: sgn(d.v), common: d.common, locus: d.locus, go: d.go, cat: d.cat }; });
+    var B = '2px solid #9DB8E3', b = '1px solid rgba(242,230,201,.2)';
+    return {
+      steps: steps, samples: samples, genes: genes, fc: fc, fcTicks: fcTicks,
+      atUpload: st.step === 0, atContrast: name === 'Select contrast', atConfirm: name === 'Confirm reference', atRoles: name === 'Assign sample roles', atResult: st.step === last,
+      prePressed: String(st.path === 'pre'), rawPressed: String(st.path === 'raw'), preBorder: st.path === 'pre' ? B : b, rawBorder: st.path === 'raw' ? B : b,
+      dropHint: st.path === 'pre' ? 'DESeq2 results, CSV, one row per gene' : 'Integer counts, CSV, one column per sample',
+      exampleNote: st.path === 'pre' ? 'precomputed_ranked_genes_3x2.csv — a synthetic test file' : 'clean_standard_input_200x6.csv — a synthetic test file, samples s1–s6',
+      notConfirmed: !st.ok, rolesBad: rolesBad, roleError: roleError ? ' — ' + roleError : '', nRef: counts.reference, nTest: counts.test, nEx: counts.excluded,
+      pickPre: function () { self.setState({ path: 'pre' }); }, pickRaw: function () { self.setState({ path: 'raw' }); },
+      next: function () { self.setState({ step: Math.min(self.state.step + 1, last), ok: false }); },
+      back: function () { self.setState({ step: Math.max(self.state.step - 1, 0), ok: false }); },
+      restart: function () { self.setState({ step: 0, ok: false }); },
+      toggle: function (e) { self.setState({ ok: !!(e && e.target && e.target.checked) }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

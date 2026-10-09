@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SYNOVA — landing</title>
+<script src="./support.js"></script>
+<script src="/_blob/b32f029adae644e88290fdc7f72015fd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0F2E5C;color:#F2E6C9;font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:1.45;font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:optimizeLegibility}
+a{color:#D4A845;text-underline-offset:3px}a:hover{color:#E9C66B}
+.ui{font-family:'IBM Plex Sans',sans-serif}
+.caps{font-family:'IBM Plex Sans',sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.navlink{color:#F2E6C9;text-decoration:none;padding:12px 4px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+.navlink:hover{color:#D4A845;border-bottom-color:#D4A845}
+.card{transition:transform .25s ease,border-color .25s ease}
+.card:hover{border-color:rgba(212,168,69,.7)!important}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:15px;text-decoration:none}
+:focus-visible{outline:2px solid #D4A845;outline-offset:3px}
+/* Typography (Butterick) */
+body{font-optical-sizing:auto;font-variant-numeric:oldstyle-nums proportional-nums;-webkit-font-smoothing:antialiased}
+p,li,dd,figcaption{text-wrap:pretty;hanging-punctuation:first}
+h1,h2,h3{text-wrap:balance;font-optical-sizing:auto}
+.ui,.caps,button,input,label,svg,table{font-variant-numeric:lining-nums proportional-nums}
+.num,table td,table th{font-variant-numeric:lining-nums tabular-nums}
+b,strong{font-weight:600}
+b i,i b,strong em,em strong{font-style:normal}
+.fig{font-family:'IBM Plex Sans',sans-serif;font-weight:500;color:#D4A845;letter-spacing:.01em}
+code{font-family:inherit;font-weight:500;color:#F2E6C9;background:rgba(242,230,201,.08);padding:0 .25em}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column">
+
+<header style="padding: 0 clamp(16px, 4vw, 56px)">
+  <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding-top: 14px">
+    <a href="Main.dc.html" style="display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: #F2E6C9; min-height: 44px; align-items: center">
+      <span style="font-family: Fraunces, serif; font-weight: 800; font-size: 24px; letter-spacing: .02em">SYNOVA</span>
+      <span class="caps" style="color: rgba(242,230,201,.72); font-size: 11px">Al-Nahrain-IRAQ · iGEM 2026</span>
+    </a>
+    <nav aria-label="Instruments" class="ui" style="display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 15px">
+      <a class="navlink" href="Engine1.dc.html">Engine 1</a>
+      <a class="navlink" href="Engine2.dc.html">Engine 2</a>
+      <a class="navlink" href="Strains.dc.html">Strain comparison</a>
+    </nav>
+  </div>
+  <div data-rule aria-hidden="true" style="max-width: 1200px; margin: 6px auto 0; height: 1px; background: #D4A845; opacity: .6"></div>
+</header>
+
+<main style="flex: 1; padding: 0 clamp(16px, 4vw, 56px)">
+  <section style="max-width: 1200px; margin: 0 auto; padding: clamp(48px, 8vw, 104px) 0 64px; display: flex; flex-wrap: wrap; gap: 48px 64px; align-items: end">
+    <div style="flex: 1 1 560px; min-width: 0">
+      <p data-rise class="caps" style="margin: 0 0 20px; color: #D4A845">Dry-lab software · Saccharomyces cerevisiae fermentation</p>
+      <h1 style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: clamp(44px, 7vw, 92px); line-height: 1.02; letter-spacing: -.015em; font-variation-settings: 'opsz' 144"><span style="display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em"><span data-word style="display: inline-block">Every</span></span> <span style="display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em"><span data-word style="display: inline-block">number</span></span> <span style="display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em"><span data-word style="display: inline-block">says</span></span> <span style="display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em"><span data-word style="display: inline-block">where</span></span> <span style="display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em"><span data-word style="display: inline-block">it</span></span> <span style="display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em"><span data-word style="display: inline-block">came</span></span> <span style="display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em"><span data-word style="display: inline-block">from.</span></span></h1>
+      <p data-rise style="margin: 28px 0 0; max-width: 34em; font-size: 20px; color: rgba(242,230,201,.86)">Three tools for studying ethanol fermentation by yeast. Each one states what kind of evidence it gives — measured in a laboratory, or predicted by a model — and where that evidence stops.</p>
+    </div>
+    <aside data-rise aria-label="Evidence key" style="flex: 1 1 320px; min-width: 0; border: 1px solid rgba(242,230,201,.22); padding: 24px 26px">
+      <p class="caps" style="margin: 0 0 18px; color: rgba(242,230,201,.72)">How to read this site</p>
+      <div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px">
+        <span aria-hidden="true" style="flex: 0 0 14px; height: 14px; margin-top: 5px; background: #9DB8E3"></span>
+        <p style="margin: 0; font-size: 17px"><span class="ui" style="font-weight: 600; color: #9DB8E3">Measured evidence.</span> Values read from experiments and their published tables.</p>
+      </div>
+      <div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px">
+        <span aria-hidden="true" style="flex: 0 0 14px; height: 14px; margin-top: 5px; background: #D4A845; transform: rotate(45deg) scale(.82)"></span>
+        <p style="margin: 0; font-size: 17px"><span class="ui" style="font-weight: 600; color: #D4A845">Predicted evidence.</span> Values computed by a model, with its limits stated beside them.</p>
+      </div>
+      <p style="margin: 0; padding-top: 16px; border-top: 1px solid rgba(242,230,201,.16); font-size: 17px">The two are never combined into one number.</p>
+    </aside>
+  </section>
+
+  <section aria-labelledby="tools" style="max-width: 1200px; margin: 0 auto; padding-bottom: 96px">
+    <h2 id="tools" class="caps" style="margin: 0 0 20px; color: rgba(242,230,201,.72)">The three instruments</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+
+      <article data-card class="card" style="border: 1px solid rgba(242,230,201,.2); background: #0B2448; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+        <span class="caps" style="align-self: flex-start; padding: 6px 10px; background: rgba(212,168,69,.14); color: #D4A845">◆ Predicted evidence</span>
+        <h3 style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 32px; line-height: 1.1">Engine 1<br><span style="font-weight: 400; font-size: 22px">Fermentation conditions</span></h3>
+        <p style="margin: 0; font-size: 17px; color: rgba(242,230,201,.86)">Sweeps temperature, initial sugar and inoculum through a kinetic model and orders the conditions by predicted titer. Its validation check fails, and the page says so first.</p>
+        <figure style="margin: 0">
+          <svg viewBox="0 0 300 110" role="img" aria-labelledby="sp-t sp-d" style="width: 100%; height: auto; display: block">
+            <title id="sp-t">Predicted sugar and ethanol over 72 hours</title>
+            <desc id="sp-d">Model output for the first-ranked condition, 35 °C, 40 g/100 g sugar, 30% inoculum. Sugar falls from 400 to 6.8 g/L; ethanol rises from 0 to 114 g/L.</desc>
+            <line x1="0" y1="100" x2="300" y2="100" stroke="rgba(242,230,201,.25)"></line>
+            <path data-draw d="{{sugarPath}}" fill="none" stroke="#F2E6C9" stroke-width="2"></path>
+            <path data-draw d="{{ethPath}}" fill="none" stroke="#D4A845" stroke-width="2.5" stroke-dasharray="6 4"></path>
+          </svg>
+          <figcaption class="ui" style="font-size: 13px; color: rgba(242,230,201,.72); margin-top: 8px">Sugar (solid) and ethanol (dashed), 0–72&#160;h, rank-1 condition. Predicted.</figcaption>
+        </figure>
+        <a class="cta" href="Engine1.dc.html" style="margin-top: auto">Open Engine 1 <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article data-card class="card" style="border: 1px solid rgba(242,230,201,.2); background: #0B2448; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+        <span class="caps" style="align-self: flex-start; padding: 6px 10px; background: rgba(157,184,227,.14); color: #9DB8E3">■ Measured evidence</span>
+        <h3 style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 32px; line-height: 1.1">Engine 2<br><span style="font-weight: 400; font-size: 22px">Candidate genes</span></h3>
+        <p style="margin: 0; font-size: 17px; color: rgba(242,230,201,.86)">Takes your RNA-seq counts or DESeq2 results, asks you to confirm which group is the reference, and ranks the changed genes with their annotations and catalogue matches.</p>
+        <ol class="ui" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; font-size: 12px; line-height: 1.3">
+          <li data-step style="border-top: 3px solid #9DB8E3; padding-top: 8px">1&#160;Upload</li>
+          <li data-step style="border-top: 3px solid #9DB8E3; padding-top: 8px">2&#160;Assign</li>
+          <li data-step style="border-top: 3px solid #9DB8E3; padding-top: 8px">3&#160;Confirm</li>
+          <li data-step style="border-top: 3px solid #9DB8E3; padding-top: 8px">4&#160;Rank</li>
+        </ol>
+        <a class="cta" href="Engine2.dc.html" style="margin-top: auto">Open Engine 2 <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article data-card class="card" style="border: 1px solid rgba(242,230,201,.2); background: #0B2448; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+        <span class="caps" style="align-self: flex-start; padding: 6px 10px; background: rgba(157,184,227,.14); color: #9DB8E3">■ Measured evidence</span>
+        <h3 style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 32px; line-height: 1.1">Strain comparison<br><span style="font-weight: 400; font-size: 22px">Growth under stress</span></h3>
+        <p style="margin: 0; font-size: 17px; color: rgba(242,230,201,.86)">Compares yeast strains across inhibitor and sugar conditions, using the phenotype table published by Trivellin et&#160;al. (2023).</p>
+        <dl class="ui num" style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div><dt style="font-size: 12px; color: rgba(242,230,201,.72)">Strains</dt><dd style="margin: 0; font-family: Fraunces, serif; font-size: 30px">24</dd></div>
+          <div><dt style="font-size: 12px; color: rgba(242,230,201,.72)">Conditions</dt><dd style="margin: 0; font-family: Fraunces, serif; font-size: 30px">29</dd></div>
+          <div><dt style="font-size: 12px; color: rgba(242,230,201,.72)">Table rows</dt><dd style="margin: 0; font-family: Fraunces, serif; font-size: 30px">2,059</dd></div>
+        </dl>
+        <a class="cta" href="Strains.dc.html" style="margin-top: auto">Open strain comparison <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section data-reveal aria-labelledby="lanes" style="max-width: 1200px; margin: 0 auto; padding: 0 0 112px">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: start">
+      <div style="flex: 1 1 340px; min-width: 0">
+        <h2 id="lanes" style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 40px; line-height: 1.1">Two lanes that never merge</h2>
+        <p style="margin: 18px 0 0; max-width: 32em; color: rgba(242,230,201,.86)">A measured value and a predicted value can look alike on a screen. Here they stay in separate places, each with its label and citation beside it, so no page adds, averages or ranks across the two.</p>
+      </div>
+      <div class="ui" role="img" aria-label="Diagram: Engine 2 and Strain comparison sit in the measured lane; Engine 1 sits in the predicted lane; the lanes do not join." style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <div data-lane style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid rgba(157,184,227,.45); padding: 16px 18px">
+          <span class="caps" style="color: #9DB8E3; flex: 0 0 120px">■ Measured</span>
+          <span style="padding: 8px 12px; background: rgba(157,184,227,.12)">Engine 2</span>
+          <span style="padding: 8px 12px; background: rgba(157,184,227,.12)">Strain comparison</span>
+        </div>
+        <div aria-hidden="true" style="height: 18px; border-left: 2px dashed rgba(242,230,201,.3); margin-left: 60px; position: relative"><span class="caps" style="position: absolute; left: 14px; top: 1px; font-size: 10px; color: rgba(242,230,201,.6)">no shared number</span></div>
+        <div data-lane style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid rgba(212,168,69,.5); padding: 16px 18px">
+          <span class="caps" style="color: #D4A845; flex: 0 0 120px">◆ Predicted</span>
+          <span style="padding: 8px 12px; background: rgba(212,168,69,.12)">Engine 1</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ui" style="padding: 28px clamp(16px, 4vw, 56px) 40px; border-top: 1px solid rgba(242,230,201,.14); font-size: 14px; color: rgba(242,230,201,.72)">
+  <p style="max-width: 1200px; margin: 0 auto">iGEM Team Al-Nahrain-IRAQ 2026. Engine 2 and the strain comparison report measured evidence; Engine 1 reports predicted evidence. Measured and predicted evidence are never combined into one number.</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2150}}'>
+class Component extends DCLogic {
+  revealOnView(g, sel, vars) {
+    var els = [].slice.call(document.querySelectorAll(sel));
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) { return; }
+    els.forEach(function (el) { g.set(el, { opacity: 0, y: 32 }); });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        g.to(e.target, Object.assign({ opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, vars || {}));
+      });
+    }, { threshold: 0.15 });
+    els.forEach(function (el) { io.observe(el); });
+    setTimeout(function () { g.to(els, { opacity: 1, y: 0, duration: 0.4, overwrite: 'auto' }); }, 9000);
+  }
+  componentDidMount() {
+    var g = window.gsap; if (!g) return;
+    var self = this;
+    g.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
+      var tl = g.timeline({ defaults: { ease: 'power3.out' } });
+      tl.from('[data-rule]', { scaleX: 0, transformOrigin: 'left center', duration: 1.2, ease: 'expo.inOut' }, 0)
+        .from('[data-word]', { yPercent: 115, duration: 0.95, stagger: 0.07, ease: 'expo.out' }, 0.15)
+        .from('[data-rise]', { y: 24, opacity: 0, duration: 0.8, stagger: 0.09 }, 0.55)
+        .from('[data-card]', { y: 48, opacity: 0, duration: 1, stagger: 0.12 }, 0.8)
+        .from('[data-step]', { scaleX: 0, transformOrigin: 'left center', duration: 0.5, stagger: 0.12, ease: 'power2.out' }, 1.3);
+      document.querySelectorAll('[data-draw]').forEach(function (p, i) {
+        var L = p.getTotalLength();
+        if (p.getAttribute('stroke-dasharray')) { tl.from(p, { opacity: 0, duration: 1 }, 1.9 + i * 0.2); return; }
+        tl.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 1.2);
+      });
+      document.querySelectorAll('[data-card]').forEach(function (c) {
+        c.addEventListener('mouseenter', function () { g.to(c, { y: -6, duration: 0.35, ease: 'power2.out' }); });
+        c.addEventListener('mouseleave', function () { g.to(c, { y: 0, duration: 0.5, ease: 'power3.out' }); });
+      });
+      self.revealOnView(g, '[data-reveal]');
+      self.revealOnView(g, '[data-lane]', { stagger: 0.2 });
+    });
+  }
+  renderVals() {
+    var t = [0,3.636,7.273,10.909,14.545,18.182,21.818,25.455,29.091,32.727,36.364,40,43.636,47.273,50.909,54.545,58.182,61.818,65.455,69.091,72];
+    var s = [400,381.936,354.486,313.947,257.1,185.013,110.676,61.675,37.723,23.837,16.017,11.766,9.467,8.228,7.565,7.199,7.001,6.892,6.831,6.798,6.782];
+    var e = [0,4.12,10.413,19.793,33.183,50.824,70.809,88.183,99.447,105.973,109.648,111.646,112.727,113.309,113.621,113.793,113.886,113.937,113.966,113.981,113.989];
+    function path(ys) { return ys.map(function (y, i) { return (i ? 'L' : 'M') + (t[i] / 72 * 296 + 2).toFixed(1) + ' ' + (100 - y / 400 * 94).toFixed(1); }).join(' '); }
+    var pal = ['#1E4B8F', '#1E4B8F', '#2A5BA3', '#B8722C', '#1E4B8F', '#D4A845', '#1E4B8F', '#2A5BA3'];
+    var A = [], B = [];
+    for (var i = 0; i < 48; i++) { A.push({ c: pal[i % pal.length] }); B.push({ c: pal[(i + 3) % pal.length] }); }
+    return { sugarPath: path(s), ethPath: path(e) };
+  }
+}
+</script>
+</body>
+</html>

@@ -77,6 +77,14 @@ Type-check `engine2/`, `shell/` and `strain_comparison/` with:
 mypy
 ```
 
+## Front-end assets
+The interface uses three bundled OFL fonts (Fraunces, Source Serif 4, IBM
+Plex Sans). They come from npm, are pinned in `package.json` and
+`package-lock.json`, and are copied into `shell/static/fonts/` by
+`npm ci && npm run vendor`; the copies are committed, so running the app
+needs no Node and no network. Motion uses the browser's own Web Animations
+API; there is no animation library.
+
 ## Visual tests
 A real browser drives the shell and compares each page with approved
 reference images at 1280 and 360 px. They are optional: without the browser

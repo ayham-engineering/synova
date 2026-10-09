@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strain comparison</title>
+<script src="./support.js"></script>
+<script src="/_blob/b32f029adae644e88290fdc7f72015fd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0F2E5C;color:#F2E6C9;font-family:'Source Serif 4',Georgia,serif;font-size:18px;line-height:1.45;font-kerning:normal;font-feature-settings:"kern","liga";text-rendering:optimizeLegibility}
+a{color:#D4A845;text-underline-offset:3px}a:hover{color:#E9C66B}
+.ui{font-family:'IBM Plex Sans',sans-serif}
+.caps{font-family:'IBM Plex Sans',sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.navlink{color:#F2E6C9;text-decoration:none;padding:12px 4px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+.navlink:hover{color:#D4A845}
+.navlink[aria-current="page"]{border-bottom-color:#9DB8E3}
+.seg{min-height:44px;padding:0 16px;border:1px solid rgba(242,230,201,.3);font:500 15px 'IBM Plex Sans',sans-serif;cursor:pointer}
+.chip{min-height:40px;padding:0 14px;border:1px solid rgba(242,230,201,.3);background:transparent;color:#F2E6C9;font:500 14px 'IBM Plex Sans',sans-serif;cursor:pointer}
+:focus-visible{outline:2px solid #D4A845;outline-offset:3px}
+/* Typography (Butterick) */
+body{font-optical-sizing:auto;font-variant-numeric:oldstyle-nums proportional-nums;-webkit-font-smoothing:antialiased}
+p,li,dd,figcaption{text-wrap:pretty;hanging-punctuation:first}
+h1,h2,h3{text-wrap:balance;font-optical-sizing:auto}
+.ui,.caps,button,input,label,svg,table{font-variant-numeric:lining-nums proportional-nums}
+.num,table td,table th{font-variant-numeric:lining-nums tabular-nums}
+b,strong{font-weight:600}
+b i,i b,strong em,em strong{font-style:normal}
+.fig{font-family:'IBM Plex Sans',sans-serif;font-weight:500;color:#D4A845;letter-spacing:.01em}
+code{font-family:inherit;font-weight:500;color:#F2E6C9;background:rgba(242,230,201,.08);padding:0 .25em}
+</style>
+</helmet>
+<div style="min-height: 100vh">
+<header style="padding: 0 clamp(16px, 4vw, 56px); border-bottom: 1px solid rgba(242,230,201,.14)">
+  <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding: 6px 0">
+    <a href="Main.dc.html" style="display: flex; gap: 12px; text-decoration: none; color: #F2E6C9; min-height: 44px; align-items: center">
+      <span style="font-family: Fraunces, serif; font-weight: 800; font-size: 22px; letter-spacing: .02em">SYNOVA</span>
+      <span class="caps" style="color: rgba(242,230,201,.72); font-size: 11px">Al-Nahrain-IRAQ · iGEM 2026</span>
+    </a>
+    <nav aria-label="Instruments" class="ui" style="display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 15px">
+      <a class="navlink" href="Engine1.dc.html">Engine 1</a>
+      <a class="navlink" href="Engine2.dc.html">Engine 2</a>
+      <a class="navlink" href="Strains.dc.html" aria-current="page">Strain comparison</a>
+    </nav>
+  </div>
+</header>
+
+<main style="padding: 0 clamp(16px, 4vw, 56px)">
+  <section style="max-width: 1200px; margin: 0 auto; padding: 40px 0 32px">
+    <span data-rise class="caps" style="display: inline-block; padding: 6px 10px; background: rgba(157,184,227,.14); color: #9DB8E3">■ Measured evidence · Trivellin et&#160;al. 2023</span>
+    <h1 data-rise style="margin: 18px 0 0; font-family: Fraunces, serif; font-weight: 600; font-size: clamp(38px, 5vw, 60px); line-height: 1.04">Strain comparison</h1>
+    <p data-rise style="margin: 16px 0 0; max-width: 36em; font-size: 19px; color: rgba(242,230,201,.86)">How 24 yeast strains grew under 29 inhibitor and sugar conditions, read from the published phenotype table. Every value is a measured replicate; nothing here is modelled.</p>
+  </section>
+
+  <section aria-label="Controls" style="max-width: 1200px; margin: 0 auto; padding: 20px 0; border-top: 1px solid rgba(242,230,201,.2); border-bottom: 1px solid rgba(242,230,201,.2); display: flex; flex-wrap: wrap; gap: 20px 40px">
+    <div>
+      <p class="caps" style="margin: 0 0 8px; color: rgba(242,230,201,.72)">Phenotype</p>
+      <div role="radiogroup" aria-label="Phenotype" style="display: flex; flex-wrap: wrap">
+        <sc-for list="{{phen}}" as="p" hint-placeholder-count="5">
+          <button type="button" class="seg" role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="background: {{p.bg}}; color: {{p.fg}}; margin-left: -1px">{{p.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div>
+      <p class="caps" style="margin: 0 0 8px; color: rgba(242,230,201,.72)">Strain category</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">culture-collection</button>
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">industrial</button>
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">lab</button>
+      </div>
+    </div>
+    <div>
+      <p class="caps" style="margin: 0 0 8px; color: rgba(242,230,201,.72)">Condition group</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">acid</button>
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">alcohol</button>
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">aldehyde</button>
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">hexose</button>
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">pentose</button>
+        <button type="button" class="chip" aria-pressed="true" style="border-color: #9DB8E3">salt</button>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 40px 0 0">
+    <figure style="margin: 0">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px">
+        <h2 style="margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 28px">Every strain × every condition</h2>
+        <span class="ui" style="font-size: 14px; color: rgba(242,230,201,.72)">Median of replicates · {{phenLabel}}</span>
+      </div>
+      <div style="overflow-x: auto; margin-top: 16px">
+        <div class="ui" style="position: relative; display: grid; grid-template-columns: 96px repeat(29, 26px); gap: 2px; font-size: 10px; width: max-content">
+          <span></span>
+          <sc-for list="{{conds}}" as="c" hint-placeholder-count="29"><span style="writing-mode: vertical-rl; transform: rotate(180deg); height: 74px; color: rgba(242,230,201,.72); white-space: nowrap">{{c}}</span></sc-for>
+          <sc-for list="{{strains}}" as="s" hint-placeholder-count="24">
+            <span style="font-size: 12px; align-self: center; color: rgba(242,230,201,.85)">{{s.name}}</span>
+            <sc-for list="{{s.cells}}" as="x" hint-placeholder-count="29"><span data-hc style="height: 20px; background: rgba(157,184,227,.08); border: 1px solid rgba(157,184,227,.14)"></span></sc-for>
+          </sc-for>
+          <div style="position: absolute; left: 96px; right: 0; top: 76px; bottom: 0; display: flex; align-items: center; justify-content: center; pointer-events: none">
+            <p style="margin: 0; max-width: 30em; padding: 18px 22px; background: #0B2448; border: 1px solid rgba(157,184,227,.5); text-align: center; font-size: 15px">[Cells filled from trivellin_phenotypes.csv at build: 24 × 29 medians, value printed in each cell, no-growth wells written as “no growth”.]</p>
+          </div>
+        </div>
+      </div>
+      <figcaption style="margin-top: 14px; font-size: 17px; max-width: 64ch; color: rgba(242,230,201,.86)"><span class="fig">Figure 1.</span> Measured {{phenLabel}} for each strain and condition, from Trivellin et&#160;al. (2023). Each cell prints its value; colour only repeats it. Selecting a cell opens its replicates (Figure 2).</figcaption>
+    </figure>
+  </section>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 56px 0 112px; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: start">
+    <figure style="flex: 2 1 520px; min-width: 0; margin: 0">
+      <h2 style="margin: 0 0 14px; font-family: Fraunces, serif; font-weight: 600; font-size: 24px">CENPK7D · acetic acid, replicate wells</h2>
+      <svg viewBox="0 0 600 240" role="img" aria-labelledby="rp-t rp-d" style="width: 100%; height: auto; display: block; font-family: 'IBM Plex Sans', sans-serif">
+        <title id="rp-t">Replicate {{phenLabel}} for CENPK7D under acetic acid</title>
+        <desc id="rp-d">{{desc}}</desc>
+        <sc-for list="{{ticks}}" as="k" hint-placeholder-count="5">
+          <line x1="110" x2="580" y1="{{k.y}}" y2="{{k.y}}" stroke="rgba(242,230,201,.1)"></line>
+          <text x="102" y="{{k.ty}}" text-anchor="end" font-size="12" fill="rgba(242,230,201,.72)">{{k.v}}</text>
+        </sc-for>
+        <text x="250" y="232" text-anchor="middle" font-size="13" fill="#F2E6C9">AcAcid_4.5 (low, 4.5 g/L)</text>
+        <text x="450" y="232" text-anchor="middle" font-size="13" fill="#F2E6C9">AcAcid_6 (high, 6.0 g/L)</text>
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="5">
+          <circle data-dot cx="{{d.x}}" cy="{{d.y}}" r="7" fill="#9DB8E3" stroke="#0F2E5C" stroke-width="2"></circle>
+          <text data-dotlab x="{{d.lx}}" y="{{d.ty}}" font-size="12" fill="rgba(242,230,201,.85)">{{d.lab}}</text>
+        </sc-for>
+      </svg>
+    </figure>
+    <figcaption style="flex: 1 1 280px; min-width: 0; font-size: 17px; color: rgba(242,230,201,.86)"><span class="fig">Figure 2.</span> The five committed rows shown in the data hand-over: three wells at 4.5&#160;g/L and two at 6.0&#160;g/L acetic acid, 20&#160;g/L glucose. Each dot is one well, labelled with its well and value. Switch the phenotype above to see the same wells on another measure.</figcaption>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ph: 'Yp' }; }
+  componentDidMount() { this.anim(true); }
+  getSnapshotBeforeUpdate(pp, ps) {
+    if (ps.ph === this.state.ph) return null;
+    return [].slice.call(document.querySelectorAll('[data-dot]')).map(function (c) { return c.getAttribute('cy'); });
+  }
+  componentDidUpdate(pp, ps, snap) {
+    if (ps.ph === this.state.ph || !snap) return;
+    var g = window.gsap; if (!g) return;
+    g.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
+      document.querySelectorAll('[data-dot]').forEach(function (c, i) {
+        g.from(c, { attr: { cy: snap[i] }, duration: 0.8, ease: 'power3.inOut', delay: i * 0.04 });
+      });
+      g.from('[data-dotlab]', { opacity: 0, duration: 0.4, delay: 0.7 });
+    });
+  }
+  anim(first) {
+    var g = window.gsap; if (!g) return;
+    g.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
+      if (first) {
+        g.from('[data-rise]', { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' });
+        g.from('[data-hc]', { opacity: 0, duration: 0.4, stagger: { each: 0.0015, from: 'start' }, delay: 0.3 });
+      }
+      g.from('[data-dot]', { attr: { r: 0 }, duration: 0.6, stagger: 0.08, ease: 'back.out(2)', delay: first ? 0.6 : 0 });
+    });
+  }
+  renderVals() {
+    var self = this, ph = this.state.ph;
+    var names = { CDW: 'CDW', Yx: 'Yx', Yp: 'Yp', umax: 'µmax', lag: 'lag' };
+    var units = { CDW: 'CDW', Yx: 'Yx', Yp: 'Yp', umax: 'µmax (1/h)', lag: 'lag (h)' };
+    var rows = [
+      { c: 0, w: 'E4', CDW: 0.938, Yx: 0.0469, Yp: 0.06487, umax: 0.12812, lag: 7.2947 },
+      { c: 0, w: 'E5', CDW: 0.94537, Yx: 0.04808, Yp: 0.07275, umax: 0.12697, lag: 7.3939 },
+      { c: 0, w: 'E6', CDW: 0.94738, Yx: 0.04737, Yp: 0.07133, umax: 0.12737, lag: 7.3981 },
+      { c: 1, w: 'E1', CDW: 0.92929, Yx: 0.04646, Yp: 0.05561, umax: 0.11771, lag: 8.0961 },
+      { c: 1, w: 'E2', CDW: 0.95073, Yx: 0.04781, Yp: 0.05957, umax: 0.12154, lag: 8.2463 }
+    ];
+    var vals = rows.map(function (r) { return r[ph]; });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), pad = (mx - mn) * 0.35 || 0.01;
+    var lo = mn - pad, hi = mx + pad;
+    function Y(v) { return 200 - (v - lo) / (hi - lo) * 180; }
+    var dec = ph === 'lag' ? 2 : (ph === 'CDW' ? 3 : 4);
+    var counter = [0, 0];
+    var dots = rows.map(function (r) {
+      var k = counter[r.c]++; var x = (r.c === 0 ? 220 : 430) + k * 26; var y = Y(r[ph]);
+      return { x: x, y: y, lx: x + 12, ty: y + 4 + (k % 2 ? 12 : -2), lab: r.w + ' ' + r[ph].toFixed(dec) };
+    });
+    var ticks = [0, 1, 2, 3, 4].map(function (i) { var v = lo + (hi - lo) * i / 4; return { v: v.toFixed(dec), y: Y(v), ty: Y(v) + 4 }; });
+    var phen = ['CDW', 'Yx', 'Yp', 'umax', 'lag'].map(function (k) {
+      var on = k === ph;
+      return { label: names[k], on: String(on), bg: on ? '#9DB8E3' : 'transparent', fg: on ? '#0F2E5C' : '#F2E6C9', pick: function () { self.setState({ ph: k }); } };
+    });
+    var conds = ['AcAcid_4.5','AcAcid_6','Ara_2','Ara_4','EtOH_45','EtOH_90','FrAcid_1','FrAcid_3.5','Furf_1','Furf_3','Gal_2','Gal_4.5','Glu_20','Glu_30','Glu_65','HMF_0.5','HMF_6','LacAcid_2','LacAcid_7','LevAcid_2.5','LevAcid_5','Man_10','Man_16','NaCl_25','NaCl_80','Van_0.5','Van_2','Xyl_16','Xyl_36'];
+    var cells = conds.map(function () { return 1; });
+    var strains = ['CENPK7D','ETRED','LBCM1001','LBCM1003','LBCM1008','LBCM1013','LBCM1014','LBCM1017','LBCM103','LBCM1030','LBCM1046','LBCM1079','LBCM109','LBCM1095','LBCM1099','LBCM110','LBCM1106','LBCM37','LBCM67','LBCM97','PE2','Redstar','S288C','Thermosacc'].map(function (n) { return { name: n, cells: cells }; });
+    return { phen: phen, phenLabel: units[ph], dots: dots, ticks: ticks, conds: conds, strains: strains,
+      desc: rows.map(function (r) { return r.w + ': ' + r[ph].toFixed(dec); }).join('; ') };
+  }
+}
+</script>
+</body>
+</html>
