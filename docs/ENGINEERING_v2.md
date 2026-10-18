@@ -442,6 +442,79 @@ unsourced modelling choices now stated on the page before any run
 
 ---
 
+## 21. Pre-registration: temperature-dependent production and death terms (2026-10-09)
+
+Written before any validation run. No model code has changed. The Ahmad
+et al. (2021) check has not been re-run for this cycle.
+
+**Source search (step 1, read-only).** Gate: (a) open access, (b) every
+new parameter has a table value, (c) one reported fit or time course
+reproduces within 10% from the source's own numbers (scratch script, not
+the app). Full text only; publisher pages were read through Europe PMC,
+Unpaywall and Crossref.
+
+| Candidate | Open access | Data | Verdict |
+|---|---|---|---|
+| Phisalaphong, Srirattana & Tanthapanichakoon 2006, Biochem Eng J 28(1):36-43, doi:10.1016/j.bej.2005.08.039 | **No** (Unpaywall: closed; Elsevier TDM licence only) | S. cerevisiae M30, cane molasses, 30-42 C (30, 33, 35, 38, 42 C per the Souza 2018 citation). Arrhenius fits for growth, production and death rates (third-hand: activation energies only, no tables seen). | **Fails (a).** Tables not read; (b) and (c) untested. |
+| Srirattana 2002 Chulalongkorn M.Eng thesis, doi:10.58837/chula.the.2002.1562 (same data as above) | Metadata public; file download needs a login | not read | **Fails (a)** as far as could be verified. |
+| Souza et al. 2018, Bioengineering 5:34, PMC6027194 (CC BY) | Yes | Nanba-form model (growth `mu0`, non-growth production `beta0`, deactivation `k'`, `k''`), all four Arrhenius per Table 1 (A, E); simulated 20-40 C; inputs from Nanba et al. 1987 (HUT 7170, corn). | **Fails (b)/(c).** Equations 1-6 are images, not text; initial biomass and sugar for Table 3 are not stated; Table 3 gives ethanol 145.8 g/L at 20 C, ahead of what the stoichiometric yield allows from its inputs unless sugar is above ~285 g/L, which is not stated. Parameters are second-hand from Nanba 1987 (abstract only). Not run. |
+| Coleman, Fish & Block 2007 (PMC2074923) | Yes | See cycle 20 | **Fails (c)** in cycle 20: two unresolved core values, one impossible yield. |
+| Nolasco-Hipolito et al. 2023, J Appl Res Technol 21(5), doi:10.22201/icat.24486736e.2023.21.5.1997 (CC BY-NC-ND per page) | Yes | CSI-1, molasses 100 g/L, 30/33/35/37 C, time courses (Tables 2-6) | **Fails (b).** Data only, no kinetic parameters (Table 7 is fit indices); range 30-37 C. Usable later as a time-course comparison set, not a parameter source. |
+| "Effects of pH and temperature on growth and glycerol production kinetics of two indigenous wine strains of S. cerevisiae from Turkey", PMC3768410 (CC BY-NC) | Yes | Table 2: glycerol Pm, Xm, Yp/s at 20-35 C | **Fails (b).** Glycerol, not ethanol. |
+| Silva et al. 2024, Biotechnol Bioeng, doi:10.1002/bit.28771 (Pmax vs T and initial substrate) | "Bronze" (free to read, no licence) per Unpaywall | closest in purpose to our Pmax need | **Not verified.** PDF returned 403; tables not read. Bronze is not a reuse licence. |
+| Rivera et al. 2006 Process Biochem 41:1682 (5 T, 28-40 C); Rivera et al. 2017 Biochem Eng J 119:42 | No / not reachable | | **Fails (a).** |
+| MDPI Mathematics 13(9):1373 (2025) | Yes (MDPI) | 12-25 C, industrial strains | Page returned 403; range does not span 25-40 C in any case. Not read. |
+
+**Result: no source passes the gate.** Nothing in this cycle may be turned
+into code. Nothing was invented: no value above is a model default.
+
+**Proposed model change (not yet adoptable).** Give the ethanol production
+rate a temperature term and add a temperature- and ethanol-dependent
+death term, both Arrhenius, in the Nanba / Phisalaphong structure, because
+the cycle-20 diagnosis found production has no temperature term and
+titer therefore ranks the coldest temperature highest. It becomes
+adoptable only when a source passes the gate above. The cheapest routes to
+one: (1) the full text of Phisalaphong 2006 or Silva 2024 through an
+institutional or interlibrary-loan copy, with the licence checked;
+(2) a reply from the Coleman 2007 corresponding author (cycle 20); (3) the
+team's own wet-lab data at 3+ temperatures, which would be the only source
+that is not second-hand.
+
+**Pass criterion against Ahmad 2021 (fixed now).** As specified: the
+top-ranked condition lies within +/-2.5 C of 30 C (27.5-32.5 C) and within
++/-5 points of 25% inoculum (20-30%), on the same sweep as the cycle 19
+test (`tests/engine1/test_date_waste_validation.py`; titer ranking; sugar
+held fixed). One addition, with its reason: a ranking whose titer is flat
+across inoculum (spread under 1% of the maximum) counts as **fail** for the
+inoculum clause, not pass. Cycle 19 found exactly this flatness, and a
+flat ranking would otherwise pass or fail by tie-breaking order. The
+criterion is not to be changed after seeing a run.
+
+**Ahmad 2021 is not an independent test.** It was used to diagnose the
+failure (cycles 19 and 20), so a model change motivated by it and then
+scored against it can only show that the change removes the diagnosed
+defect, not that the model predicts. In addition, what "25% inoculum"
+means (v/v? of what volume?) is not defined in the paper's text as found
+by search; this must be read from the full text before the run.
+
+**Other validation data (leads, not verified; none read in full this
+cycle).** (i) Nolasco-Hipolito 2023, Tables 2-6: 30/33/35/37 C time
+courses for biomass, sugars and ethanol; read, but molasses and CSI-1, and
+it is the only one confirmed open and numeric. (ii) A date-juice study in
+the Ouargla repository (Ghares and Deglet Noor; reported optimum about 65 h,
+2 g/L yeast, 32 C, pH 4.5): open status and the data tables unchecked.
+(iii) Low-grade Iraqi dates, IJCPE 2019 (90 g/L sugar, 1% inoculum, 52 h,
+pH 5): unchecked. (iv) Date palm sap, strain X19G2: open status unclear.
+Leads (ii)-(iv) have a different inoculum definition from Ahmad and
+need reading before any can be called independent.
+
+**Learn.** Every route to a temperature-dependent ethanol kinetic set that
+could be reached this session is either closed, image-only, or
+incomplete. The rebuild stays gated; the gap is a data-access problem, not a
+modelling one.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known
