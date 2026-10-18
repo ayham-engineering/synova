@@ -8,11 +8,11 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from engine1 import figures
-from engine1.bounds import bounds_for
-from engine1.rendering import ranking_rows
-from engine1.schemas import GridSpecification, VariableGrid
-from engine1.sweep import sweep
+from legacy.engine1 import figures
+from legacy.engine1.bounds import bounds_for
+from legacy.engine1.rendering import ranking_rows
+from legacy.engine1.schemas import GridSpecification, VariableGrid
+from legacy.engine1.sweep import sweep
 from shell.app import app
 
 SMALL_GRID = {

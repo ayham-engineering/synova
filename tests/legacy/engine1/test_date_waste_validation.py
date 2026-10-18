@@ -31,8 +31,8 @@ agreement), not a result to welcome quietly.
 import pytest
 from fastapi.testclient import TestClient
 
-from engine1.parameters import DATE_WASTE_VALIDATION_TARGET as TARGET
-from tests.engine1.conftest import VALID_GRID_SPECIFICATION
+from legacy.engine1.parameters import DATE_WASTE_VALIDATION_TARGET as TARGET
+from tests.legacy.engine1.conftest import VALID_GRID_SPECIFICATION
 
 VERIFIED_FIELDS = TARGET.independently_verified_fields()
 

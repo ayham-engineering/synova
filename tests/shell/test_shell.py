@@ -135,7 +135,7 @@ def test_each_engine_remains_runnable_standalone() -> None:
     is that the engines are *not* reachable only through the shell, which
     by definition cannot be observed from the shell's surface.
     """
-    from engine1.app import app as engine1_app
+    from legacy.engine1.app import app as engine1_app
     from engine2.app import app as engine2_app
 
     assert TestClient(engine1_app).get("/health").json() == {"status": "ok"}
@@ -144,7 +144,7 @@ def test_each_engine_remains_runnable_standalone() -> None:
 
 def test_neither_engine_imports_the_other_or_the_shell() -> None:
     repo_root = pathlib.Path(__file__).resolve().parents[2]
-    forbidden = {"engine1": ("engine2", "shell"), "engine2": ("engine1", "shell")}
+    forbidden = {"legacy/engine1": ("engine2", "shell"), "engine2": ("engine1", "shell")}
 
     for package, banned_packages in forbidden.items():
         for source_file in (repo_root / package).rglob("*.py"):
@@ -424,7 +424,7 @@ def test_motion_check_fails_on_motion_added_outside_the_query(client: TestClient
 def test_shell_and_engine1_templates_fail_loudly_on_a_missing_variable() -> None:
     from jinja2 import StrictUndefined
 
-    from engine1.app import templates as engine1_templates
+    from legacy.engine1.app import templates as engine1_templates
     from shell.app import templates as shell_templates
 
     assert shell_templates.env.undefined is StrictUndefined

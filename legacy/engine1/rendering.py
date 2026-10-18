@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from engine1.bounds import DECISION_VARIABLE_BOUNDS, DecisionVariableBounds, bounds_for
+from legacy.engine1.bounds import DECISION_VARIABLE_BOUNDS, DecisionVariableBounds, bounds_for
 
 # Table columns shared by every ranking table this engine ever renders,
 # in display order. "status" is a reserved column key the shared table

@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from engine1.app import app
+from legacy.engine1.app import app
 
 VALID_GRID_SPECIFICATION = {
     "temperature_c": {"low": 25.0, "high": 35.0, "step": 5.0},

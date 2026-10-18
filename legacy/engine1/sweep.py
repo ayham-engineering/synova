@@ -26,8 +26,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from engine1.kinetics import V_MAX, batch_fermentation_rhs, specific_production_rate
-from engine1.schemas import GridSpecification, VariableGrid
+from legacy.engine1.kinetics import V_MAX, batch_fermentation_rhs, specific_production_rate
+from legacy.engine1.schemas import GridSpecification, VariableGrid
 
 SEED_CULTURE_BIOMASS_G_PER_L = 5.0
 SUGAR_G_PER_100G_TO_G_PER_L = 10.0

@@ -31,7 +31,7 @@ not a citation, and is stated here rather than left implicit:
   limitation in `engine1.notes`).
 """
 
-from engine1.parameters import ENGINE1_PARAMETERS
+from legacy.engine1.parameters import ENGINE1_PARAMETERS
 
 _BY_SYMBOL = {p.symbol: p for p in ENGINE1_PARAMETERS}
 

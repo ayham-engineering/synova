@@ -11,7 +11,7 @@ beyond what the research document verified, since those numbers may still
 change if a source is later corrected.
 """
 
-from engine1.parameters import (
+from legacy.engine1.parameters import (
     DATE_WASTE_VALIDATION_TARGET,
     ENGINE1_PARAMETERS,
     gaps,

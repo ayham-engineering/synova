@@ -2,8 +2,8 @@
 issue #34. Process facts are still changing, so every user-facing note
 that states them must carry the shared constant, not its own copy."""
 
-from engine1.notes import LUMPED_TOTAL_SUGAR
-from engine1.parameters import GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE
+from legacy.engine1.notes import LUMPED_TOTAL_SUGAR
+from legacy.engine1.parameters import GHOSE_TYAGI_STRAIN_SUBSTRATE_NOTE
 from engine2.layers import GO_SCOPE_NOTE
 from process_context import PROCESS_FRAMING
 

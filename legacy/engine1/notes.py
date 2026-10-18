@@ -6,11 +6,11 @@ bind. `VALIDATION_FAILURE` and `MODELLING_CHOICES` are also shown on the
 Engine 1 page before any run (issue #43).
 """
 
-from engine1.bounds import DECISION_VARIABLE_BOUNDS
-from engine1.kinetics import T_MAX, T_MIN, T_OPT
-from engine1.parameters import ENGINE1_PARAMETERS
-from engine1.schemas import EnforcedBounds, Limitation, ParameterNote, RunNotes
-from engine1.sweep import SEED_CULTURE_BIOMASS_G_PER_L, SUGAR_G_PER_100G_TO_G_PER_L
+from legacy.engine1.bounds import DECISION_VARIABLE_BOUNDS
+from legacy.engine1.kinetics import T_MAX, T_MIN, T_OPT
+from legacy.engine1.parameters import ENGINE1_PARAMETERS
+from legacy.engine1.schemas import EnforcedBounds, Limitation, ParameterNote, RunNotes
+from legacy.engine1.sweep import SEED_CULTURE_BIOMASS_G_PER_L, SUGAR_G_PER_100G_TO_G_PER_L
 from process_context import PROCESS_FRAMING
 
 STRAIN_MISMATCH = Limitation(

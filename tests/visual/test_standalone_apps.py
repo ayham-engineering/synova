@@ -33,7 +33,7 @@ def serve(app: Any) -> Iterator[str]:
 
 @pytest.fixture(scope="module")
 def engine1_alone() -> Iterator[str]:
-    from engine1.app import app
+    from legacy.engine1.app import app
 
     yield from serve(app)
 

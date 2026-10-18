@@ -11,9 +11,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from engine1.bounds import DecisionVariableBounds
-from engine1.schemas import VariableGrid
-from engine1.sweep import grid_values
+from legacy.engine1.bounds import DecisionVariableBounds
+from legacy.engine1.schemas import VariableGrid
+from legacy.engine1.sweep import grid_values
 
 MINUS = "−"
 RAMP_STEPS = 5

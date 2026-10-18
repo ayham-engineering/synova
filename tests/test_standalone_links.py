@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse
 import pytest
 from fastapi.testclient import TestClient
 
-from engine1.app import app as engine1_app
+from legacy.engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
 from strain_comparison.app import app as strain_app
 from tests.conftest import ENGINE2_FIXTURES_DIR, ENGINE2_REFERENCE_DATA_PATHS

@@ -4,7 +4,7 @@ import re
 
 from fastapi.testclient import TestClient
 
-from engine1.app import app
+from legacy.engine1.app import app
 
 
 def test_the_standalone_engine_serves_everything_its_own_pages_load():

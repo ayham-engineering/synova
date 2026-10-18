@@ -11,7 +11,7 @@ a search would have been allowed to consider.
 
 from dataclasses import dataclass
 
-from engine1.parameters import CARDINAL_TEMPERATURE_CITATION, ENGINE1_PARAMETERS
+from legacy.engine1.parameters import CARDINAL_TEMPERATURE_CITATION, ENGINE1_PARAMETERS
 
 T_MIN = next(p for p in ENGINE1_PARAMETERS if p.symbol == "T_min")
 T_MAX = next(p for p in ENGINE1_PARAMETERS if p.symbol == "T_max")

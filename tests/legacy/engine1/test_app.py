@@ -9,7 +9,7 @@ format alone.
 
 from fastapi.testclient import TestClient
 
-from tests.engine1.conftest import VALID_GRID_SPECIFICATION
+from tests.legacy.engine1.conftest import VALID_GRID_SPECIFICATION
 
 
 def test_engine1_has_its_own_health_endpoint(client: TestClient):

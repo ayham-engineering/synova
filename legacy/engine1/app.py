@@ -20,25 +20,25 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 
-from engine1 import figures
-from engine1.bounds import bounds_for
-from engine1.notes import (
+from legacy.engine1 import figures
+from legacy.engine1.bounds import bounds_for
+from legacy.engine1.notes import (
     MODELLING_CHOICE_ITEMS,
     VALIDATION_MEANING,
     VALIDATION_WHAT_FAILED,
     VALIDATION_WHY,
     build_run_notes,
 )
-from engine1.rendering import (
+from legacy.engine1.rendering import (
     RANKING_COLUMNS,
     RANKING_EMPTY_MESSAGE,
     ranking_rows,
     source_references,
     variable_form_fields,
 )
-from engine1.schemas import GridSpecification, RunResult, VariableGrid
-from engine1.sweep import sweep
-from engine1.validation import DECISION_VARIABLES, OutOfCitedBoundsError, validate_within_cited_bounds
+from legacy.engine1.schemas import GridSpecification, RunResult, VariableGrid
+from legacy.engine1.sweep import sweep
+from legacy.engine1.validation import DECISION_VARIABLES, OutOfCitedBoundsError, validate_within_cited_bounds
 import mountpoint
 from typography import typeset
 
@@ -47,7 +47,8 @@ from typography import typeset
 FORM_FIELD_KEYS = (*DECISION_VARIABLES, "duration_hours")
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parent
+# legacy/engine1/ sits two levels below the repository root.
+REPO_ROOT = HERE.parent.parent
 
 app = FastAPI(title="Engine 1")
 
@@ -57,7 +58,7 @@ app = FastAPI(title="Engine 1")
 # app's pages whole when it runs on its own.
 app.mount(
     "/static",
-    StaticFiles(directory=str(Path(__file__).resolve().parent.parent / "shell" / "static")),
+    StaticFiles(directory=str(REPO_ROOT / "shell" / "static")),
     name="static",
 )
 # The engine's own templates first, then the top-level `templates/`

@@ -7,8 +7,8 @@ currently `initial_sugar_g_per_100g`) has no cited range to enforce yet,
 so it is left unvalidated rather than have a bound invented for it.
 """
 
-from engine1.bounds import bounds_for
-from engine1.schemas import GridSpecification
+from legacy.engine1.bounds import bounds_for
+from legacy.engine1.schemas import GridSpecification
 
 DECISION_VARIABLES = ("temperature_c", "initial_sugar_g_per_100g", "inoculum_percent")
 

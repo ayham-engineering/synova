@@ -338,7 +338,7 @@ def test_a_refusal_does_not_render_a_ranking_table_or_run_notes(client: TestClie
 def test_a_server_side_configuration_fault_is_a_500_not_a_400(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import engine1.app as engine1_app
+    import legacy.engine1.app as engine1_app
 
     def _broken_sweep(spec):
         raise RuntimeError("simulated internal configuration fault")

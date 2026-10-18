@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from engine1.app import app as engine1_app
+from legacy.engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
 from shell.landing import engine1_sparkline, strain_counts
 from strain_comparison.app import app as strain_comparison_app

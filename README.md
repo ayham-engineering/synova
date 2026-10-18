@@ -58,7 +58,7 @@ Each engine also remains runnable on its own, exactly as before (ADR-0005):
 
 ```
 uvicorn engine2.app:app --reload
-uvicorn engine1.app:app --reload
+uvicorn legacy.engine1.app:app --reload
 ```
 
 Either way, each engine answers at its own `/health` for a status response —

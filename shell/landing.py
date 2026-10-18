@@ -13,8 +13,8 @@ from typing import Any
 
 import pandas as pd
 
-from engine1.schemas import GridSpecification, VariableGrid
-from engine1.sweep import sweep
+from legacy.engine1.schemas import GridSpecification, VariableGrid
+from legacy.engine1.sweep import sweep
 from strain_comparison.data import TABLE_PATH, all_conditions
 
 # The example grid the Engine 1 card draws: three values of each variable.
