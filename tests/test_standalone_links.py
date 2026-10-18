@@ -14,19 +14,10 @@ from urllib.parse import urljoin, urlparse
 import pytest
 from fastapi.testclient import TestClient
 
-from legacy.engine1.app import app as engine1_app
+from engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
 from strain_comparison.app import app as strain_app
 from tests.conftest import ENGINE2_FIXTURES_DIR, ENGINE2_REFERENCE_DATA_PATHS
-
-GRID = {
-    "temperature_c_low": "25", "temperature_c_high": "35", "temperature_c_step": "5",
-    "initial_sugar_g_per_100g_low": "20", "initial_sugar_g_per_100g_high": "40",
-    "initial_sugar_g_per_100g_step": "10",
-    "inoculum_percent_low": "10", "inoculum_percent_high": "30", "inoculum_percent_step": "10",
-    "duration_hours": "72",
-}
-
 
 def assert_every_local_link_resolves(client: TestClient, url: str, html: str) -> int:
     checked = 0
@@ -50,12 +41,9 @@ def assert_stands_alone(html: str, name: str) -> None:
 
 def test_engine_1_on_its_own_shows_its_name_and_no_dead_links() -> None:
     client = TestClient(engine1_app)
-    pages = {"/": client.get("/").text}
-    pages["/ "] = client.post("/", data=GRID).text
-    pages["/  "] = client.post("/", data={**GRID, "temperature_c_low": "-5"}).text
-    for url, html in pages.items():
-        assert_stands_alone(html, "Engine 1")
-        assert_every_local_link_resolves(client, url.strip() or "/", html)
+    html = client.get("/").text
+    assert_stands_alone(html, "Engine 1")
+    assert_every_local_link_resolves(client, "/", html)
 
 
 def test_engine_2_on_its_own_shows_its_name_and_no_dead_links(monkeypatch: pytest.MonkeyPatch) -> None:

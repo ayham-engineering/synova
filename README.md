@@ -14,7 +14,7 @@ repository will be automatically deleted by the end of the season.
 
 > **Using an AI assistant (e.g. Claude Code)?** Please read [.claude/RESPONSIBLE_AI_USE.md](.claude/RESPONSIBLE_AI_USE.md) first. You remain fully responsible for everything you commit: don't misrepresent what your tool does, never commit secrets, and review every change.
 
-> **AI use disclosure:** Most of this repository's code, tests and documentation were written with Claude Code (Anthropic; Claude Sonnet 5, Claude Opus 5 and Claude Opus 5.5), with the team reviewing and editing before each commit. This covers Engine 1 (kinetics, bounds, grid sweep), Engine 2 (all layers and screens), the shared shell and frontend, and Strain comparison (including the Trivellin data-table build script, and the scripts that run Trivellin's own R code to produce the robustness test fixture; the fixture values themselves come only from that upstream code). It also covers the project's initial docs setup (architecture, engineering log, domain docs), the input-stage spec, tickets 25–30 and GitLab issues #25–42 (the Strain comparison work breakdown), and the specs in `docs/specs/`, the ADRs in `docs/adr/`, the architecture, engineering-log, data and plain-language docs, and the literature sourcing of Engine 1's kinetic parameters (`docs/research/`). Commits Claude co-wrote carry a `Co-Authored-By: Claude` trailer. Some AI-drafted commits and the GitLab issues carry no such trailer; they are covered by this note. No AI model is used at runtime by the tool itself: differential expression is computed by [pydeseq2](https://pydeseq2.readthedocs.io/), a deterministic statistical package, and Strain comparison only reads published measurements. Limitations: AI-assisted contributions were not independently re-derived from first principles, and AI-assisted literature sourcing can misattribute values, so cited values should be checked against their source. AI-assisted contributions go through the same review as any other change.
+> **AI use disclosure:** Most of this repository's code, tests and documentation were written with Claude Code (Anthropic; Claude Sonnet 5, Claude Sonnet 5.5, Claude Opus 5 and Claude Opus 5.5), with the team reviewing and editing before each commit. This covers Engine 1 (kinetics, bounds, grid sweep), Engine 2 (all layers and screens), the shared shell and frontend, and Strain comparison (including the Trivellin data-table build script, and the scripts that run Trivellin's own R code to produce the robustness test fixture; the fixture values themselves come only from that upstream code). It also covers the project's initial docs setup (architecture, engineering log, domain docs), the input-stage spec, tickets 25–30 and GitLab issues #25–42 (the Strain comparison work breakdown), and the specs in `docs/specs/`, the ADRs in `docs/adr/`, the architecture, engineering-log, data and plain-language docs, and the literature sourcing of Engine 1's kinetic parameters (`docs/research/`). Commits Claude co-wrote carry a `Co-Authored-By: Claude` trailer. Some AI-drafted commits and the GitLab issues carry no such trailer; they are covered by this note. No AI model is used at runtime by the tool itself: differential expression is computed by [pydeseq2](https://pydeseq2.readthedocs.io/), a deterministic statistical package, and Strain comparison only reads published measurements. Limitations: AI-assisted contributions were not independently re-derived from first principles, and AI-assisted literature sourcing can misattribute values, so cited values should be checked against their source. AI-assisted contributions go through the same review as any other change.
 
 ## Tools and Data Sources
 
@@ -30,6 +30,15 @@ repository will be automatically deleted by the end of the season.
 - **Colab notebooks (`experiments/`)** — exploratory data analysis notebooks (`experiment_2_data_eda.ipynb`, `experiment_3_engine2.ipynb`, `experiment_4_standarizing.ipynb`), originally run in Google Colab against data in a Drive folder. Used for early EDA, DE/annotation merging, and cross-study normalization ahead of Engine 2's implementation; see [docs/DATA.md](docs/DATA.md) for the pipeline they form.
 
 All data files above are kept out of git per this repo's size/data constraints (see [CLAUDE.md](CLAUDE.md)) and are not yet archived on Zenodo.
+
+## Attributions
+- **synova-v7, the team's browser prototype** (Apache-2.0) is the source of the
+  batch kinetics model that is replacing Engine 1, and of the sequence tools
+  planned for the Lab data app. Code ported from it carries the header
+  "ported from synova-v7, the team's browser prototype" and keeps the licence
+  notices it already had. The port is credited to iGEM Team Al-Nahrain-IRAQ 2026,
+  and so is this repository. At the time of writing nothing has been ported
+  yet; each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description
 Let people know what your project can do specifically. Provide context and add a link to any reference visitors might
@@ -52,13 +61,13 @@ uvicorn shell.app:app --reload
 ```
 
 Then open `http://127.0.0.1:8000/` — Engine 2 is at `/engine2/`, Strain comparison at `/strain-comparison/`, Engine 1 at
-`/engine1/`.
+`/engine1/`. Engine 1 shows a holding page that makes no prediction while the engine is rebuilt (see "Known limitations").
 
 Each engine also remains runnable on its own, exactly as before (ADR-0005):
 
 ```
 uvicorn engine2.app:app --reload
-uvicorn legacy.engine1.app:app --reload
+uvicorn engine1.app:app --reload
 ```
 
 Either way, each engine answers at its own `/health` for a status response —
@@ -111,19 +120,22 @@ domain glossary, ADRs, specs, and engineering log. These are **working
 drafts**, updated as Engine 2 evolves, not a finished or stable reference.
 
 ## Known limitations and future work
-**Engine 1 fails its validation check.** Its ranking of fermentation
-conditions does not recover the published optimum it is checked against,
-because temperature acts on growth only; its rankings are not usable for
-choosing a temperature or an inoculum size. The Engine 1 page states this
-before any run. Details: `docs/ENGINEERING_v2.md`, cycles 19-20. The
-yeast-GEM genotype side described in `docs/ARCHITECTURE.md` is not built.
+**Engine 1 is being rebuilt and shows no prediction.** The earlier engine,
+built from Ghose and Tyagi (1979), failed its check against the only
+published date-waste study, because temperature acted on growth only, and it
+did not account for all the sugar it consumed: 45 to 60% of the consumed
+sugar's mass at 20 to 35 °C in the team's own check. It was retired on
+2026-10-19. Its code and tests are kept in `legacy/engine1/` and nothing in
+the website serves it. The replacement is a batch kinetics model ported from
+synova-v7, the team's browser prototype, and it will be described as
+unvalidated until it has been compared with an independent published
+fermentation. Details: `docs/adr/0008-replace-engine-1-with-the-batch-kinetics-model.md`
+and `docs/ENGINEERING_v2.md`, cycles 19, 20 and 22. The yeast-GEM genotype
+side described in `docs/ARCHITECTURE.md` is not built and is outside the
+rebuild, because a gene-to-yield prediction would break the project's rule
+against merging measured and predicted evidence.
 
 Future work (not scheduled):
-- **Rebuild Engine 1 on a source that passes a reproduction gate**: the
-  paper's own experiments must be reproduced from its printed parameters
-  before any model code. Candidates: Coleman, Fish & Block 2007 (pending
-  the authors' reply on inconsistent table values) and Rivera et al. 2017
-  (pending full-text access).
 - **Calibration on wet-lab time-course data**: fit the same equations to
   a strain's own sugar, ethanol and biomass time-courses.
 - **Date-variety feedstock presets**, once a published composition table

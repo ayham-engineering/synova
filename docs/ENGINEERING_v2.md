@@ -517,6 +517,170 @@ modelling one.
 
 ---
 
+## 22. Rebuilding Engine 1 on the batch kinetics model (opened 2026-10-19)
+
+**Design.** Cycles 19 and 20 left Engine 1 failing its only external check
+for a structural reason, and the rebuild attempted in cycle 20 stopped at
+its reproduction gate. The draft pre-registration in cycle 21 found no
+source that passed its gate and was superseded before any run. An
+independent review of the team's browser prototype (synova-v7) and of this
+repository, carried out on 2026-10-18, found that the prototype already
+holds what the old engine lacks: a mass-balance guard that refuses and never
+clips, a refusal to name a best condition when the objective is flat, and
+seeded uncertainty bands. The review also found weaknesses the rebuild must
+not inherit, and its findings are treated as inputs that the team re-checks
+against the primary source before relying on them. The decision, with its
+alternatives, is recorded in
+[ADR-0008](adr/0008-replace-engine-1-with-the-batch-kinetics-model.md).
+
+This cycle covers the whole rebuild, and each step appends its own build,
+test and learn record below. The first step retires the old engine and puts
+an honest page in its place, so that nothing the project has shown to be
+unreliable can reach a visitor while the replacement is built. Every check
+against the outside world is written down, with its levels and pass
+criterion, before it is run.
+
+**Build/Test, step 1: retiring the old engine (2026-10-19).**
+
+*The move.* The old engine's code moved from `engine1/` to `legacy/engine1/`
+and its tests from `tests/engine1/` to `tests/legacy/engine1/`, with
+`git mv` so the history follows. The shell no longer mounts it and a test
+confirms that no product code imports it. A diff of every module against its
+original, ignoring the package name, shows the move is pure: the only changes
+are the import paths and two lines in the app that find the repository root,
+which sits one directory higher than before. Nothing in the old engine was
+edited to make a test pass.
+
+*The replacement page.* `engine1/` is now a new package that serves one
+page. The page makes no prediction, explains why the earlier version was
+retired, and shows the retired engine's recorded mass-accounting shortfall.
+The figures on the page are read from a recorded file, and a test re-derives
+that file from the retired engine, so a number on the page cannot drift from
+the measurement. The landing page's Engine 1 card lost its sparkline, which
+had drawn the retired engine's output, and now says that no prediction is
+shown yet.
+
+*Tests.* The old engine's tests ran against the shell's HTTP surface, which no
+longer serves it, so they now run against a test-only stand-in mount that
+serves the retired app at the same path with the same static files. Their
+requests and assertions are unchanged. All 83 of those tests moved (the old
+engine's own tests and the shell test that drove its form, counted before the
+move), and 81 pass while the same 2 strict expected failures remain. The old
+page's visual and
+motion tests moved to their own file against the same stand-in. Their six
+reference images were renamed with a `legacy-` prefix and not regenerated,
+and they still pass, which shows the retired page renders as it did inside
+the shell. New tests cover the holding page (15), the characterisation of the
+old engine's mass accounting (3), and the rule that no product code imports
+the retired engine. Corrupting one recorded figure makes two of the three
+characterisation tests fail, so they would catch drift. The full suite is
+466 passed and 2 expected failures, against 443 and 2 before this step, and
+mypy is clean over 86 files.
+
+*Reference images.* Four references changed, each for a stated reason. The
+landing page is 107 px shorter at 1280 px wide (1776 to 1669 px) and 90 px
+shorter at 360 px (3468 to 3378 px), because the Engine 1 card lost its
+figure and the three cards share one row height. Everything above the card
+row is pixel-identical to the old reference, and the template diff touches
+only the Engine 1 card. The part of the page below the card row differs by
+about 1.6% of its pixels at 1280 px wide and 0.1% at 360 px wide. A
+side-by-side look at that region showed the same text and rules about one
+pixel apart, so the difference is most likely a sub-pixel position shift from
+the card row's new height and not changed content, and no whole-pixel offset
+makes the 1280 px image match exactly. The Engine 1 page has two new references at 1280 and 360 px
+wide, because no page of that content existed before. Every other reference,
+including Engine 2, Strain comparison and the error page, was left untouched
+and passes.
+
+*A defect found on the way.* The first version of the holding page scrolled
+sideways by 200 px at 360 px wide, which the visual suite forbids. The cause
+was a two-column list layout built for short labels, in which the long
+sentence-length terms made the first column enormous. The page now uses plain
+headings and paragraphs, and the overflow is gone.
+
+*Cold-reader checks.* The page's visible text was given to a fresh agent that
+had seen no code and was told to use no tools, and then again, after the
+fixes, to a second fresh agent. The first pass, together with the author's own
+read-through, found terms used without explanation (batch, glycerol,
+kinetics, refuse, SYNOVA), a warning with no action, a cited yield whose
+source was not named, "measured" used for a computed model output, no way to
+tell what the cited study's conditions were, and a sentence that used a colon
+where a connector belonged. All of these were fixed. The second
+pass found that the mass and carbon figures were mixed in one explanation,
+that the yield paragraph did not say it came from the same check, that 30 °C
+from a single study could be read as proof, that "independent" was
+unexplained, that a promise about unbuilt software was too firm, that "not
+affected" could be read as "validated", and that the landing card spoke in
+the present tense about predictions that do not exist. These were also fixed.
+Three findings were not fixed in this step. The page does not define what
+"predicted evidence" means, because the shared label component that will
+carry that explanation is built in a later step. The pointers to the
+engineering log remain, because judges can open it even though a visitor
+cannot. And the landing page as a whole, which this step did not rewrite,
+draws many findings of its own: SYNOVA and "dry-lab software" are never
+explained, RNA-seq counts, DESeq2 results and "candidate gene" are
+unexplained, the 2,059 row count is not explained against 24 strains by 29
+conditions, the headline "Every number says where it came from" is not borne
+out on the page itself, and the page never says what problem the project
+addresses. These are open, and the whole-site check that closes this cycle
+resolves or records each one.
+
+*Historical records.* The earlier cycles, ADR-0004 and the older specs keep
+the vocabulary they were written in, with dated notes pointing to the new
+terms. Two glossary entries, Lumped total sugar and Cited measurement range,
+describe the retired engine's design and have not yet been checked against
+the new model. They are reviewed when its parameters are sourced.
+
+**Learn, step 1: the old engine did not close its mass balance.** The review
+reported that the old engine accounts for far less than the sugar it
+consumes. The team reproduced that before relying on it, using the old
+engine's own solver and defaults, with 120 g/L of sugar, 0.5 g/L of starting
+yeast and 72 hours. These conditions are the team's choice for the check and
+come from no paper. "Accounted for" means the yeast made, plus the ethanol,
+plus the carbon dioxide made alongside that ethanol (0.955 g per g of
+ethanol), as a share of the sugar consumed.
+
+| Temperature (°C) | Finished | Ethanol (g/L) | Yeast made (g/L) | Ethanol yield (g/g) | Sugar's mass accounted for |
+|---|---|---|---|---|---|
+| 20 | yes | 34.36 | 4.22 | 0.286 | 59.5% |
+| 25 | yes | 27.96 | 5.45 | 0.233 | 50.1% |
+| 30 | yes | 24.45 | 6.12 | 0.204 | 44.9% |
+| 35 | yes | 25.38 | 5.94 | 0.212 | 46.3% |
+| 40 | no (49.2 g/L of sugar left) | 33.27 | 0.00 | 0.470 | 91.9% |
+
+Where the fermentation finishes, the old engine accounts for 45 to 60% of
+the sugar, and its ethanol yield of 0.20 to 0.29 g/g sits well below the 0.47
+g/g it cites and the 0.511 g/g chemical maximum. The yields agree with the
+review's to three decimal places and the accounted-for shares to the two
+decimals the review gave, although the review integrated with tighter
+tolerances than the engine's own defaults. At 40 °C growth stops, no yeast is made,
+the batch stalls with sugar left over, and the yield equals the cited 0.47
+g/g exactly, which shows the shortfall comes entirely from the growth term.
+
+The mechanism is visible in the equations. The old engine charges 1/Yxs, about
+11 g of sugar, for every gram of yeast made. At 30 °C the 6.12 g/L of new
+yeast therefore consumes 68.0 g/L of sugar (57% of the 120 g/L), and the
+remaining 52.0 g/L is charged to ethanol production. The yeast itself holds
+only 6.12 g/L of that mass. The other 61.9 g/L of growth-associated sugar
+appears as nothing, because in a real culture it is largely fermented to
+ethanol, carbon dioxide and glycerol, while the old engine makes ethanol only
+through its production term. A further 4.2 g/L is lost because the cited
+yield of 0.47 g/g is below the 0.511 g/g maximum. The old engine has no state
+for the missing mass and no check that would notice it, which is the check
+the new engine adds first.
+
+Two limits belong with the finding. Glycerol is not modelled by the old
+engine, so it cannot be counted, but real fermentations make only a few
+percent of their carbon into glycerol, far too little to explain a shortfall
+of 40 to 55%. And these are outputs of a model under conditions the team
+chose, not measurements of a real fermentation. The finding is recorded as
+data in `engine1/retirement_findings.json`, generated by
+`python -m legacy.measure_closure`, and a characterisation test fails if the
+retired engine stops reproducing it. That test describes the old engine and
+is never used to judge the new one.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known

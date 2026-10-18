@@ -20,9 +20,9 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from legacy.engine1.app import app as engine1_app
+from engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
-from shell.landing import engine1_sparkline, strain_counts
+from shell.landing import strain_counts
 from strain_comparison.app import app as strain_comparison_app
 from typography import typeset
 
@@ -54,7 +54,7 @@ def landing(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "landing.html",
-        {"spark": engine1_sparkline(), "counts": strain_counts()},
+        {"counts": strain_counts()},
     )
 
 

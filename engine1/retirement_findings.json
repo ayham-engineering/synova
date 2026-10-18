@@ -1,0 +1,60 @@
+{
+  "what": "How much of the consumed sugar's mass the retired Engine 1 accounts for as yeast, ethanol and the carbon dioxide made alongside that ethanol. Model output of the retired engine, computed by the team; not a measurement of any real fermentation.",
+  "conditions": {
+    "initial_sugar_g_per_l": 120.0,
+    "starting_yeast_g_per_l": 0.5,
+    "duration_hours": 72.0,
+    "source_of_conditions": "chosen by the team for this check; not taken from a paper"
+  },
+  "cited_ethanol_yield_g_per_g": 0.47,
+  "chemical_maximum_ethanol_yield_g_per_g": 0.5114,
+  "finished_below_residual_sugar_g_per_l": 1.0,
+  "runs": [
+    {
+      "temperature_c": 20.0,
+      "finished": true,
+      "sugar_left_g_per_l": 0.0,
+      "ethanol_g_per_l": 34.3577,
+      "yeast_made_g_per_l": 4.2209,
+      "ethanol_yield_g_per_g": 0.2863,
+      "sugar_mass_accounted_for": 0.595
+    },
+    {
+      "temperature_c": 25.0,
+      "finished": true,
+      "sugar_left_g_per_l": 0.0,
+      "ethanol_g_per_l": 27.9591,
+      "yeast_made_g_per_l": 5.4461,
+      "ethanol_yield_g_per_g": 0.233,
+      "sugar_mass_accounted_for": 0.501
+    },
+    {
+      "temperature_c": 30.0,
+      "finished": true,
+      "sugar_left_g_per_l": 0.0,
+      "ethanol_g_per_l": 24.4501,
+      "yeast_made_g_per_l": 6.1181,
+      "ethanol_yield_g_per_g": 0.2038,
+      "sugar_mass_accounted_for": 0.4494
+    },
+    {
+      "temperature_c": 35.0,
+      "finished": true,
+      "sugar_left_g_per_l": 0.0,
+      "ethanol_g_per_l": 25.3803,
+      "yeast_made_g_per_l": 5.9399,
+      "ethanol_yield_g_per_g": 0.2115,
+      "sugar_mass_accounted_for": 0.4631
+    },
+    {
+      "temperature_c": 40.0,
+      "finished": false,
+      "sugar_left_g_per_l": 49.2169,
+      "ethanol_g_per_l": 33.268,
+      "yeast_made_g_per_l": 0.0,
+      "ethanol_yield_g_per_g": 0.47,
+      "sugar_mass_accounted_for": 0.919
+    }
+  ],
+  "computed_on": "2026-10-19"
+}

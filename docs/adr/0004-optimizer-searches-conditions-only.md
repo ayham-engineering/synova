@@ -35,6 +35,10 @@ the [target application](../CONTEXT.md), not a tested condition. The decision
 is unchanged: yeast-GEM's validated condition matches neither the team's
 process nor the target application.
 
+**Note (2026-10-19, ADR-0008).** The conditions engine this ADR calls the
+"mechanistic yield model" was retired and is being replaced by a batch kinetics
+model. The decision about the optimizer's scope is unchanged.
+
 **Note (2026-10-08, issue #43).** The yeast-GEM layer this ADR pairs with
 the optimizer has not been built; nothing in the code calls a metabolic
 model. The decision still governs any future genotype side. Simulated

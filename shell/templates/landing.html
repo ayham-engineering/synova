@@ -32,20 +32,10 @@
   <div class="cards">
 
     <article id="engine1-card" data-card class="card">
-      <span id="engine1-evidence-label" class="evidence-label evidence-predicted">Predicted evidence</span>
+      <span id="engine1-evidence-label" class="evidence-label evidence-predicted">Predicted evidence &middot; none shown yet</span>
       <h3>Engine&nbsp;1<span class="sub">Fermentation conditions</span></h3>
-      <p id="engine1-summary">Sweeps temperature, initial sugar and inoculum through a kinetic model and orders the conditions by predicted titer. Its validation check fails, and the page says so first.</p>
-      <figure class="spark">
-        <svg viewBox="0 0 300 110" role="img" aria-labelledby="spark-t spark-d">
-          <title id="spark-t">Predicted sugar and ethanol over {{ spark.duration }} hours</title>
-          <desc id="spark-d">Model output for the first-ranked of {{ spark.conditions }} example conditions: {{ spark.temperature }}&nbsp;°C, {{ spark.initial_sugar }}&nbsp;g/100&nbsp;g sugar, {{ spark.inoculum }}% inoculum. Sugar falls from {{ spark.sugar_start }} to {{ spark.sugar_end }}&nbsp;g/L; ethanol rises from {{ spark.ethanol_start }} to {{ spark.ethanol_end }}&nbsp;g/L.</desc>
-          <line class="axis-line" x1="0" y1="100" x2="300" y2="100"></line>
-          <path data-draw class="l-sugar" d="{{ spark.sugar_path }}"></path>
-          <path data-draw class="l-ethanol" d="{{ spark.ethanol_path }}"></path>
-        </svg>
-        <figcaption>Sugar (solid) and ethanol (dashed), 0&ndash;{{ spark.duration }}&nbsp;h, first-ranked of {{ spark.conditions }} example conditions. Predicted.</figcaption>
-      </figure>
-      <a class="cta" href="/engine1/">Open Engine&nbsp;1 <svg class="arrow" viewBox="0 0 18 12" aria-hidden="true" focusable="false"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+      <p id="engine1-summary">Engine&nbsp;1 is meant to predict how a batch of yeast would turn sugar into ethanol under conditions you choose. The earlier version was retired because it failed a check against published work and did not account for all its sugar, and its replacement is being built, so no prediction is shown yet.</p>
+      <a class="cta" href="/engine1/">Read why Engine&nbsp;1 is being rebuilt <svg class="arrow" viewBox="0 0 18 12" aria-hidden="true" focusable="false"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
     </article>
 
     <article id="engine2-card" data-card class="card card-measured">

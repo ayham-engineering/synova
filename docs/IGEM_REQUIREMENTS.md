@@ -27,7 +27,7 @@ the team lead is writing.
 | 15 | README: install and usage | pending — Ayham | README "Installation" and "Usage" still say `pip install -r requirements.txt` and `uvicorn …`. That installs runtime only; for tests use `make install`, `make run`, `make test`, `make reproduce` |
 | 16 | README: licence statement | pending — Ayham | README "License" (the file is Apache 2.0) |
 | 17 | README: data sources and attribution | pending — Ayham | README "Datasets"; add the Trivellin attribution below |
-| 18 | README: known limitations | pending — Ayham | README "Known limitations and future work" (Engine 1 fails its validation check) |
+| 18 | README: known limitations | pending — Ayham | README "Known limitations and future work" (Engine 1 is being rebuilt; the earlier engine failed its check) |
 | 19 | README: contributing and authors | pending — Ayham | README "Contributing" and "Authors and acknowledgment" |
 | 20 | Attributions Form | pending — Ayham | iGEM form, outside the repo. The wet-lab contact cited in `docs/DATA.md`, the strain-comparison spec and the profile notes is Teeba Waddah |
 | 21 | No unsourced claims shown as evidence | done | Strain comparison offers only "No profile" and "Pretreated lignocellulosic waste" (16 sourced hints). The 46 interpretation-only hints were moved to [research/unverified-profile-hints.md](research/unverified-profile-hints.md), marked "our interpretation, not sourced" (#49) |

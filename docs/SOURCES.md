@@ -240,6 +240,8 @@ Read to source the lignocellulosic hints in `strain_comparison/relevance_hints.c
 
 ## Engine 1 sources
 
+The entries in this section belong to the retired Ghose-Tyagi engine ([ADR-0008](adr/0008-replace-engine-1-with-the-batch-kinetics-model.md)). Sources for the batch kinetics model that replaces it are added here as that model's parameters are sourced.
+
 ### Ghose & Tyagi (1979)
 
 **Citation:** Ghose, T.K. and Tyagi, R.D. (1979). "Rapid ethanol
@@ -342,7 +344,7 @@ opened (paywalled); no numeric value is attributed to Rosso 1993 itself.
 
 ---
 
-### Ahmad et al. 2021 (date-waste validation target)
+### Ahmad et al. 2021 (date-waste consistency check)
 
 **Citation:** Ahmad, A., Naqvi, S.A., Jaskani, M.J., Waseem, M., Ali, E.,
 Khan, I.A., Manzoor, M.F., Siddeeg, A., Aadil, R.M. (2021). "Efficient
@@ -350,8 +352,10 @@ utilization of date palm waste for the bioethanol production through
 *Saccharomyces cerevisiae* strain." *Food Science & Nutrition*, 9(4),
 2066-2074. DOI: [10.1002/fsn3.2175](https://doi.org/10.1002/fsn3.2175) (PMC8020936)
 
-**Used for:** The date-waste validation target (issue #13, tested in
-issue #18) - `engine1/parameters.py`'s `DATE_WASTE_VALIDATION_TARGET`.
+**Used for:** The date-waste consistency check, called the date-waste
+validation target until 2026-10-19 (issue #13, tested in issue #18) -
+`legacy/engine1/parameters.py`'s `DATE_WASTE_VALIDATION_TARGET`. It is a
+qualitative consistency check, not validation (see [CONTEXT.md](CONTEXT.md)).
 
 **Verification: mixed, field by field.** A second full-text pass (after
 the citation was already used to scope issue #18) found this paper

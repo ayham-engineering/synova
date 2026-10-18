@@ -13,7 +13,9 @@ from legacy.engine1.bounds import bounds_for
 from legacy.engine1.rendering import ranking_rows
 from legacy.engine1.schemas import GridSpecification, VariableGrid
 from legacy.engine1.sweep import sweep
-from shell.app import app
+from tests.legacy.mounting import legacy_engine1_mounted_like_the_shell
+
+app = legacy_engine1_mounted_like_the_shell()
 
 SMALL_GRID = {
     "temperature_c_low": "25", "temperature_c_high": "35", "temperature_c_step": "5",

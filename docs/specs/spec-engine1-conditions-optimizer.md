@@ -1,3 +1,5 @@
+> **Superseded (2026-10-19).** This spec describes the retired Ghose-Tyagi engine, now kept in `legacy/engine1/` ([ADR-0008](../adr/0008-replace-engine-1-with-the-batch-kinetics-model.md)). Its terms "mechanistic yield model" and "date-waste validation target" are now called the batch kinetics model and the date-waste consistency check in [CONTEXT.md](../CONTEXT.md). The text below is kept unchanged as the record of what was specified.
+
 > **Status (2026-10-08, issue #43).** Built, and its validation check fails (ENGINEERING_v2.md cycles 19-20). Read the statements below against what was built:
 > - The model is Ghose-Tyagi in full (Haldane substrate inhibition plus linear ethanol inhibition, on growth and on production separately), not Monod growth with Luedeking-Piret ethanol formation as written under Solution and Implementation Decisions.
 > - Only temperature and inoculum are bounded; initial sugar has no cited range and is not clamped (stories 25-26, "Hard bounds").

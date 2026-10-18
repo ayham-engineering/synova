@@ -6,6 +6,15 @@ has lost track of what's been built since Claude Code started writing
 code. It assumes that background and nothing more. Every term is defined
 the first time it's used.
 
+> **Update (2026-10-19).** This document describes the project as of
+> 2026-10-08. Engine 1's Ghose-Tyagi engine was retired on 2026-10-19 and
+> its page now shows no prediction while a replacement is built
+> ([ADR-0008](adr/0008-replace-engine-1-with-the-batch-kinetics-model.md),
+> engineering log cycle 22). Section 4, section 5 and the "Ahmad 2021
+> correction" below describe the retired engine, and the "validation
+> target" they discuss is now called the date-waste consistency check (see
+> [CONTEXT.md](CONTEXT.md)). The rest of the document is unchanged.
+
 ---
 
 ## 1. The two-engine idea

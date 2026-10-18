@@ -1,6 +1,6 @@
-"""Engine 1 and Strain comparison driven in a real browser with no shell in
-front of them: each app on its own application object, loading its own
-stylesheet and scripts."""
+"""Engine 1, the retired engine and Strain comparison driven in a real
+browser with no shell in front of them: each app on its own application
+object, loading its own stylesheet and scripts."""
 
 from __future__ import annotations
 
@@ -33,6 +33,13 @@ def serve(app: Any) -> Iterator[str]:
 
 @pytest.fixture(scope="module")
 def engine1_alone() -> Iterator[str]:
+    from engine1.app import app
+
+    yield from serve(app)
+
+
+@pytest.fixture(scope="module")
+def retired_engine1_alone() -> Iterator[str]:
     from legacy.engine1.app import app
 
     yield from serve(app)
@@ -45,13 +52,31 @@ def strain_alone() -> Iterator[str]:
     yield from serve(app)
 
 
-def test_engine_1_on_its_own_runs_the_default_grid_to_a_ranking(browser: Any, engine1_alone: str) -> None:
+def test_engine_1_on_its_own_loads_its_holding_page_styled_and_without_failed_requests(
+    browser: Any, engine1_alone: str
+) -> None:
     context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
     try:
         page = context.new_page()
         failed: list[str] = []
         page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
         page.goto(engine1_alone + "/")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 46, 92)"
+        assert page.is_visible("#engine1-notice") and page.locator("form").count() == 0
+        assert not failed, failed
+    finally:
+        context.close()
+
+
+def test_the_retired_engine_on_its_own_runs_the_default_grid_to_a_ranking(
+    browser: Any, retired_engine1_alone: str
+) -> None:
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        failed: list[str] = []
+        page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
+        page.goto(retired_engine1_alone + "/")
         # Styled by its own stylesheet, not the browser default.
         assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 46, 92)"
         page.click("button[type=submit]")

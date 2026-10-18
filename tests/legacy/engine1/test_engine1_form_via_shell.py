@@ -1,10 +1,12 @@
-"""Engine 1's grid-specification form and condition ranking, rendered
-through the shell (issue #24).
+"""The retired Engine 1's grid-specification form and condition ranking,
+rendered the way the shell rendered them (issue #24).
 
-Driven through the shell's HTTP surface, the highest seam in the
-codebase, per the shared-frontend spec's "Testing Decisions". Assertions
-are on rendered content and stable element IDs; nothing here names a
-template, a macro or a CSS class.
+These tests were written against the shell's HTTP surface. The shell no
+longer serves the retired engine, so they now run against a stand-in mount
+(tests/legacy/mounting.py) that serves it at the same /engine1 path with the
+same static files. Requests and assertions are unchanged. Assertions are on
+rendered content and stable element IDs; nothing here names a template, a
+macro or a CSS class.
 """
 
 from __future__ import annotations
@@ -13,6 +15,13 @@ import re
 
 import pytest
 from fastapi.testclient import TestClient
+
+from tests.legacy.mounting import legacy_engine1_mounted_like_the_shell
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(legacy_engine1_mounted_like_the_shell())
 
 
 def _form(values: dict[str, float]) -> dict[str, str]:

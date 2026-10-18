@@ -1,5 +1,7 @@
 # Engine 1 kinetic parameter sourcing (Ghose-Tyagi yield model) — issue #13
 
+> **Retired engine (2026-10-19).** This document is the sourcing record of the retired Ghose-Tyagi engine ([ADR-0008](../adr/0008-replace-engine-1-with-the-batch-kinetics-model.md)). What it records about what could and could not be verified still stands. Parameter sourcing for the batch kinetics model that replaces it is recorded in this folder as that model is built.
+
 Purpose: for each parameter the Ghose-Tyagi mechanistic yield model needs, this
 document records a real, checkable source, or an explicit GAP if none could be
 verified. No number below was estimated or invented — anything not directly

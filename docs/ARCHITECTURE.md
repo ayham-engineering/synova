@@ -189,7 +189,7 @@ shows - to avoid being a redundant copy, it always foregrounds Engine
 
 ---
 
-## Engine 1: the mechanistic yield model and conditions optimizer
+## Engine 1: the batch kinetics model and conditions optimizer
 
 Engine 1 is the predicted-evidence counterpart to Engine 2. Where Engine
 2 reports what was measured, Engine 1 reports what a model computes. It
@@ -197,14 +197,20 @@ has two sides: a **conditions side** (this section) and a planned
 **genotype side** (yeast-GEM, below; not built). They are never combined
 into one number - see ADR-0004.
 
-**Status (2026-10-08, issue #43): the conditions side is built but fails
-its validation check** (ENGINEERING_v2.md cycles 19-20). Temperature acts
-on growth only, so a titer ranking favours the coldest temperature that
-still finishes the fermentation, whatever the parameter values. Its
-rankings are not usable for choosing a temperature or an inoculum size,
-and the Engine 1 page says so before any run.
+**Status (2026-10-19): the conditions side is being rebuilt, and its page
+makes no prediction.** The Ghose-Tyagi engine that stood here failed its
+check against the only published date-waste study (ENGINEERING_v2.md
+cycles 19-20) and does not account for all the sugar it consumes (cycle
+22). It was retired: its code and tests are kept in `legacy/engine1/`, and
+nothing in the shell serves it. The replacement is the **batch kinetics
+model**, ported from synova-v7, the team's browser prototype
+([ADR-0008](adr/0008-replace-engine-1-with-the-batch-kinetics-model.md)).
+Until its steps land, `engine1/` serves one holding page that says so.
+The subsections below, down to "Shape", describe the retired design and
+are kept as the record of what was built and why it was retired. They are
+replaced, one section at a time, as the new engine is built.
 
-### The mechanistic yield model
+### The retired Ghose-Tyagi model (legacy)
 
 A batch fermentation is described dynamically: biomass, sugar and
 ethanol over time, with growth and ethanol production each limited by
@@ -305,9 +311,9 @@ source shows that the ordering survives the mismatch, and the validation
 check below says it does not. The strain mismatch is stated as a standing
 limitation wherever a result is shown.
 
-### Validation
+### The retired engine's date-waste check
 
-The optimizer is checked against an independent published date-palm-waste
+The retired engine's optimizer was checked against an independent published date-palm-waste
 fermentation optimum: Ahmad et al. (2021), narrowed to its three
 independently verified fields (30 C, 25% inoculum, 36-72 h). This is a
 check on the [target application](CONTEXT.md). The predicted optimum
@@ -320,10 +326,13 @@ contrast's direction against a gene known to be deleted (cycle 11).
 
 ### Shape
 
-Engine 1 is a separate `engine1/` package with its own HTTP endpoints,
-tested through that seam exactly as Engine 2 is - no test names an
-internal module, so the ODE, the solver and the sweep stay free to
-change. It is deliberately not folded into `engine2/`: the two engines
+Engine 1 is a separate `engine1/` package with its own HTTP endpoints
+(currently its holding page), tested through that seam exactly as Engine
+2 is. The retired engine lives in `legacy/engine1/`, which no product code
+imports (a test enforces this) and which keeps its own tests under
+`tests/legacy/`. No test names an internal module, so the model, the
+solver and the sweep stay free to change. Engine 1 is deliberately not
+folded into `engine2/`: the two engines
 being separately labelled is what the whole architecture rests on, and a
 shared package invites exactly the fusion ADR-0004 forbids.
 
