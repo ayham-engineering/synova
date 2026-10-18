@@ -2,7 +2,8 @@
 
 ## Issue tracker
 
-GitLab issues on iGEM GitLab, via the `glab` CLI. See
+Local Markdown files under `.scratch/` (git-ignored). Earlier work is in
+GitLab issues #1 to #49, read with the `glab` CLI. See
 [docs/agents/issue-tracker.md](../docs/agents/issue-tracker.md).
 
 ## Triage labels
