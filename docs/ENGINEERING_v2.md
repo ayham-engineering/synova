@@ -444,6 +444,8 @@ unsourced modelling choices now stated on the page before any run
 
 ## 21. Pre-registration: temperature-dependent production and death terms (2026-10-09)
 
+Superseded on 2026-10-18 before any run; replaced by the Engine 1 rebuild starting at cycle 22.
+
 Written before any validation run. No model code has changed. The Ahmad
 et al. (2021) check has not been re-run for this cycle.
 
