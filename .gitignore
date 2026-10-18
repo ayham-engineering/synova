@@ -9,3 +9,11 @@ tests/visual/references/*.diff.png
 docs/screenshots/
 
 node_modules/
+
+# AI planning working files (kept out of the official repository).
+# .scratch/: local-file output of /to-spec, /to-tickets, /wayfinder and other planning skills.
+# /NOTES.md: /teach session notes at the repo root.
+# .claude/scheduled_tasks.lock: Claude Code session runtime file.
+.scratch/
+/NOTES.md
+.claude/scheduled_tasks.lock
