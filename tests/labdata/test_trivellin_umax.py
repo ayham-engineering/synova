@@ -23,7 +23,8 @@ from tests.labdata.curves import STRAIN_FILES, load_plate, published_umax
 
 TOLERANCE = 0.005
 
-# µmax (1/h) that attempt 1 of the method gave for the six wells, as recorded in the engineering log, cycle 22, step 4.
+# µmax (1/h) that attempt 1 of the method gave for the six wells, transcribed from the table in the engineering log
+# (cycle 22, step 4). A static record: it does not run the method, so it stays an expected failure whatever the code does.
 # Ours was 6.6% (CEN.PK113-7D) and 1.5% (Ethanol Red) above the published values.
 ATTEMPT_1_UMAX = {
     ("CENPK7D", "H1"): 0.1419, ("CENPK7D", "H2"): 0.1455, ("CENPK7D", "H3"): 0.1460,

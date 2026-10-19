@@ -5,9 +5,9 @@ growthrates' `all_splines(value ~ timeh | ..., spar = 0.7)` and set µmax to zer
 was below 0.985 (their `scripts/strain_phenotype_calc.Rmd`, MIT). That function fits a cubic
 smoothing spline to the log-transformed signal and reports the steepest slope of the fitted curve.
 
-This module is written from published documentation only: the R `smooth.spline` help page (the criterion, the
+This module is written from published documentation and R's documented return values: the R `smooth.spline` help page (the criterion, the
 spar to lambda relation, the knot rule in outline), the growthrates help pages and the authors' script. No GPL
-source was read or translated; ADR-0010 lists the documents. Three things the documents leave open or state
+source was read or translated; ADR-0010 lists the documents. Two things the documents leave open or state
 differently from what R returns were settled by reading R's documented return values (`fit$knot`, `ratio`,
 `lambda`, `df`, the fitted values) on the authors' curves and on evenly spaced points, never the published µmax:
 
@@ -19,6 +19,8 @@ differently from what R returns were settled by reading R's documented return va
   taken over the basis functions from the third to the third from last, and not over all of them (which gives a
   ratio about 1.7 times too small). The rule holds to within 0.25% for n = 60 to 300; the remaining 0.25% is not
   explained, and lambda is that much low as a result.
+A third choice was fixed in advance, not read from R:
+
 * Where the maximum of the first derivative is taken: the exact maximum over the observed time range. (`max_search="grid"`
   reads the growthrates `optgrid` description literally, a search over 50 equally spaced times; it is a sensitivity
   check, not the default.) r² is 1 - SS_res/SS_tot of the spline against the log signal (`r2_on="raw"` measures it on

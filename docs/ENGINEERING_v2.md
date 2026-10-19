@@ -775,7 +775,7 @@ clean over 100 files.
 
 *Context, not pass criteria.* Over all 160 growing wells of the two plates our median difference from the published value is +1.7% and 157 wells are outside 0.5%. growthrates reproduces all 160 published values exactly and makes the same 14 no-growth calls, so the raw curves and the published numbers are consistent and the gap is in our spline. The pre-registered alternatives change little: a 50-point search for the maximum, and r² on the raw signal. Using every point as a knot is far worse (median +15%, and one no-growth call then disagrees). Our spline's r² is higher than growthrates' on these wells (0.9990 against 0.9979 for CEN.PK113-7D), which is what a spline that smooths a little less would show; that is an observation, not a diagnosis.
 
-*Handling.* Per the pre-registration the six checks are a strict expected failure, recorded here as a finding, and the method was not adjusted to fit. No further variant was run to search for the cause, because that would be tuning against the target. The cause is not known. A source that could settle it, the growthrates and `smooth.spline` code, is GPL, and the ticket forbids reading it for translation; whether to read it for diagnosis only is a decision for the team and is not taken here.
+*Handling.* Per the pre-registration the six checks are a strict expected failure, recorded here as a finding, and the method was not adjusted to fit. No further variant was run to search for the cause, because that would be tuning against the target. The cause was not known at that point. A source that could settle it, the growthrates and `smooth.spline` code, is GPL, and the ticket forbids reading it for translation; whether to read it for diagnosis only is a decision for the team and is not taken here.
 
 **Learn, step 4.**
 
@@ -783,7 +783,7 @@ clean over 100 files.
 2. Documentation was enough to say what the method is (log signal, steepest slope of the spline, r² rule) and the no-growth rule transfers: every call matched. It was not enough to reproduce the number to 0.5%. Two details the help pages leave open, how knots are chosen when there are fewer than points and what exactly the penalty integral runs over, are the likeliest places for the difference, but they are hypotheses.
 3. Until this is resolved, Lab data must not say its µmax is computed the way Trivellin et al. computed theirs; the ADR says so. (Superseded by attempt 2 below, which resolved it for the two reference strains.)
 4. Reading the growthrates documentation changed one plan: `all_splines` searches 50 steps by default and `fit_spline` the number of time points, so the two functions are not interchangeable.
-5. The upstream data has an error outside this ticket's scope. In the authors' processed tables, µmax2 (second cultivation) is identical in all 87 wells of CEN.PK113-7D and Ethanol Red, although their raw second-cultivation files differ (96 and 83 time points). It looks like one strain's values copied into the other's table. The committed Trivellin table excludes µmax2, so nothing here is affected; the authors could be told.
+5. The upstream data has an error outside this ticket's scope. In the authors' processed tables, µmax2 (second cultivation) is identical in all 87 wells of CEN.PK113-7D and Ethanol Red, although their raw second-cultivation files differ (96 and 83 time points). It looks like one strain's values copied into the other's table. The committed Trivellin table excludes µmax2, so nothing here is affected. The authors have not been contacted.
 6. The Ethanol Red curve file has a trailing space in its time column name and irregular time steps (7 to 35 minutes), and the CEN.PK113-7D record ends at about 43 h, not 48. The method handles irregular times.
 7. No page changed in this ticket, so the shape, craft, polish and audit passes had nothing to run on.
 
@@ -808,7 +808,7 @@ Also done in this step, independent of the outcome: the unused `all_knots` optio
 |---|---|---|---|
 | Number of basis functions | 61 and 63 | 61 and 63 | equal |
 | Knot positions | rounded evenly spaced indices | truncated evenly spaced indices | **differed**; fixed. R's rule is reproduced for every n from 50 to 400 |
-| Ratio r (CEN.PK113-7D) | 6.1e-7 after the knot fix: 7.3e-7 | 1.27e-6 | **differed**; see below |
+| Ratio r (CEN.PK113-7D) | 6.1e-7 (7.3e-7 after the knot fix) | 1.27e-6 | **differed**, 2.1 times too small and 1.7 times after the knot fix; see below |
 | λ, df, fitted values | followed from r | | with R's own λ put in, our df matched to 2e-4 and our fitted log values to 2e-6, so basis, penalty and solution were right and only r was wrong |
 
 R's returned `ratio` is the help page's quotient of traces only when the traces run over the basis functions from the third to the third from last. With that rule the ratio agrees with R's at n = 60, 87, 96, 150 and 300 to within a constant 0.25%, which is unexplained and leaves our λ 0.25% low. This rule was found by trying the subsets of basis functions that could be dropped from the sum and keeping the one that matched R's returned `ratio` at five sizes. The published µmax was not looked at while this was done. It is not on the help page and is an inference from returned values.
@@ -828,7 +828,7 @@ Context, not pass criteria: over all 160 growing wells the median difference is 
 
 1. Attempt 1's miss was two details, not the method. The help pages state the penalised criterion and the spar to λ relation correctly. They leave the knot positions open (rounding versus truncation) and describe r in a way that R's returned `ratio` does not follow literally (the traces skip the end basis functions). Neither could be settled from the help page text; both were settled from R's documented return values.
 2. This is a limit of "documentation only": the match needed the outputs of R's functions, not just their help pages. The method now carries two R-derived rules, the knot-count table and the trace range, and says so in ADR-0010. A new R version could change them.
-3. Matching the intermediate values and not the target worked as a discipline: the published µmax was not consulted during the fix, and it then agreed to 0.06% on every growing well, which is evidence that the fit and not just the number is right.
+3. Matching the intermediate values and not the target worked as a discipline: the published µmax was not consulted during the fix, and it then agreed to 0.06% on every growing well, which shows that µmax agrees. It does not show that every detail of the fit is right, since the trace rule was chosen to match R's returned ratio and 0.25% of r is still unexplained.
 4. Unexplained: a constant 0.25% in r. It moves µmax by about 0.03%, well inside tolerance, but it means one detail of R's computation is still not understood.
 5. Scope of the claim: two strains, first cultivation, curves of 87 and 96 points. Other instruments, longer curves (refused above 400 points) and the second cultivation (spar 0.5) are not tested.
 6. The earlier planned wording for a failed method ("differs by 1.5 to 7%") is not needed and is not used.

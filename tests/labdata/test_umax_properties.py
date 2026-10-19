@@ -15,6 +15,8 @@ def _well() -> tuple[np.ndarray, np.ndarray]:
     return hours, plate["H1"].to_numpy()
 
 
+# spar 2 is the edge of the range the smooth.spline help page calls safe, and the line is only approached: the
+# difference was 1.0e-3 after the attempt 2 change to the smoothing ratio (6e-5 before), so the bound is 3e-3.
 def test_a_very_stiff_spline_is_the_least_squares_line_through_the_log_signal() -> None:
     hours, signal = _well()
 
