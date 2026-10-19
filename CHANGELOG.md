@@ -6,6 +6,13 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Strain-condition simulation (ticket 12)
+
+Added
+- A section at the end of the Engine 1 page, "Simulate a measured strain": pick one of the 24 Trivellin et al. 2023 strains and one of 17 conditions (20 g/L glucose, and two levels each of acetic, formic, lactic and levulinic acid, furfural, HMF, vanillin and sodium chloride) and see a predicted batch whose maximum growth rate is the model's times the strain's growth ratio (`engine1/strain_condition.py`). The 12 other conditions are in the picker, greyed out, each listed with its reason (ethanol counted twice, higher glucose already modelled as substrate inhibition, a sugar the model does not have).
+- Bands from drawing the strain's replicates (and CEN.PK113-7D's reference replicates) with the authors' own no-growth flag; the page shows how many replicates did not grow as k of n, counts the draws that picked one, and shows a strain that did not grow as "No growth", a measured result, not an error.
+- Glossary entry "Growth ratio". Strain comparison is unchanged and never reads the simulation (tests).
+
 ### 2026-10-19: Engine validation against an independent batch (ticket 11)
 
 Added

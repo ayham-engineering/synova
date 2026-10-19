@@ -31,6 +31,7 @@ ENGINE1_SECTIONS = [
     ("validation", "#engine-validation", None),
     ("datewaste", "#date-waste-check", None),
     ("limits", "#cannot-tell", None),
+    ("strain", "#strain-condition", None),
 ]
 
 WIDTHS = [1280, 360]

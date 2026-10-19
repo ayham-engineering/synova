@@ -337,7 +337,7 @@ Engine 1 is a separate `engine1/` package with its own HTTP endpoints
 `environment.py` the temperature model, `simulate.py` the simulate seam
 (conditions in, a time course or a refusal out; `scipy.integrate.solve_ivp`
 with Radau, because the equations turn stiff when the sugar runs out) and
-`view.py` the page's numbers and wording. The shared evidence vocabulary
+`view.py` the page's numbers and wording. `strain_condition.py` and `strain_view.py` make the strain-condition simulation: they read the committed Trivellin table (`strains/data/`) and call the simulate seam, and nothing in `strain_comparison/` imports them or reads their output (a test enforces both directions), so measured and predicted evidence stay apart. The shared evidence vocabulary
 (three result labels, four provenance tags, and term definitions drawn from
 `docs/CONTEXT.md`) lives in `components.py` at the repository root with the
 `terms.js` script that shows a definition on hover, tap and keyboard focus, so

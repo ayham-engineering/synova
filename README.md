@@ -169,6 +169,8 @@ side described in `docs/ARCHITECTURE.md` is not built and is outside the
 rebuild, because a gene-to-yield prediction would break the project's rule
 against merging measured and predicted evidence.
 
+Strain-condition simulation: Engine 1 can simulate one Trivellin et al. 2023 strain under 17 of their 29 conditions by multiplying the model's maximum growth rate by that strain's measured growth ratio (its rate under the condition over CEN.PK113-7D's on 20 g/L glucose). The 12 other conditions are shown disabled with their reasons. The bands come from the strain's replicates and are not a full uncertainty estimate; carrying a plate ratio into a fermenter simulation is a modelling choice; and because the model failed validation, the output is predicted evidence only and never enters Strain comparison.
+
 Future work (not scheduled):
 - **Calibration on wet-lab time-course data**: fit the same equations to
   a strain's own sugar, ethanol and biomass time-courses.

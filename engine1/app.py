@@ -27,7 +27,8 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
-from engine1 import view
+from engine1 import strain_view, view
+from engine1 import strain_condition
 from engine1.parameters import Refusal
 from typography import typeset_keeping_identifiers
 
@@ -171,6 +172,9 @@ def _page(
     searched: view.OptimizerRun | None = None,
     refusal: Refusal | None = None,
     searching: bool = False,
+    strain_outcome: strain_condition.StrainRun | None = None,
+    strain_values: dict[str, str] | None = None,
+    strain_open: bool = False,
     status_code: int = 200,
 ) -> HTMLResponse:
     values = {**view.DEFAULT_VALUES, **values}
@@ -189,6 +193,9 @@ def _page(
         "searching": searching,
         "opt": view.optimizer_form(),
         "optimum": view.optimizer_view(searched) if searched is not None else None,
+        "sc": strain_view.form_view(strain_values or {}),
+        "sc_result": strain_view.result_view(strain_outcome) if strain_outcome is not None else None,
+        "sc_open": strain_open,
         "refusal": refusal,
         "refusal_field": refusal.field if refusal is not None else None,
     }
@@ -275,3 +282,34 @@ def optimize(
     except Refusal as refusal:
         return _page(request, values, refusal=refusal, searching=True, status_code=400)
     return _page(request, values, searched=searched)
+
+
+@app.post("/strain-condition", response_class=HTMLResponse)
+def strain_condition_run(
+    request: Request,
+    sc_strain: str = Form(""),
+    sc_condition: str = Form(""),
+    sc_temperature_c: str = Form(""),
+    sc_initial_sugar_g_per_l: str = Form(""),
+    sc_inoculum_g_per_l: str = Form(""),
+    sc_duration_hours: str = Form(""),
+    sc_seed: str = Form(""),
+    sc_draws: str = Form(""),
+) -> HTMLResponse:
+    """Simulate one Trivellin strain under one condition. A refused input comes back as the page with the reason
+    beside the field and the values as typed, and status 400."""
+    values = {
+        "sc_strain": sc_strain,
+        "sc_condition": sc_condition,
+        "sc_temperature_c": sc_temperature_c,
+        "sc_initial_sugar_g_per_l": sc_initial_sugar_g_per_l,
+        "sc_inoculum_g_per_l": sc_inoculum_g_per_l,
+        "sc_duration_hours": sc_duration_hours,
+        "sc_seed": sc_seed,
+        "sc_draws": sc_draws,
+    }
+    try:
+        outcome = strain_view.run(values)
+    except Refusal as refusal:
+        return _page(request, dict(view.DEFAULT_VALUES), refusal=refusal, strain_values=values, strain_open=True, status_code=400)
+    return _page(request, dict(view.DEFAULT_VALUES), strain_outcome=outcome, strain_values=values, strain_open=True)

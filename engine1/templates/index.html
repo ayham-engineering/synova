@@ -12,7 +12,7 @@
 {% macro field_error(key) -%}
 {% if refusal and refusal_field == key %}
 <div id="run-error" class="field-error" role="alert">
-  <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% else %}Your batch was not run{% endif %}, and no value was changed to make it fit.</p>
+  <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% elif sc_open %}Your simulation was not run{% else %}Your batch was not run{% endif %}, and no value was changed to make it fit.</p>
   {% for reason in refusal.reasons %}<p class="refusal-reason">{{ reason|typeset }}</p>{% endfor %}
 </div>
 {% endif %}
@@ -45,7 +45,7 @@
     <p id="engine1-summary" class="lead">Engine 1 predicts how yeast in one batch, a single tank filled once and left to ferment, turns sugar into ethanol. You choose the temperature, the sugar and yeast at the start and how long the batch runs, and it draws the yeast, sugar, ethanol and glycerol hour by hour. It uses a {{ term("Batch kinetics model", "batch kinetics model") }} that failed its one comparison with a real fermentation, so every line it draws is a prediction, and the one test so far found it far from the real run.</p>
     <p id="engine1-evidence-meaning" class="aside-note"><strong>Predicted evidence</strong> is what a model calculates from its inputs. <strong>Measured evidence</strong>, which Engine 2 reports, is what someone recorded in an experiment. This page only ever shows predicted evidence, and the two kinds are never combined into one number.</p>
     {% if refusal %}
-    <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% else %}Your batch was not run{% endif %}. <a href="#run-error">Go to the reason</a>.</p>
+    <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% elif sc_open %}Your simulation was not run{% else %}Your batch was not run{% endif %}. <a href="#run-error">Go to the reason</a>.</p>
     {% endif %}
   </div>
 
@@ -76,7 +76,7 @@
 
   {% if refusal and not refusal_field %}
   <div id="run-error" class="field-error" role="alert">
-    <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% else %}Your batch was not run{% endif %}, and no value was changed to make it fit.</p>
+    <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% elif sc_open %}Your simulation was not run{% else %}Your batch was not run{% endif %}, and no value was changed to make it fit.</p>
     {% for reason in refusal.reasons %}<p class="refusal-reason">{{ reason|typeset }}</p>{% endfor %}
   </div>
   {% endif %}
@@ -677,6 +677,108 @@
     <li>It does not model pH, and it treats all the fermentable sugar as one pooled sugar, so it cannot show the slower use of fructose that can stall a real fermentation.</li>
   </ul>
   {% if in_shell() %}<p>Engine 2 finds genes whose activity changed in experiments you upload, and Strain comparison compares yeast strains using published measurements. Both report measured evidence and each states its own limits on its page, but neither predicts how a fermentation would run. You can open <a href="/engine2/">Engine 2</a> or <a href="/strain-comparison/">Strain comparison</a> from the navigation above.</p>{% endif %}
+</section>
+
+
+<section id="strain-condition" class="band" aria-labelledby="strain-condition-heading"{% if sc_open %} data-open{% endif %}>
+  <div class="band-head">
+    <h2 id="strain-condition-heading" class="band-title">Simulate a measured strain</h2>
+    {{ evidence_label("predicted") }}
+  </div>
+  <p id="strain-condition-summary" class="lead">A {{ term("Strain-condition simulation", "strain-condition simulation") }} takes one yeast strain and one growth condition from the measured Trivellin et al. 2023 table, and asks how fast a batch of that strain would finish if the model&rsquo;s yeast grew as much faster or slower as that strain measured. You pick the strain and the condition and it draws a prediction. It is a prediction, kept apart from the measured numbers in Strain comparison, which it never changes.</p>
+  <p id="strain-condition-method" class="aside-note">The {{ term("Growth ratio", "growth ratio") }} is the strain&rsquo;s maximum growth rate under the condition, measured by Trivellin et al. in a plate of small cultures, divided by CEN.PK113-7D&rsquo;s on 20&nbsp;g/L of glucose; the model&rsquo;s maximum growth rate is multiplied by it. Carrying a ratio measured in a plate into a simulated tank is a modelling choice of the team and is not an established step.</p>
+  <p class="aside-note">In this model only the speed of a batch changes between conditions, and never the amount of ethanol it ends with. The stressor itself (a thing that slows growth, such as an acid, a salt or furfural, a chemical released when plant material is broken down) is not in the model: only its measured effect on growth rate is. The bands come from {{ sc_result.n if sc_result else "the" }} replicates (repeat cultures of the same strain and condition) of the strain, so they show how much the repeats differed and are not a full uncertainty estimate: every other value stays at the value taken from the papers listed under &ldquo;The values the model uses&rdquo;.</p>
+
+  <form id="strain-condition-form" method="post" action="strain-condition#strain-condition-result" novalidate>
+    <div class="condition-grid">
+      <div id="sc_strain-field" class="condition">
+        <label class="field" for="sc_strain"><span class="var-name">Strain</span> <span class="var-unit">choose one</span>
+          <select id="sc_strain" name="sc_strain"{{ invalid("sc_strain") }}>
+            {% for name in sc.strains %}<option value="{{ name }}"{% if sc.entered.sc_strain == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+        <p class="tag-line">{{ tags(["paper"]) }}</p>
+        {{ field_error("sc_strain") }}
+      </div>
+      <div id="sc_condition-field" class="condition">
+        <label class="field" for="sc_condition"><span class="var-name">Condition</span> <span class="var-unit">choose one of {{ sc.enabled_count }}</span>
+          <select id="sc_condition" name="sc_condition" aria-describedby="sc-disabled-list"{{ invalid("sc_condition") }}>
+            {% for c in sc.conditions %}<option value="{{ c.key }}"{% if sc.entered.sc_condition == c.key %} selected{% endif %}{% if not c.enabled %} disabled{% endif %}>{{ c.label }}{% if not c.enabled %} (cannot be simulated){% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <p class="tag-line">{{ tags(["paper"]) }}</p>
+        {{ field_error("sc_condition") }}
+      </div>
+    </div>
+    <div class="condition-grid">
+      {% for key, label, unit in (("sc_temperature_c", "Temperature", "°C"), ("sc_initial_sugar_g_per_l", "Sugar at the start", "g/L"), ("sc_inoculum_g_per_l", "Yeast at the start", "g/L"), ("sc_duration_hours", "Run length", "h"), ("sc_seed", "Random seed", "a whole number"), ("sc_draws", "Number of draws", "a whole number")) %}
+      <div id="{{ key }}-field" class="condition">
+        <label class="field" for="{{ key }}"><span class="var-name">{{ label }}</span> <span class="var-unit">{{ unit }}</span>
+          <input type="number" step="any" id="{{ key }}" name="{{ key }}" value="{{ sc.entered[key] }}"{{ invalid(key) }}>
+        </label>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+        {{ field_error(key) }}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-foot">
+      <button class="btn" type="submit">Simulate this strain</button>
+    </div>
+  </form>
+
+  <div id="sc-disabled-list" class="aside-note">
+    <p><strong>Twelve of the 29 conditions in the table cannot be simulated here</strong>, and are greyed out in the list. Each is listed with its reason:</p>
+    <ul class="plain-list">
+      {% for label, reason in sc.disabled %}<li><strong>{{ label }}.</strong> {{ reason }}</li>{% endfor %}
+    </ul>
+  </div>
+
+  {% if sc_result %}
+  <section id="strain-condition-result" class="twin" data-reveal aria-labelledby="strain-condition-result-heading">
+    <h3 id="strain-condition-result-heading">What the simulation gives for {{ sc_result.strain }}</h3>
+    {% if sc_result.outcome == "no_growth" %}
+    <p id="strain-condition-outcome" class="lead">{{ status_label({"kind": "flagged", "label": "No growth"}) }} {{ sc_result.strain }} did not grow under {{ sc_result.condition }}: {{ sc_result.k }} of {{ sc_result.n }} replicates were flagged as no growth by Trivellin et al., so the model has no growth rate to use and no simulation is drawn. This is a measured result and not an error. Choose another condition to see this strain grow.</p>
+    {% else %}
+    <p id="strain-condition-outcome" class="lead">Under {{ sc_result.condition }}, {{ sc_result.strain }} grew at {{ sc_result.ratio }} times CEN.PK113-7D&rsquo;s rate on 20&nbsp;g/L of glucose (the growth ratio: the mean of the ratios of the replicates that grew, shown in the table below), so the model&rsquo;s yeast was run at {{ sc_result.ratio }} times its maximum growth rate for a run of {{ sc_result.hours }}&nbsp;h. {{ sc_result.k }} of {{ sc_result.n }} replicates did not grow.{% if sc_result.k %} The draws that picked one of those replicates are counted below and left out of the bands.{% endif %}</p>
+    {% endif %}
+    {% set rep_rows = [] %}
+    {% for rep in sc_result.replicates %}
+    {% set tag_cell %}{{ tags(["paper"]) }}{% endset %}
+    {% set _ = rep_rows.append({"cells": {"n": rep.n, "umax": rep.umax, "ratio": rep.ratio, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("strain-condition-replicates", [
+      {"key": "n", "label": "Replicate"},
+      {"key": "umax", "label": "Maximum growth rate (1/h)"},
+      {"key": "ratio", "label": "Growth ratio (× CEN.PK113-7D on 20 g/L glucose)"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], rep_rows, "") }}
+    <p class="aside-note">CEN.PK113-7D on 20&nbsp;g/L of glucose, the reference every ratio is divided by, had {{ sc_result.reference_n }} replicates with a mean maximum growth rate of {{ sc_result.reference_mean }}&nbsp;1/h (from {{ sc_result.reference_low }} to {{ sc_result.reference_high }}&nbsp;1/h); each draw also picks one of those replicates, so that spread is carried into the bands.</p>
+    {% if sc_result.outcome == "grew" %}
+    <p id="strain-condition-bands" class="aside-note">The bands come from {{ sc_result.used }} of {{ sc_result.draws }} draws with the random seed {{ sc_result.seed }}. {{ sc_result.drawn_no_growth }} draws picked a replicate that did not grow (the &ldquo;k of n&rdquo; count above) and {{ sc_result.refused }} could not be run by the model. They show the 5th to the 95th percentile (the value that 5% of the draws fall below, and the value that 95% fall below); the middle is the median. A draw in which the sugar is not used up within the run has no time, so it is left out of that row, and &ldquo;Draws with a value&rdquo; counts the rest. The first number column is the run with the mean growth ratio, which can lie outside the band because each draw uses the ratio of a single replicate.</p>
+    {% set band_rows = [] %}
+    {% for row in sc_result.rows %}
+    {% set tag_cell %}{{ tags(["setting", "paper"]) }}{% endset %}
+    {% set _ = band_rows.append({"cells": {"quantity": row.label, "as_run": row.as_run, "low": row.low, "median": row.median, "high": row.high, "reached": row.reached, "unit": row.unit, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("strain-condition-bands-table", [
+      {"key": "quantity", "label": "What"},
+      {"key": "as_run", "label": "With the mean ratio"},
+      {"key": "low", "label": "5th percentile"},
+      {"key": "median", "label": "Middle of the draws"},
+      {"key": "high", "label": "95th percentile"},
+      {"key": "reached", "label": "Draws with a value"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], band_rows, "") }}
+    {% endif %}
+    <dl id="strain-condition-reading" class="kv reading">
+      <dt>What this means</dt>
+      <dd>{% if sc_result.outcome == "grew" %}If the model&rsquo;s yeast grew as much faster or slower as this strain did in the plate, the batch would finish at about the time shown. The ethanol at the end of a finished batch is the same for every strain and condition, because the model takes the ethanol yield from a paper.{% else %}This strain could not grow under this condition in the plate, which is a measured result.{% endif %}</dd>
+      <dt>What it cannot tell you</dt>
+      <dd>It cannot tell you how a real tank of this strain would behave, because a growth ratio measured in a plate may not carry over to a tank, and the model failed its one comparison with a real fermentation (see “Compared with a real fermentation” above). It cannot show the effect of the acid, salt or other stressor beyond the growth rate. The bands show how much {{ sc_result.n }} repeats differed, not the whole uncertainty. It is predicted evidence, and Strain comparison, which shows the measured evidence, never reads it.</dd>
+    </dl>
+  </section>
+  {% endif %}
 </section>
 
 </div>

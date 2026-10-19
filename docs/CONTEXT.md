@@ -55,6 +55,9 @@ _State of Engine 1 (2026-10-19, not part of the definition):_ **failed validatio
 A predicted time course for one Trivellin et al. strain under one of that dataset's conditions, made by carrying the strain's measured growth ratio into the **Batch kinetics model**. It is predicted evidence, kept apart from **Strain comparison** and never combined with that view's measured ranking.
 _Avoid_: strain comparison, strain ranking, best strain
 
+**Growth ratio**
+A strain's maximum specific growth rate under a condition divided by CEN.PK113-7D's on 20 g/L glucose, both from the same plate method (Trivellin et al. 2023). Engine 1 multiplies the model's maximum growth rate by it in a strain-condition simulation. A ratio measured in a microplate carried into a fermenter simulation is a modelling choice.
+
 **Lab measurement**
 A result computed from a lab's own uploaded data, such as its growth ratio, its RT-qPCR fold change or its fermentation time course. It is measured evidence, but measured by the user and not by Trivellin et al. or the literature, and it never changes a prediction.
 
