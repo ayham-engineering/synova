@@ -390,10 +390,12 @@ reports five conditions, but only three are its own independent result:
 | Field | Value | Verification |
 |---|---|---|
 | Temperature | 30 °C | **Primary** - the paper's own Table/Figure 1 |
-| Inoculum size | 25% | **Primary** - the paper's own Table 2 (5-50% tested) |
+| Inoculum size | 25% | **Primary** - the paper's own Table 2 (5-50% tested; maximum 11.4 mL ethanol per 100 mL substrate; the abstract's 15% v/v disagrees with that maximum) |
 | Active fermentation window | 36-72 h | **Primary** - the paper's own observation (no sugar consumption after 72 h) |
 | pH | 4-4.5 | **Secondhand** - appears only inside Ahmad et al.'s own citation to Azhar et al. (2017); Ahmad et al.'s own method fixed pH at 4 rather than testing it |
 | Initial sugar concentration | 38 g/100 g | **Secondhand** - same Azhar et al. (2017) citation, not Ahmad et al.'s own experiment |
+
+**Sweep levels (consistency check, 2026-10-19):** temperatures 30, 35 and 40 °C are in the text; 25 °C, the lowest, is read from the horizontal axis of Fig. 1 (not stated in the text). Fig. 1's printed value at 30 °C looks like 11.7, against 11.4 in Table 2 (a low-resolution image, so this is a reading and not a quote). The paper holds pH 4 in its method. It contains no stoichiometry statement; the review's stoichiometry claim about this paper is not supported as stated. Result: the new engine failed the check, see ENGINEERING_v2.md cycle 22, step 10.
 
 **Caveat:** pH and initial sugar concentration must not be attributed to
 Ahmad et al. 2021 as independently-verified values - see the Azhar et

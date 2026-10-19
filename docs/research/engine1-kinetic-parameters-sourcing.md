@@ -296,7 +296,7 @@ approximated:**
 | Fermentation duration | 72 hr (maximum ethanol production and sugar consumption observed within this timeframe; no further sugar consumption after 72 h) |
 | Initial sugar concentration | 38 g/100 g (stated in the results discussion as part of the maximum-yield conditions) |
 | Inoculum size | 25% (described as the "appropriate concentration," producing 11.4 mL ethanol from 100 mL substrate) |
-| Reported ethanol yield | 15% (v/v) ethanol under these optimized conditions |
+| Reported ethanol yield | 15% (v/v) ethanol under these optimized conditions (the abstract's figure; the paper's own Table 2 maximum is 11.4 mL per 100 mL, so the two disagree, see ENGINEERING_v2.md cycle 22, step 10) |
 
 Other confirmed details: strain is *S. cerevisiae* grown in yeast extract /
 Bacto peptone / D-glucose medium; date waste substrate contained three

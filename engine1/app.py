@@ -34,6 +34,7 @@ from typography import typeset_keeping_identifiers
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
 RECORDED_FINDING = HERE / "retirement_findings.json"
+RECORDED_DATE_WASTE = HERE / "date_waste_consistency.json"
 
 app = FastAPI(title="Engine 1")
 
@@ -82,6 +83,44 @@ def retirement_findings() -> dict[str, Any]:
     }
 
 
+def date_waste_check() -> dict[str, Any]:
+    """The recorded result of the date-waste consistency check, shaped for the page.
+
+    The file is written from the pre-registered sweep in tests/engine1/test_date_waste_consistency.py,
+    and a test there confirms the file still matches a fresh run, so the page cannot drift from it.
+    """
+    recorded = json.loads(RECORDED_DATE_WASTE.read_text(encoding="utf-8"))
+    rows = []
+    for harvest in recorded["harvests"]:
+        top = harvest["top"]
+        if harvest["flat"]:
+            best = "none named: the ethanol hardly changes across the 40 conditions"
+        elif len(top) == 1:
+            best = f"{top[0]['temperature_c']:g} °C with {top[0]['inoculum_percent']}% inoculum"
+        else:
+            temperatures = sorted({t["temperature_c"] for t in top})
+            percents = sorted({t["inoculum_percent"] for t in top})
+            best = (
+                f"{len(top)} conditions tied, at {', '.join(f'{t:g}' for t in temperatures)} °C and "
+                f"{percents[0]} to {percents[-1]}% inoculum"
+            )
+        rows.append(
+            {
+                "hours": f"{harvest['hours']}",
+                "best": best,
+                "ethanol": f"{harvest['highest_ethanol_g_per_l']:.1f}",
+                "verdict": "Passed" if harvest["passed"] else "Failed",
+            }
+        )
+    conditions = recorded["conditions"]
+    return {
+        "rows": rows,
+        "sugar": f"{conditions['sugar_g_per_l']:g}",
+        "seed": f"{conditions['seed_culture_g_per_l']:g}",
+        "passed": all(h["passed"] for h in recorded["harvests"]),
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -102,6 +141,7 @@ def _page(
     environment = view.environment_rows()
     context: dict[str, Any] = {
         "finding": retirement_findings(),
+        "datewaste": date_waste_check(),
         "form": view.form_view(values),
         "parameters": parameters,
         "records_summary": view.records_summary(parameters + environment),

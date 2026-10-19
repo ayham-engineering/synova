@@ -161,7 +161,7 @@ the website serves it. The replacement is a batch kinetics model ported from
 synova-v7, the team's browser prototype. It is solved with scipy's Radau method and
 reproduces the prototype's reference output at all 289 time points within 1e-5 g/L
 (port fidelity: the Python copy is faithful to the original; this is not validation).
-It stays unvalidated until it has been compared with an independent published
+On the date-waste consistency check (a qualitative comparison of the order of conditions with Ahmad et al. 2021, not validation) it **failed** on 2026-10-19: at 36 h it ranks 30 °C with 50% seed culture first (the paper's best is 25%), and at 72 h 22 conditions tie. The failure is kept as a strict expected failure and no value was changed. The study's abstract reports 15% v/v ethanol while its own Table 2 maximum is 11.4 mL per 100 mL. It stays unvalidated until it has been compared with an independent published
 fermentation. Its final ethanol yield is a cited input, not a prediction, and temperature
 changes only the speed of a batch. It shows no uncertainty range yet, and several of its
 values are modelling choices that no source supports; the page lists each with its source or tag. Details: `docs/adr/0008-replace-engine-1-with-the-batch-kinetics-model.md`

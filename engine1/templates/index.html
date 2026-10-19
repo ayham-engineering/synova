@@ -602,6 +602,32 @@
   <p>The model was ported to Python from synova-v7, the team&rsquo;s browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026. The port was checked against the output of the team&rsquo;s earlier Python model at all 289 time points of one 72&nbsp;h run (one point every quarter of an hour, a finer grid than the 21 points the figure and its table show), and agrees to within 0.00001&nbsp;g/L at every point. That is {{ term("Port fidelity", "port fidelity") }}: it shows the copy is faithful to the original. It says nothing about whether the model matches a real fermentation, and it is not validation.</p>
 </section>
 
+<section id="date-waste-check" class="band" aria-labelledby="date-waste-heading">
+  <div class="band-head"><h2 id="date-waste-heading" class="band-title">Compared with a published date-waste study</h2></div>
+  <p id="date-waste-summary" class="lead">The only published study of fermenting date-palm waste that the project found (Ahmad et al. 2021) reports the most ethanol at 30&nbsp;°C when 25% of the liquid volume was a starter culture of yeast (the &ldquo;seed culture&rdquo;, also called the inoculum). This page ran the model over the same temperatures and amounts of seed culture and asked whether it puts that condition on top. This is a {{ term("Date-waste consistency check", "qualitative consistency check") }} against the only published date-waste study, not validation. It was written down, with its pass rule, before it was run.</p>
+  {% set dw_rows = [] %}
+  {% for row in datewaste.rows %}
+  {% set verdict_cell %}{{ status_label({"kind": "positive" if row.verdict == "Passed" else "flagged", "label": row.verdict}) }}{% endset %}
+  {% set tag_cell %}{{ tags(["setting", "choice"]) }}{% endset %}
+  {% set _ = dw_rows.append({"cells": {"hours": row.hours, "best": row.best, "ethanol": row.ethanol, "verdict": verdict_cell, "tags": tag_cell}}) %}
+  {% endfor %}
+  {{ results_table("date-waste-results", [
+    {"key": "hours", "label": "Harvest after (h)"},
+    {"key": "best", "label": "Top condition in the model"},
+    {"key": "ethanol", "label": "Its ethanol (g/L)"},
+    {"key": "verdict", "label": "Result"},
+    {"key": "tags", "label": "Where it comes from"},
+  ], dw_rows, "") }}
+  <p class="aside-note">The conditions are the paper&rsquo;s own temperatures (25, 30, 35 and 40&nbsp;°C, the 25&nbsp;°C read from its Figure 1) and its 5% to 50% seed culture, in steps of 5. The percentage is the share of the liquid that is starter culture. The model was given {{ datewaste.sugar }}&nbsp;g/L of sugar and a starter culture holding {{ datewaste.seed }}&nbsp;g/L of yeast, so 25% means {{ "%.2f"|format(0.25 * datewaste.seed|float) }}&nbsp;g/L of yeast at the start. Both numbers are modelling choices of the team, because the paper does not give a figure we can use for either. The ethanol shown is the model&rsquo;s prediction at the end of the run, so it follows from the sugar given and the cited ethanol yield, and says nothing about the paper&rsquo;s own amounts. 40&nbsp;°C is among the conditions run, but it grows too slowly to finish, so it is never at the top. The 36 to 72 hour window is the one the paper reports.</p>
+  <p class="aside-note">The pass rule was fixed before the model was run: the 2.5&nbsp;°C and 10 percentage-point limits are the ones in the test written earlier for the retired version of this page, and a different limit was proposed in a draft and never run. The condition ranked first must lie within 2.5&nbsp;°C of 30&nbsp;°C and within 10 percentage points of 25% seed culture, at both 36 and 72 hours, and a result where the model cannot tell the conditions apart (for example because several conditions use up all 200&nbsp;g/L of sugar and so end with the same ethanol) counts as a failure. The result is {% if datewaste.passed %}that both harvests passed{% else %}that the check failed{% endif %}. No value in the model was changed to alter the result.</p>
+  <dl class="kv reading">
+    <dt>What this means</dt>
+    <dd>{% if datewaste.passed %}The model&rsquo;s order of conditions agrees with the paper&rsquo;s on the two points compared.{% else %}On the amount of seed culture the model does not rank the paper&rsquo;s best condition first. At 36 hours it ranks the largest amount first, and at 72 hours so many conditions finish all the sugar that it cannot separate them. This is a finding about the model and the project keeps it.{% endif %} Whatever the result, agreement on temperature would not count as independent evidence, because the model is built with a best growing temperature for this yeast (CEN.PK113-7D, a laboratory strain of baker&rsquo;s yeast, with about 30&nbsp;°C from a published fit), so its best temperature mostly restates that number. Only the seed-culture half and the inability to separate conditions say anything new.</dd>
+    <dt>What it cannot tell you</dt>
+    <dd>It cannot tell you whether the model predicts a real fermentation, because it compares only an order of conditions and no amounts. The paper used a different yeast and a date-waste medium, and the model treats all the sugar as one pooled kind (the date waste has glucose, fructose and sucrose), so a difference could come from any of them. The paper&rsquo;s own text is also not fully consistent: its abstract reports 15% v/v ethanol but its Table 2 maximum is 11.4&nbsp;mL per 100&nbsp;mL, and its method held the acidity (pH) at 4, which the model does not represent.</dd>
+  </dl>
+</section>
+
 <section id="why-retired" class="band" aria-labelledby="why-retired-heading">
   <div class="band-head"><h2 id="why-retired-heading" class="band-title">Why this replaces the earlier version</h2></div>
   <h3>It failed a check against published work</h3>

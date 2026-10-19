@@ -1,0 +1,137 @@
+{
+ "source": "Ahmad et al. 2021, doi:10.1002/fsn3.2175",
+ "conditions": {
+  "sugar_g_per_l": 200,
+  "seed_culture_g_per_l": 5,
+  "temperatures_c": [
+   25.0,
+   30.0,
+   35.0,
+   40.0
+  ],
+  "inoculum_percent": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50
+  ]
+ },
+ "harvests": [
+  {
+   "hours": 36,
+   "passed": false,
+   "flat": false,
+   "highest_ethanol_g_per_l": 85.6,
+   "lowest_ethanol_g_per_l": 3.5,
+   "top": [
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 50
+    }
+   ]
+  },
+  {
+   "hours": 72,
+   "passed": false,
+   "flat": false,
+   "highest_ethanol_g_per_l": 86.0,
+   "lowest_ethanol_g_per_l": 15.0,
+   "top": [
+    {
+     "temperature_c": 25.0,
+     "inoculum_percent": 20
+    },
+    {
+     "temperature_c": 25.0,
+     "inoculum_percent": 25
+    },
+    {
+     "temperature_c": 25.0,
+     "inoculum_percent": 30
+    },
+    {
+     "temperature_c": 25.0,
+     "inoculum_percent": 35
+    },
+    {
+     "temperature_c": 25.0,
+     "inoculum_percent": 40
+    },
+    {
+     "temperature_c": 25.0,
+     "inoculum_percent": 45
+    },
+    {
+     "temperature_c": 25.0,
+     "inoculum_percent": 50
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 10
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 15
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 20
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 25
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 30
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 35
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 40
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 45
+    },
+    {
+     "temperature_c": 30.0,
+     "inoculum_percent": 50
+    },
+    {
+     "temperature_c": 35.0,
+     "inoculum_percent": 25
+    },
+    {
+     "temperature_c": 35.0,
+     "inoculum_percent": 30
+    },
+    {
+     "temperature_c": 35.0,
+     "inoculum_percent": 35
+    },
+    {
+     "temperature_c": 35.0,
+     "inoculum_percent": 40
+    },
+    {
+     "temperature_c": 35.0,
+     "inoculum_percent": 45
+    },
+    {
+     "temperature_c": 35.0,
+     "inoculum_percent": 50
+    }
+   ]
+  }
+ ]
+}

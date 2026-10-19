@@ -6,6 +6,15 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Date-waste consistency check (ticket 10)
+
+Added
+- A section on the Engine 1 page, "Compared with a published date-waste study", showing the result of a qualitative consistency check against Ahmad et al. 2021 (not validation). The check was pre-registered in the engineering log (cycle 22) before it ran. Result: failed at both harvests. At 36 h the model ranks 30 °C with 50% seed culture first (the paper's best is 25%); at 72 h 22 conditions tie. Kept as a strict expected failure (`tests/engine1/test_date_waste_consistency.py`); no value was changed.
+- The recorded result, `engine1/date_waste_consistency.json`, which a test keeps equal to a fresh run.
+
+Changed
+- The notes on Ahmad et al. 2021 now record its pH 4 method, the disagreement between its abstract's 15% v/v and its Table 2 maximum of 11.4 mL per 100 mL, the lowest temperature read from its Fig. 1 (25 °C), and that the review's stoichiometry claim is not supported as stated.
+
 ### 2026-10-19: Conditions optimizer, and looser solver tolerances for the uncertainty draws (ticket 09)
 
 Added
