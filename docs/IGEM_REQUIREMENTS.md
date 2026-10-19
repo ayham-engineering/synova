@@ -3,7 +3,7 @@
 Maps each requirement to the file or command that satisfies it. The list follows
 the team's brief and this repo's hard constraints ([CLAUDE.md](../CLAUDE.md)); check it
 against the official [Software Project](https://teams.igem.org/go/deliverables/software)
-page before submission. Audited 2026-10-09 (#49).
+page before submission. Audited 2026-10-09 (#49); open rule failures added 2026-10-19 (ticket 07).
 
 Status: **done** = verified from a clean clone; **pending — Ayham** = README prose
 the team lead is writing.
@@ -30,8 +30,21 @@ the team lead is writing.
 | 18 | README: known limitations | pending — Ayham | README "Known limitations and future work" (Engine 1 is being rebuilt; the earlier engine failed its check) |
 | 19 | README: contributing and authors | pending — Ayham | README "Contributing" and "Authors and acknowledgment" |
 | 20 | Attributions Form | pending — Ayham | iGEM form, outside the repo. The wet-lab contact cited in `docs/DATA.md`, the strain-comparison spec and the profile notes is Teeba Waddah |
-| 21 | No unsourced claims shown as evidence | done | Strain comparison offers only "No profile" and "Pretreated lignocellulosic waste" (16 sourced hints). The 46 interpretation-only hints were moved to [research/unverified-profile-hints.md](research/unverified-profile-hints.md), marked "our interpretation, not sourced" (#49) |
+| 21 | No unsourced claims shown as evidence | done for Strain comparison; **4 open rule failures for Engine 1** (see "Open rule failures" below) | Strain comparison offers only "No profile" and "Pretreated lignocellulosic waste" (16 sourced hints). The 46 interpretation-only hints were moved to [research/unverified-profile-hints.md](research/unverified-profile-hints.md), marked "our interpretation, not sourced" (#49) |
 | 22 | Future work stated honestly | done | The Strain comparison page says, under the dataset limits, that Iraqi isolates are future work, not data |
+
+## Open rule failures
+
+The project's rule is that no value shown as evidence is unsourced. These values break it. Each is shown on the Engine 1 page as a modelling choice with a plain explanation, and the page shows how much each one changes a prediction. The search for a source is logged in [research/engine1-modelling-choices-source-search.md](research/engine1-modelling-choices-source-search.md) (searches on 2026-10-19; abstracts only; not yet verified by the team). Each stays open until a published source that gives the value for the yeast behind the model's other values is found and read.
+
+| # | Value | Used as | Why it fails the rule | What was found | Status |
+|---|---|---|---|---|---|
+| F1 | Ki,S, 150 g/L (sugar level at which sugar starts to slow growth) | The constant in the equation for growth, in g/L | The one paper found (Thatipamala et al. 1992, abstract) gives a level above which sugar began to slow the yeast, which is not the constant the equation needs. Using it as the constant is the team's choice. | No paper whose reachable text gives the constant for this yeast | **open** |
+| F2 | nx, 1 (shape of ethanol's effect on growth) | The exponent in the growth equation, a plain number | The abstract of Ghose and Tyagi (1979) reports a straight line for one other strain, and Luong (1985) writes the relation with an exponent for a third strain without giving its value in the abstract. Neither full text was reached. | Abstract-level support for the form only, for another strain | **open** |
+| F3 | np, 1 (shape of ethanol's effect on upkeep) | The exponent on the maintenance term, a plain number | The straight line in the Ghose and Tyagi abstract is for ethanol production, a different quantity from the upkeep term. | No paper found gives a value for the upkeep term | **open** |
+| F4 | kd, 0 1/h (yeast death rate) | The loss rate of the yeast during a batch | No source read gives a rate for this yeast in a closed batch. Zero means no yeast die. | Five abstracts mention yeast death in fermentations, with no rate | **open** |
+
+These four are the only rule failures the project holds for unsourced numbers in Engine 1. Other numbers are sourced, with their reading levels (full text, abstract only, source not reached) on the page and in [research/engine1-batch-model-parameter-sourcing.md](research/engine1-batch-model-parameter-sourcing.md), and several carry warnings that the conditions they were measured under differ from the model's use. The depletion threshold (1 g/L) is a definition and not a measurement, and the page says so.
 
 ## Trivellin et al. 2023: licence and attribution
 

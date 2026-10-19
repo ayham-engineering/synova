@@ -265,7 +265,10 @@ Thatipamala R, Rohani S, Hill GA (1992), "Effects of high product and substrate 
 Lip KYF et al. (2020), *Biotechnology Reports* 26:e00462. DOI [10.1016/j.btre.2020.e00462](https://doi.org/10.1016/j.btre.2020.e00462), PMID 32477898, PMC7251540. **Used for:** Tmin 3.08 ± 0.92, Topt 30.03 ± 0.85 and Tmax 41.21 ± 0.81 °C, the CEN.PK113-7D row of Table 1 (standard deviations from three independent fits). **Reading level:** full text (Table 1 read from the article's XML on Europe PMC). **Caveat:** the fit is to growth in aerobic 24-well microtiter plates on 7.5 g/L glucose over 12 to 40 °C, not chemostats and not a high-sugar batch; Tmin and Tmax lie outside the temperatures measured; the curve form (Rosso et al. 1993) was not opened.
 
 ### Ghose & Tyagi (1979), for the batch kinetics model
-**Used for:** the linear form behind nx and np (the value 1 is the team's choice). **Reading level:** source not reached: not in PubMed, and the publisher page refused access on 2026-10-19.
+**Used for:** the straight-line form behind nx and np (the value 1 is the team's choice, and the paper does not source it for this yeast). **Reading level:** abstract only. The abstract was read in a Consensus search result on 2026-10-19; PubMed returned nothing for it, and the publisher page refused access (HTTP 403). **Caveat:** strain NRRL-Y-132, conditions not in the abstract; for np the abstract's line is for ethanol production, not the upkeep term.
+
+### Papagianni et al. 2007, Nagodawithana et al. 1976, Duc et al. 2017, Fan et al. 2014, Zhang et al. 2009, Cramer et al. 2002 (ticket 07 searches)
+Read by abstract only on 2026-10-19 and **not used for any value**: each bears on Ki,S or kd without giving a value for this yeast. They are listed, with what each does and does not say, in [research/engine1-modelling-choices-source-search.md](research/engine1-modelling-choices-source-search.md).
 
 ### Ghose & Tyagi (1979)
 

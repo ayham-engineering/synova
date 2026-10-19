@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass, replace
 from typing import Any
 
-from engine1 import figures
+from engine1 import figures, sensitivity
 from engine1.environment import CardinalTemps, cardinal_spreads, no_growth_at, working_cardinals
 from engine1.parameters import (
     YPS_THEORETICAL_MAX,
@@ -48,6 +48,7 @@ DEFAULT_VALUES = {
     "inoculum_g_per_l": "0.1",
     "duration_hours": "72",
     "ethanol_yield_g_per_g": "",
+    "death_rate_per_h": "",
 }
 
 FIELDS: list[dict[str, str]] = [
@@ -63,6 +64,7 @@ FIELD_OF_CONDITION = {
     "duration_h": "duration_hours",
 }
 YIELD_FIELD = {"key": "ethanol_yield_g_per_g", "label": "Ethanol yield on sugar", "unit": "g/g"}
+DEATH_FIELD = {"key": "death_rate_per_h", "label": "Yeast death rate", "unit": "1/h"}
 
 # Symbol (as in the cited papers), the parameter in words, and its unit's
 # plain reading, for the table of values the run used.
@@ -74,7 +76,7 @@ PARAMETER_WORDS: dict[str, str] = {
     "n_x": "How sharply ethanol slows growth (nx)",
     "m_s": "Sugar used just to stay alive (ms)",
     "Pmax_p": "Ethanol level that stops ethanol production (Pmax,p)",
-    "n_p": "How sharply ethanol slows production (np)",
+    "n_p": "How sharply ethanol slows the sugar used for upkeep (np)",
     "Yxs": "Yeast made per gram of sugar (Yxs)",
     "Yps": "Ethanol made per gram of sugar (Yps)",
     "Ygs": "Glycerol made per gram of sugar (Ygs)",
@@ -127,6 +129,7 @@ def record_view(spec: dict[str, Any]) -> dict[str, Any]:
 class Parsed:
     conditions: Conditions
     yield_override: float | None
+    death_rate_override: float | None
 
 
 def _number(raw: str, key: str, name: str, unit: str, example: str) -> float:
@@ -153,7 +156,14 @@ def parse(values: dict[str, str]) -> Parsed:
     hours = _number(values["duration_hours"], "duration_hours", "run length", "hours", "72")
     raw_yield = values.get("ethanol_yield_g_per_g", "").strip()
     override = _number(raw_yield, "ethanol_yield_g_per_g", "ethanol yield", "grams of ethanol per gram of sugar", "0.43") if raw_yield else None
-    return Parsed(Conditions(temperature, sugar, yeast, hours), override)
+    raw_death = values.get("death_rate_per_h", "").strip()
+    death = _number(raw_death, "death_rate_per_h", "yeast death rate", "1/h, per hour", "0.01") if raw_death else None
+    if death is not None and death < 0:
+        raise Refusal(
+            ["The yeast death rate must be zero or more, in 1/h, because a negative rate would make the yeast multiply on their own. Enter 0 or a positive number such as 0.01."],
+            "death_rate_per_h",
+        )
+    return Parsed(Conditions(temperature, sugar, yeast, hours), override, death)
 
 
 def _environment() -> tuple[Environment, dict[str, Any], dict[str, Any]]:
@@ -171,6 +181,7 @@ class Run:
     metrics: Metrics
     cardinals: CardinalTemps
     no_growth: bool
+    sensitivity: sensitivity.Sensitivity
 
 
 def run(values: dict[str, str]) -> Run:
@@ -181,6 +192,8 @@ def run(values: dict[str, str]) -> Run:
     params = params_from_config(kinetics)
     if parsed.yield_override is not None:
         params = replace(params, Yps=parsed.yield_override)
+    if parsed.death_rate_override is not None:
+        params = replace(params, kd=parsed.death_rate_override)
     try:
         timecourse = simulate_conditions(parsed.conditions, params, env)
     except Refusal as refusal:
@@ -197,6 +210,7 @@ def run(values: dict[str, str]) -> Run:
         compute_metrics(timecourse),
         env.cardinals,
         no_growth_at(parsed.conditions.temperature_C, env.cardinals),
+        sensitivity.analyse(parsed.conditions, params, env),
     )
 
 
@@ -287,7 +301,8 @@ def parameter_rows(r: Run | None) -> list[dict[str, Any]]:
         source = spec["source"]
         if spec["source"] == "none":
             source = "No source; the value is zero, which assumes yeast do not die during a batch."
-        overridden = key == "Yps" and r is not None and r.parsed.yield_override is not None
+        typed = {"Yps": r.parsed.yield_override, "kd": r.parsed.death_rate_override} if r is not None else {}
+        overridden = typed.get(key) is not None
         row: dict[str, Any] = {
             "key": key,
             "label": words,
@@ -302,7 +317,7 @@ def parameter_rows(r: Run | None) -> list[dict[str, Any]]:
         }
         if overridden and r is not None:
             row.update(
-                value=f"{r.parsed.yield_override:g}", tag="setting", source="You typed this value.", doi=None, note="",
+                value=f"{typed[key]:g}", tag="setting", source="You typed this value.", doi=None, note="",
                 spread="", location="", conditions=[], verification_level="", verification_label="", verification_how="",
                 mismatch="", warning_label="",
             )
@@ -353,6 +368,7 @@ def form_view(values: dict[str, str]) -> dict[str, Any]:
     return {
         "fields": FIELDS,
         "yield_field": YIELD_FIELD,
+        "death_field": DEATH_FIELD,
         "entered": values,
         "depletion_threshold": f"{DEPLETION_THRESHOLD_G_L:g}",
         "cited_yield": f"{load_kinetics_config()['parameters']['Yps']['value']:g}",
@@ -360,7 +376,110 @@ def form_view(values: dict[str, str]) -> dict[str, Any]:
         "max_run_hours": f"{MAX_RUN_HOURS:g}",
         "cardinals": working_cardinals(load_environment_config()),
         "spreads": cardinal_spreads(load_environment_config()),
+        "swing": f"{sensitivity.SWING:.0%}",
     }
+
+
+# Why each modelling choice exists and what the bounded source search found, in plain words. The value
+# is read from the config where it is quoted, so the text cannot disagree with the table of values.
+def modelling_choices() -> list[dict[str, Any]]:
+    """The four values no source supports, each with what it does, why it is a choice and what was searched."""
+    parameters = load_kinetics_config()["parameters"]
+    ki = parameters["Ki_S"]["value"]
+    texts = {
+        "Ki_S": (
+            "Sets how strongly a high sugar level slows the yeast down, so the lower it is, the sooner a sugary liquid slows them. A larger value means the yeast cope with more sugar, so at high sugar levels they keep growing faster and the sugar is used up sooner.",
+            f"The only paper found that mentions the effect (Thatipamala et al. 1992, abstract) gives a sugar level above which sugar began to slow the yeast, {ki:g} g/L. "
+            "The model needs a different quantity, the constant in an equation, so using that level as the constant is the team's choice. No paper we could read gives the constant for this yeast.",
+        ),
+        "n_x": (
+            "Sets the shape of the way ethanol slows growth. With 1, growth falls along a straight line to zero at the ethanol level that stops growth; a bigger number slows growth more at any given ethanol level, and a smaller one slows it less until the ethanol is close to its limit.",
+            "The abstract of Ghose and Tyagi (1979) reports a straight line for growth in one other yeast strain (NRRL-Y-132), and Luong (1985) writes the same relation with an exponent for another strain (ATCC 4126) without giving its value in the abstract. "
+            "Neither full text could be reached, and no paper found fits it for CEN.PK113-7D, the yeast most of the model's other values come from.",
+        ),
+        "n_p": (
+            "The same kind of shape number, applied to the sugar the yeast use just to stay alive instead of to growth.",
+            "The straight line in the abstract of Ghose and Tyagi (1979) is for how fast the yeast make ethanol, which is a different quantity from the sugar used for upkeep, so it does not source this value. The team gave it the same value as nx, on the same basis, which is a choice and not a finding. No paper found gives a value for the upkeep term.",
+        ),
+        "kd": (
+            "Sets how fast yeast die during the batch. Zero means none die, which makes long batches look better than they may be.",
+            "Papers found show that yeast do die in some fermentations (wine, paper sludge, very fast fermentations), but none whose text we could read gives a rate for this yeast in a batch.",
+        ),
+    }
+    rows = []
+    for key in sensitivity.CHOICES:
+        spec = parameters[key]
+        what, found = texts[key]
+        rows.append({
+            "key": key, "label": PARAMETER_WORDS[key], "value": f"{spec['value']:g}",
+            "unit": "no unit (a plain number)" if spec["unit"] == "-" else spec["unit"],
+            "does": what, "found": found, "tag": "choice",
+        })
+    return rows
+
+
+SENSITIVITY_OUTPUTS: list[tuple[str, str, str]] = [
+    ("depletion_time_h", f"Time until the sugar is used up ({DEPLETION_THRESHOLD_G_L:g} g/L or less)", "h"),
+    ("final_ethanol_g_L", "Ethanol at the end of the run", "g/L"),
+    ("final_biomass_g_L", "Yeast at the end of the run", "g/L"),
+]
+
+
+def _outcome_text(outcome: sensitivity.Outcome, field: str) -> str:
+    value = getattr(outcome, field)
+    return "not reached" if value is None else num(value, 1)
+
+
+def sensitivity_view(r: Run) -> dict[str, Any]:
+    """The one-at-a-time rows, laid out for the page, and a sentence computed from them."""
+    s = r.sensitivity
+    parameters = load_kinetics_config()["parameters"]
+    pct = f"{sensitivity.SWING:.0%}"
+    typed_kd = r.parsed.death_rate_override is not None
+    table: list[dict[str, Any]] = []
+    symbols = {"Ki_S": "Ki,S", "n_x": "nx", "n_p": "np", "kd": "kd"}
+    swings: list[tuple[float, str, sensitivity.SensitivityRow]] = []
+    for row in s.rows:
+        unit = parameters[row.key]["unit"]
+        unit = "" if unit == "-" else f" {unit}"
+        label = PARAMETER_WORDS[row.key]
+        if row.low is None or row.high is None or row.low_value is None or row.high_value is None:
+            table.append({"choice": label, "moved": f"{row.reference:g}{unit} has no 20% to move", "tags": ["choice"],
+                          "read": "All three results", "base": "nothing to compare", "low": "not computed", "high": "not computed",
+                          "unit": "", "reason": row.not_computed_reason})
+            continue
+        tags = ["setting"] if row.key == "kd" and typed_kd else ["choice"]
+        moved = f"{row.reference:g}{unit}, moved to {row.low_value:.4g} and {row.high_value:.4g}{unit} (80% and 120%)"
+        for position, (field, name, out_unit) in enumerate(SENSITIVITY_OUTPUTS):
+            table.append({"choice": label if position == 0 else f"{symbols[row.key]}, continued", "moved": moved if position == 0 else "",
+                          "tags": tags if position == 0 else [], "read": name,
+                          "base": _outcome_text(s.baseline, field), "low": _outcome_text(row.low, field),
+                          "high": _outcome_text(row.high, field), "unit": out_unit, "reason": ""})
+        if row.low.depletion_time_h is not None and row.high.depletion_time_h is not None:
+            swings.append((abs(row.high.depletion_time_h - row.low.depletion_time_h), label, row))
+    if swings:
+        size, label, row = max(swings, key=lambda item: item[0])
+        assert row.low is not None and row.high is not None
+        lines = [
+            f"Of the choices that could be moved, the {label[0].lower() + label[1:]} changes the time until the sugar is used up the most in this run: "
+            f"{num(row.low.depletion_time_h or 0.0)} h with it {pct} lower and {num(row.high.depletion_time_h or 0.0)} h with it {pct} higher, "
+            f"against {num(s.baseline.depletion_time_h or 0.0)} h as run, a difference of {num(size)} h between those two."
+        ]
+    else:
+        lines = ["In this run the sugar is not used up in the time given, so the time until it is used up cannot be compared. The end values in the table can."]
+    kd_row = next(row for row in s.rows if row.key == "kd")
+    if kd_row.low is None and r.parsed.death_rate_override is not None:
+        lines_kd = f"You entered a death rate of 0, and {pct} of zero is zero, so the death rate row is not computed. Enter a rate above zero to see it."
+    else:
+        lines_kd = ""
+    if lines_kd:
+        lines.append(lines_kd)
+    elif kd_row.low is None:
+        lines.append(f"The yeast death rate is not computed, because it is zero and {pct} of zero is zero. Enter a death rate in the form to see it.")
+    else:
+        lines.append("The yeast death rate row is moved around the value you entered, so it is labelled as your setting.")
+    return {"rows": table, "summary": lines, "ethanol_yield": f"{parameters['Yps']['value']:g}", "yeast_yield": f"{parameters['Yxs']['value']:g}", "pct": pct,
+            "low_pct": f"{100 * (1 - sensitivity.SWING):.0f}", "high_pct": f"{100 * (1 + sensitivity.SWING):.0f}", "kd_is_yours": typed_kd}
 
 
 def result_view(r: Run) -> dict[str, Any]:
@@ -373,4 +492,6 @@ def result_view(r: Run) -> dict[str, Any]:
         "depleted": r.metrics.depletion_time_h is not None,
         "conditions": r.parsed.conditions,
         "yield_is_yours": r.parsed.yield_override is not None,
+        "death_rate_is_yours": r.parsed.death_rate_override is not None,
+        "sensitivity": sensitivity_view(r),
     }

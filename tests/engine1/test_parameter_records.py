@@ -126,12 +126,23 @@ def test_sources_read_only_in_abstract_say_so_and_do_not_invent_their_conditions
         assert spec["measured"]["medium"] == "Not stated in the abstract", key
 
 
-def test_a_source_that_could_not_be_reached_is_marked_not_reached_and_a_missing_source_no_source() -> None:
+def test_the_exponents_are_supported_only_by_an_abstract_that_names_another_strain_and_kd_has_no_source() -> None:
     assert _records()["kd"]["verification"]["level"] == "no_source"
     for key in ("n_x", "n_p"):
         spec = _records()[key]
-        assert spec["verification"]["level"] == "not_reached", key
-        assert "could not be reached" in spec["verification"]["how"] or "refused access" in spec["verification"]["how"]
+        assert spec["status"] == "assumption", key
+        assert spec["verification"]["level"] == "abstract_only", key
+        assert "refused access" in spec["verification"]["how"], key
+        assert "NRRL-Y-132" in spec["measured"]["strain"], key
+        assert "NRRL-Y-132" in spec["mismatch"], key
+    assert "different quantity" in _records()["n_p"]["note"]
+
+
+def test_the_four_modelling_choices_stay_assumptions_and_point_to_the_search_log() -> None:
+    for key in ("Ki_S", "n_x", "n_p", "kd"):
+        spec = _records()[key]
+        assert spec["status"] == "assumption", key
+        assert "docs/research/engine1-modelling-choices-source-search.md" in spec["note"], key
 
 
 def test_the_cardinal_temperatures_were_measured_in_microtiter_plates_with_air_not_in_chemostats() -> None:

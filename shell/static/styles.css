@@ -1540,7 +1540,7 @@ button.term::after {
 .param-name { display: block; font-weight: 600; }
 .param-note summary { cursor: pointer; }
 .param-note, .param-warning { display: block; margin-top: 4px; font-size: 14px; color: var(--page-text-secondary); }
-#values-used .param-warning { color: var(--page-text); }
+#values-used .param-warning, #sensitivity-section .param-warning { color: var(--page-text); }
 .param-source, .param-none { display: block; margin-top: 2px; font-size: 14px; color: var(--page-text-secondary); }
 .param-conditions { margin: 0; font-size: 14px; }
 .param-conditions dt { margin-top: 6px; font-weight: 600; color: var(--page-text-secondary); }
@@ -1585,4 +1585,31 @@ button.term::after {
   #values-used-table td[data-column-key="unit"]::before { content: "Unit"; }
   #values-used-table td[data-column-key="tag"]::before { content: "Where it comes from"; }
   #values-used-table td[data-column-key="quantity"]::before { content: none; }
+}
+
+/* The modelling-choices and sensitivity tables: a plain-language column that holds the explanation, and the same
+ * stacked layout on a phone as the values table. */
+#choices-table td[data-column-key="quantity"], #sensitivity-table td[data-column-key="choice"] { min-width: 16rem; max-width: 26rem; }
+#choices-table td[data-column-key="found"] { min-width: 20rem; max-width: 36rem; }
+#sensitivity-summary { max-width: 62ch; margin-bottom: 14px; }
+#sensitivity-section .aside-note { margin: 0 0 14px; }
+#choices-summary, #choices-more { max-width: 62ch; margin-bottom: 18px; }
+@media (max-width: 700px) {
+  #choices-table thead, #sensitivity-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #choices-table, #choices-table tbody, #choices-table tr, #choices-table td,
+  #sensitivity-table, #sensitivity-table tbody, #sensitivity-table tr, #sensitivity-table td { display: block; }
+  #choices-table tr, #sensitivity-table tr { padding: 12px 0; border-bottom: 1px solid var(--rule-strong); }
+  #choices-table td, #sensitivity-table td { border: 0; padding: 6px 12px; min-width: 0 !important; max-width: none !important; }
+  #choices-table td::before, #sensitivity-table td::before { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--page-text-secondary); }
+  #choices-table td[data-column-key="value"]::before { content: "Value"; }
+  #choices-table td[data-column-key="unit"]::before { content: "Unit"; }
+  #choices-table td[data-column-key="tag"]::before { content: "Where it comes from"; }
+  #choices-table td[data-column-key="found"]::before { content: "Why it is a choice, and what the search found"; }
+  #sensitivity-table td[data-column-key="read"]::before { content: "What was read"; }
+  #sensitivity-table td[data-column-key="base"]::before { content: "As run"; }
+  #sensitivity-table td[data-column-key="low"]::before { content: "With the choice moved down"; }
+  #sensitivity-table td[data-column-key="high"]::before { content: "With the choice moved up"; }
+  #sensitivity-table td[data-column-key="unit"]::before { content: "Unit"; }
+  #sensitivity-table td[data-column-key="tag"]::before { content: "Where the choice comes from"; }
+  #choices-table td[data-column-key="quantity"]::before, #sensitivity-table td[data-column-key="choice"]::before { content: none; }
 }

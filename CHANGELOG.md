@@ -6,6 +6,19 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Four modelling choices, a source search for each, and how much they change a run (ticket 07)
+
+Added
+- A bounded search of PubMed and Consensus (eleven searches) and two attempts to read full texts, for a primary source for Ki,S, nx, np and kd. It found none that gives any of them for CEN.PK113-7D or for this model's use, so all four stay modelling choices. The log, including the four PubMed searches that returned nothing, is `docs/research/engine1-modelling-choices-source-search.md`.
+- The Engine 1 page lists the four in a section of their own, each with a plain explanation of what it does, why it is a choice and what the search found, and a prediction now shows a table of how much each one changes the time until the sugar is used up, the ethanol at the end and the yeast at the end. Each is moved on its own to 80% and to 120% of the value the run used (`engine1/sensitivity.py`).
+- An optional yeast death rate field with no default. Blank keeps the model's zero, which has no 20% to move, so its row reads "not computed". A rate the user enters is used, tagged "Your setting", and its row is moved by 20% around that rate. A rate below zero is refused and a rate that is not a number is refused, each beside its field.
+- "Open rule failures" in `docs/IGEM_REQUIREMENTS.md`, listing the four values (F1 to F4), and a "Sensitivity" entry in the glossary.
+
+Changed
+- nx and np moved from "source not reached" to "abstract only": the abstract of Ghose and Tyagi (1979) was read and reports a straight-line pattern for one other yeast strain (NRRL-Y-132). For np it is a straight line for ethanol production, which is a different quantity from the upkeep term np multiplies, so neither is treated as sourced and both carry a warning. The page counts changed to 9 full text, 5 abstract only, 0 source not reached and 1 no source, and 14 of 15 rows carry a warning.
+- np is now named "How sharply ethanol slows the sugar used for upkeep", because it acts on the upkeep term, and not "slows production".
+- The Engine 1 reference images for the form, the new modelling-choices section, the values and the limits were regenerated (lossless WebP). The sensitivity table appears only after a prediction and has no reference image.
+
 ### 2026-10-19: CEN.PK113-7D cardinal temperatures (ticket 06), and three changes made first
 
 Changed (ticket 06)

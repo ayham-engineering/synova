@@ -51,7 +51,10 @@ _Avoid_: strain comparison, strain ranking, best strain
 A result computed from a lab's own uploaded data, such as its growth ratio, its RT-qPCR fold change or its fermentation time course. It is measured evidence, but measured by the user and not by Trivellin et al. or the literature, and it never changes a prediction.
 
 **Modelling choice**
-A value or form that the model needs and that no source gives. It is shown wherever it acts, and the team treats it as unsupported until a published source replaces it. "Assumed" is not a source.
+A value or form that the model needs and that no source gives. It is shown wherever it acts, and the team treats it as unsupported until a published source replaces it. "Assumed" is not a source. Each one is listed as an open failure of the project's rule against unsourced values, in the requirements document, and Engine 1 shows how much each one changes a prediction (see **Sensitivity**). If a paper bears on the value without giving it for this yeast, the row keeps that citation and a warning.
+
+**Sensitivity**
+How much a result changes when one input is moved and the rest are kept. Engine 1 moves each modelling choice on its own to 80% and to 120% of the value a run uses and works the batch out again. The 20% is a size chosen to compare the choices, not a published uncertainty. A value of zero has no 20% to move, so its row says it was not computed.
 
 **Provenance tag**
 A small label beside a number that says where the number came from. There are four: **From a paper** (the number is read from a cited source), **Your setting** (you typed it in), **From your data** (it is computed from a file you uploaded) and **Modelling choice** (the model needs a value and no source gives one; see **Modelling choice**). A result label says what kind of claim a result is; a provenance tag says where one input number came from.

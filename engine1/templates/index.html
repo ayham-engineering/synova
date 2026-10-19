@@ -121,6 +121,16 @@
       {{ field_error(form.yield_field.key) }}
     </fieldset>
 
+    <fieldset id="{{ form.death_field.key }}-field" class="condition yield-condition">
+      <legend><span class="var-name">{{ form.death_field.label }}</span> <span class="var-unit">{{ form.death_field.unit }}</span> <span class="optional">optional</span></legend>
+      <label class="field" for="{{ form.death_field.key }}">Leave blank to assume that no yeast die
+        <input type="number" step="any" id="{{ form.death_field.key }}" name="{{ form.death_field.key }}" value="{{ form.entered[form.death_field.key] }}"{{ invalid(form.death_field.key) }}>
+      </label>
+      <p class="bounds-note">No source we could read gives a death rate for this yeast in a batch (one tank filled once, with nothing added or taken out), so the model uses zero, which means no yeast die. That is a {{ term("Modelling choice", "modelling choice") }}. If you type your own rate, the result is labelled with the tag &ldquo;Your setting&rdquo; and a line saying so, and, after you predict the batch, the table headed &ldquo;How much the modelling choices change this run&rdquo; moves your rate by {{ form.swing }} each way. The rate is in 1/h, which means per hour. A rate below zero is refused, never adjusted.</p>
+      <p class="tag-line">{{ tags(["choice"]) }}</p>
+      {{ field_error(form.death_field.key) }}
+    </fieldset>
+
     <div class="form-foot">
       <button class="btn" type="submit">Predict the batch</button>
     </div>
@@ -137,6 +147,7 @@
   <div id="result-summary" class="result-summary">
     {% for sentence in result.summary %}<p class="lead">{{ sentence|typeset }}</p>{% endfor %}
     {% if result.yield_is_yours %}<p>{{ tags(["setting"]) }} This run uses the ethanol yield you typed, not the cited one.</p>{% endif %}
+    {% if result.death_rate_is_yours %}<p>{{ tags(["setting"]) }} This run uses the yeast death rate you typed, not zero.</p>{% endif %}
   </div>
 
   <dl id="result-reading" class="kv reading">
@@ -218,8 +229,58 @@
     ], output_rows, "") }}
     <p class="aside-note">Sugar at or below {{ form.depletion_threshold }}&nbsp;g/L counts as used up. That is the team&rsquo;s {{ term("Depletion threshold", "depletion threshold") }}, a definition taken from the prototype and not a measurement.</p>
   </section>
+
+  <section id="sensitivity-section" class="twin" data-reveal>
+    <h3>How much the modelling choices change this run</h3>
+    <p id="sensitivity-summary" class="lead">{{ result.sensitivity.summary|join(" ")|typeset }}</p>
+    <p class="aside-note">Each {{ term("Modelling choice", "modelling choice") }} is moved on its own to {{ result.sensitivity.low_pct }}% and to {{ result.sensitivity.high_pct }}% of the value this run used, with everything else kept, and the batch is worked out again. Moving one choice at a time like this is called a {{ term("Sensitivity", "sensitivity") }} check. Every result in the table is predicted. The values that were moved are the team&rsquo;s choices, not measurements. Sugar at {{ form.depletion_threshold }}&nbsp;g/L or less counts as used up, which is a definition from the team&rsquo;s prototype and not a measurement.</p>
+    {% set sens_rows = [] %}
+    {% for row in result.sensitivity.rows %}
+    {% set choice_cell %}<span class="param-name">{{ row.choice|typeset }}</span>{% if row.moved %}<span class="param-source">{{ row.moved|typeset }}</span>{% endif %}{% if row.reason %}<span class="param-warning">{{ status_label({"kind": "flagged", "label": "Not computed"}) }} {{ row.reason|typeset }}</span>{% endif %}{% endset %}
+    {% set tag_cell %}{% if row.tags %}{{ tags(row.tags) }}{% else %}Same as the row above{% endif %}{% endset %}
+    {% set _ = sens_rows.append({"cells": {"choice": choice_cell, "read": row.read|typeset, "base": row.base, "low": row.low, "high": row.high, "unit": row.unit|typeset, "tag": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("sensitivity-table", [
+      {"key": "choice", "label": "Choice that was moved"},
+      {"key": "read", "label": "What was read"},
+      {"key": "base", "label": "As run"},
+      {"key": "low", "label": "With the choice moved down"},
+      {"key": "high", "label": "With the choice moved up"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tag", "label": "Where the choice comes from"},
+    ], sens_rows, "") }}
+    <dl id="sensitivity-reading" class="kv reading">
+      <dt>What this means</dt>
+      <dd>A choice whose row changes the numbers a lot is one the model&rsquo;s answer depends on, so a source for it would help most. A row that shows no change means the result moved by less than the one decimal place shown, not that the choice does nothing. Because 20% is not a measured uncertainty, read the ranking as a guide to where to look for a source and not as a verdict.</dd>
+      <dt>What it cannot tell you</dt>
+      <dd>It does not say how wrong a choice may be, because 20% is a size picked for comparison and not a published spread. It moves one choice at a time, so it cannot show their effects together. It uses the conditions you set, so another batch may give another ranking. The ethanol at the end does not move in a finished batch (one where the sugar is used up) because it is set by your sugar and the ethanol yield cited from a paper ({{ result.sensitivity.ethanol_yield }}&nbsp;g of ethanol per g of sugar). The yeast at the end did not move at the one decimal shown, because it is set mainly by your sugar and the cited yeast yield ({{ result.sensitivity.yeast_yield }}&nbsp;g of yeast per g of sugar), less the sugar the yeast spend on upkeep, which is why it is a little below that yield times your sugar. A death rate would change it. This table therefore cannot show whether a choice changes the amount of ethanol or yeast, and the ethanol and yeast rows are shown so you can see that they do not move.</dd>
+    </dl>
+  </section>
 </section>
 {% endif %}
+
+<section id="modelling-choices" class="band" aria-labelledby="choices-heading">
+  <div class="band-head">
+    <h2 id="choices-heading" class="band-title">Four values that rest on a modelling choice</h2>
+    <p class="aside-note">A {{ term("Modelling choice", "modelling choice") }} is a value the model needs and that no source we could read gives for this yeast.</p>
+  </div>
+  <p id="choices-summary">The model needs four numbers that the team could not source for CEN.PK113-7D, the laboratory yeast strain that most of the model&rsquo;s other values were measured in: how sugar slows growth (Ki,S), how sharply ethanol slows growth (nx) and the upkeep of the yeast (np), and how fast yeast die (kd). For each, the team searched the published literature with eleven searches in two literature databases (PubMed and Consensus) and two attempts to read full texts, and wrote down what it found, including the searches that found nothing. None of the four is a value measured for this yeast, so each is listed as an open failure of the project&rsquo;s rule that no number shown as evidence may lack a source, in its requirements document. </p>
+  <p id="choices-more">The model still runs with them. The table after a prediction shows how much each one changes that prediction.</p>
+  {% set choice_rows = [] %}
+  {% for c in choices %}
+  {% set what_cell %}<span class="param-name">{{ c.label|typeset }}</span><span class="param-source">{{ c.does|typeset }}</span>{% endset %}
+  {% set tag_cell %}{{ tags([c.tag]) }}{% endset %}
+  {% set _ = choice_rows.append({"cells": {"quantity": what_cell, "value": c.value, "unit": c.unit|typeset, "tag": tag_cell, "found": c.found|typeset}}) %}
+  {% endfor %}
+  {{ results_table("choices-table", [
+    {"key": "quantity", "label": "What it does"},
+    {"key": "value", "label": "Value"},
+    {"key": "unit", "label": "Unit"},
+    {"key": "tag", "label": "Where it comes from"},
+    {"key": "found", "label": "Why it is a choice, and what the search found"},
+  ], choice_rows, "") }}
+  <p class="aside-note">The search log is kept in the repository as <code>docs/research/engine1-modelling-choices-source-search.md</code>. The papers were read, mostly as abstracts, with AI assistance, and no team member has yet re-read them. Ki,S, nx and np keep a citation in the table of values below because a paper bears on them, and the detail that opens under each row of the table of values below says how far it does.</p>
+</section>
 
 <section id="values-used" class="band" aria-labelledby="values-heading">
   <div class="band-head">
@@ -241,7 +302,7 @@
     {"key": "unit", "label": "Unit"},
     {"key": "tag", "label": "Where it comes from"},
   ], value_rows, "") }}
-  <p class="aside-note">Each row opens to show where in the source the value was read, the conditions it was measured under and how much of the source was read. A row marked &ldquo;Aerated fed-batch&rdquo; or &ldquo;Check the conditions&rdquo; has a warning that stays visible: read it before using the number, because it says how the measurement differs from the batch the model simulates. Rows with no warning are assumptions that rest on no measurement at all (nx, np and kd; nx and np cite a paper only for the form of the equation). Ki,S carries both a source and the tag &ldquo;Modelling choice&rdquo;: the paper gives a sugar level above which sugar slowed the yeast, and the team used that level as the constant. Ks, tagged &ldquo;From a paper&rdquo;, takes the lower end of the paper&rsquo;s reported range, and its note says so. &ldquo;Reading level&rdquo; says only how much of the paper was read, not that the value is right. A condition shown as &ldquo;not stated&rdquo; is one the part of the paper we could read does not give. It has not been filled in from memory. The ethanol yield you can type above replaces the paper&rsquo;s value for that run, and its row then says so.</p>
+  <p class="aside-note">Each row opens to show where in the source the value was read, the conditions it was measured under and how much of the source was read. A row marked &ldquo;Aerated fed-batch&rdquo; or &ldquo;Check the conditions&rdquo; has a warning that stays visible: read it before using the number, because it says how the measurement differs from the batch the model simulates. Ki,S, nx and np carry both a source and the tag &ldquo;Modelling choice&rdquo;, because each paper bears on the value without giving it for this yeast, and the warning beside the number says how. kd has no source at all. Ks, tagged &ldquo;From a paper&rdquo;, takes the lower end of the paper&rsquo;s reported range, and its note says so. &ldquo;Reading level&rdquo; says only how much of the paper was read, not that the value is right. A condition shown as &ldquo;not stated&rdquo; is one the part of the paper we could read does not give. It has not been filled in from memory. The ethanol yield you can type above replaces the paper&rsquo;s value for that run, and its row then says so.</p>
 </section>
 
 <section id="how-checked" class="band" aria-labelledby="checked-heading">

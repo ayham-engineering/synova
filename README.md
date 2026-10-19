@@ -50,6 +50,11 @@ All data files above are kept out of git per this repo's size/data constraints (
   The cardinal-temperature step (ticket 06) also ported nothing: it replaced the values the ported
   temperature model (`engine1/environment.py`) reads with CEN.PK113-7D's own fit from Lip et al. (2020),
   Table 1, kept in `engine1/data/environment.json`.
+  The modelling-choices step (ticket 07) ported the one-at-a-time sensitivity pattern of the
+  prototype's economics module (each input moved by a fraction of its value with everything else
+  held, and no swing for an input at zero), adapted to move the model's kinetic values and
+  read the batch's outputs, in `engine1/sensitivity.py`. It also searched for sources for four
+  values and kept all four as modelling choices (see `docs/research/engine1-modelling-choices-source-search.md`).
   Each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description

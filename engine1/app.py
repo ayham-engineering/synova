@@ -104,6 +104,7 @@ def _page(
         "records_summary": view.records_summary(parameters + environment),
         "environment": environment,
         "result": view.result_view(outcome) if outcome is not None else None,
+        "choices": view.modelling_choices(),
         "refusal": refusal,
         "refusal_field": refusal.field if refusal is not None else None,
     }
@@ -124,6 +125,7 @@ def simulate(
     inoculum_g_per_l: str = Form(""),
     duration_hours: str = Form(""),
     ethanol_yield_g_per_g: str = Form(""),
+    death_rate_per_h: str = Form(""),
 ) -> HTMLResponse:
     """Run one batch. A refused input comes back as the form again, with the
     reason beside the field and the values as typed, and status 400."""
@@ -133,6 +135,7 @@ def simulate(
         "inoculum_g_per_l": inoculum_g_per_l,
         "duration_hours": duration_hours,
         "ethanol_yield_g_per_g": ethanol_yield_g_per_g,
+        "death_rate_per_h": death_rate_per_h,
     }
     try:
         outcome = view.run(values)

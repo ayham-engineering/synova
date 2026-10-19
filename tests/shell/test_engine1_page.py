@@ -272,7 +272,7 @@ def test_the_sentence_above_the_table_counts_what_the_table_shows(client: TestCl
     text = _text(client.get("/engine1/").text)
 
     assert "Of the 15 values below, 5 were measured in a fed-batch" in text
-    assert "9 were read in the full text of the paper, 3 in its abstract only, 2 cite a paper that could not be reached, and 1 has no source" in text
+    assert "9 were read in the full text of the paper, 5 in its abstract only, 0 cite a paper that could not be reached, and 1 has no source" in text
     assert "about 6 mmol of oxygen per gram of yeast made while it grew" in text
     assert "So growth, yeast yield and ethanol yield may differ without air" in text
     assert "Not yet verified by the team: the sources were read with AI assistance, and no team member has yet re-checked them against the papers" in text
@@ -376,7 +376,8 @@ def test_the_page_says_in_plain_words_what_predicted_evidence_is_against_measure
 def test_a_row_that_carries_both_a_source_and_the_modelling_choice_tag_is_explained(client: TestClient) -> None:
     text = _text(client.get("/engine1/").text)
 
-    assert "Ki,S carries both a source and the tag “Modelling choice”" in text.replace("&ldquo;", "“").replace("&rdquo;", "”")
+    assert "Ki,S, nx and np carry both a source and the tag “Modelling choice”" in text.replace("&ldquo;", "“").replace("&rdquo;", "”")
+    assert "kd has no source at all" in text
     assert "read it before using the number" in text
 
 
@@ -386,10 +387,10 @@ def test_the_five_fed_batch_rows_carry_their_own_label_and_the_other_warned_rows
     rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]
     warned = [r for r in rows if 'class="param-warning"' in r]
 
-    assert len(warned) == 12
+    assert len(warned) == 14
     assert sum("Aerated fed-batch" in _text(r).split("Technical note")[0] for r in warned) == 5
-    assert sum("Check the conditions" in _text(r).split("Technical note")[0] for r in warned) == 7
-    assert len(rows) - len(warned) == 3, "the three assumptions with no measurement carry no warning"
+    assert sum("Check the conditions" in _text(r).split("Technical note")[0] for r in warned) == 9
+    assert len(rows) - len(warned) == 1, "only kd, which has no source and no conditions, carries no warning"
 
 
 def test_the_yield_box_says_the_cited_yield_was_measured_in_an_aerated_fed_batch(client: TestClient) -> None:
@@ -415,4 +416,112 @@ def test_the_table_is_compact_the_record_sits_in_a_closed_detail_and_no_warning_
         if 'class="param-warning"' in row:
             assert 'class="param-warning"' not in detail and ("Aerated fed-batch" in outside or "Check the conditions" in outside)
         assert "param-source" in outside, "the short citation stays beside the number"
-    assert 'class="param-warning"' in table and table.count('class="param-warning"') == 12
+    assert 'class="param-warning"' in table and table.count('class="param-warning"') == 14
+
+
+# ------------------------------------------------- modelling choices and their sensitivity (ticket 07)
+
+
+def _table_rows(page: str, table_id: str) -> list[str]:
+    table = page.split(f'id="{table_id}"')[1].split("</table>")[0]
+    return re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]
+
+
+def test_the_four_modelling_choices_are_listed_before_any_run_with_unit_tag_and_search_finding(client: TestClient) -> None:
+    page = client.get("/engine1/").text
+    rows = _table_rows(page, "choices-table")
+
+    assert len(rows) == 4
+    for row, symbol, unit in zip(rows, ("Ki,S", "nx", "np", "kd"), ("g/L", "no unit", "no unit", "1/h"), strict=True):
+        text = _text(row)
+        assert f"({symbol})" in text and unit in text
+        assert "Modelling choice" in text
+        assert "No paper" in text or "none whose text we could read" in text or "Neither full text could be reached" in text
+        assert "(np)" not in text or "upkeep" in text
+    text = _text(page)
+    assert "listed as an open failure of the project’s rule that no number shown as evidence may lack a source, in its requirements document" in text
+    assert "docs/research/engine1-modelling-choices-source-search.md" in text
+    assert "no team member has yet re-read them" in text and "with eleven searches in two literature databases (PubMed and Consensus) and two attempts to read full texts" in text
+    assert "sensitivity-section" not in page, "no table of effects before a run"
+
+
+def test_a_run_shows_each_choice_moved_twenty_percent_down_and_up_on_the_same_conditions(client: TestClient) -> None:
+    from engine1.sensitivity import analyse
+    from engine1.simulate import Conditions
+    from engine1.view import _environment
+    from engine1.parameters import params_from_config
+
+    page = client.post("/engine1/", data=PREDICT).text
+    rows = _table_rows(page, "sensitivity-table")
+    env, kinetics, _ = _environment()
+    expected = analyse(Conditions(30.0, 100.0, 0.1, 72.0), params_from_config(kinetics), env)
+    ki = next(r for r in expected.rows if r.key == "Ki_S")
+
+    assert len(rows) == 3 * 3 + 1, "three outputs for each of Ki,S, nx and np, and one row for kd"
+    first = _text(rows[0])
+    assert "Ki,S" in first and "150 g/L, moved to 120 and 180" in first
+    assert "Time until the sugar is used up" in first
+    assert ki.low is not None and ki.high is not None and ki.low.depletion_time_h is not None and ki.high.depletion_time_h is not None
+    assert re.search(rf"{expected.baseline.depletion_time_h:.1f} {ki.low.depletion_time_h:.1f} {ki.high.depletion_time_h:.1f} h", first)
+    text = _text(page)
+    assert "moved on its own to 80% and to 120% of the value this run used" in text
+    assert "What this means" in text and "does not say how wrong a choice may be" in text
+    assert "20% is a size picked for comparison and not a published spread" in text
+
+
+def test_kd_reads_not_computed_with_its_reason_when_nothing_was_entered(client: TestClient) -> None:
+    rows = _table_rows(client.post("/engine1/", data=PREDICT).text, "sensitivity-table")
+    kd = _text(rows[-1])
+
+    assert "Yeast death rate (kd)" in kd
+    assert kd.count("not computed") == 2 and "nothing to compare" in kd
+    assert "20% of zero is zero" in kd
+    assert "Enter a death rate above zero in the form" in kd
+
+
+def test_a_death_rate_the_user_enters_is_used_moved_and_labelled_as_their_setting(client: TestClient) -> None:
+    page = client.post("/engine1/", data={**PREDICT, "death_rate_per_h": "0.01"}).text
+    kd_rows = [r for r in _table_rows(page, "sensitivity-table") if "Yeast death rate (kd)" in _text(r) or "kd, continued" in _text(r)]
+    text = _text(page)
+
+    assert len(kd_rows) == 3
+    assert "0.01 1/h, moved to 0.008 and 0.012" in _text(kd_rows[0])
+    assert "Your setting" in _text(kd_rows[0])
+    assert "not computed" not in _text(kd_rows[0])
+    assert "This run uses the yeast death rate you typed, not zero." in text
+    values = _table_rows(page, "values-used-table")
+    kd_value = next(r for r in values if "Yeast death rate" in r)
+    assert "You typed this value." in _text(kd_value)
+
+
+def test_a_death_rate_of_zero_typed_by_the_user_is_still_not_computed(client: TestClient) -> None:
+    rows = _table_rows(client.post("/engine1/", data={**PREDICT, "death_rate_per_h": "0"}).text, "sensitivity-table")
+
+    assert "not computed" in _text(rows[-1])
+    assert "You entered a death rate of 0, and 20% of zero is zero" in _text(client.post("/engine1/", data={**PREDICT, "death_rate_per_h": "0"}).text)
+
+
+def test_a_negative_death_rate_is_refused_beside_its_field_and_never_adjusted(client: TestClient) -> None:
+    response = client.post("/engine1/", data={**PREDICT, "death_rate_per_h": "-0.5"})
+    text = _text(response.text)
+
+    assert response.status_code == 400
+    assert "Your batch was not run, and no value was changed to make it fit" in text
+    assert "The yeast death rate must be zero or more, in 1/h" in text
+    assert 'value="-0.5"' in response.text
+    assert "sensitivity-section" not in response.text
+
+
+def test_a_death_rate_that_is_not_a_number_is_refused_with_what_to_enter(client: TestClient) -> None:
+    response = client.post("/engine1/", data={**PREDICT, "death_rate_per_h": "slow"})
+
+    assert response.status_code == 400
+    assert "The yeast death rate must be a number, in 1/h, per hour. Enter a number such as 0.01" in _text(response.text)
+
+
+def test_a_run_where_the_sugar_is_not_used_up_says_so_instead_of_comparing_times(client: TestClient) -> None:
+    page = client.post("/engine1/", data={**PREDICT, "duration_hours": "5"}).text
+    text = _text(page)
+
+    assert "the sugar is not used up in the time given, so the time until it is used up cannot be compared" in text
+    assert "not reached" in _text(_table_rows(page, "sensitivity-table")[0])

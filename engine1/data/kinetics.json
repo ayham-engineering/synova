@@ -71,7 +71,7 @@
       },
       "source": "Thatipamala R, Rohani S, Hill GA (1992) Biotechnol Bioeng 40:289-297",
       "doi": "10.1002/bit.260400213",
-      "note": "ASSUMPTION. The abstract gives a sugar level above which sugar began to slow the yeast (150 g/L), not the constant this model needs. Using that level as the constant is the team's choice.",
+      "note": "ASSUMPTION. The abstract gives a sugar level above which sugar began to slow the yeast (150 g/L), not the constant this model needs. Using that level as the constant is the team's choice. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found no paper whose reachable text gives a fitted value of this constant for the yeast behind the other values.",
       "location": "Abstract: 'Substrate inhibition was found to occur when substrate concentration is above 150 g/L'",
       "measured": {
         "strain": "Saccharomyces cerevisiae; the strain is not stated in the abstract",
@@ -126,22 +126,22 @@
       },
       "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420",
       "doi": "10.1002/bit.260210808",
-      "note": "ASSUMPTION. n = 1 means the growth rate falls in a straight line from its full value to zero as ethanol rises to its limit. The value is the team's choice and was not fitted for any isolate.",
-      "location": "Not applicable: the exponent is the team's choice. Ghose and Tyagi (1979) is cited because it uses this straight-line form; the value 1 is not read from it",
+      "note": "ASSUMPTION. n = 1 means the growth rate falls in a straight line from its full value to zero as ethanol rises to its limit. The abstract of Ghose and Tyagi (1979) reports a straight-line pattern for one other yeast strain, and Luong (1985) writes the same relation with an exponent whose value the abstract does not give. The value for the yeast behind the other values is the team's choice. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found no paper that fits it for CEN.PK113-7D.",
+      "location": "Abstract: 'A linear kinetic pattern for growth and product formation was observed according to μ = μm (1 – P/Pm)'. The abstract supports the straight-line form for one strain; it does not fit an exponent for CEN.PK113-7D",
       "measured": {
-        "strain": "Not applicable (a modelling choice)",
-        "aeration": "Not applicable",
-        "culture_mode": "Not applicable",
-        "medium": "Not applicable",
-        "pH": "Not applicable",
-        "temperature": "Not applicable"
+        "strain": "Saccharomyces cerevisiae NRRL-Y-132 (abstract)",
+        "aeration": "Not stated in the abstract for the ethanol work (the abstract mentions aerobic and anaerobic conditions only for the sugar work)",
+        "culture_mode": "Batch and continuous chemostat cultures with ethanol added to the feed (abstract)",
+        "medium": "Not stated in the abstract (the title concerns cellulose hydrolysate)",
+        "pH": "Not stated in the abstract",
+        "temperature": "Not stated in the abstract"
       },
       "verification": {
-        "level": "not_reached",
-        "how": "Ghose and Tyagi (1979) is not in PubMed and its Wiley page refused access (HTTP 403) on 2026-10-19. The team's earlier sourcing document for the retired engine (docs/research/engine1-kinetic-parameters-sourcing.md) recorded a full-text read; that was not re-checked.",
+        "level": "abstract_only",
+        "how": "The abstract was read on 2026-10-19 in a Consensus search result. A PubMed search for the paper returned nothing, and its Wiley page refused access (HTTP 403), so the full text was not reached. The team's earlier sourcing document for the retired engine (docs/research/engine1-kinetic-parameters-sourcing.md) recorded a full-text read; that was not re-checked.",
         "checked": "2026-10-19"
       },
-      "mismatch": null
+      "mismatch": "The straight line was reported for another yeast strain (NRRL-Y-132), not for CEN.PK113-7D, and the aeration, medium, pH and temperature are not in the abstract. Luong (1985) writes the relation with an exponent for a third strain (ATCC 4126) and the abstract gives no value, so an exponent other than 1 is possible. Read the sensitivity rows below before relying on the model's ethanol effect on growth."
     },
     "m_s": {
       "value": 0.0901,
@@ -206,22 +206,22 @@
       },
       "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420",
       "doi": "10.1002/bit.260210808",
-      "note": "ASSUMPTION, same basis as nx: n = 1 means ethanol production falls in a straight line from its full value to zero as ethanol rises to its limit.",
-      "location": "Not applicable: the exponent is the team's choice, on the same basis as nx",
+      "note": "ASSUMPTION, same basis as nx, with a difference in what it multiplies. In this model np slows the sugar the yeast use just to stay alive (the maintenance term). The abstract of Ghose and Tyagi (1979) reports a straight-line pattern for ethanol production, which is a different quantity, so it does not source this value. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found no paper that gives an exponent for the maintenance term.",
+      "location": "Abstract: 'A linear kinetic pattern for growth and product formation was observed according to ... v = vm (1 – P/Pm′)'. That is the specific rate of ethanol production, not the maintenance term np acts on here",
       "measured": {
-        "strain": "Not applicable (a modelling choice)",
-        "aeration": "Not applicable",
-        "culture_mode": "Not applicable",
-        "medium": "Not applicable",
-        "pH": "Not applicable",
-        "temperature": "Not applicable"
+        "strain": "Saccharomyces cerevisiae NRRL-Y-132 (abstract)",
+        "aeration": "Not stated in the abstract for the ethanol work (the abstract mentions aerobic and anaerobic conditions only for the sugar work)",
+        "culture_mode": "Batch and continuous chemostat cultures with ethanol added to the feed (abstract)",
+        "medium": "Not stated in the abstract (the title concerns cellulose hydrolysate)",
+        "pH": "Not stated in the abstract",
+        "temperature": "Not stated in the abstract"
       },
       "verification": {
-        "level": "not_reached",
-        "how": "Same as nx: the source could not be reached on 2026-10-19.",
+        "level": "abstract_only",
+        "how": "The abstract was read on 2026-10-19 in a Consensus search result. A PubMed search for the paper returned nothing, and its Wiley page refused access (HTTP 403), so the full text was not reached. The team's earlier sourcing document for the retired engine (docs/research/engine1-kinetic-parameters-sourcing.md) recorded a full-text read; that was not re-checked.",
         "checked": "2026-10-19"
       },
-      "mismatch": null
+      "mismatch": "The paper's straight line is for ethanol production by another strain (NRRL-Y-132). In this model np acts on the sugar used for upkeep, which no paper read for this step measured, so the value is the team's choice. Aeration, medium, pH and temperature are not in the abstract."
     },
     "Yxs": {
       "value": 0.093,
@@ -314,7 +314,7 @@
         "kind": "none"
       },
       "source": "none",
-      "note": "ASSUMPTION. No source gives a death rate for yeast in an anaerobic batch. Zero means the model assumes no yeast die, which makes long batches look slightly better than they may be.",
+      "note": "ASSUMPTION. No source read gives a death rate for this yeast in a closed batch. Zero means the model assumes no yeast die, which makes long batches look slightly better than they may be. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found papers showing that yeast do die in fermentations, in wine, in a paper-sludge process and in very fast fermentations, but none whose reachable text gives a rate for this yeast in this setting. You can enter your own death rate in the form; the page then labels the run as using your setting.",
       "location": "Not applicable: no source",
       "measured": {
         "strain": "Not applicable (an assumption)",
