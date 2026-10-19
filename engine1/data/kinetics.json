@@ -5,79 +5,333 @@
   "isolate_note": "No parameter here was measured in the SYNOVA date-palm isolate. All values come from other S. cerevisiae strains.",
   "parameters": {
     "mu_max": {
-      "value": 0.35, "unit": "1/h", "status": "literature_measured",
-      "uncertainty": { "kind": "sd", "value": 0.02 },
+      "value": 0.35,
+      "unit": "1/h",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "sd",
+        "value": 0.02
+      },
       "reference_temperature_C": 30,
-      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
-      "strain": "CEN.PK113-7D", "note": "Maximum specific growth rate of the WT, VHEP fed-batch, mineral medium, 30 C."
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+      "doi": "10.1186/1475-2859-9-36",
+      "pmid": "20492645",
+      "note": "Maximum specific growth rate of the wild type in the paper's growth phase (about 20 h). The published spread is a standard deviation as the paper prints it (± 0.02).",
+      "location": "Table 3, row μmax, column WT (0.35 ± 0.02 h⁻¹); repeated in the Results section 'Impact of reduced GPDH activity on fermentation kinetic parameters'",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae CEN.PK113-7D, wild type",
+        "aeration": "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold",
+        "culture_mode": "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank",
+        "medium": "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose",
+        "pH": "4 (held with 14% ammonia solution)",
+        "temperature": "30 °C"
+      },
+      "verification": {
+        "level": "full_text",
+        "how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it."
     },
     "Ks": {
-      "value": 11.4, "unit": "g/L", "status": "literature_measured",
-      "uncertainty": { "kind": "range", "low": 11.4, "high": 11.7 },
-      "source": "Zentou H et al. (2021) ACS Omega 6:4137-4146", "doi": "10.1021/acsomega.0c04025",
-      "strain": "commercial active dry yeast (strain not specified in source)",
-      "note": "Apparent, lumped Monod constant for whole-cell batch fermentation; NOT the glucose-transporter Km."
+      "value": 11.4,
+      "unit": "g/L",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "range",
+        "low": 11.4,
+        "high": 11.7
+      },
+      "source": "Zentou H et al. (2021) ACS Omega 6:4137-4146",
+      "doi": "10.1021/acsomega.0c04025",
+      "note": "The sugar level at which growth runs at half its top speed (the paper calls it the half-velocity constant of its Monod model). The paper reports it as a range, 11.4 to 11.7 g/L, across the by-product concentrations it tested, and does not say which concentration gives which end. The model uses 11.4, the lower end.",
+      "location": "Results and Discussion, 'Effect of Byproducts on Alcoholic Fermentation' (Ks 'ranged between 11.4 to 11.7 g/L'); Figure 5",
+      "measured": {
+        "strain": "Commercial active dry yeast Saf-Levure (Lesaffre); the strain is not named",
+        "aeration": "Microaeration (1 volume of air per volume of medium per minute) for the first 2 hours, then no air",
+        "culture_mode": "Batch, 2 L stirred tank with 1 L of medium, 250 rpm",
+        "medium": "Rich medium: 25 g/L glucose, 20 g/L peptone and 10 g/L yeast extract, with a mixture of glycerol, acetic acid and succinic acid added at 0 to 60 g/L",
+        "pH": "4.5 (held with 0.1 M NaOH)",
+        "temperature": "30 °C"
+      },
+      "verification": {
+        "level": "full_text",
+        "how": "Read in the full text on PubMed Central (PMC7906595) on 2026-10-19.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "Measured for a commercial dry yeast of unnamed strain in a rich medium that also held added by-products, starting with two hours of air. Rich medium and by-products can change how a yeast uses sugar, so the value may not match plain sugar medium. It describes the culture as a whole, not one protein that carries sugar into the cell. It also comes from a different yeast and medium than the sugar-inhibition level (Ki,S), so the two together describe no single yeast.",
+      "pmid": "33644536"
     },
     "Ki_S": {
-      "value": 150.0, "unit": "g/L", "status": "assumption",
-      "uncertainty": { "kind": "none" },
-      "source": "Thatipamala R et al. (1992) Biotechnol Bioeng 40:289-297", "doi": "10.1002/bit.260400213",
-      "strain": "not specified in source",
-      "note": "ASSUMPTION IN FORM. The source reports the onset threshold of substrate inhibition (>150 g/L), not a fitted Andrews constant. Setting Ki_S equal to it is our choice."
+      "value": 150.0,
+      "unit": "g/L",
+      "status": "assumption",
+      "uncertainty": {
+        "kind": "none"
+      },
+      "source": "Thatipamala R, Rohani S, Hill GA (1992) Biotechnol Bioeng 40:289-297",
+      "doi": "10.1002/bit.260400213",
+      "note": "ASSUMPTION. The abstract gives a sugar level above which sugar began to slow the yeast (150 g/L), not the constant this model needs. Using that level as the constant is the team's choice.",
+      "location": "Abstract: 'Substrate inhibition was found to occur when substrate concentration is above 150 g/L'",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae; the strain is not stated in the abstract",
+        "aeration": "Not stated in the abstract",
+        "culture_mode": "Batch (the title says ethanol batch fermentation)",
+        "medium": "Not stated in the abstract",
+        "pH": "Not stated in the abstract",
+        "temperature": "Not stated in the abstract"
+      },
+      "verification": {
+        "level": "abstract_only",
+        "how": "The abstract on PubMed (PMID 18601115) was read on 2026-10-19; the full text is behind a paywall and was not reached.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "The paper reports a sugar level above which sugar began to slow the yeast, not a fitted constant. Setting the model's constant equal to it is the team's choice. Strain, air, medium, pH and temperature are not in the part we could read. It also comes from a different yeast and medium than the half-speed sugar level (Ks), so the two together describe no single yeast.",
+      "pmid": "18601115"
     },
     "Pmax_x": {
-      "value": 87.0, "unit": "g/L", "status": "literature_measured",
-      "uncertainty": { "kind": "sd", "value": 3.0 },
-      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
-      "strain": "CEN.PK113-7D", "note": "Ethanol concentration at which growth stopped (Pcritical/mu = 87 +/- 3 g/L)."
+      "value": 87.0,
+      "unit": "g/L",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "sd",
+        "value": 3.0
+      },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+      "doi": "10.1186/1475-2859-9-36",
+      "pmid": "20492645",
+      "note": "The paper's Pcritical/μ, the ethanol concentration at which growth stopped.",
+      "location": "Table 3, row Pcritical/μ, column WT (87 ± 3 g/L); Results, 'Impact of reduced GPDH activity on ethanol tolerance'",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae CEN.PK113-7D, wild type",
+        "aeration": "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold",
+        "culture_mode": "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank",
+        "medium": "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose",
+        "pH": "4 (held with 14% ammonia solution)",
+        "temperature": "30 °C"
+      },
+      "verification": {
+        "level": "full_text",
+        "how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. For comparison, another strain in an anaerobic batch was predicted to stop growing above 112 g/L ethanol (Luong 1985, abstract only). The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they describe no single yeast."
     },
     "n_x": {
-      "value": 1.0, "unit": "-", "status": "assumption",
-      "uncertainty": { "kind": "none" },
-      "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420", "doi": "10.1002/bit.260210808",
-      "note": "ASSUMPTION. Levenspiel exponent; n = 1 reduces to the linear form Ghose & Tyagi measured. Not fitted for any isolate."
+      "value": 1.0,
+      "unit": "-",
+      "status": "assumption",
+      "uncertainty": {
+        "kind": "none"
+      },
+      "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420",
+      "doi": "10.1002/bit.260210808",
+      "note": "ASSUMPTION. n = 1 means the growth rate falls in a straight line from its full value to zero as ethanol rises to its limit. The value is the team's choice and was not fitted for any isolate.",
+      "location": "Not applicable: the exponent is the team's choice. Ghose and Tyagi (1979) is cited because it uses this straight-line form; the value 1 is not read from it",
+      "measured": {
+        "strain": "Not applicable (a modelling choice)",
+        "aeration": "Not applicable",
+        "culture_mode": "Not applicable",
+        "medium": "Not applicable",
+        "pH": "Not applicable",
+        "temperature": "Not applicable"
+      },
+      "verification": {
+        "level": "not_verified",
+        "how": "Ghose and Tyagi (1979) is not in PubMed and its Wiley page refused access (HTTP 403) on 2026-10-19. An earlier review recorded a full-text read; that was not re-checked.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": null
     },
     "m_s": {
-      "value": 0.0901, "unit": "g glucose/gDW/h", "status": "literature_measured",
-      "uncertainty": { "kind": "none" },
-      "source": "Boender LGM et al. (2009) Appl Environ Microbiol 75:5607-5614", "doi": "10.1128/aem.00429-09", "pmid": "19592533",
-      "strain": "CEN.PK113-7D", "note": "0.50 mmol glucose/gDW/h, anaerobic glucose-limited retentostat; unit conversion by us (x 180.156/1000)."
+      "value": 0.0901,
+      "unit": "g glucose per g dry yeast per hour",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "none"
+      },
+      "source": "Boender LGM et al. (2009) Appl Environ Microbiol 75:5607-5614",
+      "doi": "10.1128/aem.00429-09",
+      "pmid": "19592533",
+      "note": "0.50 mmol of glucose per gram of biomass per hour, converted by the team to grams (× 180.156 / 1000 = 0.0901 g/g/h).",
+      "location": "Abstract (0.50 mmol of glucose per g of biomass per hour); the same value is given in the Results, 'Maintenance energy requirement in anaerobic chemostat cultures', as summarised by a fetch tool. Unit conversion to g by the team",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae CEN.PK113-7D (from a summarised page, not read directly)",
+        "aeration": "Anaerobic (the abstract says anaerobic; the nitrogen bubbling comes from the summarised page)",
+        "culture_mode": "Chemostats (a tank fed fresh medium at a steady rate, so growth stays slow) with glucose as the limiting sugar, at dilution rates 0.025 to 0.20 per hour for the maintenance value, and retentostats (the same tank with the cells held back so none wash out) (abstract)",
+        "medium": "Synthetic medium with glucose as the limiting sugar, plus vitamins, ergosterol and Tween-80, growth factors yeast need without air (from a summarised page, not read directly)",
+        "pH": "5.0, held with 2 M potassium hydroxide (from a summarised page, not read directly)",
+        "temperature": "30 °C (from a summarised page, not read directly)"
+      },
+      "verification": {
+        "level": "abstract_only",
+        "how": "The abstract on PubMed (PMID 19592533) was read directly and gives the value, the anaerobic glucose-limited chemostat cultures and their dilution rates. The strain, medium, pH and temperature come from the PubMed Central page as summarised by a fetch tool, which was not read directly, so they are marked as such.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "Measured with sugar as the limiting nutrient and almost no growth, at 30 °C and pH 5, with no air. A real batch starts with a lot of sugar and ends with a lot of ethanol, and the model uses this value at every temperature. The upkeep cost may be higher under those conditions."
     },
     "Pmax_p": {
-      "value": 115.0, "unit": "g/L", "status": "literature_measured",
-      "uncertainty": { "kind": "none" },
-      "source": "Luong JHT (1985) Biotechnol Bioeng 27:280-285", "doi": "10.1002/bit.260270311",
-      "strain": "ATCC 4126", "note": "Ethanol production completely inhibited at 115 g/L. Temperature not stated in the record retrieved."
+      "value": 115.0,
+      "unit": "g/L",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "none"
+      },
+      "source": "Luong JHT (1985) Biotechnol Bioeng 27:280-285",
+      "doi": "10.1002/bit.260270311",
+      "note": "Ethanol production completely inhibited at 115 g/L (the abstract also gives 112 g/L as the ethanol level above which cells do not grow, for the same strain).",
+      "location": "Abstract: 'The ethanol-producing capability of the cells was completely inhibited at 115 g/L ethanol'",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae ATCC 4126",
+        "aeration": "Anaerobic",
+        "culture_mode": "Batch",
+        "medium": "Not stated in the abstract",
+        "pH": "Not stated in the abstract",
+        "temperature": "Not stated in the abstract"
+      },
+      "verification": {
+        "level": "abstract_only",
+        "how": "The abstract on PubMed (PMID 18553670) was read on 2026-10-19; the full text is behind a paywall and was not reached.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "A different strain (ATCC 4126) from the strain behind most other values here (CEN.PK113-7D), and the medium, pH and temperature are not in the part we could read. The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they describe no single yeast.",
+      "pmid": "18553670"
     },
     "n_p": {
-      "value": 1.0, "unit": "-", "status": "assumption",
-      "uncertainty": { "kind": "none" },
-      "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420", "doi": "10.1002/bit.260210808",
-      "note": "ASSUMPTION, same basis as n_x."
+      "value": 1.0,
+      "unit": "-",
+      "status": "assumption",
+      "uncertainty": {
+        "kind": "none"
+      },
+      "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420",
+      "doi": "10.1002/bit.260210808",
+      "note": "ASSUMPTION, same basis as nx: n = 1 means ethanol production falls in a straight line from its full value to zero as ethanol rises to its limit.",
+      "location": "Not applicable: the exponent is the team's choice, on the same basis as nx",
+      "measured": {
+        "strain": "Not applicable (a modelling choice)",
+        "aeration": "Not applicable",
+        "culture_mode": "Not applicable",
+        "medium": "Not applicable",
+        "pH": "Not applicable",
+        "temperature": "Not applicable"
+      },
+      "verification": {
+        "level": "not_verified",
+        "how": "Same as nx: the source could not be reached on 2026-10-19.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": null
     },
     "Yxs": {
-      "value": 0.093, "unit": "gDW/g glucose", "status": "literature_measured",
-      "uncertainty": { "kind": "sd", "value": 0.006 },
-      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
-      "strain": "CEN.PK113-7D", "note": "Cross-check: Yeast-GEM v9.1.1 anaerobic pFBA predicts 0.0915 (1.6% agreement)."
+      "value": 0.093,
+      "unit": "g dry yeast per g glucose",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "sd",
+        "value": 0.006
+      },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+      "doi": "10.1186/1475-2859-9-36",
+      "pmid": "20492645",
+      "note": "Grams of dry yeast per gram of glucose, over the whole run. Published spread: standard deviation 0.006.",
+      "location": "Table 3, row Y DCW/glucose, column WT (0.093 ± 0.006 g/g)",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae CEN.PK113-7D, wild type",
+        "aeration": "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold",
+        "culture_mode": "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank",
+        "medium": "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose",
+        "pH": "4 (held with 14% ammonia solution)",
+        "temperature": "30 °C"
+      },
+      "verification": {
+        "level": "full_text",
+        "how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it."
     },
     "Yps": {
-      "value": 0.43, "unit": "g ethanol/g glucose", "status": "literature_measured",
-      "uncertainty": { "kind": "sd", "value": 0.005 },
-      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
-      "strain": "CEN.PK113-7D", "note": "84.1% of the 0.5114 g/g Gay-Lussac maximum. Yeast-GEM anaerobic prediction is lower (0.397)."
+      "value": 0.43,
+      "unit": "g ethanol per g glucose",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "sd",
+        "value": 0.005
+      },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+      "doi": "10.1186/1475-2859-9-36",
+      "pmid": "20492645",
+      "note": "The paper's overall ethanol yield on glucose, over the whole run (growth phase 0.41, production phase 0.47). The model uses the overall value.",
+      "location": "Table 3, row Y ethanol/glucose (overall), column WT (0.43 ± 0.005 g/g)",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae CEN.PK113-7D, wild type",
+        "aeration": "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold",
+        "culture_mode": "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank",
+        "medium": "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose",
+        "pH": "4 (held with 14% ammonia solution)",
+        "temperature": "30 °C"
+      },
+      "verification": {
+        "level": "full_text",
+        "how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. The paper's own growth-phase value is 0.41 and its production-phase value 0.47 g/g."
     },
     "Ygs": {
-      "value": 0.013, "unit": "g glycerol/g glucose", "status": "literature_measured",
-      "uncertainty": { "kind": "none" },
-      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
-      "strain": "CEN.PK113-7D", "note": "VHEP growth-phase value, low vs other reports. Plausible envelope 0.013-0.097 g/g (Yeast-GEM predicts 0.0967). The largest open number in the project; fit from isolate data."
+      "value": 0.013,
+      "unit": "g glycerol per g glucose",
+      "status": "literature_measured",
+      "uncertainty": {
+        "kind": "none"
+      },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+      "doi": "10.1186/1475-2859-9-36",
+      "pmid": "20492645",
+      "note": "Glycerol made per gram of glucose consumed, over the whole run (not the growth phase, where the paper gives 0.14 g per g of yeast). The table prints '13 ± 0.01' under mg/g, a spread that cannot be in that unit, so no published spread is recorded.",
+      "location": "Table 3, row Y glycerol/glucose, column WT (printed as 13 mg/g); Results, 'Impact of reduced GPDH activity on yields' (0.013 g/g)",
+      "measured": {
+        "strain": "Saccharomyces cerevisiae CEN.PK113-7D, wild type",
+        "aeration": "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold",
+        "culture_mode": "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank",
+        "medium": "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose",
+        "pH": "4 (held with 14% ammonia solution)",
+        "temperature": "30 °C"
+      },
+      "verification": {
+        "level": "full_text",
+        "how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. It is also low next to another paper we read: Zentou et al. (2021), a batch with rich medium, gives 0.023 g of glycerol per g of glucose."
     },
     "kd": {
-      "value": 0.0, "unit": "1/h", "status": "assumption",
-      "uncertainty": { "kind": "none" },
+      "value": 0.0,
+      "unit": "1/h",
+      "status": "assumption",
+      "uncertainty": {
+        "kind": "none"
+      },
       "source": "none",
-      "note": "ASSUMPTION. No traceable anaerobic death-rate constant found; zero makes the model slightly optimistic at long times."
+      "note": "ASSUMPTION. No source gives a death rate for yeast in an anaerobic batch. Zero means the model assumes no yeast die, which makes long batches look slightly better than they may be.",
+      "location": "Not applicable: no source",
+      "measured": {
+        "strain": "Not applicable (an assumption)",
+        "aeration": "Not applicable",
+        "culture_mode": "Not applicable",
+        "medium": "Not applicable",
+        "pH": "Not applicable",
+        "temperature": "Not applicable"
+      },
+      "verification": {
+        "level": "not_verified",
+        "how": "No source exists to check: the value is an assumption.",
+        "checked": "2026-10-19"
+      },
+      "mismatch": null
     }
-  }
+  },
+  "record_fields": "Each parameter holds: value, unit, status, uncertainty (the published spread, where the source gives one), source and doi, location (where in the source), measured (strain, aeration, culture_mode, medium, pH, temperature), verification (level full_text, abstract_only or not_verified, how, checked), mismatch (plain words where the conditions differ from how the model uses the value), and note. A condition the source does not state is written as not stated, never filled in.",
+  "checked_by": "Values and conditions were read from the sources by the AI assistant (Claude Code) on 2026-10-19 and have not yet been re-checked by a team member. Where a field came from a summarised page and not from text read directly, it says so."
 }

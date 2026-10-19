@@ -36,8 +36,22 @@ def _plain(text: str) -> str:
     return text
 
 
+# A strain name and an ISO date are identifiers: their hyphens are not ranges. Pages that show them opt in with
+# `typeset_keeping_identifiers`; `typeset` is unchanged, so pages that were approved with the plain rule keep
+# rendering as they were.
+_PROTECTED_WITH_IDENTIFIERS = re.compile(_PROTECTED.pattern[:-1] + r"|CEN\.PK113-7D|\b\d{4}-\d{2}-\d{2}\b)")
+
+
 def typeset(value: object) -> Markup:
-    pieces = _PROTECTED.split(str(value))
+    return _typeset(value, _PROTECTED)
+
+
+def typeset_keeping_identifiers(value: object) -> Markup:
+    return _typeset(value, _PROTECTED_WITH_IDENTIFIERS)
+
+
+def _typeset(value: object, protected: re.Pattern[str]) -> Markup:
+    pieces = protected.split(str(value))
     return Markup("".join(
         str(escape(piece if index % 2 else _plain(piece)))
         for index, piece in enumerate(pieces)

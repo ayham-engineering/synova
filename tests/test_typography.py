@@ -1,6 +1,6 @@
 """The display typography applied to engine text at render time."""
 
-from typography import typeset
+from typography import typeset, typeset_keeping_identifiers
 
 NBSP = " "
 
@@ -36,3 +36,12 @@ def test_urls_and_paths_are_left_exactly_as_written() -> None:
 
 def test_markup_in_the_text_is_escaped() -> None:
     assert "<script>" not in str(typeset("<script>alert(1)</script>"))
+
+
+def test_the_strain_name_keeps_its_hyphen_because_it_is_an_identifier_and_not_a_range() -> None:
+    assert str(typeset_keeping_identifiers("strain CEN.PK113-7D, 1-41 range")) == "strain CEN.PK113-7D, 1–41 range"
+    assert str(typeset("strain CEN.PK113-7D")) == "strain CEN.PK113–7D", "the plain rule is unchanged for pages approved with it"
+
+
+def test_an_iso_date_keeps_its_hyphens_and_is_not_turned_into_a_range() -> None:
+    assert str(typeset_keeping_identifiers("read on 2026-10-19 and 1-41")) == "read on 2026-10-19 and 1–41"

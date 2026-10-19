@@ -29,7 +29,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 from engine1 import view
 from engine1.parameters import Refusal
-from typography import typeset
+from typography import typeset_keeping_identifiers
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
@@ -46,7 +46,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # A missing template variable is a bug in the caller: fail loudly rather
 # than render an empty string (DESIGN.md section 1).
 templates.env.undefined = StrictUndefined
-templates.env.filters["typeset"] = typeset
+templates.env.filters["typeset"] = typeset_keeping_identifiers
 mountpoint.install(app, templates)
 components.install(templates)
 
@@ -93,11 +93,14 @@ def _page(
     refusal: Refusal | None = None,
     status_code: int = 200,
 ) -> HTMLResponse:
+    parameters = view.parameter_rows(outcome)
+    environment = view.environment_rows()
     context: dict[str, Any] = {
         "finding": retirement_findings(),
         "form": view.form_view(values),
-        "parameters": view.parameter_rows(outcome),
-        "environment": view.environment_rows(),
+        "parameters": parameters,
+        "records_summary": view.records_summary(parameters + environment),
+        "environment": environment,
         "result": view.result_view(outcome) if outcome is not None else None,
         "refusal": refusal,
         "refusal_field": refusal.field if refusal is not None else None,

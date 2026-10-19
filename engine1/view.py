@@ -18,7 +18,10 @@ from engine1.environment import CardinalTemps, midpoint_cardinals, no_growth_at
 from engine1.parameters import (
     YPS_THEORETICAL_MAX,
     KineticParams,
+    CONDITION_FIELDS,
+    VERIFICATION_LEVELS,
     Refusal,
+    load_checked_kinetics_config,
     load_environment_config,
     load_kinetics_config,
     params_from_config,
@@ -82,18 +85,42 @@ PARAMETER_WORDS: dict[str, str] = {
 # even where a paper is named for the form of the value.
 STATUS_TAG = {"literature_measured": "paper", "assumption": "choice"}
 
-# A paper's measured value used under different conditions than it was made
-# under is warned about beside the number. The wording says what is known
-# from the config; the fuller record of each measurement is not written yet.
-CONDITION_WARNINGS = {
-    "mu_max": "Measured in a fed-batch culture (sugar fed in over time), not a batch like the one simulated.",
-    "Pmax_x": "Measured in the same fed-batch culture as the growth rate.",
-    "Yxs": "Measured in the same fed-batch culture as the growth rate.",
-    "Yps": "Measured in the same fed-batch culture as the growth rate.",
-    "Ygs": "Measured in the same fed-batch culture, during growth; the paper's value is low compared with other reports.",
-    "Pmax_p": "From a different strain (ATCC 4126) and a record that does not state the temperature.",
-    "Ks": "A lumped, apparent value for commercial dry yeast of unstated strain, not a transporter constant.",
+# Labels for the measurement conditions every parameter record holds, in the order the page shows them.
+CONDITION_LABELS = {
+    "strain": "Yeast",
+    "aeration": "Air",
+    "culture_mode": "How it was grown",
+    "medium": "Medium",
+    "pH": "Acidity (pH)",
+    "temperature": "Temperature",
 }
+assert tuple(CONDITION_LABELS) == CONDITION_FIELDS
+
+
+def spread_text(uncertainty: dict[str, Any], unit: str) -> str:
+    """The spread the source published, in words, or that it published none."""
+    kind = uncertainty.get("kind")
+    unit_text = "" if unit == "-" else f" {unit}"
+    if kind == "sd":
+        return f"± {uncertainty['value']:g}{unit_text}, a standard deviation as the paper prints it"
+    if kind == "range":
+        return f"{uncertainty['low']:g} to {uncertainty['high']:g}{unit_text}, the range the paper reports"
+    return "None published"
+
+
+def record_view(spec: dict[str, Any]) -> dict[str, Any]:
+    """The part of a parameter or temperature record the page shows beside its number."""
+    verification = spec["verification"]
+    fed_batch = "fed-batch" in spec["measured"]["culture_mode"].lower()
+    return {
+        "warning_label": "Aerated fed-batch" if fed_batch else "Check the conditions",
+        "location": spec["location"],
+        "conditions": [(CONDITION_LABELS[f], spec["measured"][f]) for f in CONDITION_FIELDS],
+        "verification_level": verification["level"],
+        "verification_label": VERIFICATION_LEVELS[verification["level"]],
+        "verification_how": verification["how"],
+        "mismatch": spec["mismatch"] or "",
+    }
 
 
 @dataclass
@@ -247,9 +274,11 @@ def output_rows(r: Run) -> list[dict[str, Any]]:
 
 
 def parameter_rows(r: Run | None) -> list[dict[str, Any]]:
-    """Every value the model uses: in words, with its symbol, value, unit,
-    source and provenance tag. A yield the user typed is marked as theirs."""
-    kinetics = load_kinetics_config()
+    """Every value the model uses: in words, with its symbol, value, unit, source,
+    where in the source it was read, the conditions it was measured under, how far
+    it was checked, and a warning where those conditions differ from the model's
+    use. A yield the user typed is marked as theirs and carries none of this."""
+    kinetics = load_checked_kinetics_config()
     rows = []
     for key, words in PARAMETER_WORDS.items():
         spec = kinetics["parameters"][key]
@@ -259,26 +288,48 @@ def parameter_rows(r: Run | None) -> list[dict[str, Any]]:
         if spec["source"] == "none":
             source = "No source; the value is zero, which assumes yeast do not die during a batch."
         overridden = key == "Yps" and r is not None and r.parsed.yield_override is not None
-        if overridden and r is not None:
-            value, tag, source = r.parsed.yield_override, "setting", "You typed this value."
-        rows.append({
+        row: dict[str, Any] = {
             "key": key,
             "label": words,
             "value": f"{value:g}",
             "unit": "no unit (a plain number)" if spec["unit"] == "-" else spec["unit"],
             "source": source,
-            "doi": spec.get("doi") if not overridden else None,
+            "doi": spec.get("doi"),
             "tag": tag,
-            "note": spec.get("note", "") if not overridden else "",
-            "warning": CONDITION_WARNINGS.get(key, "") if not overridden else "",
-        })
+            "note": spec.get("note", ""),
+            "spread": spread_text(spec["uncertainty"], spec["unit"]),
+            **record_view(spec),
+        }
+        if overridden and r is not None:
+            row.update(
+                value=f"{r.parsed.yield_override:g}", tag="setting", source="You typed this value.", doi=None, note="",
+                spread="", location="", conditions=[], verification_level="", verification_label="", verification_how="",
+                mismatch="", warning_label="",
+            )
+        rows.append(row)
     return rows
+
+
+def records_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Counts for the sentence above the table of values, computed from the rows
+    shown so the sentence cannot drift from the table. The values a user typed
+    carry no record and are left out."""
+    recorded = [row for row in rows if row["verification_level"]]
+    fed_batch = [row for row in recorded if "fed-batch" in dict(row["conditions"])["How it was grown"].lower()]
+    levels = {level: sum(1 for row in recorded if row["verification_level"] == level) for level in VERIFICATION_LEVELS}
+    return {
+        "total": len(recorded),
+        "fed_batch": len(fed_batch),
+        "full_text": levels["full_text"],
+        "abstract_only": levels["abstract_only"],
+        "not_verified": levels["not_verified"],
+    }
 
 
 def environment_rows() -> list[dict[str, Any]]:
     env = load_environment_config()["temperature"]
     cards = midpoint_cardinals(load_environment_config())
-    source = "Curve form: Rosso et al. (1993) J Theor Biol 162:447-463. Ranges across 13 strains: Lip et al. (2020) Biotechnol Rep 26:e00462, section 3.1"
+    source = "Lip et al. (2020) Biotechnol Rep 26:e00462, section 3.1 (ranges across 13 strains)"
     rows = []
     for key, words, value in (
         ("T_min", "Lowest temperature with growth (Tmin)", cards.T_min),
@@ -289,8 +340,9 @@ def environment_rows() -> list[dict[str, Any]]:
         rows.append({
             "key": key, "label": words, "value": f"{value:g}", "unit": "°C",
             "source": source, "doi": env["doi"], "tag": "choice",
-            "note": f"The midpoint of the cited range {low:g} to {high:g} °C. No strain has this value.",
-            "warning": "Measured on growth in chemostats; not in a high-sugar batch." if key == "T_opt" else "",
+            "note": f"The midpoint of the cited range {low:g} to {high:g} °C. No strain has this value. The equation that turns these three temperatures into a growth curve (Rosso et al. 1993, J Theor Biol 162:447-463) was not read.",
+            "spread": f"{low:g} to {high:g} °C, the range across the 13 strains",
+            **record_view(env),
         })
     return rows
 

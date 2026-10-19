@@ -6,6 +6,23 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Engine 1 shows where each value came from and what it was measured under (ticket 05)
+
+Added
+- Every parameter record holds its source and the place in it, the yeast strain, air, culture mode, medium, pH and temperature it was measured under, a verification level (full text read, abstract only, not verified), its published spread where there is one, and a plain-words mismatch note where the conditions differ from the batch the model simulates. A record with a missing field is refused when the page loads.
+- The Engine 1 page shows all of this beside each of the 15 values. The five values from Pagliardini et al. (2010) carry an "Aerated fed-batch" warning beside the number, with a sentence above the table saying why air matters. The table stacks on one line per cell below 1230 px wide.
+- `docs/research/engine1-batch-model-parameter-sourcing.md`, the sourcing record for the new parameter set; new entries in `docs/SOURCES.md`; CONTEXT.md entries for Fed-batch, Measurement conditions and Verification level.
+
+Changed
+- The glycerol yield 0.013 g/g is now described as the whole-run yield, not a growth-phase value, and carries no published spread, because the paper's table prints one that cannot share its unit.
+- The cardinal temperatures are now described as measured in aerobic microtiter plates on 7.5 g/L glucose, not in chemostats (the earlier text was wrong).
+- The strain name and ISO dates keep their hyphens on the Engine 1 page (`typeset_keeping_identifiers`); other pages keep the old rule.
+- CONTEXT.md, Lumped total sugar: now says the model's sugar variable is glucose and that treating other sugar as glucose is an unchecked assumption.
+- Engine 1 reference images regenerated (page content changed); no other reference changed.
+
+Fixed
+- Maintenance cost, half-speed sugar level and the temperature ranges no longer carry claims taken from the earlier review without re-reading them; two sentences that no source supports were removed.
+
 ### 2026-10-19: Trivellin µmax method written and checked against the published values (ticket 04)
 
 Added

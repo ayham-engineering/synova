@@ -140,7 +140,7 @@ def test_the_two_standing_statements_are_on_the_page_before_any_run(client: Test
     text = _text(client.get("/engine1/").text)
 
     assert "The ethanol yield is an input" in text
-    assert "is a number taken from a paper. The model does not work it out" in text
+    assert "is a number taken from a paper, measured in an aerated fed-batch (see the table of values below). The model does not work it out" in text
     assert "Temperature changes speed, not the amount" in text
     assert "never how much ethanol a finished batch makes" in text
 
@@ -221,7 +221,87 @@ def test_the_table_of_values_names_every_parameter_with_its_unit_source_and_tag(
         assert words in text
     assert "Pagliardini J et al. (2010) Microb Cell Fact 9:36" in text
     assert "Modelling choice" in text and "From a paper" in text
-    assert "Measured in a fed-batch culture" in text
+    assert "fed air all the time" in text
+
+
+def _values_rows(page: str) -> dict[str, str]:
+    """The text of each row of the table of values, keyed by its parameter's name in words."""
+    table = page.split('id="values-used-table"')[1].split("</table>")[0]
+    rows = {}
+    for row in re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]:
+        text = _text(row).strip()
+        rows[text.split(" Aerated fed-batch")[0].split(" Check the conditions")[0].split(" Technical note")[0].strip()[:60]] = text
+    return rows
+
+
+def test_every_row_of_the_table_of_values_shows_where_in_the_source_the_conditions_and_the_checking(
+    client: TestClient,
+) -> None:
+    page = client.get("/engine1/").text
+    table = page.split('id="values-used-table"')[1].split("</table>")[0]
+    rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]
+
+    assert len(rows) == 15
+    for row in rows:
+        text = _text(row)
+        assert "Where in it:" in text and "Published spread:" in text, text[:80]
+        for label in ("Yeast", "Air", "How it was grown", "Medium", "Acidity (pH)", "Temperature"):
+            assert label in text, (label, text[:80])
+        assert re.search(r"Full text read|Abstract only|Not verified", text), text[:80]
+
+
+def test_the_aerated_fed_batch_warning_sits_in_the_row_of_each_pagliardini_value(client: TestClient) -> None:
+    page = client.get("/engine1/").text
+    table = page.split('id="values-used-table"')[1].split("</table>")[0]
+    rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]
+    pagliardini = [r for r in rows if "Pagliardini J et al. (2010)" in _text(r)]
+
+    assert len(pagliardini) == 5
+    for row in pagliardini:
+        text = _text(row)
+        assert "Aerated fed-batch" in text
+        assert "aerated fed-batch: the tank was fed air all the time and sugar was added in portions" in text
+        assert "one closed batch with no air" in text
+        assert 'class="param-warning"' in row and "<details" not in row.split('class="param-warning"')[1].split("</span>")[0]
+
+
+def test_the_sentence_above_the_table_counts_what_the_table_shows(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "Of the 15 values below, 5 were measured in a fed-batch" in text
+    assert "9 were checked against the full text of the paper, 3 against its abstract only, and 3 could not be checked" in text
+    assert "about 6 mmol of oxygen per gram of yeast made while it grew" in text
+    assert "So growth, yeast yield and ethanol yield may differ without air" in text
+    assert "done by the project’s AI assistant and has not yet been repeated by a team member" in text
+
+
+def test_a_typed_yield_replaces_the_papers_row_and_drops_the_warning_that_belonged_to_the_paper(
+    client: TestClient,
+) -> None:
+    page = client.post("/engine1/", data={**PREDICT, "ethanol_yield_g_per_g": "0.40"}).text
+    table = page.split('id="values-used-table"')[1].split("</table>")[0]
+    row = next(r for r in re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:] if "Ethanol made per gram of sugar" in r)
+    text = _text(row)
+
+    assert "You typed this value." in text
+    assert "Not checked: it is your value." in text
+    assert "fed-batch" not in text
+
+
+def test_a_condition_the_source_does_not_give_is_shown_as_not_stated_and_not_filled_in(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "CEN.PK113-7D" in text and "CEN.PK113–7D" not in text
+    assert "2026-10-19" in text and "2026–10–19" not in text
+    assert text.count("Not stated in the abstract") >= 6
+    assert "A condition shown as “not stated”" in text.replace("&ldquo;", "“").replace("&rdquo;", "”")
+
+
+def test_the_page_no_longer_says_the_cardinal_temperatures_came_from_chemostats(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "aerobic microtiter-plate" in text.replace("Aerobic", "aerobic") or "microtiter" in text
+    assert "Measured on growth in chemostats" not in text
 
 
 # ---------------------------------------------------------------- refusals
@@ -288,3 +368,28 @@ def test_the_page_says_in_plain_words_what_predicted_evidence_is_against_measure
 
     assert "Predicted evidence is what a model calculates from its inputs" in text
     assert "Measured evidence, which Engine 2 reports, is what someone recorded in an experiment" in text
+
+
+def test_a_row_can_carry_a_source_and_the_modelling_choice_tag_and_the_page_explains_why(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "A row can carry both a source and the tag “Modelling choice”" in text.replace("&ldquo;", "“").replace("&rdquo;", "”")
+    assert "read it before using the number" in text
+
+
+def test_the_five_fed_batch_rows_carry_their_own_label_and_the_other_warned_rows_carry_another(client: TestClient) -> None:
+    page = client.get("/engine1/").text
+    table = page.split('id="values-used-table"')[1].split("</table>")[0]
+    rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]
+    warned = [r for r in rows if 'class="param-warning"' in r]
+
+    assert len(warned) == 12
+    assert sum("Aerated fed-batch" in _text(r).split("Technical note")[0] for r in warned) == 5
+    assert sum("Check the conditions" in _text(r).split("Technical note")[0] for r in warned) == 7
+    assert len(rows) - len(warned) == 3, "the three assumptions with no measurement carry no warning"
+
+
+def test_the_yield_box_says_the_cited_yield_was_measured_in_an_aerated_fed_batch(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "a number taken from a paper, measured in an aerated fed-batch" in text

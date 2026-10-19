@@ -1540,6 +1540,20 @@ button.term::after {
 .param-name { display: block; font-weight: 600; }
 .param-note summary { cursor: pointer; }
 .param-note, .param-warning { display: block; margin-top: 4px; font-size: 14px; color: var(--page-text-secondary); }
+#values-used .param-warning { color: var(--page-text); }
+.param-source, .param-location, .param-spread, .param-how, .param-none { display: block; margin-top: 4px; font-size: 14px; }
+.param-source { margin-top: 0; }
+.param-location, .param-spread, .param-how, .param-none { color: var(--page-text-secondary); }
+.param-conditions { margin: 0; font-size: 14px; }
+.param-conditions dt { margin-top: 6px; font-weight: 600; color: var(--page-text-secondary); }
+.param-conditions dt:first-child { margin-top: 0; }
+.param-conditions dd { margin: 0; }
+/* The wide text columns of the values table keep a readable measure and wrap. */
+#values-used-table td[data-column-key="quantity"] { min-width: 14rem; }
+#values-used-table td[data-column-key="source"], #values-used-table td[data-column-key="conditions"] { min-width: 13rem; }
+#values-used-table td[data-column-key="checked"] { min-width: 10rem; }
+#values-used-table th, #values-used-table td { padding-left: 10px; padding-right: 10px; }
+#values-summary, #air-note, #values-checking { max-width: 62ch; }
 .param-warning .status-label { margin-right: 0.4em; }
 
 .plain-list { max-width: 62ch; padding-left: 20px; }
@@ -1556,3 +1570,21 @@ button.term::after {
 
 /* Label and tag chips are real buttons, so they keep a 44px target (DESIGN.md section 5). */
 .explain-trigger.evidence-label, .explain-trigger.provenance-tag { min-height: 44px; }
+
+/* The values table stacks wherever its seven columns would not fit (under 1230px): each cell on its own
+ * line under a label, so the number, its warning and its conditions are readable without scrolling sideways. */
+@media (max-width: 1230px) {
+  #values-used-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #values-used-table, #values-used-table tbody, #values-used-table tr, #values-used-table td { display: block; }
+  #values-used-table tr { padding: 12px 0; border-bottom: 1px solid var(--rule-strong); }
+  #values-used-table td { border: 0; padding: 6px 12px; min-width: 0; }
+  #values-used-table td[data-column-key="value"], #values-used-table td[data-column-key="unit"] { display: inline-block; font-weight: 600; font-size: 18px; }
+  #values-used-table td::before { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--page-text-secondary); }
+  #values-used-table td[data-column-key="value"]::before { content: "Value"; }
+  #values-used-table td[data-column-key="unit"]::before { content: "Unit"; }
+  #values-used-table td[data-column-key="source"]::before { content: "Source, and where in it"; }
+  #values-used-table td[data-column-key="conditions"]::before { content: "Measured under"; }
+  #values-used-table td[data-column-key="checked"]::before { content: "Checked"; }
+  #values-used-table td[data-column-key="tag"]::before { content: "Where it comes from"; }
+  #values-used-table td[data-column-key="quantity"], #values-used-table td[data-column-key="quantity"] { min-width: 0; }
+}

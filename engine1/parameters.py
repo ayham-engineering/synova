@@ -79,6 +79,52 @@ def load_environment_config() -> dict[str, Any]:
     return config
 
 
+# What each parameter record must hold (ticket 05): the conditions the value was
+# measured under, where in the source it was read, and how far it was checked.
+CONDITION_FIELDS = ("strain", "aeration", "culture_mode", "medium", "pH", "temperature")
+# Verification levels, from the most to the least that was done, with how the page words them.
+VERIFICATION_LEVELS = {
+    "full_text": "Full text read",
+    "abstract_only": "Abstract only",
+    "not_verified": "Not verified",
+}
+
+
+def record_problems(key: str, spec: dict[str, Any]) -> list[str]:
+    """Why a parameter record is incomplete, as sentences. Empty when it is complete."""
+    problems: list[str] = []
+    for field in ("value", "unit", "status", "uncertainty", "source", "location", "measured", "verification", "mismatch"):
+        if field not in spec:
+            problems.append(f"{key}: the record has no '{field}'.")
+    if problems:
+        return problems
+    if not str(spec["location"]).strip():
+        problems.append(f"{key}: the record does not say where in the source the value was read.")
+    measured = spec["measured"]
+    for field in CONDITION_FIELDS:
+        if not str(measured.get(field, "")).strip():
+            problems.append(f"{key}: the measurement condition '{field}' is empty. Write what the source says, or that it does not state it.")
+    verification = spec["verification"]
+    if verification.get("level") not in VERIFICATION_LEVELS:
+        problems.append(f"{key}: the verification level {verification.get('level')!r} is not one of {', '.join(VERIFICATION_LEVELS)}.")
+    for field in ("how", "checked"):
+        if not str(verification.get(field, "")).strip():
+            problems.append(f"{key}: the verification has no '{field}'.")
+    mismatch = spec["mismatch"]
+    if mismatch is not None and not str(mismatch).strip():
+        problems.append(f"{key}: the mismatch note is empty. Use null when the conditions do not differ from the model's use.")
+    return problems
+
+
+def load_checked_kinetics_config() -> dict[str, Any]:
+    """The kinetics config, refused if any parameter record is incomplete."""
+    config = load_kinetics_config()
+    problems = [p for key, spec in config["parameters"].items() for p in record_problems(key, spec)]
+    if problems:
+        raise ValueError("The parameter records are incomplete. " + " ".join(problems))
+    return config
+
+
 def params_from_config(config: dict[str, Any]) -> KineticParams:
     missing = [k for k in PARAM_KEYS if k not in config["parameters"]]
     if missing:
