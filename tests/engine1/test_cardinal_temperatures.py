@@ -60,6 +60,8 @@ def test_the_page_warning_gives_the_curve_values_next_to_the_papers_anaerobic_ba
 
 
 def test_the_table_ranges_across_the_13_strains_are_the_min_and_max_of_its_rows() -> None:
+    # The 13 Tmax values as printed in Table 1 (ADY1, ADY2, ADY3, ADY5, ADY6, ADY7, ADY8, ADY20, ADY21, ADY22, ADH30,
+    # CEN.PK113-7D, Ethanol Red), read from the article's XML on Europe PMC (PMC7251540) on 2026-10-19.
     tmax_rows = [39.97, 41.58, 41.02, 40.61, 40.12, 39.98, 40.01, 39.97, 40.00, 39.98, 40.00, 41.21, 41.48]
     temperature = load_environment_config()["temperature"]
 
