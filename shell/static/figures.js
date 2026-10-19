@@ -64,7 +64,7 @@
       [].slice.call(tr.cells).forEach(function (td) { row[td.getAttribute("data-column-key")] = td.textContent.trim(); });
       return row;
     });
-    var fields = { time: "time_hours", sugar_g_per_l: "sugar_g_per_l", ethanol_g_per_l: "ethanol_g_per_l", biomass_g_per_l: "biomass_g_per_l" };
+    var fields = { time: "time_hours", sugar_g_per_l: "sugar_g_per_l", ethanol_g_per_l: "ethanol_g_per_l", biomass_g_per_l: "biomass_g_per_l", glycerol_g_per_l: "glycerol_g_per_l" };
     var shown = -1;
     var running = null;
 

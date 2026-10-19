@@ -197,15 +197,18 @@ has two sides: a **conditions side** (this section) and a planned
 **genotype side** (yeast-GEM, below; not built). They are never combined
 into one number - see ADR-0004.
 
-**Status (2026-10-19): the conditions side is being rebuilt, and its page
-makes no prediction.** The Ghose-Tyagi engine that stood here failed its
+**Status (2026-10-19): the conditions side has been rebuilt as a single-batch
+predictor, and its page is unvalidated.** The Ghose-Tyagi engine that stood here failed its
 check against the only published date-waste study (ENGINEERING_v2.md
 cycles 19-20) and does not account for all the sugar it consumes (cycle
 22). It was retired: its code and tests are kept in `legacy/engine1/`, and
 nothing in the shell serves it. The replacement is the **batch kinetics
 model**, ported from synova-v7, the team's browser prototype
 ([ADR-0008](adr/0008-replace-engine-1-with-the-batch-kinetics-model.md)).
-Until its steps land, `engine1/` serves one holding page that says so.
+`engine1/` now serves one page that runs a predicted batch (temperature, sugar,
+inoculum and run length in; yeast, sugar, ethanol and glycerol over time out) and
+explains why the earlier engine was retired. The rest of the planned engine
+(uncertainty bands, an optimizer, the validation comparison) is not built.
 The subsections below, down to "Shape", describe the retired design and
 are kept as the record of what was built and why it was retired. They are
 replaced, one section at a time, as the new engine is built.
@@ -327,8 +330,19 @@ contrast's direction against a gene known to be deleted (cycle 11).
 ### Shape
 
 Engine 1 is a separate `engine1/` package with its own HTTP endpoints
-(currently its holding page), tested through that seam exactly as Engine
-2 is. The retired engine lives in `legacy/engine1/`, which no product code
+(the batch page), tested through that seam exactly as Engine 2 is. Inside it,
+`parameters.py` holds the values and the guards, `kinetics.py` the equations,
+`environment.py` the temperature model, `simulate.py` the simulate seam
+(conditions in, a time course or a refusal out; `scipy.integrate.solve_ivp`
+with Radau, because the equations turn stiff when the sugar runs out) and
+`view.py` the page's numbers and wording. The shared evidence vocabulary
+(three result labels, four provenance tags, and term definitions drawn from
+`docs/CONTEXT.md`) lives in `components.py` at the repository root with the
+`terms.js` script that shows a definition on hover, tap and keyboard focus, so
+every page uses one copy; it imports nothing from any app. The guards refuse
+with a reason at the simulate seam and the page shows the reason beside the
+field; nothing is clipped. Sugar at or below 1 g/L counts as depleted, a
+definition taken from the prototype. The retired engine lives in `legacy/engine1/`, which no product code
 imports (a test enforces this) and which keeps its own tests under
 `tests/legacy/`. No test names an internal module, so the model, the
 solver and the sweep stay free to change. Engine 1 is deliberately not

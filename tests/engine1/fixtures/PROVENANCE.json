@@ -1,0 +1,11 @@
+{
+  "class": "real (output of the team's original Python model, copied unchanged)",
+  "source": "synova-v7, the team's browser prototype, data/reference/fermentation_batch_simulation.csv: the output of the team's original Python fermentation model (synova-platform) for S0 = 100 g/L, X0 = 0.1 g/L, 72 h, 289 points, the prototype's default parameters, Radau. It is model output, not measured data, and is used only as the value the Python port must reproduce (port fidelity, not validation).",
+  "licence": "Apache-2.0 (the synova-v7 LICENSE; iGEM Team Al-Nahrain-IRAQ 2026)",
+  "files": {
+    "prototype_reference_batch_72h.csv": {
+      "sha256": "d4345ca1987e5192b0c27a36309d61ab3919d824828ef9d37a0ccfa19ff10f74",
+      "content": "289 rows: time, biomass, glucose, ethanol, glycerol, volume, cumulative CO2, cumulative glucose consumed, mu, qS, qP, feed."
+    }
+  }
+}

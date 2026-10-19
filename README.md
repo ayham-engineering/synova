@@ -38,8 +38,13 @@ All data files above are kept out of git per this repo's size/data constraints (
   planned for the Lab data app. Code ported from it carries the header
   "ported from synova-v7, the team's browser prototype" and keeps the licence
   notices it already had. The port is credited to iGEM Team Al-Nahrain-IRAQ 2026,
-  and so is this repository. At the time of writing nothing has been ported
-  yet; each later step lists what it ported here and in `CHANGELOG.md`.
+  and so is this repository. So far this has ported the batch kinetics model's
+  equations (`engine1/kinetics.py`), its parameter records and guards
+  (`engine1/parameters.py`, `engine1/data/kinetics.json`), its temperature model
+  (`engine1/environment.py`, `engine1/data/environment.json`) and its
+  simulation and summary figures (`engine1/simulate.py`). The one reference
+  file used to check the port is copied unchanged from the prototype
+  (`tests/engine1/fixtures/`). Each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description
 Let people know what your project can do specifically. Provide context and add a link to any reference visitors might
@@ -62,7 +67,8 @@ uvicorn shell.app:app --reload
 ```
 
 Then open `http://127.0.0.1:8000/` — Engine 2 is at `/engine2/`, Strain comparison at `/strain-comparison/`, Engine 1 at
-`/engine1/`. Engine 1 shows a holding page that makes no prediction while the engine is rebuilt (see "Known limitations").
+`/engine1/`. Engine 1 predicts one batch fermentation under conditions you set, labels it predicted and unvalidated, and
+refuses any input that would break the sugar mass balance or exceed the Gay-Lussac yield (see "Known limitations").
 
 Each engine also remains runnable on its own, exactly as before (ADR-0005):
 
@@ -121,16 +127,20 @@ domain glossary, ADRs, specs, and engineering log. These are **working
 drafts**, updated as Engine 2 evolves, not a finished or stable reference.
 
 ## Known limitations and future work
-**Engine 1 is being rebuilt and shows no prediction.** The earlier engine,
+**Engine 1 has been rebuilt and is unvalidated.** The earlier engine,
 built from Ghose and Tyagi (1979), failed its check against the only
 published date-waste study, because temperature acted on growth only, and it
 did not account for all the sugar it consumed: 45 to 60% of the consumed
 sugar's mass at 20 to 35 °C in the team's own check. It was retired on
 2026-10-19. Its code and tests are kept in `legacy/engine1/` and nothing in
 the website serves it. The replacement is a batch kinetics model ported from
-synova-v7, the team's browser prototype, and it will be described as
-unvalidated until it has been compared with an independent published
-fermentation. Details: `docs/adr/0008-replace-engine-1-with-the-batch-kinetics-model.md`
+synova-v7, the team's browser prototype. It is solved with scipy's Radau method and
+reproduces the prototype's reference output at all 289 time points within 1e-5 g/L
+(port fidelity: the Python copy is faithful to the original; this is not validation).
+It stays unvalidated until it has been compared with an independent published
+fermentation. Its final ethanol yield is a cited input, not a prediction, and temperature
+changes only the speed of a batch. It shows no uncertainty range yet, and several of its
+values are modelling choices that no source supports; the page lists each with its source or tag. Details: `docs/adr/0008-replace-engine-1-with-the-batch-kinetics-model.md`
 and `docs/ENGINEERING_v2.md`, cycles 19, 20 and 22. The yeast-GEM genotype
 side described in `docs/ARCHITECTURE.md` is not built and is outside the
 rebuild, because a gene-to-yield prediction would break the project's rule

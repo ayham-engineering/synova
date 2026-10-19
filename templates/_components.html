@@ -1,7 +1,7 @@
 {#
   Shared disclosure components (DESIGN.md sections 1 and 3).
 
-  Both are permanent chrome: no close control, no <details>, no collapsed
+  The first two are permanent chrome: no close control, no <details>, no collapsed
   state, nothing that hides them at any breakpoint. Apps adopt them with
   {% from "_components.html" import disclosure_panel, engine_notice %}.
 #}
@@ -16,4 +16,44 @@
 {% macro engine_notice(id, heading) -%}
 {% set body = caller() %}
 {% call disclosure_panel(id, heading, notice=true) %}{{ body }}{% endcall %}
+{%- endmacro %}
+
+
+{#
+  Evidence labels, provenance tags and defined terms (DESIGN.md section 3).
+
+  Each is visible text with a one-line explanation beside it that opens on
+  hover, on keyboard focus and on tap (terms.js); without the script, hover
+  and focus still work. The wording lives in components.py (labels and tags)
+  and docs/CONTEXT.md (terms), so a page cannot say something different.
+  Apps adopt them with
+  {% from "_components.html" import evidence_label, provenance_tag, term %}
+  after calling components.install(templates).
+#}
+
+{% macro explained(trigger_class, text, body, element_id=none) -%}
+{% set explain_ref = explain_id() %}
+<span class="explain" data-explain>
+  <button type="button"{% if element_id %} id="{{ element_id }}"{% endif %} class="explain-trigger {{ trigger_class }}" aria-describedby="{{ explain_ref }}">{{ text }}</button>
+  <span role="tooltip" id="{{ explain_ref }}" class="explain-body">{{ body }}</span>
+</span>
+{%- endmacro %}
+
+{#- A result label: measured, published / measured, your lab / predicted.
+    `element_id` goes on the visible label itself. -#}
+{% macro evidence_label(kind, element_id=none, prefix="") -%}
+{% set info = result_label(kind) %}
+{{ explained("evidence-label " ~ info.css, prefix ~ info.text, info.explanation, element_id) }}
+{%- endmacro %}
+
+{#- A provenance tag: from a paper / your setting / from your data /
+    modelling choice. -#}
+{% macro provenance_tag(kind) -%}
+{% set info = provenance_tag_info(kind) %}
+{{ explained("provenance-tag " ~ info.css, info.text, info.explanation) }}
+{%- endmacro %}
+
+{#- A scientific term, defined from docs/CONTEXT.md at first use. -#}
+{% macro term(name, text=none) -%}
+{{ explained("term", text or name, term_definition(name)) }}
 {%- endmacro %}

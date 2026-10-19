@@ -11,7 +11,7 @@ The measured-evidence gene-candidate-discovery tool. Every claim it makes traces
 The predicted-evidence counterpart to Engine 2: the **Batch kinetics model** on the conditions side, being rebuilt and currently unvalidated (see **Engine validation**), with no prediction shown on its page while the rebuild is in progress. A yeast-GEM genome-scale simulation on the genotype side was once planned; it is not built and is outside the rebuild, because a gene-to-yield prediction would break the project's rule against merging measured and predicted evidence into one claim (ADR-0008). Kept strictly separate from Engine 2 so measured and predicted evidence are never blurred into one number.
 
 **Batch kinetics model**
-A model of a batch fermentation that describes how the amounts of yeast, sugar, ethanol and glycerol in one batch change hour by hour under chosen conditions, with growth slowed by an excess of sugar and by the ethanol the batch makes. Final ethanol yield is a cited input and not a prediction, so for any batch that finishes the amount of ethanol follows from the sugar supplied, and conditions such as temperature change only how fast the batch finishes. It refuses any parameter set that would make more product than the sugar can supply. Every parameter is taken from a published source and cited individually, with the conditions it was measured under; none is fitted to this project's own measurements.
+A model of a batch fermentation that describes how the amounts of yeast, sugar, ethanol and glycerol in one batch change hour by hour under chosen conditions. Growth slows when the sugar is very plentiful and when the ethanol the batch has made builds up. The ethanol made from each gram of sugar is a number taken from a paper, so for any batch that finishes the amount of ethanol follows from the sugar supplied, and conditions such as temperature change only how fast the batch finishes. It refuses any set of model values that would make more product than the sugar can supply. Every parameter is taken from a published source and cited individually, with the conditions it was measured under; none is fitted to this project's own measurements.
 _Avoid_: mechanistic yield model (the retired Ghose-Tyagi engine's name; that engine did not keep a mass balance), yield model, yield predictor
 
 **Conditions optimizer**
@@ -31,7 +31,7 @@ A qualitative check of Engine 1's ranking of conditions against the only publish
 _Avoid_: date-waste validation target, validation (for this check)
 
 **Engine validation**
-The comparison of the batch kinetics model with an independent published batch fermentation whose paper supplies none of the model's parameters, using a pass criterion fixed before the comparison runs. The engine is **unvalidated** until the comparison has been run, and has **failed validation** if it was run and did not pass. Agreement with the team's earlier Python model (port fidelity) and the **Date-waste consistency check** are not validation.
+The comparison of the batch kinetics model with an independent published batch fermentation whose paper supplies none of the model's parameters, using a pass criterion fixed before the comparison runs. The engine is **unvalidated** until the comparison has been run, and has **failed validation** if it was run and did not pass. Agreement with the team's earlier version of the model (port fidelity) is not validation.
 _Avoid_: validated (without saying against what)
 
 **Strain-condition simulation**
@@ -42,7 +42,34 @@ _Avoid_: strain comparison, strain ranking, best strain
 A result computed from a lab's own uploaded data, such as its growth ratio, its RT-qPCR fold change or its fermentation time course. It is measured evidence, but measured by the user and not by Trivellin et al. or the literature, and it never changes a prediction.
 
 **Modelling choice**
-A value or form that the model needs and that no source gives. It is shown wherever it acts and listed as a rule failure in docs/IGEM_REQUIREMENTS.md until a primary source replaces it. "Assumed" is not a source.
+A value or form that the model needs and that no source gives. It is shown wherever it acts, and the team treats it as unsupported until a published source replaces it. "Assumed" is not a source.
+
+**Provenance tag**
+A small label beside a number that says where the number came from. There are four: **From a paper** (the number is read from a cited source), **Your setting** (you typed it in), **From your data** (it is computed from a file you uploaded) and **Modelling choice** (the model needs a value and no source gives one; see **Modelling choice**). A result label says what kind of claim a result is; a provenance tag says where one input number came from.
+
+**Inoculum**
+The yeast put into a batch at the start, given here as grams of dry yeast in each litre of broth. In the batch kinetics model a larger inoculum makes the batch finish sooner and does not change how much ethanol a finished batch makes.
+
+**Biomass**
+The dry weight of yeast cells in each litre of broth, in grams per litre. It grows as the yeast multiplies.
+
+**Titre**
+The concentration of ethanol in the broth, in grams per litre.
+
+**Gay-Lussac limit**
+The most ethanol that chemistry allows from a given mass of sugar, 0.511 g of ethanol for every 1 g of sugar, because each sugar molecule can make at most two ethanol molecules (and two of carbon dioxide). The batch kinetics model refuses any ethanol yield above it and never lowers a refused value to fit.
+
+**Mass-balance guard**
+The check that refuses a set of yields in which the yeast, ethanol, glycerol and the carbon dioxide made with the ethanol would add up to more than the sugar that went in. It refuses with a reason and never trims the numbers to fit.
+
+**Depletion threshold**
+The sugar level at or below which the batch kinetics model counts the sugar as used up: 1 g/L. It is a definition taken from the team's prototype, not a measured value, and it is stated wherever a time to depletion is shown.
+
+**Cardinal temperatures**
+The lowest, the best and the highest temperature at which a yeast grows. The batch kinetics model slows growth away from the best temperature using them. At present they are the midpoints of ranges reported across 13 strains (Lip et al. 2020), which is a modelling choice and not one strain's measurement.
+
+**Port fidelity**
+Agreement between the Python version of the batch kinetics model and the team's earlier version it was copied from, at every output time. It shows the copy is faithful. It says nothing about whether the model matches a real fermentation, which only a comparison with a real, independent fermentation can show.
 
 **Clean standard input**
 The only raw-counts file shape Engine 2 accepts: a `Geneid` column plus one column per sample, bare sample IDs, with **no group-hint row or prefix**. Counts must be integers — normalised values (TPM, FPKM) are rejected, since they yield a statistically invalid result that still looks plausible. Duplicate sample IDs are rejected. Distinct from the project's legacy raw-count files (`exp*.xlsx` etc.), which encode group hints inconsistently (a merged-cell row above the header, sometimes absent, sometimes only a single group) and are out of scope for auto-detection — converting them is a separate task.
@@ -80,7 +107,7 @@ Date-waste fermentation's status in this project: the process SYNOVA is aimed at
 _Avoid_: our substrate, our process (when meaning date waste)
 
 **Evidence label**
-The permanent marking on every result stating which kind of evidence produced it: Engine 2's results are **measured**, Engine 1's are **predicted**. It is structural — part of the layout, never a dismissable banner — and it is what makes it safe for both engines to live behind one shell. The label answers the risk the [[Shell]] introduces: two kinds of claim visible in one visual language, which without it a reader could take for one kind.
+The marking on every result that says what kind of evidence produced it. There are three: **Measured, published** (a number from a paper's measurements, as in Strain comparison), **Measured, your lab** (a number computed from a lab's own uploaded data) and **Predicted** (a number a model worked out, as in Engine 1). It is part of the page layout and cannot be dismissed, and it is what makes it safe for both engines to live behind one shell: without it, two kinds of claim shown in one visual style could be taken for one kind. Measured and predicted evidence are never combined into one number.
 
 **Status semantics**
 The fixed meaning of the project's two accent colours wherever a result carries a flag: **gold** means positive, significant or in-catalogue; **ochre** means flagged, caveated or needing attention — a stalled fermentation, a catalogue entry not independently verified. A status is always stated as a text label *and* a colour, never a colour alone: the caveat must travel with the number even for a reader who cannot distinguish the two hues, which is the same discipline that keeps Layer 3's osmotic-stress caveat attached to every match relying on it.

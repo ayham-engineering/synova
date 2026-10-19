@@ -1,45 +1,275 @@
 {% extends "base.html" %}
 {% set nav_current = "engine1" %}
+{% from "_results_table.html" import results_table, status_label %}
+{% from "_components.html" import evidence_label, provenance_tag, term %}
 
-{% block title %}Engine 1 &mdash; being rebuilt{% endblock %}
+{% block title %}Engine 1 &mdash; predicted batch fermentation{% endblock %}
 
 {% block evidence_label %}
-<p id="engine1-evidence-label" class="evidence-label evidence-predicted">Engine 1 &middot; Predicted evidence &middot; none shown while it is rebuilt</p>
+<p class="evidence-label-row">{{ evidence_label("predicted", element_id="engine1-evidence-label", prefix="Engine 1 · ") }}</p>
 {% endblock %}
 
+{% macro field_error(key) -%}
+{% if refusal and refusal_field == key %}
+<div id="run-error" class="field-error" role="alert">
+  <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your batch was not run, and no value was changed to make it fit.</p>
+  {% for reason in refusal.reasons %}<p class="refusal-reason">{{ reason|typeset }}</p>{% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro invalid(key) -%}
+{% if refusal and refusal_field == key %} aria-invalid="true" aria-describedby="run-error"{% endif %}
+{%- endmacro %}
+
+{% macro marker(series, x, y) -%}
+{%- if series.marker == "circle" -%}<circle class="m-{{ series.name }}" cx="{{ x }}" cy="{{ y }}" r="3.6"/>
+{%- elif series.marker == "square" -%}<rect class="m-{{ series.name }}" x="{{ x - 3.5 }}" y="{{ y - 3.5 }}" width="7" height="7"/>
+{%- elif series.marker == "plus" -%}<path class="m-{{ series.name }}" d="M{{ x - 1.5 }} {{ y - 5 }} h3 v3.5 h3.5 v3 h-3.5 v3.5 h-3 v-3.5 h-3.5 v-3 h3.5 z"/>
+{%- else -%}<path class="m-{{ series.name }}" d="M{{ x }} {{ y - 5 }} L{{ x + 4.5 }} {{ y + 3 }} L{{ x - 4.5 }} {{ y + 3 }} Z"/>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro swatch(series) -%}<span class="sw sw-{{ series.name }}" aria-hidden="true"></span>{%- endmacro %}
+
+{% macro tags(kinds) -%}
+<span class="tags">{% for kind in kinds %}{{ provenance_tag(kind) }}{% endfor %}</span>
+{%- endmacro %}
+
 {% block content %}
+<div data-state="{% if refusal %}refused{% elif result %}result{% else %}empty{% endif %}">
+
 <section class="hero-split">
   <div class="intro">
-    <h1 data-rise>Engine 1 is being rebuilt</h1>
-    <p id="engine1-summary" class="lead">Engine 1 is the part of SYNOVA, the iGEM team&rsquo;s software tool, that predicts how yeast in one batch, a single tank filled once and left to ferment, would turn sugar into ethanol under conditions you choose. The earlier version has been retired and its replacement is not finished, so this page has no form to fill in and shows no prediction. The notes below explain why the earlier version was retired and what is being built instead.</p>
+    <h1 data-rise>Predicted batch fermentation</h1>
+    <p id="engine1-summary" class="lead">Engine 1 predicts how yeast in one batch, a single tank filled once and left to ferment, turns sugar into ethanol. You choose the temperature, the sugar and yeast at the start and how long the batch runs, and it draws the yeast, sugar, ethanol and glycerol hour by hour. It uses a {{ term("Batch kinetics model", "batch kinetics model") }} that has not yet been compared with a real fermentation, so every line it draws is a prediction.</p>
+    {% if refusal %}
+    <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your batch was not run. <a href="#run-error">Go to the reason</a>.</p>
+    {% endif %}
   </div>
 
   <aside id="engine1-notice" class="engine-notice" data-notice aria-labelledby="notice-heading">
-    <p id="notice-heading" class="caps notice-head">Read before using any earlier Engine 1 result</p>
-    <p>If you have a ranking of fermentation conditions from the earlier version of Engine 1, for example in a draft, a slide or a poster, do not use it to choose a temperature, a sugar level or an amount of yeast. The earlier version failed the check described below, and it did not keep track of all the sugar it used. Until the replacement is ready, base those choices on measured evidence, such as the team&rsquo;s own experiments or published studies.</p>
+    <p id="notice-heading" class="caps notice-head">Read before using these results</p>
+    <ul id="engine1-notice-list" class="notice-list">
+      <li id="notice-unvalidated">
+        <h2>Unvalidated</h2>
+        <p>Nobody has compared this model with an independent fermentation yet, so it is {{ term("Engine validation", "unvalidated") }}. Agreeing with the team&rsquo;s earlier version of the model, as the check described under &ldquo;How this was checked&rdquo; does, is not the same thing.</p>
+      </li>
+      <li id="notice-yield">
+        <h2>The ethanol yield is an input</h2>
+        <p>How much ethanol each gram of sugar makes ({{ form.cited_yield }}&nbsp;g/g) is a number taken from a paper. The model does not work it out, so for a batch that finishes, the ethanol follows from the sugar you supply.</p>
+      </li>
+      <li id="notice-temperature">
+        <h2>Temperature changes speed, not the amount</h2>
+        <p>In this model temperature changes only how fast the yeast grows. It changes how long a batch takes and never how much ethanol a finished batch makes.</p>
+      </li>
+    </ul>
   </aside>
 </section>
 
-<section id="why-retired" aria-labelledby="why-retired-heading">
-  <h2 id="why-retired-heading">Why the earlier version was retired</h2>
+<section class="band" aria-labelledby="form-heading">
+  <div class="band-head">
+    <h2 id="form-heading" class="band-title">Set up the batch</h2>
+    <p class="aside-note">The starting numbers are the prototype&rsquo;s own example run, shown so the form is not empty. They are not advice.</p>
+  </div>
+
+  {% if refusal and not refusal_field %}
+  <div id="run-error" class="field-error" role="alert">
+    <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your batch was not run, and no value was changed to make it fit.</p>
+    {% for reason in refusal.reasons %}<p class="refusal-reason">{{ reason|typeset }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  {#- novalidate: the server's check is the authority, so a value the model
+      cannot use reaches it and is refused in words beside the field rather
+      than stopped by the browser's own tooltip. No action: the form posts to
+      the page it is on, so it works under the shell's /engine1/ mount and
+      when the app runs on its own. -#}
+  <form id="batch-form" method="post" novalidate>
+    <div class="condition-grid">
+      {% for field in form.fields %}
+      <fieldset id="{{ field.key }}-field" class="condition">
+        <legend><span class="var-name">{{ field.label }}</span> <span class="var-unit">{{ field.unit|typeset }}</span></legend>
+        <label class="field" for="{{ field.key }}">Value in {{ field.unit|typeset }}
+          <input type="number" step="any" id="{{ field.key }}" name="{{ field.key }}" value="{{ form.entered[field.key] }}"{{ invalid(field.key) }}>
+        </label>
+        <p class="bounds-note">
+          {%- if field.key == "temperature_c" -%}
+          Below {{ form.cardinals.T_min|round(1) }}&nbsp;°C and above {{ form.cardinals.T_max|round(1) }}&nbsp;°C the model predicts no growth. Those limits are {{ term("Cardinal temperatures", "cardinal temperatures") }} that the team chose as the middle of a published range.
+          {%- elif field.key == "duration_hours" -%}
+          Up to {{ form.max_run_hours }}&nbsp;h. That limit only keeps one request from holding up the server.
+          {%- elif field.key == "inoculum_g_per_l" -%}
+          The yeast you add at the start is called the {{ term("Inoculum", "inoculum") }}. No cited range exists for this input, so any amount above zero is accepted.
+          {%- else -%}
+          No cited range exists for this input, so any amount above zero is accepted.
+          {%- endif -%}
+        </p>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+        {{ field_error(field.key) }}
+      </fieldset>
+      {% endfor %}
+    </div>
+
+    <fieldset id="{{ form.yield_field.key }}-field" class="condition yield-condition">
+      <legend><span class="var-name">{{ form.yield_field.label }}</span> <span class="var-unit">{{ form.yield_field.unit }}</span> <span class="optional">optional</span></legend>
+      <label class="field" for="{{ form.yield_field.key }}">Leave blank to use the cited value, {{ form.cited_yield }}&nbsp;g/g
+        <input type="number" step="any" id="{{ form.yield_field.key }}" name="{{ form.yield_field.key }}" value="{{ form.entered[form.yield_field.key] }}"{{ invalid(form.yield_field.key) }}>
+      </label>
+      <p class="bounds-note">The cited value is from a paper. If you type your own, the run is labelled as using your setting. Chemistry allows at most {{ form.yield_limit }}&nbsp;g of ethanol per gram of sugar (the {{ term("Gay-Lussac limit", "Gay-Lussac limit") }}), and the yields together must not add up to more than the sugar supplied (the {{ term("Mass-balance guard", "mass-balance guard") }}). A value that breaks either is refused, never adjusted.</p>
+      <p class="tag-line">{{ tags(["paper"]) }}</p>
+      {{ field_error(form.yield_field.key) }}
+    </fieldset>
+
+    <div class="form-foot">
+      <button class="btn" type="submit">Predict the batch</button>
+    </div>
+  </form>
+</section>
+
+{% if result %}
+<section id="result" class="band" aria-labelledby="result-heading" data-reveal>
+  <div class="band-head">
+    <h2 id="result-heading" class="band-title">Predicted batch</h2>
+    {{ evidence_label("predicted") }}
+  </div>
+
+  <div id="result-summary" class="result-summary">
+    {% for sentence in result.summary %}<p class="lead">{{ sentence|typeset }}</p>{% endfor %}
+    {% if result.yield_is_yours %}<p>{{ tags(["setting"]) }} This run uses the ethanol yield you typed, not the cited one.</p>{% endif %}
+  </div>
+
+  <dl id="result-reading" class="kv reading">
+    <dt>What this means</dt>
+    <dd>{% if result.no_growth %}At this temperature the model lets no yeast grow, so the batch is slow and makes little ethanol.{% else %}This is how the model says the batch would go if its inputs are right: how fast the sugar is used up and how much ethanol builds up as it is. It helps with planning how long a batch takes.{% endif %}</dd>
+    <dt>What it cannot tell you</dt>
+    <dd>It cannot tell you that a real batch would behave this way. The model has not been compared with a real fermentation, the line shows no range of uncertainty yet, and the {{ term("Titre", "ethanol concentration") }} at the end is set by your sugar and the cited yield and not worked out by the model.</dd>
+  </dl>
+
+  {% set tc = result.tc %}
+  <figure id="time-course-figure" class="tc figure-predicted" data-tc data-reveal data-plot-left="{{ tc.plot_left }}" data-plot-right="{{ tc.plot_right }}" data-duration="{{ tc.duration }}">
+    <div class="tc-chart">
+      <p id="time-course-readout" class="readout">
+        <span class="t">t&nbsp;=&nbsp;<span data-r="time">{{ tc.final_time }}</span>&nbsp;h</span>
+        {% for key in ("sugar_g_per_l", "ethanol_g_per_l", "glycerol_g_per_l", "biomass_g_per_l") %}
+        <span>{{ swatch(tc.final[key]) }}{{ tc.final[key].label }}&nbsp;<span data-r="{{ key }}">{{ tc.final_values[key] }}</span>&nbsp;g/L</span>
+        {% endfor %}
+      </p>
+      <svg class="chart" viewBox="0 0 {{ tc.width }} {{ tc.height }}" role="img" aria-labelledby="tc-title tc-desc">
+        <title id="tc-title">Predicted time course of the batch</title>
+        <desc id="tc-desc">{{ result.conditions.temperature_C|round(1) }}&nbsp;°C, {{ result.conditions.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar and {{ result.conditions.inoculum_g_L|round(2) }}&nbsp;g/L yeast at the start. {{ tc.summary }}</desc>
+        <g aria-hidden="true">
+          {% for panel in (tc.upper, tc.lower) %}
+          {% for tick in panel.ticks %}
+          <line class="grid-line" x1="{{ tc.plot_left }}" x2="{{ tc.plot_right }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+          <text class="tick" x="{{ tc.plot_left - 8 }}" y="{{ tick.y + 4 }}" text-anchor="end">{{ tick.text }}</text>
+          {% endfor %}
+          {% endfor %}
+          {% for tick in tc.x_ticks %}
+          <text class="tick" x="{{ tick.x }}" y="{{ tc.axis_y + 22 }}" text-anchor="middle">{{ tick.text }}</text>
+          {% endfor %}
+          <text class="axis-title" x="{{ (tc.plot_left + tc.plot_right) / 2 }}" y="{{ tc.x_label_y }}" text-anchor="middle">Time (h)</text>
+          <text class="axis-title" transform="rotate(-90 14 {{ (tc.upper.top + tc.upper.bottom) / 2 }})" x="14" y="{{ (tc.upper.top + tc.upper.bottom) / 2 }}" text-anchor="middle">Concentration (g/L)</text>
+          <text class="axis-title" transform="rotate(-90 14 {{ (tc.lower.top + tc.lower.bottom) / 2 }})" x="14" y="{{ (tc.lower.top + tc.lower.bottom) / 2 }}" text-anchor="middle">Biomass (g/L)</text>
+        </g>
+        <defs><clipPath id="tc-clip"><rect class="clip-reveal" data-clip x="50" y="0" width="{{ tc.clip_width }}" height="{{ tc.height }}" data-width="{{ tc.clip_width }}"/></clipPath></defs>
+        <g clip-path="url(#tc-clip)" aria-hidden="true">
+          {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}
+          <path class="line l-{{ series.name }}" d="{{ series.path }}"/>
+          {% endfor %}{% endfor %}
+          {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}{% for point in series.markers %}{{ marker(series, point.x, point.y) }}{% endfor %}{% endfor %}{% endfor %}
+        </g>
+        <line class="playhead" data-play x1="{{ tc.plot_right }}" x2="{{ tc.plot_right }}" y1="14" y2="{{ tc.axis_y }}"/>
+        <g aria-hidden="true">
+          {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}
+          <g class="end-label end-{{ series.name }}" data-label>
+            {{ marker(series, tc.plot_right + 14, series.end_y - 4) }}
+            <text x="{{ tc.plot_right + 26 }}" y="{{ series.end_y }}">{{ series.label }} {{ series.end_value }}</text>
+          </g>
+          {% endfor %}{% endfor %}
+        </g>
+      </svg>
+    </div>
+    <figcaption class="figure-caption tc-copy"><span class="fig-num">Figure 1.</span> Predicted concentrations over the {{ tc.duration|round|int }}&nbsp;h run: {{ result.conditions.temperature_C|round(1) }}&nbsp;°C, {{ result.conditions.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar and {{ result.conditions.inoculum_g_L|round(2) }}&nbsp;g/L yeast at the start. Sugar, ethanol and glycerol share the upper axis; yeast ({{ term("Biomass", "biomass") }}) has its own axis, scaled to its own range. Each series differs by line, marker shape and label as well as colour. The readout shows only the {{ tc.sample_count }} computed sample points listed in the table beneath.
+      {{ evidence_label("predicted") }}
+      <button class="btn-ghost" type="button" id="replay" data-replay hidden>Replay 0&ndash;{{ tc.duration|round|int }}&nbsp;h</button>
+    </figcaption>
+  </figure>
+
+  <section id="time-course-twin" class="twin" data-reveal>
+    <h3>Data behind Figure&nbsp;1</h3>
+    {{ results_table("time-course-table", tc.twin_columns, tc.twin_rows, "") }}
+  </section>
+
+  <section id="outputs-section" class="twin" data-reveal>
+    <h3>The numbers in this run</h3>
+    <p class="aside-note">The tags show what each number rests on. A number that follows from the inputs carries the tag of each kind of input it follows from.</p>
+    {% set output_rows = [] %}
+    {% for row in result.outputs %}
+    {% set tag_cell %}{{ tags(row.tags) }}{% endset %}
+    {% set _ = output_rows.append({"cells": {"quantity": row.label|typeset, "value": row.value, "unit": row.unit|typeset, "tags": tag_cell, "meaning": row.meaning|typeset}}) %}
+    {% endfor %}
+    {{ results_table("run-outputs", [
+      {"key": "quantity", "label": "What"},
+      {"key": "value", "label": "Value"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tags", "label": "Where it comes from"},
+      {"key": "meaning", "label": "How to read it"},
+    ], output_rows, "") }}
+    <p class="aside-note">Sugar at or below {{ form.depletion_threshold }}&nbsp;g/L counts as used up. That is the team&rsquo;s {{ term("Depletion threshold", "depletion threshold") }}, a definition taken from the prototype and not a measurement.</p>
+  </section>
+</section>
+{% endif %}
+
+<section id="values-used" class="band" aria-labelledby="values-heading">
+  <div class="band-head">
+    <h2 id="values-heading" class="band-title">The values the model uses</h2>
+    <p class="aside-note">Each is a number from a paper or a {{ term("Modelling choice", "modelling choice") }}, tagged with a {{ term("Provenance tag", "provenance tag") }}. None was fitted to this project&rsquo;s own measurements, and none was measured in the project&rsquo;s own yeast.</p>
+  </div>
+  {% set value_rows = [] %}
+  {% for row in parameters + environment %}
+  {% set quantity_cell %}<span class="param-name">{{ row.label|typeset }}</span>{% if row.note %}<details class="param-note"><summary>Technical note from the source</summary>{{ row.note|typeset }}</details>{% endif %}{% if row.warning %}<span class="param-warning">{{ status_label({"kind": "flagged", "label": "Check the conditions"}) }} {{ row.warning|typeset }}</span>{% endif %}{% endset %}
+  {% set source_cell %}{{ row.source|typeset }}{% if row.doi %} doi:{{ row.doi }}{% endif %}{% endset %}
+  {% set tag_cell %}{{ tags([row.tag]) }}{% endset %}
+  {% set _ = value_rows.append({"cells": {"quantity": quantity_cell, "value": row.value, "unit": row.unit|typeset, "source": source_cell, "tag": tag_cell}}) %}
+  {% endfor %}
+  {{ results_table("values-used-table", [
+    {"key": "quantity", "label": "What"},
+    {"key": "value", "label": "Value"},
+    {"key": "unit", "label": "Unit"},
+    {"key": "source", "label": "Source"},
+    {"key": "tag", "label": "Where it comes from"},
+  ], value_rows, "") }}
+  <p class="aside-note">A fuller record of the strain, medium and conditions behind each value is still being written. Until then the notes above give what the team&rsquo;s own configuration records, and a warning marks a value known to come from conditions unlike a batch.</p>
+</section>
+
+<section id="how-checked" class="band" aria-labelledby="checked-heading">
+  <div class="band-head"><h2 id="checked-heading" class="band-title">How this was checked</h2></div>
+  <p>The model was ported to Python from synova-v7, the team&rsquo;s browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026. The port was checked against the output of the team&rsquo;s earlier Python model at all 289 time points of one 72&nbsp;h run, and agrees to within 0.00001&nbsp;g/L at every point. That is {{ term("Port fidelity", "port fidelity") }}: it shows the copy is faithful to the original. It says nothing about whether the model matches a real fermentation, and it is not validation.</p>
+</section>
+
+<section id="why-retired" class="band" aria-labelledby="why-retired-heading">
+  <div class="band-head"><h2 id="why-retired-heading" class="band-title">Why this replaces the earlier version</h2></div>
   <h3>It failed a check against published work</h3>
   <p>The only published study of fermenting date-palm waste that the project found, the material the project is aimed at (Ahmad et al. 2021, <em>Food Science &amp; Nutrition</em>, doi:10.1002/fsn3.2175), found the most ethanol at 30&nbsp;°C in its own experiment (its Figure 1), which is evidence for that one experiment and not proof that 30&nbsp;°C is best for every yeast and feedstock. The earlier version put colder temperatures first. It let temperature slow the yeast&rsquo;s growth but not its ethanol production, and because every gram of new yeast used up sugar in the model, a culture that grew more slowly in the cold left more sugar for ethanol. The project records this as a finding and did not change any value to make the check pass. The record is in cycles 19 and 20 of the engineering log, the project&rsquo;s step-by-step account of what was designed, built, tested and learned, kept in the project&rsquo;s repository as <code>docs/ENGINEERING_v2.md</code>.</p>
 
   <h3>It did not keep track of all the sugar</h3>
-  <p>With {{ finding.sugar }}&nbsp;g/L of sugar, {{ finding.yeast }}&nbsp;g/L of yeast at the start and {{ finding.hours }}&nbsp;hours, the earlier version accounted for between {{ finding.accounted_low }}% and {{ finding.accounted_high }}% of the sugar&rsquo;s mass as yeast, ethanol and the carbon dioxide made with that ethanol, at temperatures from {{ finding.t_low }} to {{ finding.t_high }}&nbsp;°C. In a real fermentation almost all of the sugar ends up as yeast, ethanol and carbon dioxide, and the main by-product, glycerol, takes only a small share (up to about 5% of the carbon, Pagliardini et al. 2010), so these three should account for most of the sugar&rsquo;s mass and not for 45% to 60% of it. Nothing in the earlier model says where the rest went, which means it had no way to check its answers against the sugar it started with, and its ethanol predictions could not be trusted. These figures are model output of the retired engine, computed by the team on {{ finding.computed_on }}, using conditions the team chose for the check and did not take from a paper. They are not measurements of a real fermentation.</p>
+  <p>With {{ finding.sugar }}&nbsp;g/L of sugar, {{ finding.yeast }}&nbsp;g/L of yeast at the start and {{ finding.hours }}&nbsp;hours, the earlier version accounted for between {{ finding.accounted_low }}% and {{ finding.accounted_high }}% of the sugar&rsquo;s mass as yeast, ethanol and the carbon dioxide made with that ethanol, at temperatures from {{ finding.t_low }} to {{ finding.t_high }}&nbsp;°C. In a real fermentation almost all of the sugar ends up as yeast, ethanol and carbon dioxide, and the main by-product, glycerol, takes only a small share (up to about 5% of the carbon, Pagliardini et al. 2010), so these three should account for most of the sugar&rsquo;s mass and not for 45% to 60% of it. Nothing in the earlier model said where the rest went, so it had no way to check its answers against the sugar it started with, and its ethanol predictions could not be trusted. These figures are model output of the retired engine, computed by the team on {{ finding.computed_on }}, using conditions the team chose for the check and did not take from a paper. They are not measurements of a real fermentation. The model on this page refuses any set of yields that would add up to more than the sugar supplied.</p>
 
   <h3>Its ethanol yield did not match its own source</h3>
-  <p>Ethanol yield is the mass of ethanol made for each mass of sugar used. In the same check, with the same conditions, the earlier version produced between {{ finding.yield_low }} and {{ finding.yield_high }}&nbsp;g of ethanol per g of sugar, although the yield it cites from its source (Ghose and Tyagi 1979) is {{ finding.cited_yield }}&nbsp;g/g and chemistry allows at most about {{ finding.chemical_maximum }}&nbsp;g/g, because each sugar molecule can make at most two ethanol molecules. The details are in cycle 22 of the engineering log.</p>
+  <p>Ethanol yield is the mass of ethanol made for each mass of sugar used. In the same check, with the same conditions, the earlier version produced between {{ finding.yield_low }} and {{ finding.yield_high }}&nbsp;g of ethanol per g of sugar, although the yield it cites from its source (Ghose and Tyagi 1979) is {{ finding.cited_yield }}&nbsp;g/g and chemistry allows at most about {{ finding.chemical_maximum }}&nbsp;g/g, because each sugar molecule can make at most two ethanol molecules. The details are in cycle 22 of the engineering log. If you have a ranking of fermentation conditions from the earlier version, for example in a draft, a slide or a poster, do not use it to choose a temperature, a sugar level or an amount of yeast.</p>
 </section>
 
-<section id="what-is-next" aria-labelledby="what-is-next-heading">
-  <h2 id="what-is-next-heading">What is being built instead</h2>
-  <p>The replacement is a batch kinetics model (kinetics means how fast things change), which describes how the amounts of yeast, sugar, ethanol and glycerol in one batch change hour by hour. Glycerol is a by-product that yeast makes alongside ethanol. The model is being rebuilt from synova-v7, the team&rsquo;s browser prototype. It will show ranges around each prediction that reflect how much the published values behind the model are known to vary, and it will refuse, with a written reason, any input that would make more product than the sugar can supply.</p>
-  <p>The new model will state plainly that final ethanol yield is a number taken from a published source and not something it predicts, which means temperature will change how fast a batch finishes but never how much ethanol it makes. Its predictions are therefore intended to help with planning how long a batch takes, and they will not be able to show whether a change would raise the amount of ethanol. It will also be described as unvalidated until it has been compared with an independent published fermentation, meaning one whose paper supplied none of the model&rsquo;s values. Every step is recorded in the engineering log, starting at cycle 22, and this page will be replaced by the new Engine 1 when it passes its own checks.</p>
+<section id="cannot-tell" class="band" aria-labelledby="cannot-tell-heading">
+  <div class="band-head"><h2 id="cannot-tell-heading" class="band-title">What this page cannot tell you</h2></div>
+  <ul class="plain-list">
+    <li>It cannot tell you whether a real batch would behave like the prediction, because the model is unvalidated.</li>
+    <li>It cannot tell you how much ethanol a batch will make from a different yield, because the yield is an input taken from a paper, and the model does not predict it.</li>
+    <li>It cannot show a penalty or a gain in ethanol from temperature, because temperature changes only the speed of growth in this model.</li>
+    <li>It cannot show how uncertain the prediction is, because no uncertainty bands are drawn yet, and several values in the table above are modelling choices that no source supports.</li>
+    <li>It does not model pH, and it treats all the fermentable sugar as one pooled sugar, so it cannot show the slower use of fructose that can stall a real fermentation.</li>
+  </ul>
+  {% if in_shell() %}<p>Engine 2 finds genes whose activity changed in experiments you upload, and Strain comparison compares yeast strains using published measurements. Both report measured evidence and each states its own limits on its page, but neither predicts how a fermentation would run. You can open <a href="/engine2/">Engine 2</a> or <a href="/strain-comparison/">Strain comparison</a> from the navigation above.</p>{% endif %}
 </section>
 
-<section id="cannot-tell" aria-labelledby="cannot-tell-heading">
-  <h2 id="cannot-tell-heading">What this page cannot tell you</h2>
-  <p>This page cannot tell you how a fermentation would run under any conditions, because nothing is being predicted until the replacement passes its own checks.{% if in_shell() %} Engine 2 finds genes whose activity changed in experiments you upload, and Strain comparison compares yeast strains using published measurements. Both report measured evidence and are not affected by this problem, and each states its own limits on its page, but neither predicts how a fermentation would run, so neither can replace Engine 1 for choosing conditions. You can open <a href="/engine2/">Engine 2</a> or <a href="/strain-comparison/">Strain comparison</a> from the navigation above.{% endif %}</p>
-</section>
+</div>
 {% endblock %}

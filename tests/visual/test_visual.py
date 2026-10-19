@@ -111,7 +111,10 @@ def test_the_whole_engine1_notice_is_visible_without_scrolling_at_1280_by_800(
         context.close()
 
 
-TOUCH_TARGETS = "#site-navigation a, button, input:not([type=checkbox]):not([type=radio]), select"
+# `button.term` is excluded: it is a defined word inside a sentence, the inline
+# case WCAG 2.5.8 exempts, and a 44px line box would break the prose. Every
+# other button, including the evidence labels and provenance tags, is held to 44px.
+TOUCH_TARGETS = "#site-navigation a, button:not(.term), input:not([type=checkbox]):not([type=radio]), select"
 
 
 def smallest_target(browser: Any, live_server: str, width: int, path: str) -> float:

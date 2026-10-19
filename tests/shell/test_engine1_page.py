@@ -1,0 +1,282 @@
+"""Engine 1's page, through the shell's HTTP surface.
+
+The batch kinetics model ported from synova-v7, the team's browser prototype.
+These tests post real conditions and assert on the page: that a run is labelled
+predicted, that each number carries its unit and provenance tag, that the two
+standing statements are made, that an input the model cannot run is refused
+with a reason beside its field and never clipped, and that everything the
+page says about the retired engine is the recorded measurement.
+
+Inputs here are conditions a user types, not data. The parameter values come
+from the cited config the page itself uses.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+
+import pytest
+
+from fastapi.testclient import TestClient
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+PRODUCT_SOURCE = ("engine1", "engine2", "shell", "strain_comparison", "strains")
+PRODUCT_MODULES = ("mountpoint.py", "typography.py", "process_context.py")
+
+
+PREDICT = {
+    "temperature_c": "30",
+    "initial_sugar_g_per_l": "100",
+    "inoculum_g_per_l": "0.1",
+    "duration_hours": "72",
+    "ethanol_yield_g_per_g": "",
+}
+
+
+def _text(html: str) -> str:
+    """The page's visible words with entities and tags flattened."""
+    plain = re.sub(r"<[^>]+>", " ", html)
+    for entity, char in (("&nbsp;", " "), ("&rsquo;", "’"), ("&mdash;", "—"), ("&middot;", "·"), ("&amp;", "&")):
+        plain = plain.replace(entity, char)
+    return re.sub(r"\s+", " ", plain)
+
+
+
+
+
+def test_the_figures_on_the_page_are_the_recorded_measurement_of_the_retired_engine(
+    client: TestClient,
+) -> None:
+    recorded = json.loads((REPO_ROOT / "engine1" / "retirement_findings.json").read_text(encoding="utf-8"))
+    finished = [run for run in recorded["runs"] if run["finished"]]
+    low = min(100 * run["sugar_mass_accounted_for"] for run in finished)
+    high = max(100 * run["sugar_mass_accounted_for"] for run in finished)
+    yield_low = min(run["ethanol_yield_g_per_g"] for run in finished)
+    yield_high = max(run["ethanol_yield_g_per_g"] for run in finished)
+    text = _text(client.get("/engine1/").text)
+
+    assert f"between {low:.0f}% and {high:.0f}% of the sugar’s mass" in text
+    assert f"between {yield_low:.2f} and {yield_high:.2f} g of ethanol per g of sugar" in text
+    assert f"the yield it cites from its source (Ghose and Tyagi 1979) is {recorded['cited_ethanol_yield_g_per_g']:.2f} g/g" in text
+
+
+def test_each_figure_says_where_it_came_from(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "model output of the retired engine, computed by the team" in text
+    assert "conditions the team chose for the check and did not take from a paper" in text
+    assert "Pagliardini et al. 2010" in text and "Ghose and Tyagi 1979" in text
+    assert "They are not measurements of a real fermentation" in text
+
+
+def test_the_warning_about_earlier_results_says_what_to_do_instead(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "do not use it to choose a temperature, a sugar level or an amount of yeast" in text
+
+
+
+
+def test_the_page_does_not_present_one_study_as_proof(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "the only published study of fermenting date-palm waste that the project found" in text.lower()
+    assert "not proof that 30 °C is best for every yeast and feedstock" in text
+
+
+
+def test_the_page_points_to_the_engines_that_are_unaffected_when_inside_the_shell(
+    client: TestClient,
+) -> None:
+    page = client.get("/engine1/").text
+
+    assert 'href="/engine2/"' in page and 'href="/strain-comparison/"' in page
+
+
+
+def test_no_product_code_imports_the_retired_engine() -> None:
+    sources = [path for package in PRODUCT_SOURCE for path in (REPO_ROOT / package).rglob("*.py")]
+    sources += [REPO_ROOT / name for name in PRODUCT_MODULES]
+
+    for source_file in sources:
+        source = source_file.read_text(encoding="utf-8")
+        assert not re.search(r"^\s*(import|from)\s+legacy\b", source, re.MULTILINE), (
+            f"{source_file.relative_to(REPO_ROOT)} imports the retired engine"
+        )
+
+
+def test_the_shell_does_not_mount_the_retired_engine() -> None:
+    from shell.app import app
+
+    mounted = {getattr(route, "path", "") for route in app.routes}
+    assert "/engine1" in mounted
+    assert not any(path.startswith("/legacy") for path in mounted)
+
+
+# ---------------------------------------------------------------- the form
+
+
+def test_the_opening_says_what_engine_1_predicts_and_that_it_is_unvalidated(client: TestClient) -> None:
+    page = client.get("/engine1/")
+    text = _text(page.text)
+
+    assert page.status_code == 200
+    assert "predicts how yeast in one batch" in text
+    assert "has not yet been compared with a real fermentation, so every line it draws is a prediction" in text
+    assert 'id="batch-form"' in page.text and "result-summary" not in page.text
+
+
+def test_the_evidence_label_names_engine_1_as_predicted_and_explains_itself(client: TestClient) -> None:
+    page = client.get("/engine1/").text
+    label = re.search(r'id="engine1-evidence-label"[^>]*>([^<]*)<', page)
+
+    assert label is not None and "predicted" in label.group(1).lower()
+    assert "A model worked this out; nobody measured it" in page
+
+
+def test_the_two_standing_statements_are_on_the_page_before_any_run(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    assert "The ethanol yield is an input" in text
+    assert "is a number taken from a paper. The model does not work it out" in text
+    assert "Temperature changes speed, not the amount" in text
+    assert "never how much ethanol a finished batch makes" in text
+
+
+# --------------------------------------------------------------- a result
+
+
+def test_a_run_is_labelled_predicted_and_summarised_in_plain_words(client: TestClient) -> None:
+    response = client.post("/engine1/", data=PREDICT)
+    text = _text(response.text)
+
+    assert response.status_code == 200
+    assert 'id="result-summary"' in response.text
+    assert "With 100.0 g/L of sugar and 0.10 g/L of yeast at the start, at 30.0 °C for 72.0 h" in text
+    assert "the model predicts that the sugar is used up after" in text
+    assert "What this means" in text and "What it cannot tell you" in text
+
+
+def test_every_number_in_the_outputs_table_has_a_unit_and_a_provenance_tag(client: TestClient) -> None:
+    page = client.post("/engine1/", data=PREDICT).text
+    table = page.split('id="run-outputs"')[1].split("</table>")[0]
+    rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]
+
+    assert len(rows) >= 8
+    for row in rows:
+        cells = re.findall(r'<td data-column-key="(\w+)">(.*?)</td>', row, re.S)
+        by_key = {key: _text(cell).strip() for key, cell in cells}
+        assert by_key["value"] and by_key["unit"], row
+        assert re.search(r"From a paper|Your setting|From your data|Modelling choice", by_key["tags"]), row
+
+
+def test_the_depletion_threshold_is_stated_as_a_definition_from_the_prototype(client: TestClient) -> None:
+    text = _text(client.post("/engine1/", data=PREDICT).text)
+
+    assert "Sugar at or below 1 g/L counts as used up" in text
+    assert "a definition taken from the prototype and not a measurement" in text
+
+
+def test_the_ethanol_made_per_gram_of_sugar_equals_the_cited_yield(client: TestClient) -> None:
+    """The yield is an input: the model ties ethanol to sugar use, so the
+    yield it reports back is the cited 0.43 g/g, not a finding."""
+    text = _text(client.post("/engine1/", data=PREDICT).text)
+
+    assert re.search(r"Ethanol made per gram of sugar used 0\.430 g/g", text)
+
+
+def test_temperature_changes_how_long_a_batch_takes_and_not_the_ethanol_it_makes(client: TestClient) -> None:
+    """A property of the model's structure (temperature scales only the growth
+    rate), stated on the page. Both batches run long enough to finish."""
+
+    def read(temperature: str) -> tuple[float, float]:
+        page = client.post("/engine1/", data={**PREDICT, "temperature_c": temperature, "duration_hours": "400"}).text
+        text = _text(page)
+        final = float(re.search(r"Ethanol at the end of the run ([\d.]+) g/L", text).group(1))  # type: ignore[union-attr]
+        hours = float(re.search(r"Time until the sugar is used up \(at or below 1 g/L\) ([\d.]+) h", text).group(1))  # type: ignore[union-attr]
+        return final, hours
+
+    ethanol_30, time_30 = read("30")
+    ethanol_38, time_38 = read("38")
+
+    assert time_38 > time_30
+    assert abs(ethanol_38 - ethanol_30) < 0.2
+
+
+def test_a_temperature_with_no_growth_is_a_result_and_not_an_error(client: TestClient) -> None:
+    response = client.post("/engine1/", data={**PREDICT, "temperature_c": "45"})
+    text = _text(response.text)
+
+    assert response.status_code == 200
+    assert "the model predicts no growth" in text
+    assert "outside the 4.5 to 40.0 °C range" in text
+
+
+def test_the_table_of_values_names_every_parameter_with_its_unit_source_and_tag(client: TestClient) -> None:
+    text = _text(client.get("/engine1/").text)
+
+    for words in ("Ethanol made per gram of sugar (Yps)", "Maximum growth rate (µmax)", "Yeast death rate (kd)"):
+        assert words in text
+    assert "Pagliardini J et al. (2010) Microb Cell Fact 9:36" in text
+    assert "Modelling choice" in text and "From a paper" in text
+    assert "Measured in a fed-batch culture" in text
+
+
+# ---------------------------------------------------------------- refusals
+
+
+def test_a_yield_above_the_gay_lussac_limit_is_refused_with_the_reason_beside_its_field(client: TestClient) -> None:
+    response = client.post("/engine1/", data={**PREDICT, "ethanol_yield_g_per_g": "0.55"})
+    page = response.text
+    text = _text(page)
+
+    assert response.status_code == 400
+    assert "result-summary" not in page
+    assert "An ethanol yield of 0.5500 g per g of sugar is more than chemistry allows" in text
+    assert "Your batch was not run, and no value was changed to make it fit" in text
+    beside = page.split('id="ethanol_yield_g_per_g-field"')[1].split("</fieldset>")[0]
+    assert 'id="run-error"' in beside and 'aria-invalid="true"' in beside
+    assert 'value="0.55"' in beside, "the refused value is shown back as typed"
+
+
+def test_a_set_of_yields_that_adds_up_to_more_than_the_sugar_is_refused(client: TestClient) -> None:
+    response = client.post("/engine1/", data={**PREDICT, "ethanol_yield_g_per_g": "0.47"})
+    text = _text(response.text)
+
+    assert response.status_code == 400
+    assert "would add up to 1.0250 g for every 1 g of sugar, which is more than the sugar supplies" in text
+    assert "more than chemistry allows" not in text, "0.47 is under the Gay-Lussac limit; only the mass balance is broken"
+
+
+def test_a_yield_just_under_both_limits_is_run_not_clipped(client: TestClient) -> None:
+    response = client.post("/engine1/", data={**PREDICT, "ethanol_yield_g_per_g": "0.45"})
+    text = _text(response.text)
+
+    assert response.status_code == 200
+    assert re.search(r"Ethanol made per gram of sugar used 0\.450 g/g", text)
+    assert "Your setting" in text
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("temperature_c", "warm", "The temperature must be a number, in degrees Celsius"),
+        ("initial_sugar_g_per_l", "0", "The initial sugar must be a number greater than zero"),
+        ("initial_sugar_g_per_l", "-5", "The initial sugar must be a number greater than zero"),
+        ("inoculum_g_per_l", "", "The yeast at the start must be a number"),
+        ("duration_hours", "0", "The run length must be a number greater than zero"),
+        ("duration_hours", "5000", "The run length is limited to 1000 h"),
+    ],
+)
+def test_an_input_the_model_cannot_run_is_refused_with_a_reason_beside_its_field(
+    client: TestClient, field: str, value: str, reason: str
+) -> None:
+    response = client.post("/engine1/", data={**PREDICT, field: value})
+    page = response.text
+    beside = page.split(f'id="{field}-field"')[1].split("</fieldset>")[0]
+
+    assert response.status_code == 400
+    assert reason in _text(beside)
+    assert "result-summary" not in page

@@ -1,15 +1,15 @@
-"""Engine 1's holding page.
+"""Engine 1: the batch kinetics model.
 
-The engine that used to answer here was retired because it failed its check
-against the only published date-waste study and did not account for all the
-sugar it consumed (docs/ENGINEERING_v2.md, cycles 19, 20 and 22). Its
-replacement is being ported from synova-v7, the team's browser prototype.
-Until that lands, this app serves one page that says so and shows the
-retired engine's recorded shortfall. It runs no model.
+Ported from synova-v7, the team's browser prototype. Copyright iGEM Team
+Al-Nahrain-IRAQ 2026, licensed under Apache-2.0. The page predicts one batch
+fermentation (biomass, sugar, ethanol and glycerol over time) under the
+conditions the visitor sets, labels it predicted, and refuses an input the
+model cannot run, with the reason beside the field. It never clips an input.
 
-The figures on the page are read from `retirement_findings.json`, which a
-test in tests/legacy re-derives from the retired engine, so a number on the
-page cannot drift from the measurement it reports.
+The retired engine that used to answer here is explained on the page, from
+`retirement_findings.json`, which a test in tests/legacy re-derives from the
+retired engine, so a number on the page cannot drift from the measurement it
+reports.
 
 Runnable on its own with: uvicorn engine1.app:app --reload
 """
@@ -20,12 +20,15 @@ import json
 from pathlib import Path
 from typing import Any
 
+import components
 import mountpoint
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
+from engine1 import view
+from engine1.parameters import Refusal
 from typography import typeset
 
 HERE = Path(__file__).resolve().parent
@@ -45,6 +48,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 templates.env.undefined = StrictUndefined
 templates.env.filters["typeset"] = typeset
 mountpoint.install(app, templates)
+components.install(templates)
 
 
 def retirement_findings() -> dict[str, Any]:
@@ -81,6 +85,52 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+def _page(
+    request: Request,
+    values: dict[str, str],
+    *,
+    outcome: view.Run | None = None,
+    refusal: Refusal | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    context: dict[str, Any] = {
+        "finding": retirement_findings(),
+        "form": view.form_view(values),
+        "parameters": view.parameter_rows(outcome),
+        "environment": view.environment_rows(),
+        "result": view.result_view(outcome) if outcome is not None else None,
+        "refusal": refusal,
+        "refusal_field": refusal.field if refusal is not None else None,
+    }
+    return templates.TemplateResponse(request, "index.html", context, status_code=status_code)
+
+
 @app.get("/", response_class=HTMLResponse)
-def holding_page(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request, "index.html", {"finding": retirement_findings()})
+def index(request: Request) -> HTMLResponse:
+    """The form with its starting values and no result."""
+    return _page(request, dict(view.DEFAULT_VALUES))
+
+
+@app.post("/", response_class=HTMLResponse)
+def simulate(
+    request: Request,
+    temperature_c: str = Form(""),
+    initial_sugar_g_per_l: str = Form(""),
+    inoculum_g_per_l: str = Form(""),
+    duration_hours: str = Form(""),
+    ethanol_yield_g_per_g: str = Form(""),
+) -> HTMLResponse:
+    """Run one batch. A refused input comes back as the form again, with the
+    reason beside the field and the values as typed, and status 400."""
+    values = {
+        "temperature_c": temperature_c,
+        "initial_sugar_g_per_l": initial_sugar_g_per_l,
+        "inoculum_g_per_l": inoculum_g_per_l,
+        "duration_hours": duration_hours,
+        "ethanol_yield_g_per_g": ethanol_yield_g_per_g,
+    }
+    try:
+        outcome = view.run(values)
+    except Refusal as refusal:
+        return _page(request, values, refusal=refusal, status_code=400)
+    return _page(request, values, outcome=outcome)

@@ -27,7 +27,8 @@ Inputs, all real, each pinned by SHA-256:
   The MIT licence text names "software and associated documentation files";
   the authors published this data inside that repository under it, and this
   project relies on that and on the INSDC policy. That reading is recorded in
-  docs/DATA.md and is a judgement, not a legal opinion.
+  docs/DATA.md; the team accepted it as low-risk on 2026-10-19. It is a
+  judgement, not a legal opinion.
 * The project's local reference files (R64.csv from Ensembl, which "imposes no
   restrictions on access to, or use of, the data"; sgd.gaf from the Gene
   Ontology Consortium and SGD, licensed CC BY 4.0; and the team's own verified

@@ -1,0 +1,83 @@
+{
+  "model": "herbert-pirt-andrews-levenspiel-v1",
+  "description": "Unstructured batch model: Monod uptake with Andrews substrate inhibition and Levenspiel ethanol inhibition for growth; Herbert-Pirt maintenance with a separate ethanol ceiling; ethanol and glycerol yield-coupled to total glucose uptake. Ported from synova-platform src/fermentation_model.py.",
+  "measured_in_synova_isolate": false,
+  "isolate_note": "No parameter here was measured in the SYNOVA date-palm isolate. All values come from other S. cerevisiae strains.",
+  "parameters": {
+    "mu_max": {
+      "value": 0.35, "unit": "1/h", "status": "literature_measured",
+      "uncertainty": { "kind": "sd", "value": 0.02 },
+      "reference_temperature_C": 30,
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
+      "strain": "CEN.PK113-7D", "note": "Maximum specific growth rate of the WT, VHEP fed-batch, mineral medium, 30 C."
+    },
+    "Ks": {
+      "value": 11.4, "unit": "g/L", "status": "literature_measured",
+      "uncertainty": { "kind": "range", "low": 11.4, "high": 11.7 },
+      "source": "Zentou H et al. (2021) ACS Omega 6:4137-4146", "doi": "10.1021/acsomega.0c04025",
+      "strain": "commercial active dry yeast (strain not specified in source)",
+      "note": "Apparent, lumped Monod constant for whole-cell batch fermentation; NOT the glucose-transporter Km."
+    },
+    "Ki_S": {
+      "value": 150.0, "unit": "g/L", "status": "assumption",
+      "uncertainty": { "kind": "none" },
+      "source": "Thatipamala R et al. (1992) Biotechnol Bioeng 40:289-297", "doi": "10.1002/bit.260400213",
+      "strain": "not specified in source",
+      "note": "ASSUMPTION IN FORM. The source reports the onset threshold of substrate inhibition (>150 g/L), not a fitted Andrews constant. Setting Ki_S equal to it is our choice."
+    },
+    "Pmax_x": {
+      "value": 87.0, "unit": "g/L", "status": "literature_measured",
+      "uncertainty": { "kind": "sd", "value": 3.0 },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
+      "strain": "CEN.PK113-7D", "note": "Ethanol concentration at which growth stopped (Pcritical/mu = 87 +/- 3 g/L)."
+    },
+    "n_x": {
+      "value": 1.0, "unit": "-", "status": "assumption",
+      "uncertainty": { "kind": "none" },
+      "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420", "doi": "10.1002/bit.260210808",
+      "note": "ASSUMPTION. Levenspiel exponent; n = 1 reduces to the linear form Ghose & Tyagi measured. Not fitted for any isolate."
+    },
+    "m_s": {
+      "value": 0.0901, "unit": "g glucose/gDW/h", "status": "literature_measured",
+      "uncertainty": { "kind": "none" },
+      "source": "Boender LGM et al. (2009) Appl Environ Microbiol 75:5607-5614", "doi": "10.1128/aem.00429-09", "pmid": "19592533",
+      "strain": "CEN.PK113-7D", "note": "0.50 mmol glucose/gDW/h, anaerobic glucose-limited retentostat; unit conversion by us (x 180.156/1000)."
+    },
+    "Pmax_p": {
+      "value": 115.0, "unit": "g/L", "status": "literature_measured",
+      "uncertainty": { "kind": "none" },
+      "source": "Luong JHT (1985) Biotechnol Bioeng 27:280-285", "doi": "10.1002/bit.260270311",
+      "strain": "ATCC 4126", "note": "Ethanol production completely inhibited at 115 g/L. Temperature not stated in the record retrieved."
+    },
+    "n_p": {
+      "value": 1.0, "unit": "-", "status": "assumption",
+      "uncertainty": { "kind": "none" },
+      "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420", "doi": "10.1002/bit.260210808",
+      "note": "ASSUMPTION, same basis as n_x."
+    },
+    "Yxs": {
+      "value": 0.093, "unit": "gDW/g glucose", "status": "literature_measured",
+      "uncertainty": { "kind": "sd", "value": 0.006 },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
+      "strain": "CEN.PK113-7D", "note": "Cross-check: Yeast-GEM v9.1.1 anaerobic pFBA predicts 0.0915 (1.6% agreement)."
+    },
+    "Yps": {
+      "value": 0.43, "unit": "g ethanol/g glucose", "status": "literature_measured",
+      "uncertainty": { "kind": "sd", "value": 0.005 },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
+      "strain": "CEN.PK113-7D", "note": "84.1% of the 0.5114 g/g Gay-Lussac maximum. Yeast-GEM anaerobic prediction is lower (0.397)."
+    },
+    "Ygs": {
+      "value": 0.013, "unit": "g glycerol/g glucose", "status": "literature_measured",
+      "uncertainty": { "kind": "none" },
+      "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36, Table 3 WT", "doi": "10.1186/1475-2859-9-36", "pmid": "20492645",
+      "strain": "CEN.PK113-7D", "note": "VHEP growth-phase value, low vs other reports. Plausible envelope 0.013-0.097 g/g (Yeast-GEM predicts 0.0967). The largest open number in the project; fit from isolate data."
+    },
+    "kd": {
+      "value": 0.0, "unit": "1/h", "status": "assumption",
+      "uncertainty": { "kind": "none" },
+      "source": "none",
+      "note": "ASSUMPTION. No traceable anaerobic death-rate constant found; zero makes the model slightly optimistic at long times."
+    }
+  }
+}

@@ -6,6 +6,24 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Engine 1 predicts one batch (ticket 03)
+
+Added
+- Engine 1 runs one predicted batch fermentation: temperature, starting sugar and yeast and run length in; yeast, sugar,
+  ethanol and glycerol over time out, labelled predicted and unvalidated. Ported from synova-v7, the team's browser
+  prototype (iGEM Team Al-Nahrain-IRAQ 2026, Apache-2.0), solved with scipy's Radau method.
+- A port-fidelity test: all 289 points of the prototype's 72 h reference output within 1e-5 g/L, mass accounting within 1e-6
+  relative. This is port fidelity, not validation.
+- Guards that refuse with a reason and never clip: the mass balance, the Gay-Lussac yield limit, and inputs that cannot
+  describe a batch. Sugar at or below 1 g/L counts as depleted, a definition taken from the prototype.
+- Shared components for every page: the three result labels, the four provenance tags, and term definitions reachable by
+  hover, tap and keyboard, drawn from `docs/CONTEXT.md`.
+- The upstream MIT licence of the Schurch et al. count data is kept at `tests/engine2/fixtures/LICENSE-Schurch`.
+
+Changed
+- The Engine 1 holding page is replaced by the real page, which keeps the account of why the earlier engine was retired.
+  The landing page's Engine 1 card and the references for the landing and Engine 1 pages were regenerated.
+
 ### 2026-10-19: Test fixtures are real data
 
 Changed

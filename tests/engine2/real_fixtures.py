@@ -4,8 +4,12 @@ small oracles that read the same files with plain code.
 Every file here is real published data, or real data with exactly one named
 defect. Where it came from, under what licence, and what each defect is are
 recorded in fixtures/PROVENANCE.json, written by build_fixtures.py. The counts
-are from Schurch et al. (2016), RNA 22(6):839-851, doi:10.1261/rna.053959.115
-(wild-type yeast against a snf2 deletion, 3 replicates each, 200 genes); the
+are from Schurch et al. (2016), RNA 22(6):839-851, doi:10.1261/rna.053959.115,
+with Gierlinski et al. (2015), Bioinformatics 31(22):3625-3630,
+doi:10.1093/bioinformatics/btv425 (wild-type yeast against a snf2 deletion,
+3 replicates each, 200 genes). The raw reads are at the European Nucleotide
+Archive, project PRJEB5348; the count table is from the repository
+bartongroup/profDGE48 (MIT licence, University of Dundee authors); the
 reference rows are from R64 (Ensembl, with SGD descriptions), the SGD gene
 association file (Gene Ontology Consortium, CC BY 4.0) and the team's own
 verified catalogue.

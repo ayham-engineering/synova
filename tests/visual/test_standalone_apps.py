@@ -52,7 +52,7 @@ def strain_alone() -> Iterator[str]:
     yield from serve(app)
 
 
-def test_engine_1_on_its_own_loads_its_holding_page_styled_and_without_failed_requests(
+def test_engine_1_on_its_own_loads_its_page_styled_and_without_failed_requests(
     browser: Any, engine1_alone: str
 ) -> None:
     context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
@@ -62,7 +62,7 @@ def test_engine_1_on_its_own_loads_its_holding_page_styled_and_without_failed_re
         page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
         page.goto(engine1_alone + "/")
         assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 46, 92)"
-        assert page.is_visible("#engine1-notice") and page.locator("form").count() == 0
+        assert page.is_visible("#engine1-notice") and page.locator("form#batch-form").count() == 1
         assert not failed, failed
     finally:
         context.close()
