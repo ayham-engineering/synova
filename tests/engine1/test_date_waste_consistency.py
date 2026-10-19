@@ -8,7 +8,7 @@ choices and pass criterion were written in docs/ENGINEERING_v2.md (cycle 22,
 here may be edited after a result. Levels: temperatures 30, 35, 40 °C from the
 paper's text and 25 °C read from the axis of its Fig. 1; inoculum 5 to 50% in
 steps of 5 from its Table 2. Declared modelling choices: sugar 200 g/L, seed
-culture 5 g/L. No data file is used: every input is a condition typed into the
+culture 5 g/L. Licence: the paper is open access; its licence was not checked, and none of its data is copied, only the condition levels it reports. The recorded result file holds the model's own output. No data file is used: every input is a condition typed into the
 page's form.
 
 A temperature pass would not be independent evidence, because the ranking
@@ -105,11 +105,10 @@ def test_top_ranked_condition_is_near_the_published_date_waste_optimum(client: T
 def test_the_page_shows_the_recorded_result_and_the_record_matches_a_fresh_run(client: TestClient) -> None:
     """The Engine 1 page reads engine1/date_waste_consistency.json; this keeps that file equal to the sweep."""
     import json
-    import pathlib
 
-    recorded = json.loads(
-        (pathlib.Path(__file__).resolve().parents[2] / "engine1" / "date_waste_consistency.json").read_text("utf-8")
-    )
+    from engine1.app import RECORDED_DATE_WASTE
+
+    recorded = json.loads(RECORDED_DATE_WASTE.read_text("utf-8"))
     for harvest in recorded["harvests"]:
         table = _sweep(client, harvest["hours"])
         ok, _ = _verdict(table)
