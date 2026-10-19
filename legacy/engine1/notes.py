@@ -20,7 +20,7 @@ STRAIN_MISMATCH = Limitation(
         "than any the user is likely to run: the kinetic constants from S. "
         "cerevisiae NRRL-Y-132 on bagasse hydrolysate (Ghose and Tyagi "
         "1979), the cardinal temperatures as ranges across 13 industrial "
-        "strains in chemostats (Lip et al. 2020). An absolute predicted "
+        "strains in microtiter plates (Lip et al. 2020). An absolute predicted "
         "titer inherits a strain-level error that cannot be quantified. "
         "Results are shown as relative rankings, but no source shows that "
         "the ordering of conditions survives that error either, and the "

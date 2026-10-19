@@ -47,6 +47,9 @@ All data files above are kept out of git per this repo's size/data constraints (
   (`tests/engine1/fixtures/`). The parameter-records step ported nothing further: it re-read each
   parameter's source and rewrote the records in `engine1/data/kinetics.json` and `engine1/data/environment.json`
   with their measurement conditions and verification levels (see `docs/research/engine1-batch-model-parameter-sourcing.md`).
+  The cardinal-temperature step (ticket 06) also ported nothing: it replaced the values the ported
+  temperature model (`engine1/environment.py`) reads with CEN.PK113-7D's own fit from Lip et al. (2020),
+  Table 1, kept in `engine1/data/environment.json`.
   Each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description

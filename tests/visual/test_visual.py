@@ -74,6 +74,29 @@ def test_page_matches_its_approved_reference(
     check_against_reference(name, width, actual_bytes, update_references)
 
 
+@pytest.mark.parametrize("width", [360, 480, 1280])
+def test_every_opened_parameter_detail_fits_inside_its_table_region_at_every_width(browser: Any, live_server: str, width: int) -> None:
+    context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.goto(live_server + "/engine1/")
+        page.evaluate("document.querySelectorAll('.param-detail').forEach(d => d.open = true)")
+        overflow = page.evaluate(
+            """() => {
+                const view = document.documentElement.clientWidth;
+                const region = document.querySelector('#values-used .results-table-scroll').getBoundingClientRect();
+                const wide = [...document.querySelectorAll('.param-detail-body, .param-detail-body *, .param-warning')]
+                    .filter(el => el.getBoundingClientRect().right > Math.min(view, region.right) + 1)
+                    .map(el => el.tagName + '.' + el.className);
+                return {page: document.documentElement.scrollWidth - view, wide};
+            }"""
+        )
+        assert overflow["page"] <= 0, overflow
+        assert not overflow["wide"][:5], overflow
+    finally:
+        context.close()
+
+
 def test_no_element_moves_when_reduced_motion_is_requested(browser: Any, live_server: str) -> None:
     context = browser.new_context(reduced_motion="reduce")
     try:

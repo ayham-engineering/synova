@@ -262,7 +262,7 @@ Luong JHT (1985), "Kinetics of ethanol inhibition in alcohol fermentation", *Bio
 Thatipamala R, Rohani S, Hill GA (1992), "Effects of high product and substrate inhibitions on the kinetics and biomass and product yields during ethanol batch fermentation", *Biotechnology and Bioengineering* 40:289-297. DOI [10.1002/bit.260400213](https://doi.org/10.1002/bit.260400213), PMID 18601115. **Used for:** Ki,S (150 g/L, the level above which substrate inhibition occurs). **Reading level:** abstract only. **Caveat:** an onset level, not a fitted constant; strain, medium, pH and temperature not in the abstract.
 
 ### Lip et al. 2020 (published version)
-Lip KYF et al. (2020), *Biotechnology Reports* 26:e00462. DOI [10.1016/j.btre.2020.e00462](https://doi.org/10.1016/j.btre.2020.e00462), PMID 32477898, PMC7251540. **Used for:** the ranges behind Tmin, Topt and Tmax (Results 3.1). **Reading level:** full text. **Caveat:** aerobic 24-well microtiter plates on 7.5 g/L glucose, not chemostats; the curve form (Rosso et al. 1993) was not opened.
+Lip KYF et al. (2020), *Biotechnology Reports* 26:e00462. DOI [10.1016/j.btre.2020.e00462](https://doi.org/10.1016/j.btre.2020.e00462), PMID 32477898, PMC7251540. **Used for:** Tmin 3.08 ± 0.92, Topt 30.03 ± 0.85 and Tmax 41.21 ± 0.81 °C, the CEN.PK113-7D row of Table 1 (standard deviations from three independent fits). **Reading level:** full text (Table 1 read from the article's XML on Europe PMC). **Caveat:** the fit is to growth in aerobic 24-well microtiter plates on 7.5 g/L glucose over 12 to 40 °C, not chemostats and not a high-sugar batch; Tmin and Tmax lie outside the temperatures measured; the curve form (Rosso et al. 1993) was not opened.
 
 ### Ghose & Tyagi (1979), for the batch kinetics model
 **Used for:** the linear form behind nx and np (the value 1 is the team's choice). **Reading level:** source not reached: not in PubMed, and the publisher page refused access on 2026-10-19.
@@ -360,9 +360,7 @@ supra-optimal temperatures." bioRxiv preprint. DOI: [10.1101/2020.01.30.926709](
 
 **Verification:** Open access, full text read directly (Table 1).
 
-**Caveat:** Reported as a range across 13 industrial strains, not a
-single fitted triple for one chosen strain - no strain has been picked
-for this project's model yet. The model-form citation (Rosso, Lobry &
+**Caveat:** Table 1 gives each of the 13 strains' own fitted values (Results 3.1 gives the ranges across them), and its CEN.PK113-7D row is what the replacement Engine 1 uses (see below); the retired engine used the midpoints of the ranges. The model-form citation (Rosso, Lobry &
 Flandrois 1993, *J. Theor. Biol.* 162(4):447-463, DOI
 10.1006/jtbi.1993.1099) is confirmed to exist but was not independently
 opened (paywalled); no numeric value is attributed to Rosso 1993 itself.

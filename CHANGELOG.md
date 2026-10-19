@@ -6,6 +6,19 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: CEN.PK113-7D cardinal temperatures (ticket 06), and three changes made first
+
+Changed (ticket 06)
+- The temperature model now uses the cardinal temperatures fitted for CEN.PK113-7D, the strain behind the growth and yield values, in Table 1 of Lip et al. (2020): Tmin 3.08, Topt 30.03 and Tmax 41.21 °C, with the standard deviations the table gives (0.92, 0.85 and 0.81 °C, each from three independent fits) kept for the Monte Carlo draws of a later step. They replace the midpoints of the 13-strain ranges (4.5, 32 and 40 °C). At 40 °C the model now predicts slow growth where it predicted none, and growth at 35 °C is slower than before. The switch was decided before the date-waste consistency check was pre-registered.
+- Every description of that fit now says it came from aerobic microtiter plates on 7.5 g/L glucose, not chemostats: the page, the glossary, the sourcing docs, the retired engine's notes and the design prototype. The retired engine's note that no single fitted triple exists was wrong (Table 1 gives one per strain) and is corrected. The page also says that Tmin and Tmax lie outside the 12 to 40 °C the plates covered.
+- The Rosso relation is tested at the simulate seam: 1 at the optimum, and the batch unchanged at the temperature the growth rate was measured at.
+- The retired Engine 1's reference images changed because its notes were corrected; they and the Engine 1 sections are regenerated as lossless WebP.
+
+Changed first (before ticket 06)
+- Repository size: the Engine 1 table is compact (name, short citation, value, unit, tag and every warning stay visible; the rest of each record opens under the row). Visual references for Engine 1 are four defined sections stored as lossless WebP, about 1/14 the size of the whole-page PNGs they replace. History was not rewritten.
+- Verification wording: "Not yet verified by the team" replaces "checked by the AI assistant" everywhere; reading levels are full text, abstract only, source not reached and no source.
+- The retired-engine paragraph now states the measured figure, 40 to 55% of the sugar not accounted for, in place of "almost all of the sugar".
+
 ### 2026-10-19: Engine 1 shows where each value came from and what it was measured under (ticket 05)
 
 Added

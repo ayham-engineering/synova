@@ -246,8 +246,8 @@ fitted using the Rosso/CTMI cardinal-temperature model form.
 ADY5 (cryo-tolerant), Ethanol Red (thermo-tolerant), and CEN.PK113-7D
 (reference laboratory strain).
 
-**Substrate:** Defined/synthetic growth medium in continuous (chemostat)
-culture (not a fermentation-yield substrate; this source is for the
+**Substrate:** Defined/synthetic growth medium with 7.5 g/L glucose, in aerobic
+microtiter-plate cultures (the fit behind Table 1; not a fermentation-yield substrate; this source is for the
 temperature-dependence of μmax only).
 
 **Reported value + range (as stated in the paper, across all 13 strains):**

@@ -59,7 +59,7 @@
         "how": "Read in the full text on PubMed Central (PMC7906595) on 2026-10-19.",
         "checked": "2026-10-19"
       },
-      "mismatch": "Measured for a commercial dry yeast of unnamed strain in a rich medium that also held added by-products, starting with two hours of air. Rich medium and by-products can change how a yeast uses sugar, so the value may not match plain sugar medium. It describes the culture as a whole, not one protein that carries sugar into the cell. It also comes from a different yeast and medium than the sugar-inhibition level (Ki,S), so the two together describe no single yeast.",
+      "mismatch": "Measured for a commercial dry yeast of unnamed strain in a rich medium that also held added by-products, starting with two hours of air. Rich medium and by-products can change how a yeast uses sugar, so the value may not match plain sugar medium. It describes the culture as a whole, not one protein that carries sugar into the cell. It also comes from a yeast and medium not known to be the same as those behind the sugar-inhibition level (Ki,S), so the two together may describe no single yeast.",
       "pmid": "33644536"
     },
     "Ki_S": {
@@ -86,7 +86,7 @@
         "how": "The abstract on PubMed (PMID 18601115) was read on 2026-10-19; the full text is behind a paywall and was not reached.",
         "checked": "2026-10-19"
       },
-      "mismatch": "The paper reports a sugar level above which sugar began to slow the yeast, not a fitted constant. Setting the model's constant equal to it is the team's choice. Strain, air, medium, pH and temperature are not in the part we could read. It also comes from a different yeast and medium than the half-speed sugar level (Ks), so the two together describe no single yeast.",
+      "mismatch": "The paper reports a sugar level above which sugar began to slow the yeast, not a fitted constant. Setting the model's constant equal to it is the team's choice. Strain, air, medium, pH and temperature are not in the part we could read. It also comes from a yeast and medium not known to be the same as those behind the half-speed sugar level (Ks), so the two together may describe no single yeast.",
       "pmid": "18601115"
     },
     "Pmax_x": {
@@ -115,7 +115,7 @@
         "how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
         "checked": "2026-10-19"
       },
-      "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. For comparison, another strain in an anaerobic batch was predicted to stop growing above 112 g/L ethanol (Luong 1985, abstract only). The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they describe no single yeast."
+      "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. For comparison, another strain in an anaerobic batch was predicted to stop growing above 112 g/L ethanol (Luong 1985, abstract only). The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they may describe no single yeast."
     },
     "n_x": {
       "value": 1.0,
@@ -138,7 +138,7 @@
       },
       "verification": {
         "level": "not_reached",
-        "how": "Ghose and Tyagi (1979) is not in PubMed and its Wiley page refused access (HTTP 403) on 2026-10-19. An earlier review recorded a full-text read; that was not re-checked.",
+        "how": "Ghose and Tyagi (1979) is not in PubMed and its Wiley page refused access (HTTP 403) on 2026-10-19. The team's earlier sourcing document for the retired engine (docs/research/engine1-kinetic-parameters-sourcing.md) recorded a full-text read; that was not re-checked.",
         "checked": "2026-10-19"
       },
       "mismatch": null
@@ -179,7 +179,7 @@
       },
       "source": "Luong JHT (1985) Biotechnol Bioeng 27:280-285",
       "doi": "10.1002/bit.260270311",
-      "note": "Ethanol production completely inhibited at 115 g/L (the abstract also gives 112 g/L as the ethanol level above which cells do not grow, for the same strain).",
+      "note": "Ethanol production completely inhibited at 115 g/L (the abstract also gives 112 g/L as the ethanol concentration above which cells are predicted not to grow, for the same strain).",
       "location": "Abstract: 'The ethanol-producing capability of the cells was completely inhibited at 115 g/L ethanol'",
       "measured": {
         "strain": "Saccharomyces cerevisiae ATCC 4126",
@@ -194,7 +194,7 @@
         "how": "The abstract on PubMed (PMID 18553670) was read on 2026-10-19; the full text is behind a paywall and was not reached.",
         "checked": "2026-10-19"
       },
-      "mismatch": "A different strain (ATCC 4126) from the strain behind most other values here (CEN.PK113-7D), and the medium, pH and temperature are not in the part we could read. The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they describe no single yeast.",
+      "mismatch": "A different strain (ATCC 4126) from the strain behind most other values here (CEN.PK113-7D), and the medium, pH and temperature are not in the part we could read. The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they may describe no single yeast.",
       "pmid": "18553670"
     },
     "n_p": {

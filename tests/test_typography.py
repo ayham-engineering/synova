@@ -45,3 +45,9 @@ def test_the_strain_name_keeps_its_hyphen_because_it_is_an_identifier_and_not_a_
 
 def test_an_iso_date_keeps_its_hyphens_and_is_not_turned_into_a_range() -> None:
     assert str(typeset_keeping_identifiers("read on 2026-10-19 and 1-41")) == "read on 2026-10-19 and 1–41"
+
+
+def test_an_apostrophe_straight_after_a_protected_name_is_an_apostrophe_not_an_opening_quote() -> None:
+    assert str(typeset_keeping_identifiers("this is CEN.PK113-7D's own value")) == "this is CEN.PK113-7D’s own value"
+    assert str(typeset("see docs/DATA.md's table")) == "see docs/DATA.md’s table"
+    assert str(typeset_keeping_identifiers('he said "CEN.PK113-7D" twice')) == "he said “CEN.PK113-7D” twice"

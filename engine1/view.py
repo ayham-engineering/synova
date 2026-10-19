@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from engine1 import figures
-from engine1.environment import CardinalTemps, midpoint_cardinals, no_growth_at
+from engine1.environment import CardinalTemps, cardinal_spreads, no_growth_at, working_cardinals
 from engine1.parameters import (
     YPS_THEORETICAL_MAX,
     KineticParams,
@@ -160,7 +160,7 @@ def _environment() -> tuple[Environment, dict[str, Any], dict[str, Any]]:
     kinetics = load_kinetics_config()
     env_config = load_environment_config()
     reference_T = float(kinetics["parameters"]["mu_max"]["reference_temperature_C"])
-    return Environment(midpoint_cardinals(env_config), reference_T), kinetics, env_config
+    return Environment(working_cardinals(env_config), reference_T), kinetics, env_config
 
 
 @dataclass
@@ -329,20 +329,20 @@ def records_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def environment_rows() -> list[dict[str, Any]]:
     env = load_environment_config()["temperature"]
-    cards = midpoint_cardinals(load_environment_config())
-    source = "Lip et al. (2020) Biotechnol Rep 26:e00462, section 3.1 (ranges across 13 strains)"
+    cards = working_cardinals(load_environment_config())
+    source = f"{env['source']}"
     rows = []
     for key, words, value in (
         ("T_min", "Lowest temperature with growth (Tmin)", cards.T_min),
         ("T_opt", "Best temperature for growth (Topt)", cards.T_opt),
         ("T_max", "Highest temperature with growth (Tmax)", cards.T_max),
     ):
-        low, high = env[key]["range"]
+        low, high = env[key]["range_across_13_strains_in_table_1"]
         rows.append({
             "key": key, "label": words, "value": f"{value:g}", "unit": "°C",
-            "source": source, "doi": env["doi"], "tag": "choice",
-            "note": f"The midpoint of the cited range {low:g} to {high:g} °C. No strain has this value. The equation that turns these three temperatures into a growth curve (Rosso et al. 1993, J Theor Biol 162:447-463) was not read.",
-            "spread": f"{low:g} to {high:g} °C, the range across the 13 strains",
+            "source": source, "doi": env["doi"], "tag": "paper",
+            "note": f"Table 1 gives {low:g} to {high:g} °C across the 13 strains; this is CEN.PK113-7D's own fitted value, and the plates covered only 12 to 40 °C. The equation that turns these three temperatures into a growth curve (Rosso et al. 1993, J Theor Biol 162:447-463) was not read.",
+            "spread": f"± {env[key]['sd']:g} °C, a standard deviation of the fitted temperature from three independent fits (the table's caption)",
             **record_view(env),
         })
     return rows
@@ -358,7 +358,8 @@ def form_view(values: dict[str, str]) -> dict[str, Any]:
         "cited_yield": f"{load_kinetics_config()['parameters']['Yps']['value']:g}",
         "yield_limit": f"{YPS_THEORETICAL_MAX:.3f}",
         "max_run_hours": f"{MAX_RUN_HOURS:g}",
-        "cardinals": midpoint_cardinals(load_environment_config()),
+        "cardinals": working_cardinals(load_environment_config()),
+        "spreads": cardinal_spreads(load_environment_config()),
     }
 
 

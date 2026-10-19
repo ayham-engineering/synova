@@ -8,28 +8,37 @@
     "normalisation": "factor(T) / factor(reference_temperature_C of mu_max), so mu_max is unchanged at the temperature it was measured at",
     "T_min": {
       "unit": "C",
-      "range": [
-        1.0,
-        8.0
+      "value": 3.08,
+      "sd": 0.92,
+      "column": "Tmin (°C)",
+      "range_across_13_strains_in_table_1": [
+        1.45,
+        7.78
       ]
     },
     "T_opt": {
       "unit": "C",
-      "range": [
-        29.0,
-        35.0
+      "value": 30.03,
+      "sd": 0.85,
+      "column": "Topt (°C)",
+      "range_across_13_strains_in_table_1": [
+        29.17,
+        35.26
       ]
     },
     "T_max": {
       "unit": "C",
-      "range": [
-        39.0,
-        41.0
+      "value": 41.21,
+      "sd": 0.81,
+      "column": "Tmax (°C)",
+      "range_across_13_strains_in_table_1": [
+        39.97,
+        41.58
       ]
     },
-    "working_value": "midpoint",
-    "status": "literature_range",
-    "source": "Lip KYF, García-Ríos E, Costa CE, Guillamón JM, Domingues L, Teixeira J, van Gulik WM (2020) Biotechnol Rep (Amst) 26:e00462, section 3.1 (ranges across 13 strains)",
+    "working_value": "the CEN.PK113-7D fit, Table 1 of Lip et al. 2020",
+    "status": "literature_measured",
+    "source": "Lip KYF et al. (2020) Biotechnol Rep 26:e00462, Table 1 (CEN.PK113-7D)",
     "doi": "10.1016/j.btre.2020.e00462",
     "pmid": "32477898",
     "preprint_doi": "10.1101/2020.01.30.926709",
@@ -37,14 +46,14 @@
     "provenance": "Values and conditions read from the paper's full text with AI assistance on 2026-10-19. Not yet verified by the team: the sources were read with AI assistance, and no team member has yet re-checked the values against the papers. The curve form (Rosso et al. 1993) was not reached.",
     "limitations": [
       "Only growth rate depends on temperature. Ethanol yield, ethanol tolerance (Pmax) and death rate do not. This is why the model cannot show a temperature penalty on titre; it can show one on productivity.",
-      "The midpoint of each range is a modelling choice, not any one strain's measured value.",
-      "Cardinal temperatures were measured in aerobic microtiter-plate cultures on 7.5 g/L glucose (Lip et al. 2020, section 3.1), not in a high-sugar batch fermentation. An earlier version of this note said chemostats; that was wrong, and was corrected on 2026-10-19 after reading the paper.",
+      "The three temperatures come from one strain's fit to growth in aerobic microtiter plates on 7.5 g/L glucose (Lip et al. 2020, Table 1; Methods 2.1 to 2.3), not from a high-sugar batch fermentation and not from chemostats. An earlier version of this note said chemostats; that was wrong, and was corrected on 2026-10-19 after reading the paper. The plates covered 12 to 40 °C, so Tmin (3.08) and Tmax (41.21) lie outside the temperatures measured and come from the fitted curve.",
       "Ethanol lowers the cardinal temperatures (van Uden & da Cruz Duarte 1981, PMID 7039151, abstract: at 6% w/v ethanol Topt fell from 37 to 25 C). Not modelled; the model is therefore optimistic late in a fermentation at high temperature.",
-      "A temperature-dependent death rate (Arrhenius) is the likely cause of titre loss at high temperature (Phisalaphong 2006, doi:10.1016/j.bej.2005.08.039; Leão & van Uden 1982, PMID 18546458). Coefficients not yet read from full text, so not modelled."
+      "A temperature-dependent death rate (Arrhenius) is the likely cause of titre loss at high temperature (Phisalaphong 2006, doi:10.1016/j.bej.2005.08.039; Leão & van Uden 1982, PMID 18546458). Coefficients not yet read from full text, so not modelled.",
+      "Switched on 2026-10-19 from the midpoints of the 13-strain ranges (4.5, 32 and 40 °C) to this strain's own fit, because the growth and yield values are for the same strain. The switch was decided before the date-waste consistency check was pre-registered or run."
     ],
-    "location": "Results, section 3.1 ('The Tmin of all strains ranged from 1 °C to 8 °C, whereas the Tmax ... from 39 °C to 41 °C ... the optimum growth temperatures, Topt, were in the range between 29 °C and 35 °C'), and the table of estimated parameters it cites",
+    "location": "Table 1, row CEN.PK113-7D (columns Tmax, Tmin, Topt and µopt), 'Estimated parameters with standard deviation from the CTMI fit for all the 13 strains'; the fit is described in Methods 2.2 and 2.3 and Results 3.1",
     "measured": {
-      "strain": "13 Saccharomyces strains (one laboratory strain, CEN.PK113-7D, and industrial strains, among them Ethanol Red); the range is across all 13",
+      "strain": "Saccharomyces cerevisiae CEN.PK113-7D, the same strain as the growth and yield values (the fit covered 13 strains; this is its own row)",
       "aeration": "Aerobic",
       "culture_mode": "Growth in 24-well microtiter plates, shaken (300 rpm), at 12 to 40 °C, with optical density read every 15 minutes for 18 hours; only the early growth on glucose was used. Growth rates were fitted with a standard growth-curve equation (the modified Gompertz model, a standard equation for an S-shaped growth curve), and the rates against temperature with a standard temperature curve (the cardinal temperature model with inflection point, a standard equation that gives the growth rate at each temperature from three cardinal temperatures)",
       "medium": "Synthetic medium with 7.5 g/L glucose",
@@ -56,12 +65,21 @@
       "how": "Read in the full text on PubMed Central (PMC7251540) on 2026-10-19: Methods 2.1 to 2.3 and Results 3.1.",
       "checked": "2026-10-19"
     },
-    "mismatch": "Measured as growth in small plates with 7.5 g/L glucose and air, not in a high-sugar batch with ethanol building up. Ethanol is known to lower the temperature yeast prefers (van Uden and da Cruz Duarte 1981, abstract), and this model does not include that.",
+    "mismatch": "Fitted to growth in small aerobic plates with 7.5 g/L glucose, measured only from 12 to 40 °C, not to a high-sugar batch with ethanol building up and no air. Tmin and Tmax lie outside the temperatures measured, so they come from the fitted curve. Ethanol is known to lower the temperature yeast prefers (van Uden and da Cruz Duarte 1981, abstract), and this model does not include that. In the same paper's anaerobic batch cultures of this strain (Table 2), growth at 12 °C and 39 °C was 0.051 and 0.121 per hour, below the 0.083 and 0.150 that this curve gives (our calculation).",
     "form_verification": {
       "level": "not_reached",
       "how": "Rosso, Lobry and Flandrois (1993) is a paywalled journal article and was not reached on 2026-10-19; the paper of Lip et al. names the cardinal temperature model with inflection point as its secondary model.",
       "checked": "2026-10-19"
-    }
+    },
+    "strain": "CEN.PK113-7D",
+    "mu_opt": {
+      "unit": "1/h",
+      "value": 0.368,
+      "sd": 0.018,
+      "used": false,
+      "note": "The same fit's optimal growth rate. Not used: the model's maximum growth rate comes from Pagliardini et al. (2010), and the temperature relation only scales it."
+    },
+    "sd_meaning": "Standard deviations as Table 1 gives them: each was obtained from three independent non-linear fits (the table's caption). They are the spreads the Monte Carlo draws of a later step will use."
   },
   "pH": {
     "model": "none",

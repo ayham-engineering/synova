@@ -50,9 +50,15 @@ def typeset_keeping_identifiers(value: object) -> Markup:
     return _typeset(value, _PROTECTED_WITH_IDENTIFIERS)
 
 
+def _plain_after_text(piece: str) -> str:
+    """Typeset a piece that follows a protected token: the token is text, so a quote at the start of the piece is
+    an apostrophe or a closing quote, never an opening one."""
+    return _plain("x" + piece)[1:]
+
+
 def _typeset(value: object, protected: re.Pattern[str]) -> Markup:
     pieces = protected.split(str(value))
     return Markup("".join(
-        str(escape(piece if index % 2 else _plain(piece)))
+        str(escape(piece if index % 2 else (_plain(piece) if index == 0 else _plain_after_text(piece))))
         for index, piece in enumerate(pieces)
     ))

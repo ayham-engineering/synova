@@ -107,25 +107,26 @@ EL_GENDY_CITATION = (
 )
 
 CARDINAL_TEMPERATURE_NOTE = (
-    "Verified from Table 1 (average values across 13 industrial strains, "
-    "three independent experiments each), fitted under a cardinal-"
-    "temperature (Rosso-form) model. Reported as a range across strains, "
-    "not a single fitted triple for one strain - no strain has been chosen "
-    "for this project's model yet, so this is an open decision, not a gap in "
-    "sourcing. The model form itself traces to Rosso, Lobry & Flandrois "
+    "Verified from Table 1 of Lip et al. (2020): each of the 13 strains' own "
+    "fitted values, each from three independent fits, under a cardinal-"
+    "temperature (Rosso-form) model fitted to growth in aerobic "
+    "microtiter plates on 7.5 g/L glucose. The retired engine used the "
+    "MIDPOINT of the ranges across strains, a modelling choice rather than "
+    "a citation. That choice was a mistake of reading: Table 1 does give a "
+    "single fitted triple for CEN.PK113-7D, which the replacement Engine 1 "
+    "uses (found when the paper was re-read for ticket 06). The model form "
+    "itself traces to Rosso, Lobry & Flandrois "
     "(1993, J. Theor. Biol. 162(4):447-463, "
     "https://doi.org/10.1006/jtbi.1993.1099), confirmed to exist but not "
     "independently opened (paywalled) - no numeric value here is attributed "
     "to Rosso 1993 itself. See "
     "docs/research/engine1-kinetic-parameters-sourcing.md #4. "
-    "MODELLING CHOICE, NOT A CITATION: the Rosso relation needs a single "
-    "cardinal temperature, and this range does not supply one, so the "
-    "model (engine1/kinetics.py) uses the MIDPOINT of this range as its "
-    "working value. That midpoint is a stand-in twice over - the middle "
-    "of a spread of averages - and is not any one strain's measured "
-    "cardinal temperature. It is recorded as a modelling choice rather "
-    "than written into `value` above, which stays None because no "
-    "primary source reports a single fitted value to put there."
+    "In this retired engine the model (engine1/kinetics.py) uses the "
+    "MIDPOINT of the range as its working value. That midpoint is a "
+    "stand-in twice over - the middle of a spread across strains - and is "
+    "not any one strain's measured cardinal temperature. It is recorded "
+    "as a modelling choice rather than written into `value` above, which "
+    "stays None."
 )
 
 CARDINAL_TEMPERATURE_TOPT_NOTE = CARDINAL_TEMPERATURE_NOTE + (
@@ -283,9 +284,9 @@ ENGINE1_PARAMETERS: list[KineticParameter] = [
         value=None,
         measured_range=(1.0, 8.0),
         citation=CARDINAL_TEMPERATURE_CITATION,
-        source_location="Table 1 (average across 13 industrial strains)",
+        source_location="Table 1 (the 13 strains' fitted values; the ranges are given in Results 3.1)",
         strain="13 industrial S. cerevisiae strains (incl. ADY5, Ethanol Red, CEN.PK113-7D)",
-        substrate="Defined/synthetic medium, continuous (chemostat) culture",
+        substrate="Defined/synthetic medium with 7.5 g/L glucose, aerobic microtiter-plate cultures",
         note=CARDINAL_TEMPERATURE_NOTE,
     ),
     KineticParameter(
@@ -296,9 +297,9 @@ ENGINE1_PARAMETERS: list[KineticParameter] = [
         value=None,
         measured_range=(29.0, 35.0),
         citation=CARDINAL_TEMPERATURE_CITATION,
-        source_location="Table 1 (average across 13 industrial strains)",
+        source_location="Table 1 (the 13 strains' fitted values; the ranges are given in Results 3.1)",
         strain="13 industrial S. cerevisiae strains (incl. ADY5, Ethanol Red, CEN.PK113-7D)",
-        substrate="Defined/synthetic medium, continuous (chemostat) culture",
+        substrate="Defined/synthetic medium with 7.5 g/L glucose, aerobic microtiter-plate cultures",
         note=CARDINAL_TEMPERATURE_TOPT_NOTE,
     ),
     KineticParameter(
@@ -309,9 +310,9 @@ ENGINE1_PARAMETERS: list[KineticParameter] = [
         value=None,
         measured_range=(39.0, 41.0),
         citation=CARDINAL_TEMPERATURE_CITATION,
-        source_location="Table 1 (average across 13 industrial strains)",
+        source_location="Table 1 (the 13 strains' fitted values; the ranges are given in Results 3.1)",
         strain="13 industrial S. cerevisiae strains (incl. ADY5, Ethanol Red, CEN.PK113-7D)",
-        substrate="Defined/synthetic medium, continuous (chemostat) culture",
+        substrate="Defined/synthetic medium with 7.5 g/L glucose, aerobic microtiter-plate cultures",
         note=CARDINAL_TEMPERATURE_NOTE,
     ),
 ]
@@ -419,7 +420,7 @@ DATE_WASTE_VALIDATION_TARGET = ValidationTarget(
         "(issue #18) must be narrowed to the three independently-verified "
         "values only - see `independently_verified_fields()` above. 30 C "
         "sits inside the cited cardinal-temperature Topt range (29-35 C); "
-        "that range was measured on growth rate in chemostats, so it does "
+        "that range was measured on growth rate in aerobic microtiter plates, so it does "
         "not make the model valid at 30 C. The check fails "
         "(docs/ENGINEERING_v2.md cycles 19-20). Full citation-chain "
         "record in docs/SOURCES.md; sourcing notes in "

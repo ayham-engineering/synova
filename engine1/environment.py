@@ -37,15 +37,19 @@ def ctmi(T: float, c: CardinalTemps) -> float:
     return num / den
 
 
-def midpoint_cardinals(env: dict[str, Any]) -> CardinalTemps:
-    """The working cardinal temperatures: the midpoint of each cited range.
-    This is a modelling choice, not a measured value for any strain."""
+def working_cardinals(env: dict[str, Any]) -> CardinalTemps:
+    """The working cardinal temperatures: CEN.PK113-7D's own fit, Table 1 of
+    Lip et al. (2020), the strain behind the growth and yield values. The fit
+    was made on growth in aerobic microtiter plates on 7.5 g/L glucose."""
+    t = env["temperature"]
+    return CardinalTemps(T_min=float(t["T_min"]["value"]), T_opt=float(t["T_opt"]["value"]), T_max=float(t["T_max"]["value"]))
 
-    def mid(key: str) -> float:
-        low, high = env["temperature"][key]["range"]
-        return (float(low) + float(high)) / 2
 
-    return CardinalTemps(T_min=mid("T_min"), T_opt=mid("T_opt"), T_max=mid("T_max"))
+def cardinal_spreads(env: dict[str, Any]) -> CardinalTemps:
+    """The standard deviations Table 1 gives for the three cardinal temperatures
+    (each from three independent fits), for the Monte Carlo draws of a later step."""
+    t = env["temperature"]
+    return CardinalTemps(T_min=float(t["T_min"]["sd"]), T_opt=float(t["T_opt"]["sd"]), T_max=float(t["T_max"]["sd"]))
 
 
 def apply_temperature(p: KineticParams, T: float, cardinals: CardinalTemps, mu_max_reference_T: float) -> KineticParams:

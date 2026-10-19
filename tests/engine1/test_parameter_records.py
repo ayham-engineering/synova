@@ -142,8 +142,9 @@ def test_the_cardinal_temperatures_were_measured_in_microtiter_plates_with_air_n
     assert temperature["measured"]["medium"] == "Synthetic medium with 7.5 g/L glucose"
     assert temperature["verification"]["level"] == "full_text"
     assert not any("measured on growth in chemostats" in item for item in temperature["limitations"])
-    assert temperature["T_min"]["range"] == [1.0, 8.0] and temperature["T_max"]["range"] == [39.0, 41.0]
-    assert temperature["T_opt"]["range"] == [29.0, 35.0]
+    assert temperature["T_min"]["range_across_13_strains_in_table_1"] == [1.45, 7.78]
+    assert temperature["T_opt"]["range_across_13_strains_in_table_1"] == [29.17, 35.26]
+    assert temperature["T_max"]["range_across_13_strains_in_table_1"] == [39.97, 41.58]
 
 
 def test_a_value_with_no_recorded_mismatch_has_conditions_that_are_not_applicable() -> None:

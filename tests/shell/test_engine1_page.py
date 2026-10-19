@@ -214,7 +214,7 @@ def test_a_temperature_with_no_growth_is_a_result_and_not_an_error(client: TestC
 
     assert response.status_code == 200
     assert "the model predicts no growth" in text
-    assert "outside the 4.5 to 40.0 °C range" in text
+    assert "outside the 3.1 to 41.2 °C range" in text
 
 
 def test_the_table_of_values_names_every_parameter_with_its_unit_source_and_tag(client: TestClient) -> None:
@@ -373,10 +373,10 @@ def test_the_page_says_in_plain_words_what_predicted_evidence_is_against_measure
     assert "Measured evidence, which Engine 2 reports, is what someone recorded in an experiment" in text
 
 
-def test_a_row_can_carry_a_source_and_the_modelling_choice_tag_and_the_page_explains_why(client: TestClient) -> None:
+def test_a_row_that_carries_both_a_source_and_the_modelling_choice_tag_is_explained(client: TestClient) -> None:
     text = _text(client.get("/engine1/").text)
 
-    assert "A row can carry both a source and the tag “Modelling choice”" in text.replace("&ldquo;", "“").replace("&rdquo;", "”")
+    assert "Ki,S carries both a source and the tag “Modelling choice”" in text.replace("&ldquo;", "“").replace("&rdquo;", "”")
     assert "read it before using the number" in text
 
 

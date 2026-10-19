@@ -3,7 +3,7 @@
 > **Status (2026-10-08, issue #43).** Built, and its validation check fails (ENGINEERING_v2.md cycles 19-20). Read the statements below against what was built:
 > - The model is Ghose-Tyagi in full (Haldane substrate inhibition plus linear ethanol inhibition, on growth and on production separately), not Monod growth with Luedeking-Piret ethanol formation as written under Solution and Implementation Decisions.
 > - Only temperature and inoculum are bounded; initial sugar has no cited range and is not clamped (stories 25-26, "Hard bounds").
-> - The validation check does not recover the published optimum. "Entitled to speak" (story 34, Testing Decisions) overstated it: the cited cardinal-temperature range covers growth rate in chemostats, not the model.
+> - The validation check does not recover the published optimum. "Entitled to speak" (story 34, Testing Decisions) overstated it: the cited cardinal-temperature range covers growth rate in aerobic microtiter plates, not the model.
 > - "The molasses work found ethanol and sugar inhibition both strengthen with temperature" (Temperature dependence) has no source in this repo; the molasses paper was never read in full. Withdrawn.
 > - The parameter values were later found in full text (cycle 17); the "not yet in hand" note under Further Notes is historical.
 > - See "Future work" at the end.

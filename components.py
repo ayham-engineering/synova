@@ -18,7 +18,7 @@ from typing import Any, TypedDict
 
 from markupsafe import Markup
 
-from typography import typeset
+from typography import typeset_keeping_identifiers
 
 CONTEXT = Path(__file__).resolve().parent / "docs" / "CONTEXT.md"
 
@@ -104,7 +104,7 @@ def term_definition(term: str) -> Markup:
     """The glossary definition of `term`. An unknown term is a bug in the
     page and fails loudly, as a missing template variable does."""
     try:
-        return typeset(glossary()[term])
+        return typeset_keeping_identifiers(glossary()[term])
     except KeyError:
         raise KeyError(f"'{term}' is not defined in docs/CONTEXT.md") from None
 

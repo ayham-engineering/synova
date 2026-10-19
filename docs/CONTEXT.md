@@ -75,7 +75,7 @@ The check that refuses a set of yields in which the yeast, ethanol, glycerol and
 The sugar level at or below which the batch kinetics model counts the sugar as used up: 1 g/L. It is a definition taken from the team's prototype, not a measured value, and it is stated wherever a time to depletion is shown.
 
 **Cardinal temperatures**
-The lowest, the best and the highest temperature at which a yeast grows. The batch kinetics model slows growth away from the best temperature using them. At present they are the midpoints of ranges reported across 13 strains (Lip et al. 2020), which is a modelling choice and not one strain's measurement.
+The lowest, the best and the highest temperature at which a yeast grows. The batch kinetics model slows growth away from the best temperature using them. At present they are the values fitted for the strain CEN.PK113-7D, the strain behind the growth and yield values, in Table 1 of Lip et al. (2020), each with the standard deviation the table gives. The fit came from growth in aerobic microtiter plates on 7.5 g/L glucose, not from chemostats and not from a high-sugar batch fermentation.
 
 **Port fidelity**
 Agreement between the Python version of the batch kinetics model and the team's earlier version it was copied from, at every output time. It shows the copy is faithful. It says nothing about whether the model matches a real fermentation, which only a comparison with a real, independent fermentation can show.
