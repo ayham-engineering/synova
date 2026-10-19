@@ -49,6 +49,8 @@ _Avoid_: date-waste validation target, validation (for this check)
 The comparison of the batch kinetics model with an independent published batch fermentation whose paper supplies none of the model's parameters, using a pass criterion fixed before the comparison runs. The engine is **unvalidated** until the comparison has been run, and has **failed validation** if it was run and did not pass. Agreement with the team's earlier version of the model (port fidelity) is not validation.
 _Avoid_: validated (without saying against what)
 
+_State of Engine 1 (2026-10-19, not part of the definition):_ **failed validation**, against van Aalst et al. 2023's anaerobic batch of a CEN.PK-lineage reference strain: the model made 2.4 g/L of ethanol by 13.25 h where 7.6 g/L was measured, and took 23.7 h to use up the sugar where 13.1 h was measured (ENGINEERING_v2.md cycle 22, step 11).
+
 **Strain-condition simulation**
 A predicted time course for one Trivellin et al. strain under one of that dataset's conditions, made by carrying the strain's measured growth ratio into the **Batch kinetics model**. It is predicted evidence, kept apart from **Strain comparison** and never combined with that view's measured ranking.
 _Avoid_: strain comparison, strain ranking, best strain

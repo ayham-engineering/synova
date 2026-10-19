@@ -31,6 +31,7 @@ the team lead is writing.
 | 19 | README: contributing and authors | pending — Ayham | README "Contributing" and "Authors and acknowledgment" |
 | 20 | Attributions Form | pending — Ayham | iGEM form, outside the repo. The wet-lab contact cited in `docs/DATA.md`, the strain-comparison spec and the profile notes is Teeba Waddah |
 | 21 | No unsourced claims shown as evidence | done for Strain comparison; **4 open rule failures for Engine 1** (see "Open rule failures" below) | Strain comparison offers only "No profile" and "Pretreated lignocellulosic waste" (16 sourced hints). The 46 interpretation-only hints were moved to [research/unverified-profile-hints.md](research/unverified-profile-hints.md), marked "our interpretation, not sourced" (#49) |
+| 23 | Engine validation status stated plainly | done | Engine 1 is reported as **failed validation** (README, Engine 1 page, CONTEXT.md): the pre-registered comparison with van Aalst et al. 2023 failed all four tests. `tests/engine1/test_engine_validation.py` keeps the failure as a strict expected failure |
 | 22 | Future work stated honestly | done | The Strain comparison page says, under the dataset limits, that Iraqi isolates are future work, not data |
 
 ## Open rule failures

@@ -28,6 +28,7 @@ ENGINE1_SECTIONS = [
     ("optimizer", "#optimizer", 1500),
     ("choices", "#modelling-choices", 1500),
     ("values", "#values-used", 1500),
+    ("validation", "#engine-validation", None),
     ("datewaste", "#date-waste-check", None),
     ("limits", "#cannot-tell", None),
 ]

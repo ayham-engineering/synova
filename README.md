@@ -151,7 +151,7 @@ domain glossary, ADRs, specs, and engineering log. These are **working
 drafts**, updated as Engine 2 evolves, not a finished or stable reference.
 
 ## Known limitations and future work
-**Engine 1 has been rebuilt and is unvalidated.** The earlier engine,
+**Engine 1 has been rebuilt and has failed validation.** The earlier engine,
 built from Ghose and Tyagi (1979), failed its check against the only
 published date-waste study, because temperature acted on growth only, and it
 did not account for all the sugar it consumed: 45 to 60% of the consumed
@@ -161,8 +161,7 @@ the website serves it. The replacement is a batch kinetics model ported from
 synova-v7, the team's browser prototype. It is solved with scipy's Radau method and
 reproduces the prototype's reference output at all 289 time points within 1e-5 g/L
 (port fidelity: the Python copy is faithful to the original; this is not validation).
-On the date-waste consistency check (a qualitative comparison of the order of conditions with Ahmad et al. 2021, not validation) it **failed** on 2026-10-19: at 36 h it ranks 30 °C with 50% seed culture first (the paper's best is 25%), and at 72 h 22 conditions tie. The failure is kept as a strict expected failure and no value was changed. The study's abstract reports 15% v/v ethanol while its own Table 2 maximum is 11.4 mL per 100 mL. It stays unvalidated until it has been compared with an independent published
-fermentation. Its final ethanol yield is a cited input, not a prediction, and temperature
+On the date-waste consistency check (a qualitative comparison of the order of conditions with Ahmad et al. 2021, not validation) it **failed** on 2026-10-19: at 36 h it ranks 30 °C with 50% seed culture first (the paper's best is 25%), and at 72 h 22 conditions tie. The failure is kept as a strict expected failure and no value was changed. The study's abstract reports 15% v/v ethanol while its own Table 2 maximum is 11.4 mL per 100 mL. On engine validation (the pre-registered comparison with an independent published anaerobic batch of a CEN.PK-lineage yeast, van Aalst et al. 2023, whose paper supplies no model parameter) it **failed all four tests** on 2026-10-19: it made 2.4 g/L of ethanol by 13.25 h where 7.6 g/L was measured, and took 23.7 h to use up the sugar where 13.1 h was measured. The failure is kept as a strict expected failure and no value was changed; it is one comparison on one yeast in one medium. Its final ethanol yield is a cited input, not a prediction, and temperature
 changes only the speed of a batch. It shows no uncertainty range yet, and several of its
 values are modelling choices that no source supports; the page lists each with its source or tag. Details: `docs/adr/0008-replace-engine-1-with-the-batch-kinetics-model.md`
 and `docs/ENGINEERING_v2.md`, cycles 19, 20 and 22. The yeast-GEM genotype

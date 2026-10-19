@@ -6,6 +6,14 @@
     "prototype_reference_batch_72h.csv": {
       "sha256": "d4345ca1987e5192b0c27a36309d61ab3919d824828ef9d37a0ccfa19ff10f74",
       "content": "289 rows: time, biomass, glucose, ethanol, glycerol, volume, cumulative CO2, cumulative glucose consumed, mu, qS, qP, feed."
+    },
+    "vanaalst2023_ime324_batch.csv": {
+      "sha256": "198e631ccc97e49f97d295849039fb0d58e07fd26662ee4328c1d5980cff4641",
+      "class": "real (the authors' measured values, copied unchanged; the first eight columns of two sheets of the paper's Additional file 3, stacked)",
+      "source": "van Aalst ACA, Jansen MLA, Mans R, Pronk JT (2023), Biotechnol Biofuels Bioprod, doi:10.1186/s13068-023-02329-9, Additional file 3 (13068_2023_2329_MOESM3_ESM.xlsx, sha256 e0770f2702b30c1d2fce61ced97a11474a5d054498c8b23b240e45cb1f14767e): anaerobic batch bioreactor cultures of the reference strain IME324 on 20 g/L glucose, two independent duplicates, 30 \u00b0C, pH 5. Used only for engine validation (never to set a parameter).",
+      "licence": "CC BY 4.0 (the article and its additional files)",
+      "built_with": "python -m tests.engine1.build_validation_fixture",
+      "content": "Two replicates, time (h), OD, dry weight (g/L), glucose, ethanol, evaporation-corrected ethanol, glycerol and acetate (mM)."
     }
   }
 }

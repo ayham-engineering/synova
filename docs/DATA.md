@@ -176,6 +176,10 @@ The tests need several cases that the real files do not contain, which is why th
 
 `python -m tests.engine2.build_fixtures --reference-dir Data --cache <directory>` rebuilds every file. It needs the network once, for the counts, and the three local reference files, whose SHA-256 it checks. Those local files are not yet on Zenodo, so without them the fixtures cannot be rebuilt, but the committed fixtures and their checksums let anyone run the test suite. The subsets are small by design (200 genes), so they show that the engine behaves correctly on real genes and cannot show how well it performs on a whole genome.
 
+### Engine validation data (ticket 11)
+
+`tests/engine1/fixtures/vanaalst2023_ime324_batch.csv`: 16 rows (two replicates of eight sampling times) of time, OD, dry weight, glucose, ethanol, evaporation-corrected ethanol, glycerol and acetate, copied unchanged from the 'IME324 R1' and 'IME324 R2' sheets of van Aalst et al. 2023 Additional file 3 (CC BY 4.0; sha256 of the xlsx is in `tests/engine1/fixtures/PROVENANCE.json`). Rebuilt with `python -m tests.engine1.build_validation_fixture <xlsx>`. The data are tabulated by the authors, not read from a figure, so there is no digitising and no reading error. Used only by the engine validation test and, later, by the Lab data fermentation-run comparison tests.
+
 ## Analysis pipeline (`experiments/`)
 
 The notebooks form a sequential pipeline; later ones assume outputs/conclusions from earlier ones:

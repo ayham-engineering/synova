@@ -1,0 +1,395 @@
+{
+ "source": "van Aalst et al. 2023, doi:10.1186/s13068-023-02329-9, Additional file 3 (CC BY 4.0), reference strain IME324, anaerobic batch, 20 g/L glucose, 30 \u00b0C, pH 5",
+ "inputs": {
+  "temperature_c": 30.0,
+  "initial_sugar_g_per_l": 20.291,
+  "initial_biomass_g_per_l": 0.0381,
+  "read_ethanol_at_h": 13.25,
+  "carry_over_ethanol_g_per_l": 0.63
+ },
+ "measured": {
+  "ethanol_made_g_per_l": 7.6,
+  "depletion_time_h": 13.07
+ },
+ "model": {
+  "ethanol_made_g_per_l": 2.36,
+  "depletion_time_h": 23.72,
+  "ethanol_band": [
+   1.87,
+   3.04
+  ],
+  "depletion_band": [
+   21.8,
+   25.83
+  ]
+ },
+ "errors": {
+  "ethanol_percent": -69.0,
+  "depletion_percent": 81.5
+ },
+ "checks": {
+  "ethanol_within_10_percent": false,
+  "depletion_within_20_percent": false,
+  "measured_ethanol_in_band": false,
+  "measured_depletion_in_band": false
+ },
+ "passed": false,
+ "trajectories": {
+  "R1 biomass_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 0.035,
+    "model": 0.038
+   },
+   {
+    "time_h": 2.083,
+    "measured": 0.059,
+    "model": 0.059
+   },
+   {
+    "time_h": 4.167,
+    "measured": 0.118,
+    "model": 0.09
+   },
+   {
+    "time_h": 6.083,
+    "measured": 0.213,
+    "model": 0.132
+   },
+   {
+    "time_h": 8.0,
+    "measured": 0.434,
+    "model": 0.195
+   },
+   {
+    "time_h": 9.917,
+    "measured": 0.778,
+    "model": 0.284
+   },
+   {
+    "time_h": 11.5,
+    "measured": 1.356,
+    "model": 0.386
+   },
+   {
+    "time_h": 13.25,
+    "measured": 1.82,
+    "model": 0.535
+   }
+  ],
+  "R1 sugar_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 20.741,
+    "model": 20.291
+   },
+   {
+    "time_h": 2.083,
+    "measured": 20.402,
+    "model": 20.066
+   },
+   {
+    "time_h": 4.167,
+    "measured": 19.858,
+    "model": 19.722
+   },
+   {
+    "time_h": 6.083,
+    "measured": 18.817,
+    "model": 19.25
+   },
+   {
+    "time_h": 8.0,
+    "measured": 17.031,
+    "model": 18.563
+   },
+   {
+    "time_h": 9.917,
+    "measured": 13.277,
+    "model": 17.574
+   },
+   {
+    "time_h": 11.5,
+    "measured": 7.831,
+    "model": 16.451
+   },
+   {
+    "time_h": 13.25,
+    "measured": 0.76,
+    "model": 14.807
+   }
+  ],
+  "R1 ethanol_made_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 0.0,
+    "model": 0.0
+   },
+   {
+    "time_h": 2.083,
+    "measured": 0.08,
+    "model": 0.097
+   },
+   {
+    "time_h": 4.167,
+    "measured": 0.294,
+    "model": 0.245
+   },
+   {
+    "time_h": 6.083,
+    "measured": 0.654,
+    "model": 0.447
+   },
+   {
+    "time_h": 8.0,
+    "measured": 1.358,
+    "model": 0.743
+   },
+   {
+    "time_h": 9.917,
+    "measured": 2.68,
+    "model": 1.168
+   },
+   {
+    "time_h": 11.5,
+    "measured": 4.689,
+    "model": 1.651
+   },
+   {
+    "time_h": 13.25,
+    "measured": 7.309,
+    "model": 2.358
+   }
+  ],
+  "R1 glycerol_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 0.068,
+    "model": 0.0
+   },
+   {
+    "time_h": 2.083,
+    "measured": 0.096,
+    "model": 0.003
+   },
+   {
+    "time_h": 4.167,
+    "measured": 0.166,
+    "model": 0.007
+   },
+   {
+    "time_h": 6.083,
+    "measured": 0.265,
+    "model": 0.014
+   },
+   {
+    "time_h": 8.0,
+    "measured": 0.479,
+    "model": 0.022
+   },
+   {
+    "time_h": 9.917,
+    "measured": 0.841,
+    "model": 0.035
+   },
+   {
+    "time_h": 11.5,
+    "measured": 1.37,
+    "model": 0.05
+   },
+   {
+    "time_h": 13.25,
+    "measured": 1.949,
+    "model": 0.071
+   }
+  ],
+  "R2 biomass_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 0.041,
+    "model": 0.038
+   },
+   {
+    "time_h": 1.25,
+    "measured": 0.061,
+    "model": 0.049
+   },
+   {
+    "time_h": 4.5,
+    "measured": 0.133,
+    "model": 0.096
+   },
+   {
+    "time_h": 6.5,
+    "measured": 0.27,
+    "model": 0.144
+   },
+   {
+    "time_h": 8.0,
+    "measured": 0.399,
+    "model": 0.195
+   },
+   {
+    "time_h": 9.5,
+    "measured": 0.685,
+    "model": 0.262
+   },
+   {
+    "time_h": 10.667,
+    "measured": 1.08,
+    "model": 0.329
+   },
+   {
+    "time_h": 11.667,
+    "measured": 1.543,
+    "model": 0.399
+   },
+   {
+    "time_h": 13.25,
+    "measured": 1.889,
+    "model": 0.535
+   }
+  ],
+  "R2 sugar_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 19.84,
+    "model": 20.291
+   },
+   {
+    "time_h": 1.25,
+    "measured": 19.771,
+    "model": 20.167
+   },
+   {
+    "time_h": 4.5,
+    "measured": 19.675,
+    "model": 19.652
+   },
+   {
+    "time_h": 6.5,
+    "measured": 18.295,
+    "model": 19.122
+   },
+   {
+    "time_h": 8.0,
+    "measured": 16.235,
+    "model": 18.563
+   },
+   {
+    "time_h": 9.5,
+    "measured": 13.188,
+    "model": 17.82
+   },
+   {
+    "time_h": 10.667,
+    "measured": 9.016,
+    "model": 17.081
+   },
+   {
+    "time_h": 11.667,
+    "measured": 4.896,
+    "model": 16.315
+   },
+   {
+    "time_h": 13.25,
+    "measured": 0.056,
+    "model": 14.807
+   }
+  ],
+  "R2 ethanol_made_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 0.0,
+    "model": 0.0
+   },
+   {
+    "time_h": 1.25,
+    "measured": 0.069,
+    "model": 0.053
+   },
+   {
+    "time_h": 4.5,
+    "measured": 0.479,
+    "model": 0.274
+   },
+   {
+    "time_h": 6.5,
+    "measured": 1.007,
+    "model": 0.503
+   },
+   {
+    "time_h": 8.0,
+    "measured": 1.788,
+    "model": 0.743
+   },
+   {
+    "time_h": 9.5,
+    "measured": 2.905,
+    "model": 1.063
+   },
+   {
+    "time_h": 10.667,
+    "measured": 4.456,
+    "model": 1.38
+   },
+   {
+    "time_h": 11.667,
+    "measured": 6.137,
+    "model": 1.71
+   },
+   {
+    "time_h": 13.25,
+    "measured": 7.888,
+    "model": 2.358
+   }
+  ],
+  "R2 glycerol_g_L": [
+   {
+    "time_h": 0.0,
+    "measured": 0.068,
+    "model": 0.0
+   },
+   {
+    "time_h": 1.25,
+    "measured": 0.07,
+    "model": 0.002
+   },
+   {
+    "time_h": 4.5,
+    "measured": 0.187,
+    "model": 0.008
+   },
+   {
+    "time_h": 6.5,
+    "measured": 0.34,
+    "model": 0.015
+   },
+   {
+    "time_h": 8.0,
+    "measured": 0.566,
+    "model": 0.022
+   },
+   {
+    "time_h": 9.5,
+    "measured": 0.87,
+    "model": 0.032
+   },
+   {
+    "time_h": 10.667,
+    "measured": 1.291,
+    "model": 0.042
+   },
+   {
+    "time_h": 11.667,
+    "measured": 1.657,
+    "model": 0.052
+   },
+   {
+    "time_h": 13.25,
+    "measured": 1.991,
+    "model": 0.071
+   }
+  ]
+ }
+}

@@ -430,6 +430,12 @@ origin is this flagged, unverified review.
 
 ---
 
+### van Aalst et al. 2023 (engine validation data)
+
+**Citation:** van Aalst ACA, Jansen MLA, Mans R, Pronk JT (2023). "Quantification and mitigation of byproduct formation by low-glycerol-producing *Saccharomyces cerevisiae* strains containing Calvin-cycle enzymes." *Biotechnology for Biofuels and Bioproducts*. DOI: [10.1186/s13068-023-02329-9](https://doi.org/10.1186/s13068-023-02329-9) (PMC10176687). **Licence:** CC BY 4.0 (article and additional files).
+
+**Used for:** engine validation only, never to set a parameter. Additional file 3 (13068_2023_2329_MOESM3_ESM.xlsx) holds the measured OD, dry weight, glucose, ethanol, glycerol and acetate of two independent duplicate anaerobic batch bioreactor cultures of the reference strain IME324 (CEN.PK lineage) on 20 g/L glucose, 30 °C, pH 5, defined medium with ergosterol and Tween 80. The numbers are published, so nothing was digitised from a figure. The chosen-source search, with every candidate and why it was rejected, is in ENGINEERING_v2.md cycle 22, step 11. **Verification:** the Additional file was read in full by the assistant (the sheets used); the main text was read in part (methods and abstract); the strain row of IME324 was not read. Not verified by the team.
+
 ## Tools (not scientific claims, recorded for completeness)
 
 ### pydeseq2

@@ -116,6 +116,8 @@ def test_the_engine1_fixture_states_its_class_source_and_licence_and_matches_its
     assert record["source"].strip() and record["licence"].strip()
     for name, entry in record["files"].items():
         assert entry["sha256"] == _sha256(ENGINE1_PROVENANCE.parent / name), name
+        if "class" in entry:  # a file from another source states its own class, source and licence
+            assert entry["class"].startswith("real") and entry["source"].strip() and entry["licence"].strip(), name
 
 
 def test_the_labdata_fixtures_state_their_class_source_and_licence_and_match_their_checksums() -> None:

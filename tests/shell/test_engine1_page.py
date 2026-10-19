@@ -122,13 +122,13 @@ def test_the_shell_does_not_mount_the_retired_engine() -> None:
 # ---------------------------------------------------------------- the form
 
 
-def test_the_opening_says_what_engine_1_predicts_and_that_it_is_unvalidated(client: TestClient) -> None:
+def test_the_opening_says_what_engine_1_predicts_and_that_it_failed_validation(client: TestClient) -> None:
     page = client.get("/engine1/")
     text = _text(page.text)
 
     assert page.status_code == 200
     assert "predicts how yeast in one batch" in text
-    assert "has not yet been compared with a real fermentation, so every line it draws is a prediction" in text
+    assert "failed its one comparison with a real fermentation, so every line it draws is a prediction" in text
     assert 'id="batch-form"' in page.text and "result-summary" not in page.text
 
 
@@ -812,3 +812,19 @@ def test_a_search_with_the_starting_values_never_recommends_a_batch_that_leaves_
 
     assert searched.optimum.best is not None and searched.optimum.ranking
     assert all(e.metrics.residual_sugar_g_L <= DEPLETION_THRESHOLD_G_L for e in searched.optimum.ranking)
+
+
+def test_the_page_states_failed_validation_with_the_recorded_numbers_and_the_limits(client: TestClient) -> None:
+    """The recorded engine-validation result (tests/engine1/test_engine_validation.py) is shown, and the status wording
+    matches it: this test fails if the record ever says passed, so the wording is reviewed then."""
+    record = json.loads((REPO_ROOT / "engine1" / "engine_validation.json").read_text(encoding="utf-8"))
+    assert record["passed"] is False
+    page = client.get("/engine1/")
+    text = _text(page.text)
+    assert 'id="engine-validation"' in page.text
+    assert "Failed validation" in text
+    assert f"{record['measured']['ethanol_made_g_per_l']:.1f}" in text
+    assert f"{record['model']['ethanol_made_g_per_l']:.1f}" in text
+    for words in ("What this means", "What it cannot tell you", "written down before the model was run", "CC BY 4.0"):
+        assert words in text
+    assert "not been compared with a real fermentation" not in text

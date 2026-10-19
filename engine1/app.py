@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
 RECORDED_FINDING = HERE / "retirement_findings.json"
 RECORDED_DATE_WASTE = HERE / "date_waste_consistency.json"
+RECORDED_VALIDATION = HERE / "engine_validation.json"
 
 app = FastAPI(title="Engine 1")
 
@@ -121,6 +122,42 @@ def date_waste_check() -> dict[str, Any]:
     }
 
 
+def engine_validation() -> dict[str, Any]:
+    """The recorded engine-validation result, shaped for the page (see tests/engine1/test_engine_validation.py)."""
+    r = json.loads(RECORDED_VALIDATION.read_text(encoding="utf-8"))
+    m, o, e, c, i = r["measured"], r["model"], r["errors"], r["checks"], r["inputs"]
+    rows = [
+        {
+            "what": f"Ethanol made by {i['read_ethanol_at_h']:g} h (g/L)",
+            "measured": f"{m['ethanol_made_g_per_l']:.1f}",
+            "model": f"{o['ethanol_made_g_per_l']:.1f}",
+            "error": f"{e['ethanol_percent']:+.0f}%".replace("-", "−"),
+            "band": f"{o['ethanol_band'][0]:.1f} to {o['ethanol_band'][1]:.1f}",
+            "passed": c["ethanol_within_10_percent"] and c["measured_ethanol_in_band"],
+        },
+        {
+            "what": "Time until the sugar is used up (h)",
+            "measured": f"{m['depletion_time_h']:.1f}",
+            "model": f"{o['depletion_time_h']:.1f}",
+            "error": f"{e['depletion_percent']:+.0f}%".replace("-", "−"),
+            "band": f"{o['depletion_band'][0]:.1f} to {o['depletion_band'][1]:.1f}",
+            "passed": c["depletion_within_20_percent"] and c["measured_depletion_in_band"],
+        },
+    ]
+    return {
+        "rows": rows,
+        "passed": r["passed"],
+        "read_at": f"{i['read_ethanol_at_h']:g}",
+        "sugar": f"{i['initial_sugar_g_per_l']:.1f}",
+        "yeast": f"{i['initial_biomass_g_per_l']:.3f}",
+        "carry_over": f"{i['carry_over_ethanol_g_per_l']:.2f}",
+        "model_ethanol": f"{o['ethanol_made_g_per_l']:.1f}",
+        "measured_ethanol": f"{m['ethanol_made_g_per_l']:.1f}",
+        "model_depletion": f"{o['depletion_time_h']:.0f}",
+        "measured_depletion": f"{m['depletion_time_h']:.0f}",
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -142,6 +179,7 @@ def _page(
     context: dict[str, Any] = {
         "finding": retirement_findings(),
         "datewaste": date_waste_check(),
+        "validation": engine_validation(),
         "form": view.form_view(values),
         "parameters": parameters,
         "records_summary": view.records_summary(parameters + environment),

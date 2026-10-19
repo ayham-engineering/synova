@@ -42,7 +42,7 @@
 <section class="hero-split">
   <div class="intro">
     <h1 data-rise>Predicted batch fermentation</h1>
-    <p id="engine1-summary" class="lead">Engine 1 predicts how yeast in one batch, a single tank filled once and left to ferment, turns sugar into ethanol. You choose the temperature, the sugar and yeast at the start and how long the batch runs, and it draws the yeast, sugar, ethanol and glycerol hour by hour. It uses a {{ term("Batch kinetics model", "batch kinetics model") }} that has not yet been compared with a real fermentation, so every line it draws is a prediction.</p>
+    <p id="engine1-summary" class="lead">Engine 1 predicts how yeast in one batch, a single tank filled once and left to ferment, turns sugar into ethanol. You choose the temperature, the sugar and yeast at the start and how long the batch runs, and it draws the yeast, sugar, ethanol and glycerol hour by hour. It uses a {{ term("Batch kinetics model", "batch kinetics model") }} that failed its one comparison with a real fermentation, so every line it draws is a prediction, and the one test so far found it far from the real run.</p>
     <p id="engine1-evidence-meaning" class="aside-note"><strong>Predicted evidence</strong> is what a model calculates from its inputs. <strong>Measured evidence</strong>, which Engine 2 reports, is what someone recorded in an experiment. This page only ever shows predicted evidence, and the two kinds are never combined into one number.</p>
     {% if refusal %}
     <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% else %}Your batch was not run{% endif %}. <a href="#run-error">Go to the reason</a>.</p>
@@ -53,8 +53,8 @@
     <p id="notice-heading" class="caps notice-head">Read before using these results</p>
     <ul id="engine1-notice-list" class="notice-list">
       <li id="notice-unvalidated">
-        <h2>Unvalidated</h2>
-        <p>Nobody has compared this model with an independent fermentation yet, so it is {{ term("Engine validation", "unvalidated") }}. Agreeing with the team&rsquo;s earlier version of the model, as the check described under &ldquo;How this was checked&rdquo; does, is not the same thing.</p>
+        <h2>Failed validation</h2>
+        <p>Compared with one independent published fermentation, the model made {{ validation.model_ethanol }}&nbsp;g/L of ethanol by {{ validation.read_at }}&nbsp;h where {{ validation.measured_ethanol }}&nbsp;g/L was measured, so its status is {{ term("Engine validation", "failed validation") }}. Details are under &ldquo;Compared with a real fermentation&rdquo; below.</p>
       </li>
       <li id="notice-yield">
         <h2>The ethanol yield is an input</h2>
@@ -186,7 +186,7 @@
     <dt>What this means</dt>
     <dd>{% if result.no_growth %}At this temperature the model lets no yeast grow, so the batch is slow and makes little ethanol.{% else %}This is how the model says the batch would go if its inputs are right: how fast the sugar is used up and how much ethanol builds up as it is. It helps with planning how long a batch takes.{% endif %}</dd>
     <dt>What it cannot tell you</dt>
-    <dd>It cannot tell you that a real batch would behave this way. The model has not been compared with a real fermentation, the bands around the line leave out every value that has no published spread, so they understate the real uncertainty, and the {{ term("Titre", "ethanol concentration") }} at the end is set by your sugar and the cited yield and not worked out by the model.</dd>
+    <dd>It cannot tell you that a real batch would behave this way. The model failed its one comparison with a real fermentation, the bands around the line leave out every value that has no published spread, so they understate the real uncertainty, and the {{ term("Titre", "ethanol concentration") }} at the end is set by your sugar and the cited yield and not worked out by the model.</dd>
   </dl>
 
   {% set tc = result.tc %}
@@ -234,7 +234,7 @@
         </g>
       </svg>
     </div>
-    <figcaption class="figure-caption tc-copy"><span class="fig-num">Figure 1.</span> Predicted concentrations over the {{ tc.duration|round|int }}&nbsp;h run: {{ result.conditions.temperature_C|round(1) }}&nbsp;°C, {{ result.conditions.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar and {{ result.conditions.inoculum_g_L|round(2) }}&nbsp;g/L yeast at the start. Sugar, ethanol and glycerol share the upper axis; yeast ({{ term("Biomass", "biomass") }}) has its own axis, scaled to its own range. Each series differs by line, marker shape and label as well as colour. The shaded strip around each line is the {{ term("Uncertainty band", "uncertainty band") }}, the 5th to the 95th percentile of {{ result.uncertainty.used }} seeded draws (seed {{ result.uncertainty.seed }}). These bands understate the real uncertainty, because every value with no published spread is held fixed; the section &ldquo;How far the prediction could move&rdquo; lists them. The model has not been compared with a real fermentation. The readout shows only the {{ tc.sample_count }} computed sample points listed in the table beneath, and the line is the run with the cited values, not the middle of the band.
+    <figcaption class="figure-caption tc-copy"><span class="fig-num">Figure 1.</span> Predicted concentrations over the {{ tc.duration|round|int }}&nbsp;h run: {{ result.conditions.temperature_C|round(1) }}&nbsp;°C, {{ result.conditions.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar and {{ result.conditions.inoculum_g_L|round(2) }}&nbsp;g/L yeast at the start. Sugar, ethanol and glycerol share the upper axis; yeast ({{ term("Biomass", "biomass") }}) has its own axis, scaled to its own range. Each series differs by line, marker shape and label as well as colour. The shaded strip around each line is the {{ term("Uncertainty band", "uncertainty band") }}, the 5th to the 95th percentile of {{ result.uncertainty.used }} seeded draws (seed {{ result.uncertainty.seed }}). These bands understate the real uncertainty, because every value with no published spread is held fixed; the section &ldquo;How far the prediction could move&rdquo; lists them. The model failed its one comparison with a real fermentation. The readout shows only the {{ tc.sample_count }} computed sample points listed in the table beneath, and the line is the run with the cited values, not the middle of the band.
       {{ evidence_label("predicted") }}
       <button class="btn-ghost" type="button" id="replay" data-replay hidden>Replay 0&ndash;{{ tc.duration|round|int }}&nbsp;h</button>
     </figcaption>
@@ -330,7 +330,7 @@
       <dt>What this means</dt>
       <dd>A narrow band says the prediction does not move much when the values that have a published spread move within it. It does not say the prediction is right, because the values held fixed are not moved. A wide band says the prediction does move, so a tighter measurement of those values would help. The bands and ranges cover only the draws that ran, and a time until the sugar is used up covers only the draws in which the sugar was used up, so a slow draw that never finished is not in that range. The edges of the band come from {{ u.used }} draws, so they are themselves a little uncertain: run it again with another seed and the edges will shift slightly.</dd>
       <dt>What it cannot tell you</dt>
-      <dd>It cannot tell you that a real batch will fall inside the band. The model has not been compared with a real fermentation, and the held-fixed values listed above, which include the four modelling choices, are not varied at all. The ethanol at the end moves only as far as the spread of the ethanol yield, because the model sets it from your sugar and that yield; that is a feature of the model, not evidence that real batches are as steady.</dd>
+      <dd>It cannot tell you that a real batch will fall inside the band. The model failed its one comparison with a real fermentation, and the held-fixed values listed above, which include the four modelling choices, are not varied at all. The ethanol at the end moves only as far as the spread of the ethanol yield, because the model sets it from your sugar and that yield; that is a feature of the model, not evidence that real batches are as steady.</dd>
     </dl>
   </section>
 
@@ -412,7 +412,7 @@
     <h2 id="optimizer-heading" class="band-title">Find better conditions</h2>
     {{ evidence_label("predicted") }}
   </div>
-  <p id="optimizer-summary" class="lead">The {{ term("Conditions optimizer", "conditions optimizer") }} tries many combinations of temperature, sugar at the start and yeast at the start, works the batch out for each, and ranks the best ones for the goal you choose. Its answer is a {{ term("Relative ranking", "relative ranking") }}: which conditions the model puts above which, and not an amount to expect. The model has not been compared with a real fermentation, so the ranking holds only as far as the model does.</p>
+  <p id="optimizer-summary" class="lead">The {{ term("Conditions optimizer", "conditions optimizer") }} tries many combinations of temperature, sugar at the start and yeast at the start, works the batch out for each, and ranks the best ones for the goal you choose. Its answer is a {{ term("Relative ranking", "relative ranking") }}: which conditions the model puts above which, and not an amount to expect. The model failed its one comparison with a real fermentation, so the ranking holds only as far as the model does.</p>
   <p id="optimizer-limit" class="aside-note">One search works the batch out at most {{ opt.max_simulations }} times: a grid of {{ opt.grid_words }} ({{ opt.grid_total }} combinations), then a refine step that nudges the best combination up or down, one condition at a time, for as long as that keeps improving it (at most {{ opt.max_refine }} more runs, so {{ opt.max_simulations }} in all). The search and the bands for its top result share one clock: a request that takes longer than {{ opt.max_seconds }}&nbsp;s in all is stopped, and the page says so instead of giving an answer. The same request always gives the same answer. The uncertainty bands are worked out for the top result only.</p>
 
   <form id="optimizer-form" method="post" action="optimize#optimizer-result" novalidate>
@@ -545,7 +545,7 @@
       <dd>On this goal and in these ranges the model has no reason to prefer one combination over another, so it does not pick one. That is a result about the model, and it says nothing about whether a real batch would differ.</dd>
       {% endif %}
       <dt>What it cannot tell you</dt>
-      <dd>It cannot tell you that a real batch would rank the same way, or finish in the time shown, because the model has not been compared with a real fermentation. The ranking was worked out with the cited values only, so it does not say how sure the ranking is: the bands show how far the top result&rsquo;s own numbers could move, not whether another row would beat it. The best combination found may not be the best that exists, because the search tries a limited number of combinations.</dd>
+      <dd>It cannot tell you that a real batch would rank the same way, or finish in the time shown, because the model failed its one comparison with a real fermentation. The ranking was worked out with the cited values only, so it does not say how sure the ranking is: the bands show how far the top result&rsquo;s own numbers could move, not whether another row would beat it. The best combination found may not be the best that exists, because the search tries a limited number of combinations.</dd>
     </dl>
   </section>
   {% endif %}
@@ -602,6 +602,33 @@
   <p>The model was ported to Python from synova-v7, the team&rsquo;s browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026. The port was checked against the output of the team&rsquo;s earlier Python model at all 289 time points of one 72&nbsp;h run (one point every quarter of an hour, a finer grid than the 21 points the figure and its table show), and agrees to within 0.00001&nbsp;g/L at every point. That is {{ term("Port fidelity", "port fidelity") }}: it shows the copy is faithful to the original. It says nothing about whether the model matches a real fermentation, and it is not validation.</p>
 </section>
 
+<section id="engine-validation" class="band" aria-labelledby="engine-validation-heading">
+  <div class="band-head"><h2 id="engine-validation-heading" class="band-title">Compared with a real fermentation</h2></div>
+  <p id="engine-validation-summary" class="lead">The model was run on the starting conditions of an independent published yeast batch, measured by another laboratory (van Aalst et al. 2023), and its result was set beside what was measured. The comparison and its pass rule were written down before the model was run on that data. The model failed all four of its tests (two limits and two bands, set out below), so this page&rsquo;s status for the model is {{ term("Engine validation", "failed validation") }}.</p>
+  {% set ev_rows = [] %}
+  {% for row in validation.rows %}
+  {% set verdict_cell %}{{ status_label({"kind": "positive" if row.passed else "flagged", "label": "Passed" if row.passed else "Failed"}) }}{% endset %}
+  {% set tag_cell %}{{ tags(["paper"]) }}{% endset %}
+  {% set _ = ev_rows.append({"cells": {"what": row.what, "measured": row.measured, "model": row.model, "error": row.error, "band": row.band, "verdict": verdict_cell, "tags": tag_cell}}) %}
+  {% endfor %}
+  {{ results_table("engine-validation-results", [
+    {"key": "what", "label": "What was compared"},
+    {"key": "measured", "label": "Measured"},
+    {"key": "model", "label": "Model"},
+    {"key": "error", "label": "Difference from measured"},
+    {"key": "band", "label": "Model’s 5th to 95th percentile band"},
+    {"key": "verdict", "label": "Within the limit and the band"},
+    {"key": "tags", "label": "Where it comes from"},
+  ], ev_rows, "") }}
+  <p class="aside-note">The measurements are the mean of the paper&rsquo;s two duplicate cultures of a reference yeast from the CEN.PK family, grown without air in a laboratory bioreactor at 30&nbsp;°C and pH 5 on a defined medium with 20&nbsp;g/L of glucose (the paper&rsquo;s Additional file 3, licence CC BY 4.0). The model was started with the sugar ({{ validation.sugar }}&nbsp;g/L) and yeast ({{ validation.yeast }}&nbsp;g/L) the cultures held at time zero, and the ethanol the cultures already held at the start ({{ validation.carry_over }}&nbsp;g/L, left over from the starter culture) was taken off the measured ethanol before it was compared, because the model starts with none, so the measured figure above already has it taken off. The time {{ validation.read_at }}&nbsp;h is the last time at which both cultures were sampled. &ldquo;Depleted&rdquo; means sugar at or below 1&nbsp;g/L, a definition taken from the team&rsquo;s earlier prototype and not a measurement. The pass rule has four tests: the model&rsquo;s ethanol within 10% of the measured ethanol, its time to depletion within 20% of the measured time, and each measured value inside the model&rsquo;s band (the range from the 5th to the 95th percentile of 100 repeat runs of the model, each run with the values that have a published spread drawn from that spread; the other values stay the same in every run). The 10% and 20% limits were chosen by the team before the data were looked at and come from no source. The ethanol test checks the cited ethanol yield (taken from a different paper, an aerated fed-batch) against this paper, and the depletion test checks how fast the model works. The band understates the real uncertainty, because values with no published spread are held fixed. The strain is a relative of CEN.PK113-7D and not CEN.PK113-7D itself, and the paper&rsquo;s acidity and medium are not in the model. No value in the model was changed.</p>
+  <dl class="kv reading">
+    <dt>What this means</dt>
+    <dd>In this one comparison the model made under a third (31%) of the measured ethanol by {{ validation.read_at }}&nbsp;h and took about {{ validation.model_depletion }}&nbsp;h to use up the sugar where the yeast took {{ validation.measured_depletion }}&nbsp;h. The model worked far slower than the real yeast under these conditions, so its predictions of how fast a batch finishes should not be trusted until the cause is found. The team has not changed any value to hide this.</dd>
+    <dt>What it cannot tell you</dt>
+    <dd>It cannot tell you how far off the model is for other conditions, strains or media, because it is one comparison on one yeast in one medium. It cannot say which value is responsible, because several things differ between the model&rsquo;s sources and this experiment. It does not test the model&rsquo;s uncertainty bands against many fermentations.</dd>
+  </dl>
+</section>
+
 <section id="date-waste-check" class="band" aria-labelledby="date-waste-heading">
   <div class="band-head"><h2 id="date-waste-heading" class="band-title">Compared with a published date-waste study</h2></div>
   <p id="date-waste-summary" class="lead">The only published study of fermenting date-palm waste that the project found (Ahmad et al. 2021) reports the most ethanol at 30&nbsp;°C when 25% of the liquid volume was a starter culture of yeast (the &ldquo;seed culture&rdquo;, also called the inoculum). This page ran the model over the same temperatures and amounts of seed culture and asked whether it puts that condition on top. This is a {{ term("Date-waste consistency check", "qualitative consistency check") }} against the only published date-waste study, not validation. It was written down, with its pass rule, before it was run.</p>
@@ -643,7 +670,7 @@
 <section id="cannot-tell" class="band" aria-labelledby="cannot-tell-heading">
   <div class="band-head"><h2 id="cannot-tell-heading" class="band-title">What this page cannot tell you</h2></div>
   <ul class="plain-list">
-    <li>It cannot tell you whether a real batch would behave like the prediction, because the model is unvalidated.</li>
+    <li>It cannot tell you whether a real batch would behave like the prediction, because it failed validation: in its one comparison with a real fermentation it ran far slower than the real yeast.</li>
     <li>It cannot tell you how much ethanol a batch will make from a different yield, because the yield is an input taken from a paper, and the model does not predict it.</li>
     <li>It cannot show a penalty or a gain in ethanol from temperature, because temperature changes only the speed of growth in this model.</li>
     <li>It cannot show how uncertain the prediction is, because no uncertainty bands are drawn yet, and several values in the table above are modelling choices that no source supports.</li>

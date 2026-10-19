@@ -6,6 +6,15 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Engine validation against an independent batch (ticket 11)
+
+Added
+- A section on the Engine 1 page, "Compared with a real fermentation", with the result of a pre-registered comparison with van Aalst et al. 2023 (anaerobic batch of a CEN.PK-lineage reference strain on 20 g/L glucose; the paper supplies no model parameter). The model **failed all four tests**: ethanol made by 13.25 h was 2.4 g/L against 7.6 g/L measured (-69%, the pass limit was ±10%), and the sugar was used up after 23.7 h against 13.1 h measured (+82%, limit ±20%); neither measured value is inside the model's 5th to 95th percentile band. Kept as a strict expected failure (`tests/engine1/test_engine_validation.py`); no value was changed.
+- The real measured data as a fixture, `tests/engine1/fixtures/vanaalst2023_ime324_batch.csv`, with its builder and provenance (CC BY 4.0).
+
+Changed
+- Engine 1's status is now "failed validation" on its page, the landing card, the README and the glossary, where it said "unvalidated".
+
 ### 2026-10-19: Date-waste consistency check (ticket 10)
 
 Added
