@@ -436,6 +436,12 @@ origin is this flagged, unverified review.
 
 **Used for:** engine validation only, never to set a parameter. Additional file 3 (13068_2023_2329_MOESM3_ESM.xlsx) holds the measured OD, dry weight, glucose, ethanol, glycerol and acetate of two independent duplicate anaerobic batch bioreactor cultures of the reference strain IME324 (CEN.PK lineage) on 20 g/L glucose, 30 °C, pH 5, defined medium with ergosterol and Tween 80. The numbers are published, so nothing was digitised from a figure. The chosen-source search, with every candidate and why it was rejected, is in ENGINEERING_v2.md cycle 22, step 11. **Verification:** the Additional file was read in full by the assistant (the sheets used); the main text was read in part (methods and abstract); the strain row of IME324 was not read. Not verified by the team.
 
+### Engine-validation candidates that were not used (read only as far as stated)
+
+- Pagliardini et al. 2013, *Microb. Cell Fact.* 12:29 (PMC3639890): not used; the brief excludes Pagliardini sources. Seen as a Europe PMC record only.
+- Dekker et al. 2019, *FEMS Yeast Res.* 19:foz060 (PMC6750169): not used; the Figure 1 legend, which was read, describes CO2 production profiles, not glucose and ethanol.
+- Marc et al. 2013, *Microb. Cell Fact.* 12:83 (PMC3851978): not used; judged from its title only, which was not read further.
+
 ## Tools (not scientific claims, recorded for completeness)
 
 ### pydeseq2
