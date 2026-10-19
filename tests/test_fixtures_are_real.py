@@ -30,6 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENGINE2_PROVENANCE = ROOT / "tests/engine2/fixtures/PROVENANCE.json"
 STRAINS_PROVENANCE = ROOT / "tests/strains/fixtures/trivellin_robustness_upstream.provenance.json"
 ENGINE1_PROVENANCE = ROOT / "tests/engine1/fixtures/PROVENANCE.json"
+LABDATA_PROVENANCE = ROOT / "tests/labdata/fixtures/PROVENANCE.json"
 EXAMPLES = ROOT / "shell/static/examples"
 
 ALLOWED_CLASSES = set(FIXTURE_CLASSES)
@@ -68,7 +69,9 @@ def test_every_fixture_file_is_registered_and_nothing_registered_is_missing() ->
     registered |= {str(STRAINS_PROVENANCE.parent / name) for name in strains["files"]}
     engine1 = json.loads(ENGINE1_PROVENANCE.read_text(encoding="utf-8"))
     registered |= {str(ENGINE1_PROVENANCE.parent / name) for name in engine1["files"]}
-    registered |= {str(ENGINE2_PROVENANCE), str(STRAINS_PROVENANCE), str(ENGINE1_PROVENANCE)}
+    labdata = json.loads(LABDATA_PROVENANCE.read_text(encoding="utf-8"))
+    registered |= {str(LABDATA_PROVENANCE.parent / name) for name in labdata["files"]}
+    registered |= {str(ENGINE2_PROVENANCE), str(STRAINS_PROVENANCE), str(ENGINE1_PROVENANCE), str(LABDATA_PROVENANCE)}
 
     present = {str(p) for p in _fixture_files()}
 
@@ -113,6 +116,16 @@ def test_the_engine1_fixture_states_its_class_source_and_licence_and_matches_its
     assert record["source"].strip() and record["licence"].strip()
     for name, entry in record["files"].items():
         assert entry["sha256"] == _sha256(ENGINE1_PROVENANCE.parent / name), name
+
+
+def test_the_labdata_fixtures_state_their_class_source_and_licence_and_match_their_checksums() -> None:
+    record = json.loads(LABDATA_PROVENANCE.read_text(encoding="utf-8"))
+
+    assert record["class"].startswith("real")
+    assert record["source"].strip() and record["licence"].strip()
+    assert (LABDATA_PROVENANCE.parent / "LICENSE-Trivellin").is_file()
+    for name, entry in record["files"].items():
+        assert entry["sha256"] == _sha256(LABDATA_PROVENANCE.parent / name), name
 
 
 def test_the_examples_offered_to_visitors_are_registered_real_fixtures() -> None:

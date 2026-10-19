@@ -6,6 +6,16 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Trivellin µmax method written, and it does not yet reproduce the published values (ticket 04)
+
+Added
+- `labdata/umax.py`: the maximum specific growth rate as Trivellin et al. computed it (smoothing spline, smoothing parameter 0.7, fitted on log signal, steepest slope, no growth when r² is below 0.985), written in Python from R's `smooth.spline` and growthrates' published documentation. No GPL source was read or copied (ADR-0010).
+- Raw first-cultivation curves of CEN.PK113-7D and Ethanol Red from the pinned Trivellin et al. commit (MIT; licence beside them), the plate legend and the published µmax, with a build script and a provenance record that the real-fixtures test now covers.
+- A seam-4 test with the tolerance fixed beforehand (0.5% on the six 20 g/L glucose wells, every no-growth call on 174 wells).
+
+Result
+- All 174 no-growth calls match. The six µmax values do not: ours is 6.6% (CEN.PK113-7D) and 1.5% (Ethanol Red) above the published value. The R package growthrates 0.8.5, run offline, reproduces the published values exactly, so the gap is in our spline. The six checks are a strict expected failure and the method was not adjusted.
+
 ### 2026-10-19: Licence of the Schurch et al. count data kept with the fixtures
 
 Added

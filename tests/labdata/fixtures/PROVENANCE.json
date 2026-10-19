@@ -1,0 +1,33 @@
+{
+  "class": "real (the authors' raw growth-profiler curves and their published µmax, unmodified apart from format and dropping the empty wells H4 to H12 the authors also drop)",
+  "source": "Trivellin C, Rugbjerg P, Olsson L (2023), Life Science Alliance 7(1):e202302215, doi:10.26508/lsa.202302215; growth_data_1/, plate_layout/ and processed_data/ of github.com/cectri/Robustness_Trade-offs at the commit below",
+  "licence": "MIT (the upstream repository's LICENSE, copyright 2023 cectri, kept beside the data as LICENSE-Trivellin); the article is CC BY 4.0. The repository names no separate data licence and the MIT text refers to software and documentation: the same reading ADR-0007 relies on for the processed table.",
+  "upstream_repo": "https://github.com/cectri/Robustness_Trade-offs",
+  "upstream_commit": "923a2e872c216c058886bb0678197bf68632dd64",
+  "source_sha256": {
+    "growth_data_1/CENPK7D_1.xlsx": "b067bf1e90c30c07d8099e13adaccfd16e245d93b10b537a35fc0f2e6ffd24ca",
+    "growth_data_1/ETRED_1.xlsx": "419a77c0e43c79952f520e2bb2d2a36818804cf2b0c177ffc551550a671d3f71",
+    "plate_layout/plate_legend.xlsx": "c80f05bc0a30995e5c591c4e77d870a5a20aadf3347a9951ac46cba592aaa7e6",
+    "processed_data/CENPK7D_phenotype.csv": "43f9011610338ccad0f134af3fab3a0d0db8b1d5f94e8439c6d957e42f857990",
+    "processed_data/ETRED_phenotype.csv": "82beaec0a35d911b5a0191b11f9f385f5c766b8ef87929e615f6a7262e027f6e"
+  },
+  "built_with": "python -m tests.labdata.build_fixtures",
+  "files": {
+    "trivellin_cenpk7d_cultivation1_gv.csv": {
+      "sha256": "cbfc1e65fb24d855d63efaba79e75b96cf7e8d73f5408b130c0331d9b3d461cd",
+      "content": "CEN.PK113-7D, first cultivation: time in minutes and the green value of each of the 87 wells on the plate legend (87 rows, one every 30 minutes)."
+    },
+    "trivellin_etred_cultivation1_gv.csv": {
+      "sha256": "ea8c749b85c9cff666a3bedb3a8a190ea3300e2838db1218437e87089f35d100",
+      "content": "Ethanol Red, first cultivation, same columns (96 rows at irregular intervals)."
+    },
+    "trivellin_plate_legend.csv": {
+      "sha256": "03c256a1d3ea67d5b1e09ce1a6cc9ca425bc2477fa57bd4c2156df578c570b33",
+      "content": "Each well's condition, replicate and group, as the authors give it."
+    },
+    "trivellin_published_umax.csv": {
+      "sha256": "dd424a167dad25915456053fc6c1da8420eff3a4626d0ffa5e2e5eafa2976cf1",
+      "content": "The µmax the authors' processed table gives each well of the two strains; 0 marks a well they called no growth (fit r² below 0.985)."
+    }
+  }
+}

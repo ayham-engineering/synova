@@ -753,6 +753,40 @@ clean over 100 files.
 
 *Data licence.* The curves come from the pinned commit of github.com/cectri/Robustness_Trade-offs (923a2e8), MIT licence, copyright 2023 cectri, with the article under CC BY 4.0; the licence file is kept beside them. The repository states no separate data licence, and the MIT text refers to software and documentation, which is the same reading ADR-0007 already relies on for the processed table.
 
+**Build/Test, step 4 result (2026-10-19): the pre-registered check failed on all six wells.**
+
+*What was built.* `labdata/umax.py` fits the smoothing spline in Python from the documents listed in the pre-registration (ADR-0010 records them and states that no GPL source was read). The raw curves of the two strains, the plate legend and the published µmax are committed as fixtures with the MIT licence beside them (`tests/labdata/fixtures/`, about 130 KB, rebuilt by `python -m tests.labdata.build_fixtures`, each source file checked by SHA-256). The real-fixtures guard test now covers them. The seam-4 test applies the criteria exactly as fixed beforehand. The R reference was a throwaway conda-forge environment outside the repository (R 4.5.3, growthrates 0.8.5, installed from CRAN source), run offline; nothing R-based is committed. The system R lacked its development headers, so the conda environment was needed.
+
+*Result against the pre-registered criteria.*
+
+| Criterion | Result |
+|---|---|
+| No-growth calls agree on all 174 wells | **pass**: 174 of 174 (14 no growth, 160 growth) |
+| Six 20 g/L glucose wells within 0.5% of the published µmax | **fail**: all six |
+
+| Well | Published µmax (1/h) | growthrates 0.8.5 | Ours | Ours vs published | Ours, 50-point search |
+|---|---|---|---|---|---|
+| CEN.PK113-7D H1 | 0.1331 | 0.1331 | 0.1419 | +6.6% | 0.1418 |
+| CEN.PK113-7D H2 | 0.1364 | 0.1364 | 0.1455 | +6.7% | 0.1455 |
+| CEN.PK113-7D H3 | 0.1369 | 0.1369 | 0.1460 | +6.6% | 0.1460 |
+| Ethanol Red H1 | 0.1438 | 0.1438 | 0.1460 | +1.5% | 0.1454 |
+| Ethanol Red H2 | 0.1430 | 0.1430 | 0.1452 | +1.5% | 0.1451 |
+| Ethanol Red H3 | 0.1312 | 0.1312 | 0.1331 | +1.5% | 0.1331 |
+
+*Context, not pass criteria.* Over all 160 growing wells of the two plates our median difference from the published value is +1.7% and 157 wells are outside 0.5%. growthrates reproduces all 160 published values exactly and makes the same 14 no-growth calls, so the raw curves and the published numbers are consistent and the gap is in our spline. The pre-registered alternatives change little: a 50-point search for the maximum, and r² on the raw signal. Using every point as a knot is far worse (median +15%, and one no-growth call then disagrees). Our spline's r² is higher than growthrates' on these wells (0.9990 against 0.9979 for CEN.PK113-7D), which is what a spline that smooths a little less would show; that is an observation, not a diagnosis.
+
+*Handling.* Per the pre-registration the six checks are a strict expected failure, recorded here as a finding, and the method was not adjusted to fit. No further variant was run to search for the cause, because that would be tuning against the target. The cause is not known. A source that could settle it, the growthrates and `smooth.spline` code, is GPL, and the ticket forbids reading it for translation; whether to read it for diagnosis only is a decision for the team and is not taken here.
+
+**Learn, step 4.**
+
+1. The published numbers can be reproduced from the published curves: growthrates 0.8.5 gives all 160 growing wells to the last digit, so the dataset and the script are sound and the µmax column of the committed Trivellin table is what their method produces.
+2. Documentation was enough to say what the method is (log signal, steepest slope of the spline, r² rule) and the no-growth rule transfers: every call matched. It was not enough to reproduce the number to 0.5%. Two details the help pages leave open, how knots are chosen when there are fewer than points and what exactly the penalty integral runs over, are the likeliest places for the difference, but they are hypotheses.
+3. Until this is resolved, Lab data must not say its µmax is computed the way Trivellin et al. computed theirs; the ADR says so.
+4. Reading the growthrates documentation changed one plan: `all_splines` searches 50 steps by default and `fit_spline` the number of time points, so the two functions are not interchangeable.
+5. The upstream data has an error outside this ticket's scope. In the authors' processed tables, µmax2 (second cultivation) is identical in all 87 wells of CEN.PK113-7D and Ethanol Red, although their raw second-cultivation files differ (96 and 83 time points). It looks like one strain's values copied into the other's table. The committed Trivellin table excludes µmax2, so nothing here is affected; the authors could be told.
+6. The Ethanol Red curve file has a trailing space in its time column name and irregular time steps (7 to 35 minutes), and the CEN.PK113-7D record ends at about 43 h, not 48. The method handles irregular times.
+7. No page changed in this ticket, so the shape, craft, polish and audit passes had nothing to run on.
+
 ---
 
 ## 23. The project broke its own no-synthetic-data rule in its tests (2026-10-19)
