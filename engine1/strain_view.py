@@ -120,7 +120,7 @@ def result_view(r: strain_condition.StrainRun) -> dict[str, Any]:
         "hours": f"{r.conditions.duration_h:g}",
     }
     if r.as_run is None:
-        return {**base, "outcome": "no_growth", "ratio": None, "rows": []}
+        return {**base, "outcome": "no_growth", "ratio": None, "rows": [], "time_course": []}
     rows = []
     for key, label, unit, places in METRIC_ROWS:
         as_value, low, median, high, reached = r.metrics[key]
@@ -129,5 +129,11 @@ def result_view(r: strain_condition.StrainRun) -> dict[str, Any]:
             "high": _fmt(high, places), "reached": f"{reached} of {r.used}",
         })
     ratio = r.ratios.ratio
-    assert ratio is not None
-    return {**base, "outcome": "grew", "ratio": num(ratio, 2), "rows": rows}
+    course = r.as_run
+    samples = [round(i * (len(course.t) - 1) / 8) for i in range(9)]
+    time_course = [
+        {"t": num(float(course.t[i]), 1), "biomass": num(float(course.biomass[i]), 2), "sugar": num(float(course.sugar[i]), 1),
+         "ethanol": num(float(course.ethanol[i]), 1), "glycerol": num(float(course.glycerol[i]), 2)}
+        for i in samples
+    ]
+    return {**base, "outcome": "grew", "ratio": num(ratio if ratio is not None else math.nan, 2), "rows": rows, "time_course": time_course}

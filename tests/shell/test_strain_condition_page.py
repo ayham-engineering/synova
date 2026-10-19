@@ -58,6 +58,13 @@ def test_a_simulation_is_labelled_predicted_and_states_the_four_limits(client: T
     assert "What this means" in text and "What it cannot tell you" in text
 
 
+def test_the_predicted_time_course_is_shown_with_units_and_tags(client: TestClient) -> None:
+    response = _post(client, "ETRED", "Glu_20")
+    text = _text(response.text)
+    assert 'id="strain-condition-timecourse"' in response.text
+    assert "The predicted time course with the mean growth ratio" in text and "Ethanol (g/L)" in text
+
+
 def test_a_partial_failure_shows_k_of_n_and_counts_the_no_growth_draws(client: TestClient) -> None:
     text = _text(_post(client, "LBCM1001", "Furf_3").text)
     assert "1 of 3 replicates did not grow" in text
@@ -105,5 +112,6 @@ def test_strain_comparison_renders_exactly_as_before_and_never_reads_the_simulat
     assert before == after
     for path in (REPO_ROOT / "strain_comparison").rglob("*.py"):
         source = path.read_text(encoding="utf-8")
-        assert "strain_condition" not in source and "engine1" not in source, path
-    assert "strain_comparison" not in (REPO_ROOT / "engine1" / "strain_condition.py").read_text(encoding="utf-8")
+        assert "strain_condition" not in source and "strain_view" not in source and "engine1" not in source, path
+    for name in ("strain_condition.py", "strain_view.py"):
+        assert "strain_comparison" not in (REPO_ROOT / "engine1" / name).read_text(encoding="utf-8")

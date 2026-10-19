@@ -755,6 +755,20 @@
     <p class="aside-note">CEN.PK113-7D on 20&nbsp;g/L of glucose, the reference every ratio is divided by, had {{ sc_result.reference_n }} replicates with a mean maximum growth rate of {{ sc_result.reference_mean }}&nbsp;1/h (from {{ sc_result.reference_low }} to {{ sc_result.reference_high }}&nbsp;1/h); each draw also picks one of those replicates, so that spread is carried into the bands.</p>
     {% if sc_result.outcome == "grew" %}
     <p id="strain-condition-bands" class="aside-note">The bands come from {{ sc_result.used }} of {{ sc_result.draws }} draws with the random seed {{ sc_result.seed }}. {{ sc_result.drawn_no_growth }} draws picked a replicate that did not grow (the &ldquo;k of n&rdquo; count above) and {{ sc_result.refused }} could not be run by the model. They show the 5th to the 95th percentile (the value that 5% of the draws fall below, and the value that 95% fall below); the middle is the median. A draw in which the sugar is not used up within the run has no time, so it is left out of that row, and &ldquo;Draws with a value&rdquo; counts the rest. The first number column is the run with the mean growth ratio, which can lie outside the band because each draw uses the ratio of a single replicate.</p>
+    {% set tc_rows = [] %}
+    {% for row in sc_result.time_course %}
+    {% set tag_cell %}{{ tags(["setting", "paper"]) }}{% endset %}
+    {% set _ = tc_rows.append({"cells": {"t": row.t, "biomass": row.biomass, "sugar": row.sugar, "ethanol": row.ethanol, "glycerol": row.glycerol, "tags": tag_cell}}) %}
+    {% endfor %}
+    <h4>The predicted time course with the mean growth ratio</h4>
+    {{ results_table("strain-condition-timecourse", [
+      {"key": "t", "label": "Time (h)"},
+      {"key": "biomass", "label": "Yeast (g/L)"},
+      {"key": "sugar", "label": "Sugar (g/L)"},
+      {"key": "ethanol", "label": "Ethanol (g/L)"},
+      {"key": "glycerol", "label": "Glycerol (g/L)"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], tc_rows, "") }}
     {% set band_rows = [] %}
     {% for row in sc_result.rows %}
     {% set tag_cell %}{{ tags(["setting", "paper"]) }}{% endset %}

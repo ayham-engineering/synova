@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import csv
 import math
+from functools import lru_cache
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -102,9 +103,14 @@ class RatioSet:
         return float(np.mean([r.umax for r in self.grew])) / self.reference_mean
 
 
-def _rows() -> list[dict[str, str]]:
+@lru_cache(maxsize=1)
+def _table() -> tuple[dict[str, str], ...]:
     with TABLE_PATH.open(encoding="utf-8", newline="") as handle:
-        return list(csv.DictReader(handle))
+        return tuple(csv.DictReader(handle))
+
+
+def _rows() -> tuple[dict[str, str], ...]:
+    return _table()
 
 
 def strains() -> list[str]:
