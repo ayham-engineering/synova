@@ -104,3 +104,35 @@ def test_strain_comparison_on_its_own_loads_the_heatmap(browser: Any, strain_alo
         assert not failed, failed
     finally:
         context.close()
+
+
+def test_an_explanation_opens_on_hover_tap_and_keyboard_and_closes_on_escape(
+    browser: Any, engine1_alone: str
+) -> None:
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce", has_touch=True)
+    try:
+        page = context.new_page()
+        page.goto(engine1_alone + "/")
+        trigger = page.locator("#engine1-evidence-label")
+        body = trigger.locator("xpath=following-sibling::*[contains(@class,'explain-body')]")
+
+        assert not body.is_visible()
+        trigger.hover()
+        assert body.is_visible()
+        page.mouse.move(0, 0)
+        assert not body.is_visible()
+
+        page.keyboard.press("Tab")  # nothing yet open
+        trigger.focus()
+        assert body.is_visible()
+        page.keyboard.press("Escape")
+        assert not body.is_visible()
+
+        page.mouse.move(0, 0)
+        trigger.blur()
+        trigger.tap()
+        assert body.is_visible()
+        page.keyboard.press("Escape")
+        assert not body.is_visible()
+    finally:
+        context.close()

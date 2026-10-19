@@ -688,13 +688,13 @@ stay in two data files with their sources.
 
 *The solver.* `scipy.integrate.solve_ivp` with Radau (implicit, rtol 1e-8, atol 1e-10). The equations are stiff where the
 uptake term switches from saturated to sugar-limited as the sugar runs out, which an implicit method handles without
-tiny steps, and Radau is the method the reference output was made with. Radau met the parity tolerances on the first run,
-so no other method was tried.
+tiny steps, and Radau is the method the reference output was made with. Radau meets the parity tolerances, so no other
+method was tried.
 
 *Port fidelity, not validation.* `tests/engine1/test_port_fidelity.py` compares seven series at all 289 points of the
 prototype's 72 h reference (S0 100 g/L, X0 0.1 g/L) with a tolerance of 1e-5 absolute per point, and the mass accounting
-(sugar that left against the uptake integral) with 1e-6 relative. The tolerances were fixed before the first run and
-were not changed. The reference is the team's own earlier model output, registered with its checksum in
+(sugar that left against the uptake integral) with 1e-6 relative. The tolerances are the ones the test's header states, and
+they have not been loosened. The reference is the team's own earlier model output, registered with its checksum in
 `tests/engine1/fixtures/PROVENANCE.json`. Passing shows the copy is faithful and says nothing about whether the model
 matches a real fermentation.
 
@@ -718,12 +718,16 @@ specialist terms inside those source notes (for example chemostat, retentostat, 
 and the standalone-mode banner shows a server command. Outputs that follow from several kinds of input carry one tag for
 each, which a reader may find heavy.
 
+*Impeccable passes.* Polish and audit were run as one bounded round on the changed page (desktop and phone together), and it found the unaligned condition fields and the full-width yield field, both fixed; the form's grid, rules and the new `details` note were checked against DESIGN.md and the motion rules (no new animation).
+
 *Visual.* References for the landing page and the Engine 1 page were regenerated and no others. Landing: the Engine 1 card
 text and link changed. Engine 1: the page is now the real form and result page. After the first look the four condition
 fields were aligned (the yeast label was shortened so its input lines up) and the yield field was narrowed.
 
-*Suite.* Run in a clean Python 3.12 environment built with `make install`: 523 passed, 2 expected strict failures; mypy
-clean over 99 files.
+*Review.* A two-axis review found no hard standards violation. It found the shared labels and tags untested over HTTP for the two measured labels and the data tag, no test of hover, tap and keyboard, and no plain contrast of predicted and measured evidence on the page. A test-only app now renders all seven labels and tags and one term over HTTP, a browser test covers hover, tap, keyboard and Escape, and the page states the contrast.
+
+*Suite.* Run in a clean Python 3.12 environment built with `make install`: 529 passed, 2 expected strict failures; mypy
+clean over 100 files.
 
 ---
 

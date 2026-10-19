@@ -43,6 +43,7 @@
   <div class="intro">
     <h1 data-rise>Predicted batch fermentation</h1>
     <p id="engine1-summary" class="lead">Engine 1 predicts how yeast in one batch, a single tank filled once and left to ferment, turns sugar into ethanol. You choose the temperature, the sugar and yeast at the start and how long the batch runs, and it draws the yeast, sugar, ethanol and glycerol hour by hour. It uses a {{ term("Batch kinetics model", "batch kinetics model") }} that has not yet been compared with a real fermentation, so every line it draws is a prediction.</p>
+    <p id="engine1-evidence-meaning" class="aside-note"><strong>Predicted evidence</strong> is what a model calculates from its inputs. <strong>Measured evidence</strong>, which Engine 2 reports, is what someone recorded in an experiment. This page only ever shows predicted evidence, and the two kinds are never combined into one number.</p>
     {% if refusal %}
     <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your batch was not run. <a href="#run-error">Go to the reason</a>.</p>
     {% endif %}
