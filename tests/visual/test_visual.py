@@ -16,10 +16,18 @@ from tests.visual.images import check_against_reference
 PAGES = {
     "landing": "/",
     "error": "/no-such-address",
-    "engine1": "/engine1/",
     "engine2": "/engine2/",
     "strain-comparison": "/strain-comparison/",
 }
+
+# Engine 1's page is very tall, and a whole-page reference of it weighs megabytes in git for every change. It is compared
+# by defined sections instead: name, CSS selector, and the most height (px) of the section to compare, or None for all.
+ENGINE1_SECTIONS = [
+    ("hero", ".hero-split", None),
+    ("form", "section[aria-labelledby='form-heading']", None),
+    ("values", "#values-used", 1500),
+    ("limits", "#cannot-tell", None),
+]
 
 WIDTHS = [1280, 360]
 
@@ -32,6 +40,29 @@ def screenshot(browser: Any, url: str, width: int, reduced_motion: str = "reduce
         return page.screenshot(full_page=True)
     finally:
         context.close()
+
+
+def section_screenshot(browser: Any, url: str, width: int, selector: str, max_height: int | None) -> bytes:
+    context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.goto(url)
+        page.evaluate("document.fonts.ready")
+        box = page.locator(selector).first.bounding_box()
+        assert box is not None, f"{selector} is not on the page"
+        clip = {"x": 0, "y": box["y"], "width": width, "height": min(box["height"], max_height) if max_height else box["height"]}
+        return page.screenshot(full_page=True, clip=clip)
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+@pytest.mark.parametrize("section,selector,max_height", ENGINE1_SECTIONS)
+def test_engine1_sections_match_their_approved_references(
+    browser: Any, live_server: str, update_references: bool, section: str, selector: str, max_height: int | None, width: int
+) -> None:
+    actual_bytes = section_screenshot(browser, live_server + "/engine1/", width, selector, max_height)
+    check_against_reference(f"engine1-{section}", width, actual_bytes, update_references)
 
 
 @pytest.mark.parametrize("width", WIDTHS)

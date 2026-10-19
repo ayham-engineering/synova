@@ -284,7 +284,7 @@ def test_a_typed_yield_replaces_the_papers_row_and_drops_the_warning_that_belong
     text = _text(row)
 
     assert "You typed this value." in text
-    assert "Not checked: it is your value." in text
+    assert "You typed this value, so it has no source record." in text
     assert "fed-batch" not in text
 
 
@@ -393,3 +393,23 @@ def test_the_yield_box_says_the_cited_yield_was_measured_in_an_aerated_fed_batch
     text = _text(client.get("/engine1/").text)
 
     assert "a number taken from a paper, measured in an aerated fed-batch" in text
+
+
+def test_the_table_is_compact_the_record_sits_in_a_closed_detail_and_no_warning_ever_does(client: TestClient) -> None:
+    page = client.get("/engine1/").text
+    table = page.split('id="values-used-table"')[1].split("</table>")[0]
+    rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)[1:]
+
+    assert re.findall(r'<th data-column-key="(\w+)"', table) == ["quantity", "value", "unit", "tag"]
+    assert len(rows) == 15
+    for row in rows:
+        assert "<details class=\"param-detail\">" in row and "open" not in re.search(r"<details[^>]*>", row).group(0)  # type: ignore[union-attr]
+        detail = row.split("<details")[1].split("</details>")[0]
+        outside = row.replace(detail, "")
+        for needle in ("Where in it:", "Reading level:", "Acidity (pH)", "Published spread:"):
+            assert needle in detail and needle not in outside, needle
+        assert "Technical note" not in outside
+        if 'class="param-warning"' in row:
+            assert 'class="param-warning"' not in detail and ("Aerated fed-batch" in outside or "Check the conditions" in outside)
+        assert "param-source" in outside, "the short citation stays beside the number"
+    assert 'class="param-warning"' in table and table.count('class="param-warning"') == 12

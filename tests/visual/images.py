@@ -3,6 +3,12 @@
 A pixel differs when any channel moves by more than CHANNEL_TOLERANCE; the
 page fails when more than MAX_DIFFERING_FRACTION of pixels differ. A failure
 writes the actual and diff images beside the reference.
+
+References are kept small, because every regeneration stays in git history. New
+and regenerated references are lossless WebP (the same pixels as a PNG, about a
+fifth of the size); older PNG references are still read and are replaced by a
+WebP only when they are regenerated. Pages with a very tall body are compared by
+defined sections (see test_visual.py) and not by their whole height.
 """
 
 from __future__ import annotations
@@ -20,10 +26,13 @@ MAX_DIFFERING_FRACTION = 0.001
 
 
 def check_against_reference(name: str, width: int, actual_bytes: bytes, update_references: bool) -> None:
-    reference = REFERENCES / f"{name}-{width}.png"
+    webp = REFERENCES / f"{name}-{width}.webp"
+    png = REFERENCES / f"{name}-{width}.png"
+    reference = webp if webp.exists() or not png.exists() else png
 
     if update_references:
-        reference.write_bytes(actual_bytes)
+        Image.open(io.BytesIO(actual_bytes)).convert("RGB").save(webp, "WEBP", lossless=True, quality=100, method=6)
+        png.unlink(missing_ok=True)
         return
 
     assert reference.exists(), f"no approved reference {reference.name}; run with --update-visual-references"
