@@ -55,8 +55,9 @@ def _engine2_entries() -> dict[str, dict]:
 
 def _fixture_files() -> list[pathlib.Path]:
     found = []
+    """Every data fixture; the upstream licence notices kept beside them are not data."""
     for fixtures in sorted(ROOT.glob("tests/*/fixtures")):
-        found += [p for p in sorted(fixtures.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+        found += [p for p in sorted(fixtures.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and not p.name.startswith("LICENSE-")]
     return found
 
 
