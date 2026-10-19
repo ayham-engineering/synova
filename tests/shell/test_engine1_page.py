@@ -58,6 +58,9 @@ def test_the_figures_on_the_page_are_the_recorded_measurement_of_the_retired_eng
     text = _text(client.get("/engine1/").text)
 
     assert f"between {low:.0f}% and {high:.0f}% of the sugar’s mass" in text
+    assert f"between {100 - high:.0f}% and {100 - low:.0f}% of the sugar’s mass not accounted for at those conditions" in text
+    assert "between 40% and 55% of the sugar’s mass not accounted for at those conditions" in text, "the recorded figure, 40 to 55%"
+    assert "almost all of the sugar" not in text
     assert f"between {yield_low:.2f} and {yield_high:.2f} g of ethanol per g of sugar" in text
     assert f"the yield it cites from its source (Ghose and Tyagi 1979) is {recorded['cited_ethanol_yield_g_per_g']:.2f} g/g" in text
 

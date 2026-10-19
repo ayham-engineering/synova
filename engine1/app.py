@@ -72,6 +72,8 @@ def retirement_findings() -> dict[str, Any]:
         "t_high": f"{max(run['temperature_c'] for run in finished):g}",
         "accounted_low": f"{min(accounted):.0f}",
         "accounted_high": f"{max(accounted):.0f}",
+        "unaccounted_low": f"{100.0 - max(accounted):.0f}",
+        "unaccounted_high": f"{100.0 - min(accounted):.0f}",
         "yield_low": f"{min(yields):.2f}",
         "yield_high": f"{max(yields):.2f}",
         "cited_yield": f"{recorded['cited_ethanol_yield_g_per_g']:.2f}",
