@@ -17,8 +17,9 @@ differently from what R returns were settled by reading R's documented return va
   of evenly spaced indices; this reproduces R's returned knots for every n from 50 to 400.
 * What r is. The help page defines r = tr(X'WX)/tr(Sigma). The `ratio` R returns is that quotient with both traces
   taken over the basis functions from the third to the third from last, and not over all of them (which gives a
-  ratio about 1.7 times too small). The rule holds to within 0.25% for n = 60 to 300; the remaining 0.25% is not
-  explained, and lambda is that much low as a result.
+  ratio about 1.7 times too small). This trace range is inferred from R's returned ratio values (an empirical
+  match, not documented). A constant 0.25% gap in r (about 0.03% in µmax) is a known, unexplained gap: lambda is
+  that much low.
 A third choice was fixed in advance, not read from R:
 
 * Where the maximum of the first derivative is taken: the exact maximum over the observed time range. (`max_search="grid"`
@@ -45,6 +46,8 @@ _KNOT_TABLE = Path(__file__).parent / "data" / "smooth_spline_knot_counts.csv"
 _MAX_POINTS_WITH_KNOT_TABLE = 400
 _ALL_KNOTS_UP_TO = 49
 _GRID_STEPS = 50
+# smooth.spline help page: results "may become very unreliable" for spar below about -1 or above about 2.
+SPAR_SAFE_RANGE = (-1.0, 2.0)
 # smooth.spline help page: lambda = r * 256^(3 * spar - 1).
 _LAMBDA_BASE = 256.0
 # The `ratio` smooth.spline returns is the help page's r = tr(X'WX)/tr(Sigma), but its traces run over the basis
@@ -146,6 +149,12 @@ def fit_umax(
 
     `time` is in hours, so µmax is in 1/h. No blank is subtracted: the signal goes in as measured.
     """
+    if not SPAR_SAFE_RANGE[0] <= spar <= SPAR_SAFE_RANGE[1]:
+        raise CurveRefused(
+            f"The smoothing parameter {spar} is outside {SPAR_SAFE_RANGE[0]} to {SPAR_SAFE_RANGE[1]}, the range in which "
+            "the R smoothing-spline help page says its results can be relied on. Use a value inside that range; "
+            "Trivellin et al. used 0.7."
+        )
     t = np.asarray(time, dtype=float)
     y = np.asarray(signal, dtype=float)
     if t.shape != y.shape or t.ndim != 1:

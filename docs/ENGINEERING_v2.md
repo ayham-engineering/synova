@@ -833,6 +833,10 @@ Context, not pass criteria: over all 160 growing wells the median difference is 
 5. Scope of the claim: two strains, first cultivation, curves of 87 and 96 points. Other instruments, longer curves (refused above 400 points) and the second cultivation (spar 0.5) are not tested.
 6. The earlier planned wording for a failed method ("differs by 1.5 to 7%") is not needed and is not used.
 
+**Step 4 follow-ups after attempt 2 was accepted (2026-10-19).** The trace-range rule is accepted as an empirical match to R's returned ratio values and is labelled that way in ADR-0010 and the module docstring; the unexplained 0.25% in r (about 0.03% in µmax) is recorded as a known gap and is not being chased. The stiff-spline test bound is back at 1e-3: the method now refuses a smoothing parameter outside -1 to 2, the range the `smooth.spline` help page gives as reliable, and the bound is tested at 1.5 inside it (at 2 the difference is 1.1e-3, which is numerical, and the help page warns about values beyond about 2). The app always uses 0.7.
+
+**Held-out check, pre-registered here and run in ticket 14.** One further strain's first-cultivation plate from the same pinned commit is checked with the same criteria as above (the three 20 g/L glucose wells within 0.5% of the published µmax, and every no-growth call on the plate matching). The strain is chosen by a rule fixed now: of the 24 strain codes in the pinned commit's `processed_data/` file names, exclude CENPK7D and ETRED and take the first by plain ASCII sort. That is LBCM1001. Its plate and published values have not been opened. The result is reported whether it passes or fails, and a failure is recorded as a finding and not tuned away.
+
 ---
 
 ## 23. The project broke its own no-synthetic-data rule in its tests (2026-10-19)

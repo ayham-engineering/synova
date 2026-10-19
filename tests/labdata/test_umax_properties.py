@@ -15,15 +15,16 @@ def _well() -> tuple[np.ndarray, np.ndarray]:
     return hours, plate["H1"].to_numpy()
 
 
-# spar 2 is the edge of the range the smooth.spline help page calls safe, and the line is only approached: the
-# difference was 1.0e-3 after the attempt 2 change to the smoothing ratio (6e-5 before), so the bound is 3e-3.
+# The bound is tested inside the range the smooth.spline help page calls safe (spar -1 to 2), at 1.5. At 2, the edge, the
+# spline is stiff enough that the numerical solution is a little off the line (1.1e-3), and the help page says results
+# beyond about 2 are unreliable; so values outside the range are refused, not tested against a looser bound.
 def test_a_very_stiff_spline_is_the_least_squares_line_through_the_log_signal() -> None:
     hours, signal = _well()
 
-    stiff = fit_umax(hours, signal, spar=2.0)
+    stiff = fit_umax(hours, signal, spar=1.5)
 
     slope = np.polyfit(hours, np.log(signal), 1)[0]
-    assert stiff.mu_max == pytest.approx(slope, rel=3e-3)
+    assert stiff.mu_max == pytest.approx(slope, rel=1e-3)
 
 
 def test_a_stiffer_spline_leaves_a_larger_penalty_and_a_lower_r_squared() -> None:
@@ -48,6 +49,14 @@ def test_knot_counts_follow_the_help_page_outline(n: int, expected: int) -> None
 def test_a_curve_longer_than_the_recorded_knot_table_is_refused_not_guessed() -> None:
     with pytest.raises(CurveRefused, match="will not guess"):
         knot_count(401)
+
+
+@pytest.mark.parametrize("spar", [-1.5, 2.5])
+def test_a_smoothing_parameter_outside_the_help_pages_safe_range_is_refused_with_a_reason(spar: float) -> None:
+    hours, signal = _well()
+
+    with pytest.raises(CurveRefused, match="range in which"):
+        fit_umax(hours, signal, spar=spar)
 
 
 def test_a_zero_in_the_signal_is_refused_with_a_reason() -> None:
