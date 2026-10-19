@@ -55,8 +55,17 @@ _State of Engine 1 (2026-10-19, not part of the definition):_ **failed validatio
 A predicted time course for one Trivellin et al. strain under one of that dataset's conditions, made by carrying the strain's measured growth ratio into the **Batch kinetics model**. It is predicted evidence, kept apart from **Strain comparison** and never combined with that view's measured ranking.
 _Avoid_: strain comparison, strain ranking, best strain
 
+**Maximum specific growth rate**
+The fastest rate at which a yeast population grows, as the largest slope of the logarithm of its signal over time, in 1/h (the fraction by which it grows each hour while growing fastest). Lab data computes it the way Trivellin et al. (2023) did: a smoothing spline on the log-transformed signal, with a well called no growth when the fit's r² is below 0.985.
+
 **Growth ratio**
 A strain's maximum specific growth rate under a condition divided by CEN.PK113-7D's on 20 g/L glucose, both from the same plate method (Trivellin et al. 2023). Engine 1 multiplies the model's maximum growth rate by it in a strain-condition simulation. A ratio measured in a microplate carried into a fermenter simulation is a modelling choice.
+
+**Fermentation run**
+A lab's own record of one batch fermentation: the conditions it was held at, how each thing was measured, and the yeast, sugar, ethanol and glycerol measured at each sampling time. Lab data compares it with Engine 1's simulation of the same conditions.
+
+**Calibration**
+Changing a model's numbers until its output matches data. Lab data and Engine 1 never do this: the model is only compared with data. Doing it properly would need a plan written down before anyone looks at the data, with some of the data kept back to test the result, and that is future work.
 
 **Lab measurement**
 A result computed from a lab's own uploaded data, such as its growth ratio, its RT-qPCR fold change or its fermentation time course. It is measured evidence, but measured by the user and not by Trivellin et al. or the literature, and it never changes a prediction.
@@ -136,6 +145,7 @@ The single application a user actually visits: it owns the landing page, the sha
 **Strain comparison**
 The third capability in the shell: a side-by-side comparison of the 24 *S. cerevisiae* strains in Trivellin et al. (2023) on one phenotype and a user-chosen set of the dataset's 29 conditions, with each strain's average rank and robustness R shown next to the raw values behind them. It is decision support, not a verdict on the best strain. Its evidence is **measured**, but on other strains in a lab setup, not on this project's process.
 _Avoid_: strain ranking (clashes with **Relative ranking**), best strain, strain recommendation
+A lab's own growth ratio, handed over by Lab data, may be shown beside the ranked table as a **Lab measurement**; it is left out of the average rank and the robustness number and never changes the ranking.
 
 **Process profile**
 A named process context (pretreated lignocellulosic waste, or none; the Sucrose and Date flesh profiles were removed on 2026-10-09 because their hints were interpretation only) that sets which conditions in the Strain comparison carry relevance hints and which gap statement is shown, together with its validation status: literature-based and untested by us. A profile flags conditions; it never hides them. The dataset's own limits do not change with the profile.

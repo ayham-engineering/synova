@@ -39,7 +39,7 @@ With those two changes the unchanged check gives:
 
 ## Consequences
 
-- Lab data may say its µmax agrees with Trivellin et al.'s published values on the two strains tested (CEN.PK113-7D and Ethanol Red, first cultivation, 87 and 96 time points). It may not yet say more: other strains, other instruments, curves of other lengths (the knot and trace rules were checked on evenly spaced points for 60 to 300 only, and curves above 400 points are refused) and the second cultivation are untested.
+- Lab data may say its µmax agrees with Trivellin et al.'s published values on the three strains tested (CEN.PK113-7D and Ethanol Red, first cultivation, 87 and 96 time points, and the held-out strain LBCM1001, first cultivation, 95 time points, where the pre-registered check passed with every growing well within 0.04% and all 87 no-growth calls matching; ticket 14). It may not yet say more: other strains, other instruments, curves of other lengths (the knot and trace rules were checked on evenly spaced points for 60 to 300 only, and curves above 400 points are refused) and the second cultivation are untested.
 - The method contains three R-derived items (the knot counts, the knot-position rule and the trace range of r). Both come from R's documented return values and not from its source, and both are disclosed here. The trace-range rule contradicts a literal reading of the help page and leaves 0.25% unexplained, so a future R release could change it.
 - The smoothing parameter is accepted only inside -1 to 2, the range the `smooth.spline` help page gives as reliable (the app always uses 0.7); outside it the method refuses with a plain message.
 - R is used only offline, in a throwaway environment outside the repository, and nothing R-based is committed.

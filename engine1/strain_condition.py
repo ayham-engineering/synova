@@ -178,9 +178,21 @@ def _percentiles(values: NDArray[np.float64]) -> tuple[float, float, float, int]
     return float(low), float(median), float(high), int(kept.size)
 
 
-def run(strain: str, condition: str, at: Conditions, params: KineticParams, env: Environment, seed: int, draws: int) -> StrainRun:
+LAB_CONDITION = "__lab__"
+
+
+def lab_ratio_set(name: str, lab_ratios: list[float], reference_ratios: list[float]) -> RatioSet:
+    """A lab's own strain as a replicate set: each ratio is a lab well's rate over the reference's mean, 0 marking no growth.
+
+    The `umax` of a replicate here is already a ratio, so the reference mean is the mean of the reference wells' own ratios (about 1)."""
+    replicates = tuple(Replicate(i + 1, r, r == 0.0) for i, r in enumerate(lab_ratios))
+    reference = tuple(Replicate(i + 1, r, False) for i, r in enumerate(reference_ratios or [1.0]))
+    return RatioSet(name, LAB_CONDITION, replicates, reference)
+
+
+def run(strain: str, condition: str, at: Conditions, params: KineticParams, env: Environment, seed: int, draws: int, ratios: RatioSet | None = None) -> StrainRun:
     """Simulate the strain: the line is the mean ratio of the replicates that grew, the bands are replicate draws."""
-    ratios = ratio_set(strain, condition)
+    ratios = ratios if ratios is not None else ratio_set(strain, condition)
     uncertainty.check_request(seed, draws)
     mean_ratio = ratios.ratio
     if mean_ratio is None:

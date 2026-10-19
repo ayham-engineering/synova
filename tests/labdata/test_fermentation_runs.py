@@ -134,7 +134,7 @@ def test_the_blank_template_documents_every_line_and_the_table_header() -> None:
         (lambda t: t.replace("# temperature_c: 30", "# temperature_c: warm"), 'must be a number in °C, but it reads "warm"'),
         (lambda t: t.replace("time_h,biomass", "hours,biomass"), "The table needs a column called time_h"),
         (lambda t: t.replace(",glycerol_g_per_l", ",mystery"), 'The column "mystery" is not in the template'),
-        (lambda t: t.replace("0.0000,", "-1.0000,", 1), "Table row 2" if False else "times"),
+        (lambda t: t.replace("\n0.0000,", "\n-1.0000,", 1), "must be zero or more"),
     ],
 )
 def test_a_file_that_breaks_the_template_is_refused_with_a_sentence_saying_what_to_fix(mutate, expected: str) -> None:
@@ -142,10 +142,7 @@ def test_a_file_that_breaks_the_template_is_refused_with_a_sentence_saying_what_
     with pytest.raises(runs.TemplateError) as refused:
         runs.parse(text)
     message = str(refused.value)
-    if expected == "times":
-        assert "first time" in message or "increase" in message
-    else:
-        assert expected in message
+    assert expected in message
     assert message.endswith(".")
 
 

@@ -1,5 +1,6 @@
 {% extends "_layout.html" %}
-{% from "_results_table.html" import results_table %}
+{% from "_results_table.html" import results_table, status_label %}
+{% from "_components.html" import evidence_label as lab_evidence_label, provenance_tag, term %}
 
 {% block title %}Strain comparison{% endblock %}
 
@@ -110,6 +111,26 @@
   <p id="view-links"><a id="share-link" href="?{{ share_query }}">Shareable link to this view</a> · <a id="csv-link" href="comparison.csv?{{ share_query }}" download>Download as CSV</a></p>
   <p id="robustness-note">{{ result.robustness_note }}</p>
   {{ results_table("comparison-table", result.columns, result.rows, "No strains.") }}
+</section>
+{% endif %}
+{% if lab_row %}
+<section id="lab-row" class="band" aria-labelledby="lab-row-heading">
+  <div class="band-head">
+    <h2 id="lab-row-heading" class="band-title">Your lab&rsquo;s measurement</h2>
+    {{ lab_evidence_label("measured_lab", element_id="lab-row-evidence-label") }}
+  </div>
+  <p id="lab-row-summary" class="lead">{{ lab_row.name }} grew at {{ "%.2f"|format(lab_row.ratio) }} times the rate of {{ lab_row.reference }} on your lab&rsquo;s plate (a {{ term("Growth ratio", "growth ratio") }}, no unit, {{ provenance_tag("data") }}), measured in {{ lab_row.n }} wells, {{ lab_row.k }} of which did not grow. This is your lab&rsquo;s own measurement, handed over by Lab data. It is shown here beside the ranked table and is left out of the average rank and of the robustness number (the page&rsquo;s two summaries of how a strain does across conditions), so it does not change the published ranking.</p>
+  {% if lab_row.differs %}
+  <p id="lab-row-protocol" class="lead">{{ status_label({"kind": "flagged", "label": "Different protocol, not directly comparable"}) }} Your plate&rsquo;s protocol differs from Trivellin et al.&rsquo;s, so do not set your raw growth rates beside the table&rsquo;s. The ratio is still internally consistent, because both strains were grown together under your protocol; Lab data lists the differences.</p>
+  {% else %}
+  <p id="lab-row-protocol" class="lead">Every protocol field you recorded matches the one Trivellin et al. used, so your ratio can be read beside theirs, with the usual care for a different laboratory.</p>
+  {% endif %}
+  <dl id="lab-row-reading" class="kv reading">
+    <dt>What this means</dt>
+    <dd>Your strain&rsquo;s growth relative to its reference, measured by your lab. The table above reports the published strains&rsquo; own measurements and is unchanged.</dd>
+    <dt>What it cannot tell you</dt>
+    <dd>It cannot tell you where your strain would rank among the 24 published strains, because it was not measured on their plates and enters no ranking.{% if lab_row.reference != "CEN.PK113-7D" %} Its reference, {{ lab_row.reference }}, may also differ from the table&rsquo;s reference strain.{% endif %}</dd>
+  </dl>
 </section>
 {% endif %}
 {% endblock %}

@@ -17,8 +17,8 @@
 <section class="hero-split">
   <div class="intro">
     <h1 data-rise>Lab data</h1>
-    <p id="labdata-summary" class="lead">Lab data is where a lab&rsquo;s own measurements are kept apart from the model&rsquo;s predictions. You download a template, fill in a fermentation run (how much yeast, sugar and ethanol you measured at each time), upload it, and the page works out what Engine 1&rsquo;s model (this tool&rsquo;s calculation of a single batch fermentation, a tank filled once and left to ferment) predicts for the same conditions and shows how far apart the two are at each time. Your numbers are labelled as your lab&rsquo;s own measurements and never change a prediction.</p>
-    <p id="labdata-no-fitting" class="aside-note">The page only compares. It does not adjust the model to fit your data, which would be calibration (changing the model&rsquo;s numbers until it matches your data). Calibration done properly needs a plan written down before anyone looks at the data, with some of the data kept back to test the result, and that is future work. Engine 1&rsquo;s model has so far failed its one test against a fermentation measured by someone else (it made far less ethanol than was measured), so a large difference is expected and does not by itself mean your run is wrong.</p>
+    <p id="labdata-summary" class="lead">Lab data is where a lab&rsquo;s own measurements are kept apart from the model&rsquo;s predictions. You download a template, fill in a {{ term("Fermentation run", "fermentation run") }} (how much yeast, sugar and ethanol you measured at each time), upload it, and the page works out what {{ term("Engine 1", "Engine 1") }}&rsquo;s model predicts for the same conditions and shows how far apart the two are at each time. Your numbers are labelled as your lab&rsquo;s own {{ term("Lab measurement", "measurements") }} and never change a prediction.</p>
+    <p id="labdata-no-fitting" class="aside-note">The page only compares. It does not adjust the model to fit your data, which would be {{ term("Calibration", "calibration") }}. Calibration done properly needs a plan written down before anyone looks at the data, with some of the data kept back to test the result, and that is future work. Engine 1&rsquo;s model has so far failed its one test against a fermentation measured by someone else (it made far less ethanol than was measured), so a large difference is expected and does not by itself mean your run is wrong.</p>
   </div>
 </section>
 
@@ -59,6 +59,7 @@
     <div class="form-foot"><button class="btn" type="submit">Compare this run with the simulation</button></div>
   </form>
 </section>
+
 
 {% if result %}
 <section id="result" class="band" aria-labelledby="result-heading" data-reveal>
@@ -110,4 +111,98 @@
   {% endif %}
 </section>
 {% endif %}
+
+<section id="growth-curves" class="band" aria-labelledby="growth-heading">
+  <div class="band-head"><h2 id="growth-heading" class="band-title">Work out a growth ratio from growth curves</h2></div>
+  <p id="growth-summary" class="lead">A growth curve is a plate reader&rsquo;s signal over time for a well of yeast. From the curves of your strain and of a reference strain grown on the same plate, this page works out each well&rsquo;s {{ term("Maximum specific growth rate", "maximum growth rate") }} the way Trivellin et al. (2023), a published study of 24 yeast strains in 29 growth conditions, did, and divides the strain&rsquo;s by the reference&rsquo;s to give a {{ term("Growth ratio", "growth ratio") }}. A ratio between two strains grown together under one protocol is meaningful even if that protocol differs from Trivellin et al.&rsquo;s, because both strains met the same conditions; the raw rates of such a plate are not comparable with theirs.</p>
+  <ol class="plain-list">
+    <li><a id="growth-template-link" href="{{ mount() }}/growth-curves-template.csv">Download the growth curve template</a>.</li>
+    <li>Fill in the protocol lines at the top (the lines that start with #) and one column of readings for each well, named lab_1, lab_2 and so on for your strain and reference_1, reference_2 and so on for the reference strain. An optional blank_1 column is an empty-medium well.</li>
+    <li>Upload the file below.</li>
+  </ol>
+  {% set meta_rows = [] %}
+  {% for key, meaning, unit in meta_fields %}
+  {% set _ = meta_rows.append({"cells": {"key": key, "meaning": meaning, "unit": unit}}) %}
+  {% endfor %}
+  {{ results_table("growth-template-fields", [
+    {"key": "key", "label": "Line starting with #"}, {"key": "meaning", "label": "What to write"}, {"key": "unit", "label": "Unit or form"},
+  ], meta_rows, "") }}
+  <p class="aside-note">The reference strain should be one you also grew on the plate; CEN.PK113-7D is a laboratory yeast strain that Engine 1&rsquo;s model is built on. Trivellin et al. used {% for label, words in trivellin %}{{ label }}: {{ words }}{% if not loop.last %}; {% endif %}{% endfor %}, and a smoothing spline of parameter 0.7 on the logarithm of the signal. A smoothing spline is a smooth curve drawn through the readings, and taking the logarithm first makes steady growth show as a straight rise. A well is called no growth when the curve fits its readings with an r² below 0.985 (r² says how closely the curve follows the readings, 1 being perfect). The setting 0.7 and the cut-off 0.985 are the ones Trivellin et al. chose, and this page uses them so that your numbers are worked out the same way. The green value is the Growth Profiler&rsquo;s measure of how much light the cells scatter, which rises with the amount of yeast; Delft medium is a standard recipe of known chemicals; a blank is a well with medium and no yeast, which shows the plate&rsquo;s own background, and subtracting it changes the shape of every curve. The page records your protocol next to theirs and says when they differ; it never changes your numbers to match.</p>
+
+  <form id="growth-form" method="post" action="growth-curves#growth-result" enctype="multipart/form-data" novalidate>
+    <div id="growth-file-field" class="condition">
+      <label class="field" for="growth-file"><span class="var-name">Your growth curves</span> <span class="var-unit">a CSV file made from the template</span>
+        <input type="file" id="growth-file" name="file" accept=".csv,text/csv,text/plain">
+      </label>
+      <p class="tag-line">{{ tags(["data"]) }}</p>
+    </div>
+    {% if growth_problem %}
+    <div id="growth-error" class="field-error" role="alert">
+      <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your file was not analysed, and nothing was changed to make it fit.</p>
+      <p class="refusal-reason">{{ growth_problem|typeset }}</p>
+    </div>
+    {% endif %}
+    <div class="form-foot"><button class="btn" type="submit">Work out the growth ratio</button></div>
+  </form>
+
+  {% if growth %}
+  <section id="growth-result" class="twin" data-reveal aria-labelledby="growth-result-heading">
+    <h3 id="growth-result-heading">What your plate gives for {{ growth.strain }}</h3>
+    {% for o in growth.outcomes %}
+    <section id="growth-outcome-{{ loop.index }}" class="twin" aria-labelledby="growth-outcome-{{ loop.index }}-heading">
+      <h4 id="growth-outcome-{{ loop.index }}-heading">{{ o.label }}</h4>
+      {% if o.ratio %}
+      <p class="lead">Growth ratio: {{ o.ratio }} (no unit: {{ growth.strain }}&rsquo;s mean maximum growth rate divided by {{ growth.reference }}&rsquo;s). {{ o.lab.k }} of your strain&rsquo;s {{ o.lab.n }} wells and {{ o.reference.k }} of the reference&rsquo;s {{ o.reference.n }} wells showed no growth, and those wells are left out of the means.</p>
+      {% else %}
+      <p class="lead">{{ status_label({"kind": "flagged", "label": "No ratio"}) }} {{ o.reason }}</p>
+      {% endif %}
+      {% set well_rows = [] %}
+      {% for group_name, group in (("Your strain", o.lab), ("Reference", o.reference)) %}
+      {% for w in group.wells %}
+      {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+      {% set _ = well_rows.append({"cells": {"group": group_name, "well": w.well, "mu": w.mu, "r2": w.r2, "tags": tag_cell}}) %}
+      {% endfor %}
+      {% endfor %}
+      {{ results_table("growth-wells-" ~ loop.index, [
+        {"key": "group", "label": "Strain"}, {"key": "well", "label": "Well"},
+        {"key": "mu", "label": "Maximum growth rate (1/h)"}, {"key": "r2", "label": "Fit quality (r², no unit)"},
+        {"key": "tags", "label": "Where it comes from"},
+      ], well_rows, "") }}
+      <p class="aside-note">Mean maximum growth rate over the wells that grew: your strain: {{ o.lab.mean }}; reference: {{ o.reference.mean }}.</p>
+    </section>
+    {% endfor %}
+    {% if growth.both %}<p id="growth-both-note" class="aside-note">Both values are shown and labelled because you supplied a blank, and a well can show growth in one version and not in the other because subtracting the blank changes the shape of its curve. Trivellin et al. subtracted no blank, so the first value, with nothing subtracted, is the one to put beside their table.</p>{% endif %}
+
+    <h4>Your protocol beside Trivellin et al.&rsquo;s</h4>
+    {% if growth.differences %}
+    <p id="growth-protocol" class="lead">{{ status_label({"kind": "flagged", "label": "Different protocol"}) }} Your protocol differs from Trivellin et al.&rsquo;s, so your raw growth rates are not directly comparable with theirs. The ratio is still meaningful, because your strain and its reference were grown together under your protocol. The differences are:</p>
+    <ul class="plain-list">{% for d in growth.differences %}<li>{{ d }}.</li>{% endfor %}</ul>
+    {% else %}
+    <p id="growth-protocol" class="lead">Every protocol field you recorded matches the one Trivellin et al. used (listed above), so your growth rates can be set beside theirs. Matching on these fields does not guarantee that your plate behaves like theirs.</p>
+    {% endif %}
+
+    <h4>Where this ratio can go</h4>
+    {% if not growth.has_ratio %}
+    <p>There is no ratio to hand over, because {{ growth.strain }} or its reference did not grow. Check your curves, or choose another reference strain.</p>
+    {% elif not growth.in_shell %}
+    <p>This app is running on its own, so it cannot hand the ratio to Engine 1 or Strain comparison. Start the full tool with <code>uvicorn shell.app:app --reload</code> to use the links that appear here.</p>
+    {% else %}
+    {% if growth.eligible %}
+    <p id="growth-engine1"><a id="growth-engine1-link" href="{{ growth.links.engine1 }}">Send this strain to Engine 1</a>. Engine 1 will simulate a batch of your strain by multiplying its model&rsquo;s growth rate by your ratio. This is allowed because you named your reference strain as CEN.PK113-7D, the strain Engine 1&rsquo;s model is built on.</p>
+    {% else %}
+    <p id="growth-engine1">Your ratio is not sent to Engine 1, because your reference strain, {{ growth.reference }}, is not CEN.PK113-7D, the strain Engine 1&rsquo;s model is built on, so the ratio would be applied to the wrong baseline. To use it, grow CEN.PK113-7D beside your strain and name it as the reference.</p>
+    {% endif %}
+    <p id="growth-strain-comparison"><a id="growth-strain-comparison-link" href="{{ growth.links.strain_comparison }}">Show this strain in Strain comparison</a>. It appears beside the ranked table as your lab&rsquo;s own measurement and is left out of the average rank and the robustness number, so it does not change the published ranking.</p>
+    {% endif %}
+    <dl id="growth-reading" class="kv reading">
+      <dt>What this means</dt>
+      <dd>The ratio says how much faster or slower your strain grew than the reference on your plate, by the same method Trivellin et al. used for theirs. Wells that did not grow are counted and left out, not averaged in as zero.</dd>
+      <dt>What it cannot tell you</dt>
+      <dd>It cannot tell you how your strain would grow in a fermenter, or that your ratio equals one measured on Trivellin et al.&rsquo;s plates. The method was checked against their published values on three of their strains (CEN.PK113-7D, Ethanol Red and LBCM1001, each the first of the authors&rsquo; two cultivations, with 87 to 96 readings per well; these are the strains whose raw curves were available to us); it has not been checked on other instruments, signal types or curve lengths.</dd>
+    </dl>
+  </section>
+  {% endif %}
+</section>
+
+
 {% endblock %}

@@ -19,6 +19,12 @@ SINGLE_PARAMS = (
     "sugar_g_per_l",
     "process_temperature_c",
     "profile",
+    "lab_name",
+    "lab_ratio",
+    "lab_reference",
+    "lab_n",
+    "lab_k",
+    "lab_differs",
 )
 CONDITION_PARAM = "condition"
 KNOWN_PARAMS = (*SINGLE_PARAMS, CONDITION_PARAM)

@@ -175,6 +175,7 @@ def _page(
     strain_outcome: strain_condition.StrainRun | None = None,
     strain_values: dict[str, str] | None = None,
     strain_open: bool = False,
+    lab: dict[str, Any] | None = None,
     status_code: int = 200,
 ) -> HTMLResponse:
     values = {**view.DEFAULT_VALUES, **values}
@@ -196,6 +197,7 @@ def _page(
         "sc": strain_view.form_view(strain_values or {}),
         "sc_result": strain_view.result_view(strain_outcome) if strain_outcome is not None else None,
         "sc_open": strain_open,
+        "lab": lab,
         "refusal": refusal,
         "refusal_field": refusal.field if refusal is not None else None,
     }
@@ -203,9 +205,16 @@ def _page(
 
 
 @app.get("/", response_class=HTMLResponse)
-def index(request: Request) -> HTMLResponse:
-    """The form with its starting values and no result."""
-    return _page(request, dict(view.DEFAULT_VALUES))
+def index(
+    request: Request, lab_name: str | None = None, lab_ratios: str | None = None, lab_reference_ratios: str | None = None
+) -> HTMLResponse:
+    """The form with its starting values and no result. A lab strain handed over by Lab data (an explicit transfer carried in the
+    address) adds a card to the strain section."""
+    try:
+        lab = strain_view.lab_view(lab_name, lab_ratios, lab_reference_ratios)
+    except Refusal as refusal:
+        return _page(request, dict(view.DEFAULT_VALUES), refusal=refusal, strain_open=True, status_code=400)
+    return _page(request, dict(view.DEFAULT_VALUES), lab=lab, strain_open=lab is not None)
 
 
 @app.post("/", response_class=HTMLResponse)
@@ -313,3 +322,30 @@ def strain_condition_run(
     except Refusal as refusal:
         return _page(request, dict(view.DEFAULT_VALUES), refusal=refusal, strain_values=values, strain_open=True, status_code=400)
     return _page(request, dict(view.DEFAULT_VALUES), strain_outcome=outcome, strain_values=values, strain_open=True)
+
+
+@app.post("/strain-lab", response_class=HTMLResponse)
+def strain_lab_run(
+    request: Request,
+    lab_name: str = Form(""),
+    lab_ratios: str = Form(""),
+    lab_reference_ratios: str = Form(""),
+    sc_temperature_c: str = Form(""),
+    sc_initial_sugar_g_per_l: str = Form(""),
+    sc_inoculum_g_per_l: str = Form(""),
+    sc_duration_hours: str = Form(""),
+    sc_seed: str = Form(""),
+    sc_draws: str = Form(""),
+) -> HTMLResponse:
+    """Simulate the lab strain handed over by Lab data, with the same refusals and the same bands as a Trivellin strain."""
+    values = {
+        "lab_name": lab_name, "lab_ratios": lab_ratios, "lab_reference_ratios": lab_reference_ratios,
+        "sc_temperature_c": sc_temperature_c, "sc_initial_sugar_g_per_l": sc_initial_sugar_g_per_l,
+        "sc_inoculum_g_per_l": sc_inoculum_g_per_l, "sc_duration_hours": sc_duration_hours, "sc_seed": sc_seed, "sc_draws": sc_draws,
+    }
+    try:
+        lab = strain_view.lab_view(lab_name, lab_ratios, lab_reference_ratios)
+        outcome = strain_view.run_lab(values)
+    except Refusal as refusal:
+        return _page(request, dict(view.DEFAULT_VALUES), refusal=refusal, strain_values=values, strain_open=True, status_code=400)
+    return _page(request, dict(view.DEFAULT_VALUES), strain_outcome=outcome, strain_values=values, strain_open=True, lab=lab)

@@ -17,7 +17,9 @@ from strain_comparison.data import UnknownConditionError, compare
 from strain_comparison.export import export_csv
 from strain_comparison.gaps import compute_gaps
 from strain_comparison.profiles import Profile, hints_for
+import components
 import mountpoint
+from strain_comparison import lab_row
 from strain_comparison.rendering import render_index_html, templates
 from strain_comparison.schemas import (
     UNKNOWN_PROFILE_NOTICE,
@@ -31,6 +33,7 @@ from strain_comparison.share import query_problem
 
 app = FastAPI(title="Strain comparison")
 mountpoint.install(app, templates)
+components.install(templates)
 
 # The pages load the shared stylesheet, fonts and page scripts from /static.
 # The shell serves them at its own /static; mounting the same directory here
@@ -76,6 +79,7 @@ class _View(NamedTuple):
     error: str | None = None
     result: ComparisonResult | None = None
     notice: str | None = None
+    lab: lab_row.LabRow | None = None
 
 
 
@@ -103,8 +107,13 @@ def _resolve(
         notice = UNKNOWN_PROFILE_NOTICE.format(profile=(profile or "").strip()[:40])
 
     def answer(error: str | None = None, result: ComparisonResult | None = None) -> _View:
-        return _View(phenotype, conditions, process, parsed_profile, error, result, notice)
+        return _View(phenotype, conditions, process, parsed_profile, error, result, notice, lab)
 
+    lab: lab_row.LabRow | None = None
+    try:
+        lab = lab_row.parse(dict(request.query_params))
+    except ValueError as exc:
+        return answer(str(exc))
     if problem := query_problem(request.query_params.multi_items()):
         return answer(problem)
     if not phenotype and not conditions and not process_error:
@@ -165,6 +174,7 @@ def index(
         process=view.process,
         profile=view.profile,
         notice=view.notice,
+        lab=view.lab,
     )
     return HTMLResponse(html, status_code=400 if view.error else 200)
 

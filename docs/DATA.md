@@ -184,6 +184,12 @@ The tests need several cases that the real files do not contain, which is why th
 
 A lab's run is a CSV: first the conditions and methods as `# key: value` lines (`temperature_c`, `initial_sugar_g_per_l`, `initial_biomass_g_per_l`, optional `initial_ethanol_g_per_l`; `strain`, `medium`, `aeration`, `culture_mode`, `ph`, `biomass_method`, `sugar_method`, `ethanol_method`), then a table with `time_h`, `biomass_g_per_l`, `sugar_g_per_l`, `ethanol_g_per_l` and optionally `glycerol_g_per_l` (all concentrations in g/L, times in hours since the start, at most 1000 samples, times increasing, an empty cell meaning not measured). The blank template is downloadable from the page; `labdata/runs.py` is the definition and `tests/labdata/test_fermentation_runs.py` the tests. Uploaded files are read in memory and not stored.
 
+### Lab data: the growth curve template and the held-out plate (ticket 14)
+
+A growth plate is a CSV: `# key: value` lines for `strain`, `reference_strain`, `medium`, `plate_format`, `temperature_c`, `instrument`, `signal_type` and `blank_correction`, then a table with `time_h` (hours) and one column per well, named `lab_N` for the strain, `reference_N` for the reference strain grown beside it and optionally `blank_N`, with a reading in every cell (at most 96 wells and 1000 readings). `labdata/growth.py` defines and validates it. Uploaded files are read in memory and not stored.
+
+The held-out µmax check uses LBCM1001's first-cultivation plate of Trivellin et al. (2023): `tests/labdata/fixtures/trivellin_lbcm1001_cultivation1_gv.csv` (the raw green values) and `trivellin_heldout_published_umax.csv` (the authors' published µmax of each well), built from the same pinned commit and licence as the other Trivellin fixtures by `python -m tests.labdata.build_fixtures`, with SHA-256 checks on the two upstream files added.
+
 ## Analysis pipeline (`experiments/`)
 
 The notebooks form a sequential pipeline; later ones assume outputs/conclusions from earlier ones:

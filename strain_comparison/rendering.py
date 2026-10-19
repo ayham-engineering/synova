@@ -229,6 +229,7 @@ def render_index_html(
     process: ProcessInput | None = None,
     profile: Profile = Profile.none,
     notice: str | None = None,
+    lab: Any = None,
 ) -> str:
     process = process or ProcessInput()
     return templates.get_template("index.html").render(
@@ -252,6 +253,7 @@ def render_index_html(
             "selected_conditions": selected_conditions or [],
             "error": error,
             "notice": notice,
+            "lab_row": lab,
             "future_work": FUTURE_WORK,
             "screen_note": SCREEN_NOTE,
             "sugar_types": [t.value for t in SugarType],

@@ -28,6 +28,10 @@ ARCHIVE_URL = f"{UPSTREAM_REPO}/archive/{PINNED_COMMIT}.tar.gz"
 
 FIXTURES = Path(__file__).parent / "fixtures"
 STRAINS = {"CENPK7D": "CEN.PK113-7D", "ETRED": "Ethanol Red"}
+# The held-out strain of the pre-registered check (ENGINEERING_v2.md cycle 22, step 4): the first of the pinned commit's 24 strain
+# codes by ASCII sort after CENPK7D and ETRED, chosen before its data were opened. Kept in its own files so that the two strains above
+# keep the fixtures their tests were written for.
+HELD_OUT = {"LBCM1001": "LBCM1001"}
 
 # SHA-256 of each upstream file this script reads, so the same inputs give the same fixtures.
 SOURCE_SHA256 = {
@@ -36,6 +40,8 @@ SOURCE_SHA256 = {
     "plate_layout/plate_legend.xlsx": "c80f05bc0a30995e5c591c4e77d870a5a20aadf3347a9951ac46cba592aaa7e6",
     "processed_data/CENPK7D_phenotype.csv": "43f9011610338ccad0f134af3fab3a0d0db8b1d5f94e8439c6d957e42f857990",
     "processed_data/ETRED_phenotype.csv": "82beaec0a35d911b5a0191b11f9f385f5c766b8ef87929e615f6a7262e027f6e",
+    "growth_data_1/LBCM1001_1.xlsx": "711441e4d1117faa14f749543e5f319cd315266f1c5899888c5bdac8e1ac55c1",
+    "processed_data/LBCM1001_phenotype.csv": "e8e32fc30ef0836cd0ab74437a90db1eccbb429422aed018423e2534e4a9702c",
 }
 LICENCE_SOURCE = "LICENSE"
 
@@ -86,11 +92,27 @@ def build(upstream_dir: Path | None = None) -> None:
         published.append(table[["strain", "well", "condition", "replicate", "umax_published"]])
     pd.concat(published).to_csv(FIXTURES / "trivellin_published_umax.csv", index=False)
 
+    held_out = []
+    for code in HELD_OUT:
+        curves = pd.read_excel(io.BytesIO(sources[f"growth_data_1/{code}_1.xlsx"]), sheet_name="GV")
+        curves = curves.rename(columns=lambda name: str(name).strip())
+        curves = curves[["time", *wells]]
+        if curves.isna().any().any():
+            raise ValueError(f"{code}: missing values in the curves")
+        curves.to_csv(FIXTURES / f"trivellin_{code.lower()}_cultivation1_gv.csv", index=False)
+        table = pd.read_csv(io.BytesIO(sources[f"processed_data/{code}_phenotype.csv"])).rename(columns={"µmax": "umax_published"})
+        if list(table["well"]) != wells:
+            raise ValueError(f"{code}: processed table wells differ from the legend")
+        held_out.append(table[["strain", "well", "condition", "replicate", "umax_published"]])
+    pd.concat(held_out).to_csv(FIXTURES / "trivellin_heldout_published_umax.csv", index=False)
+
     (FIXTURES / "LICENSE-Trivellin").write_bytes(sources[LICENCE_SOURCE])
 
     contents = {
         "trivellin_cenpk7d_cultivation1_gv.csv": "CEN.PK113-7D, first cultivation: time in minutes and the green value of each of the 87 wells on the plate legend (87 rows, one every 30 minutes).",
         "trivellin_etred_cultivation1_gv.csv": "Ethanol Red, first cultivation, same columns (96 rows at irregular intervals).",
+        "trivellin_lbcm1001_cultivation1_gv.csv": "LBCM1001, the held-out strain of the pre-registered check, first cultivation, same columns as the two files above.",
+        "trivellin_heldout_published_umax.csv": "The µmax the authors' processed table gives each well of LBCM1001; 0 marks a well they called no growth.",
         "trivellin_plate_legend.csv": "Each well's condition, replicate and group, as the authors give it.",
         "trivellin_published_umax.csv": "The µmax the authors' processed table gives each well of the two strains; 0 marks a well they called no growth (fit r² below 0.985).",
     }

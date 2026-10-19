@@ -91,12 +91,13 @@ def _fmt(value: float, places: int) -> str:
 
 
 def result_view(r: strain_condition.StrainRun) -> dict[str, Any]:
-    info = {c.condition: c for c in strain_condition.conditions()}[r.ratios.condition]
+    label = "your lab's own plate conditions" if r.ratios.condition == strain_condition.LAB_CONDITION else {c.condition: c for c in strain_condition.conditions()}[r.ratios.condition].label
     reference = r.ratios.reference
+    is_lab = r.ratios.condition == strain_condition.LAB_CONDITION
     replicates = [
         {
             "n": rep.replicate,
-            "umax": "no growth" if rep.no_growth else num(rep.umax, 3),
+            "umax": "no growth" if rep.no_growth else ("given as a ratio" if is_lab else num(rep.umax, 3)),
             "ratio": "no growth" if rep.no_growth else num(rep.umax / r.ratios.reference_mean, 2),
             "grew": not rep.no_growth,
         }
@@ -104,7 +105,8 @@ def result_view(r: strain_condition.StrainRun) -> dict[str, Any]:
     ]
     base = {
         "strain": r.ratios.strain,
-        "condition": info.label,
+        "is_lab": is_lab,
+        "condition": label,
         "n": r.ratios.n,
         "k": r.ratios.k_no_growth,
         "replicates": replicates,
@@ -137,3 +139,63 @@ def result_view(r: strain_condition.StrainRun) -> dict[str, Any]:
         for i in samples
     ]
     return {**base, "outcome": "grew", "ratio": num(ratio if ratio is not None else math.nan, 2), "rows": rows, "time_course": time_course}
+
+
+MAX_LAB_WELLS = 96
+LAB_NAME_FIELD = "lab_name"
+
+
+def _floats(raw: str, key: str, allow_zero: bool) -> list[float]:
+    values = []
+    for part in raw.split(","):
+        part = part.strip()
+        try:
+            value = float(part)
+        except ValueError:
+            value = math.nan
+        if not math.isfinite(value) or value < 0 or (value == 0 and not allow_zero):
+            raise Refusal([f"The address carries a growth ratio \"{part}\" that is not a usable number. Go back to Lab data and use its link again."], None)
+        values.append(value)
+    if not 1 <= len(values) <= MAX_LAB_WELLS:
+        raise Refusal([f"The address carries {len(values)} growth ratios, and 1 to {MAX_LAB_WELLS} are accepted. Go back to Lab data and use its link again."], None)
+    return values
+
+
+def lab_view(name: str | None, ratios: str | None, reference: str | None) -> dict[str, Any] | None:
+    """The lab strain handed over by Lab data (an explicit transfer carried in the address), or None if none was handed over."""
+    if not ratios:
+        return None
+    label = (name or "").strip()[:60] or "your lab's strain"
+    lab = _floats(ratios, "lab_ratios", True)
+    ref = _floats(reference, "lab_reference_ratios", False) if reference else []
+    mean_grown = [r for r in lab if r > 0]
+    return {
+        "name": label,
+        "ratios": ",".join(f"{r:.6f}" for r in lab),
+        "reference": ",".join(f"{r:.6f}" for r in ref),
+        "n": len(lab),
+        "k": len(lab) - len(mean_grown),
+        "mean": num(sum(mean_grown) / len(mean_grown) / (sum(ref) / len(ref) if ref else 1.0), 2) if mean_grown else None,
+    }
+
+
+def run_lab(values: dict[str, str]) -> strain_condition.StrainRun:
+    lab = lab_view(values.get("lab_name"), values.get("lab_ratios"), values.get("lab_reference_ratios"))
+    if lab is None:
+        raise Refusal(["No lab strain was handed over. Go back to Lab data and use its link to Engine 1."], None)
+    ratios = strain_condition.lab_ratio_set(lab["name"], _floats(lab["ratios"], "lab_ratios", True), _floats(lab["reference"], "lab_reference_ratios", False) if lab["reference"] else [])
+    temperature = _number(values.get("sc_temperature_c", ""), "sc_temperature_c", "temperature", "degrees Celsius", "30")
+    sugar = _number(values.get("sc_initial_sugar_g_per_l", ""), "sc_initial_sugar_g_per_l", "sugar at the start", "grams per litre", "20")
+    yeast = _number(values.get("sc_inoculum_g_per_l", ""), "sc_inoculum_g_per_l", "yeast at the start", "grams per litre", "0.1")
+    hours = _number(values.get("sc_duration_hours", ""), "sc_duration_hours", "run length", "hours", "72")
+    seed = _whole(values.get("sc_seed", ""), "sc_seed", "random seed", uncertainty.DEFAULT_SEED)
+    draws = _whole(values.get("sc_draws", ""), "sc_draws", "number of draws", uncertainty.DEFAULT_DRAWS)
+    try:
+        uncertainty.check_request(seed, draws)
+    except Refusal as refusal:
+        refusal.field = {"seed": "sc_seed", "draws": "sc_draws"}.get(refusal.field or "", refusal.field)
+        raise
+    if hours <= 0 or hours > MAX_RUN_HOURS:
+        raise Refusal([f"The run length must be greater than zero and at most {MAX_RUN_HOURS:g} h. Enter a length such as 72 h."], "sc_duration_hours")
+    env, kinetics, _ = _environment()
+    return strain_condition.run(lab["name"], strain_condition.LAB_CONDITION, Conditions(temperature, sugar, yeast, hours), params_from_config(kinetics), env, seed, draws, ratios)

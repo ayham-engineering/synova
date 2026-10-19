@@ -9,7 +9,9 @@
     "growth_data_1/ETRED_1.xlsx": "419a77c0e43c79952f520e2bb2d2a36818804cf2b0c177ffc551550a671d3f71",
     "plate_layout/plate_legend.xlsx": "c80f05bc0a30995e5c591c4e77d870a5a20aadf3347a9951ac46cba592aaa7e6",
     "processed_data/CENPK7D_phenotype.csv": "43f9011610338ccad0f134af3fab3a0d0db8b1d5f94e8439c6d957e42f857990",
-    "processed_data/ETRED_phenotype.csv": "82beaec0a35d911b5a0191b11f9f385f5c766b8ef87929e615f6a7262e027f6e"
+    "processed_data/ETRED_phenotype.csv": "82beaec0a35d911b5a0191b11f9f385f5c766b8ef87929e615f6a7262e027f6e",
+    "growth_data_1/LBCM1001_1.xlsx": "711441e4d1117faa14f749543e5f319cd315266f1c5899888c5bdac8e1ac55c1",
+    "processed_data/LBCM1001_phenotype.csv": "e8e32fc30ef0836cd0ab74437a90db1eccbb429422aed018423e2534e4a9702c"
   },
   "built_with": "python -m tests.labdata.build_fixtures",
   "files": {
@@ -20,6 +22,14 @@
     "trivellin_etred_cultivation1_gv.csv": {
       "sha256": "ea8c749b85c9cff666a3bedb3a8a190ea3300e2838db1218437e87089f35d100",
       "content": "Ethanol Red, first cultivation, same columns (96 rows at irregular intervals)."
+    },
+    "trivellin_lbcm1001_cultivation1_gv.csv": {
+      "sha256": "57d5a92a79b67fb23b58dd9dd5111af91389a90ff491eccd3060440ce11ea4fc",
+      "content": "LBCM1001, the held-out strain of the pre-registered check, first cultivation, same columns as the two files above."
+    },
+    "trivellin_heldout_published_umax.csv": {
+      "sha256": "8fea2b71e79655fd5b96dacb4beddaf20ddd0d1cad126ad3e498cb8bd1cd6b30",
+      "content": "The µmax the authors' processed table gives each well of LBCM1001; 0 marks a well they called no growth."
     },
     "trivellin_plate_legend.csv": {
       "sha256": "03c256a1d3ea67d5b1e09ce1a6cc9ca425bc2477fa57bd4c2156df578c570b33",

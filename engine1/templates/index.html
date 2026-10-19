@@ -689,6 +689,30 @@
   <p id="strain-condition-method" class="aside-note">The {{ term("Growth ratio", "growth ratio") }} is the strain&rsquo;s maximum growth rate under the condition, measured by Trivellin et al. in a plate of small cultures, divided by CEN.PK113-7D&rsquo;s on 20&nbsp;g/L of glucose; the model&rsquo;s maximum growth rate is multiplied by it. Carrying a ratio measured in a plate into a simulated tank is a modelling choice of the team and is not an established step.</p>
   <p class="aside-note">In this model only the speed of a batch changes between conditions, and never the amount of ethanol it ends with. The stressor itself (a thing that slows growth, such as an acid, a salt or furfural, a chemical released when plant material is broken down) is not in the model: only its measured effect on growth rate is. The bands come from {{ sc_result.n if sc_result else "the" }} replicates (repeat cultures of the same strain and condition) of the strain, so they show how much the repeats differed and are not a full uncertainty estimate: every other value stays at the value taken from the papers listed under &ldquo;The values the model uses&rdquo;.</p>
 
+  {% if lab %}
+  <section id="lab-strain" class="twin" aria-labelledby="lab-strain-heading">
+    <h3 id="lab-strain-heading">Your lab&rsquo;s strain, handed over by Lab data</h3>
+    <p id="lab-strain-summary" class="lead">{{ evidence_label("measured_lab") }} {{ lab.name }} was measured by your lab against CEN.PK113-7D on one plate, in {{ lab.n }} wells, and {{ lab.k }} of them did not grow. Its {{ term("Growth ratio", "growth ratio") }}{% if lab.mean %} is {{ lab.mean }} (no unit) and{% endif %} came from your own data, so it is tagged &ldquo;From your data&rdquo;. Press the button to simulate a batch of this strain; the result is a prediction, labelled predicted, that keeps the tag.</p>
+    <form id="lab-strain-form" method="post" action="strain-lab#strain-condition-result" novalidate>
+      <input type="hidden" name="lab_name" value="{{ lab.name }}">
+      <input type="hidden" name="lab_ratios" value="{{ lab.ratios }}">
+      <input type="hidden" name="lab_reference_ratios" value="{{ lab.reference }}">
+      <div class="condition-grid">
+        {% for key, label, unit in (("sc_temperature_c", "Temperature", "°C"), ("sc_initial_sugar_g_per_l", "Sugar at the start", "g/L"), ("sc_inoculum_g_per_l", "Yeast at the start", "g/L"), ("sc_duration_hours", "Run length", "h"), ("sc_seed", "Random seed", "a whole number"), ("sc_draws", "Number of draws", "a whole number")) %}
+        <div id="lab-{{ key }}-field" class="condition">
+          <label class="field" for="lab-{{ key }}"><span class="var-name">{{ label }}</span> <span class="var-unit">{{ unit }}</span>
+            <input type="number" step="any" id="lab-{{ key }}" name="{{ key }}" value="{{ sc.entered[key] }}"{{ invalid(key) }}>
+          </label>
+          <p class="tag-line">{{ tags(["setting"]) }}</p>
+          {{ field_error(key) }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-foot"><button class="btn" type="submit">Simulate your lab&rsquo;s strain</button></div>
+    </form>
+  </section>
+  {% endif %}
+
   <form id="strain-condition-form" method="post" action="strain-condition#strain-condition-result" novalidate>
     <div class="condition-grid">
       <div id="sc_strain-field" class="condition">
@@ -739,11 +763,12 @@
     {% if sc_result.outcome == "no_growth" %}
     <p id="strain-condition-outcome" class="lead">{{ status_label({"kind": "flagged", "label": "No growth"}) }} {{ sc_result.strain }} did not grow under {{ sc_result.condition }}: {{ sc_result.k }} of {{ sc_result.n }} replicates were flagged as no growth by Trivellin et al., so the model has no growth rate to use and no simulation is drawn. This is a measured result and not an error. Choose another condition to see this strain grow.</p>
     {% else %}
-    <p id="strain-condition-outcome" class="lead">Under {{ sc_result.condition }}, {{ sc_result.strain }} grew at {{ sc_result.ratio }} times CEN.PK113-7D&rsquo;s rate on 20&nbsp;g/L of glucose (the growth ratio: the mean of the ratios of the replicates that grew, shown in the table below), so the model&rsquo;s yeast was run at {{ sc_result.ratio }} times its maximum growth rate for a run of {{ sc_result.hours }}&nbsp;h. {{ sc_result.k }} of {{ sc_result.n }} replicates did not grow.{% if sc_result.k %} The draws that picked one of those replicates are counted below and left out of the bands.{% endif %}</p>
+    <p id="strain-condition-outcome" class="lead">Under {{ sc_result.condition }}, {{ sc_result.strain }} grew at {{ sc_result.ratio }} times {% if sc_result.is_lab %}the rate of CEN.PK113-7D grown beside it on your plate{% else %}CEN.PK113-7D&rsquo;s rate on 20&nbsp;g/L of glucose{% endif %} (the growth ratio: the mean of the ratios of the replicates that grew, shown in the table below), so the model&rsquo;s yeast was run at {{ sc_result.ratio }} times its maximum growth rate for a run of {{ sc_result.hours }}&nbsp;h. {{ sc_result.k }} of {{ sc_result.n }} replicates did not grow.{% if sc_result.k %} The draws that picked one of those replicates are counted below and left out of the bands.{% endif %}</p>
     {% endif %}
     {% set rep_rows = [] %}
     {% for rep in sc_result.replicates %}
     {% set tag_cell %}{{ tags(["paper"]) }}{% endset %}
+    {% set tag_cell %}{{ tags(["data" if sc_result.is_lab else "paper"]) }}{% endset %}
     {% set _ = rep_rows.append({"cells": {"n": rep.n, "umax": rep.umax, "ratio": rep.ratio, "tags": tag_cell}}) %}
     {% endfor %}
     {{ results_table("strain-condition-replicates", [
@@ -752,12 +777,14 @@
       {"key": "ratio", "label": "Growth ratio (× CEN.PK113-7D on 20 g/L glucose)"},
       {"key": "tags", "label": "Where it comes from"},
     ], rep_rows, "") }}
+    {% if sc_result.is_lab %}<p class="aside-note">The ratios were worked out by Lab data from your own plate; each draw also picks one of the {{ sc_result.reference_n }} reference wells, so the reference&rsquo;s spread is carried into the bands.</p>{% else %}
     <p class="aside-note">CEN.PK113-7D on 20&nbsp;g/L of glucose, the reference every ratio is divided by, had {{ sc_result.reference_n }} replicates with a mean maximum growth rate of {{ sc_result.reference_mean }}&nbsp;1/h (from {{ sc_result.reference_low }} to {{ sc_result.reference_high }}&nbsp;1/h); each draw also picks one of those replicates, so that spread is carried into the bands.</p>
+    {% endif %}
     {% if sc_result.outcome == "grew" %}
     <p id="strain-condition-bands" class="aside-note">The bands come from {{ sc_result.used }} of {{ sc_result.draws }} draws with the random seed {{ sc_result.seed }}. {{ sc_result.drawn_no_growth }} draws picked a replicate that did not grow (the &ldquo;k of n&rdquo; count above) and {{ sc_result.refused }} could not be run by the model. They show the 5th to the 95th percentile (the value that 5% of the draws fall below, and the value that 95% fall below); the middle is the median. A draw in which the sugar is not used up within the run has no time, so it is left out of that row, and &ldquo;Draws with a value&rdquo; counts the rest. The first number column is the run with the mean growth ratio, which can lie outside the band because each draw uses the ratio of a single replicate.</p>
     {% set tc_rows = [] %}
     {% for row in sc_result.time_course %}
-    {% set tag_cell %}{{ tags(["setting", "paper"]) }}{% endset %}
+    {% set tag_cell %}{{ tags(["setting", "data" if sc_result.is_lab else "paper"]) }}{% endset %}
     {% set _ = tc_rows.append({"cells": {"t": row.t, "biomass": row.biomass, "sugar": row.sugar, "ethanol": row.ethanol, "glycerol": row.glycerol, "tags": tag_cell}}) %}
     {% endfor %}
     <h4>The predicted time course with the mean growth ratio</h4>
@@ -771,7 +798,7 @@
     ], tc_rows, "") }}
     {% set band_rows = [] %}
     {% for row in sc_result.rows %}
-    {% set tag_cell %}{{ tags(["setting", "paper"]) }}{% endset %}
+    {% set tag_cell %}{{ tags(["setting", "data" if sc_result.is_lab else "paper"]) }}{% endset %}
     {% set _ = band_rows.append({"cells": {"quantity": row.label, "as_run": row.as_run, "low": row.low, "median": row.median, "high": row.high, "reached": row.reached, "unit": row.unit, "tags": tag_cell}}) %}
     {% endfor %}
     {{ results_table("strain-condition-bands-table", [
