@@ -189,6 +189,10 @@ shows - to avoid being a redundant copy, it always foregrounds Engine
 
 ---
 
+## Lab data
+
+Lab data is a fourth mounted app (`labdata/`, ADR-0011) for a lab's own measurements. Its first part compares a fermentation run with a simulation of the same conditions (`labdata/runs.py`: a documented CSV template with `# key: value` lines for conditions and methods and a table of measurements, full-sentence validation errors, and the error at each time point). It imports no engine: the shell attaches `engine1.bridge.simulate_course` to the app at mount time, so the only path from Lab data to Engine 1 is that one named function. The page labels the lab's numbers "Measured, your lab" and the simulation "Predicted"; nothing is fitted.
+
 ## Engine 1: the batch kinetics model and conditions optimizer
 
 Engine 1 is the predicted-evidence counterpart to Engine 2. Where Engine

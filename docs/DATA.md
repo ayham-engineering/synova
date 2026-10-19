@@ -180,6 +180,10 @@ The tests need several cases that the real files do not contain, which is why th
 
 `tests/engine1/fixtures/vanaalst2023_ime324_batch.csv`: 16 rows (two replicates of eight sampling times) of time, OD, dry weight, glucose, ethanol, evaporation-corrected ethanol, glycerol and acetate, copied unchanged from the 'IME324 R1' and 'IME324 R2' sheets of van Aalst et al. 2023 Additional file 3 (CC BY 4.0; sha256 of the xlsx is in `tests/engine1/fixtures/PROVENANCE.json`). Rebuilt with `python -m tests.engine1.build_validation_fixture <xlsx>`. The data are tabulated by the authors, not read from a figure, so there is no digitising and no reading error. Used only by the engine validation test and, later, by the Lab data fermentation-run comparison tests.
 
+### Lab data: the fermentation run template (ticket 13)
+
+A lab's run is a CSV: first the conditions and methods as `# key: value` lines (`temperature_c`, `initial_sugar_g_per_l`, `initial_biomass_g_per_l`, optional `initial_ethanol_g_per_l`; `strain`, `medium`, `aeration`, `culture_mode`, `ph`, `biomass_method`, `sugar_method`, `ethanol_method`), then a table with `time_h`, `biomass_g_per_l`, `sugar_g_per_l`, `ethanol_g_per_l` and optionally `glycerol_g_per_l` (all concentrations in g/L, times in hours since the start, at most 1000 samples, times increasing, an empty cell meaning not measured). The blank template is downloadable from the page; `labdata/runs.py` is the definition and `tests/labdata/test_fermentation_runs.py` the tests. Uploaded files are read in memory and not stored.
+
 ## Analysis pipeline (`experiments/`)
 
 The notebooks form a sequential pipeline; later ones assume outputs/conclusions from earlier ones:

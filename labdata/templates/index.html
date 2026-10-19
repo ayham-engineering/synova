@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% set nav_current = "lab-data" %}
+{% from "_results_table.html" import results_table, status_label %}
+{% from "_components.html" import evidence_label, provenance_tag, term %}
+
+{% block title %}Lab data &mdash; compare your run with the model{% endblock %}
+
+{% block evidence_label %}
+<p class="evidence-label-row">{{ evidence_label("measured_lab", element_id="labdata-evidence-label", prefix="Lab data · ") }}</p>
+{% endblock %}
+
+{% macro tags(kinds) -%}
+<span class="tags">{% for kind in kinds %}{{ provenance_tag(kind) }}{% endfor %}</span>
+{%- endmacro %}
+
+{% block content %}
+<section class="hero-split">
+  <div class="intro">
+    <h1 data-rise>Lab data</h1>
+    <p id="labdata-summary" class="lead">Lab data is where a lab&rsquo;s own measurements are kept apart from the model&rsquo;s predictions. You download a template, fill in a fermentation run (how much yeast, sugar and ethanol you measured at each time), upload it, and the page works out what Engine 1&rsquo;s model (this tool&rsquo;s calculation of a single batch fermentation, a tank filled once and left to ferment) predicts for the same conditions and shows how far apart the two are at each time. Your numbers are labelled as your lab&rsquo;s own measurements and never change a prediction.</p>
+    <p id="labdata-no-fitting" class="aside-note">The page only compares. It does not adjust the model to fit your data, which would be calibration (changing the model&rsquo;s numbers until it matches your data). Calibration done properly needs a plan written down before anyone looks at the data, with some of the data kept back to test the result, and that is future work. Engine 1&rsquo;s model has so far failed its one test against a fermentation measured by someone else (it made far less ethanol than was measured), so a large difference is expected and does not by itself mean your run is wrong.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="run-heading">
+  <div class="band-head"><h2 id="run-heading" class="band-title">Compare a fermentation run with the model</h2></div>
+  <ol class="plain-list">
+    <li><a id="template-link" href="{{ mount() }}/fermentation-run-template.csv">Download the fermentation run template</a>, a plain CSV file that any spreadsheet program opens.</li>
+    <li>Fill in the conditions and methods at the top (the lines that start with #) and one line of measurements for each sample below them. Nothing in the template is specific to one lab: you name your own strain, medium and methods.</li>
+    <li>Upload the file below.</li>
+  </ol>
+
+  <h3>What the template asks for</h3>
+  {% set field_rows = [] %}
+  {% for key, meaning, unit, required in condition_fields + method_fields %}
+  {% set _ = field_rows.append({"cells": {"key": key, "meaning": meaning, "unit": unit, "required": "Required" if required else "Optional"}}) %}
+  {% endfor %}
+  {{ results_table("template-fields", [
+    {"key": "key", "label": "Line starting with #"},
+    {"key": "meaning", "label": "What to write"},
+    {"key": "unit", "label": "Unit or form"},
+    {"key": "required", "label": "Required?"},
+  ], field_rows, "") }}
+  <p class="aside-note">The table of measurements has one column called time_h (hours since the start of the run) and the columns biomass_g_per_l, sugar_g_per_l and ethanol_g_per_l, each in grams per litre of culture, and optionally glycerol_g_per_l. Leave a cell empty where you did not measure. The model starts with no ethanol and no glycerol (a by-product of fermentation that yeast also make), so if your culture already held ethanol at time 0 (for example from a starter culture), write it in the optional line and it is taken off every measured ethanol value before comparing; the page says so beside the result.</p>
+
+  <form id="run-form" method="post" action="fermentation-run#result" enctype="multipart/form-data" novalidate>
+    <div id="file-field" class="condition">
+      <label class="field" for="file"><span class="var-name">Your fermentation run</span> <span class="var-unit">a CSV file made from the template</span>
+        <input type="file" id="file" name="file" accept=".csv,text/csv,text/plain">
+      </label>
+      <p class="tag-line">{{ tags(["data"]) }}</p>
+    </div>
+    {% if problem %}
+    <div id="run-error" class="field-error" role="alert">
+      <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your file was not compared, and nothing was changed to make it fit.</p>
+      <p class="refusal-reason">{{ problem|typeset }}</p>
+    </div>
+    {% endif %}
+    <div class="form-foot"><button class="btn" type="submit">Compare this run with the simulation</button></div>
+  </form>
+</section>
+
+{% if result %}
+<section id="result" class="band" aria-labelledby="result-heading" data-reveal>
+  <div class="band-head"><h2 id="result-heading" class="band-title">Your run beside the simulation</h2></div>
+  {% if not result.available %}
+  <p id="result-summary" class="lead">{{ status_label({"kind": "flagged", "label": "No simulation"}) }} Your file follows the template, but this app is running on its own, so there is no simulation to compare it with. Start the full tool with <code>uvicorn shell.app:app --reload</code> and upload the file again.</p>
+  {% else %}
+  <p id="result-summary" class="lead">Your run lasted {{ result.hours }}&nbsp;h (the last time in your file). The model was run at the conditions you gave (below), once (it has no randomness), with the values taken from published papers that Engine 1 lists, and nothing adjusted, and the table for each quantity lists what you measured, what the model predicts at the same time, and the difference at each time. A difference is the model&rsquo;s value minus yours, so a negative difference means the model is lower.</p>
+  <h3>Conditions and methods you recorded</h3>
+  {% set cond_rows = [] %}
+  {% for label, value, unit in result.conditions %}
+  {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+  {% set _ = cond_rows.append({"cells": {"label": label, "value": value, "unit": unit, "tags": tag_cell}}) %}
+  {% endfor %}
+  {% for key, value in result.methods %}
+  {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+  {% set _ = cond_rows.append({"cells": {"label": key, "value": value, "unit": "text", "tags": tag_cell}}) %}
+  {% endfor %}
+  {{ results_table("recorded-conditions", [
+    {"key": "label", "label": "What"}, {"key": "value", "label": "As you recorded it"}, {"key": "unit", "label": "Unit"}, {"key": "tags", "label": "Where it comes from"},
+  ], cond_rows, "") }}
+  {% if result.offset %}<p id="ethanol-offset-note" class="aside-note">The {{ result.offset }}&nbsp;g/L of ethanol you said the culture held at time 0 was taken off every measured ethanol value before comparing, because the model starts with none.</p>{% endif %}
+
+  {% for table in result.tables %}
+  <section id="compare-{{ table.key }}" class="twin" aria-labelledby="compare-{{ table.key }}-heading">
+    <h3 id="compare-{{ table.key }}-heading">{{ table.label }}</h3>
+    {% set rows = [] %}
+    {% for p in table.points %}
+    {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+    {% set _ = rows.append({"cells": {"t": p.t, "measured": p.measured, "model": p.model, "error": p.error, "relative": p.relative, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("compare-" ~ table.key ~ "-table", [
+      {"key": "t", "label": "Time (h)"},
+      {"key": "measured", "label": "Measured, your lab (g/L)"},
+      {"key": "model", "label": "Predicted by the model (g/L)"},
+      {"key": "error", "label": "Model minus measured (g/L)"},
+      {"key": "relative", "label": "Difference as a share of measured"},
+      {"key": "tags", "label": "Where the measured number comes from"},
+    ], rows, "") }}
+    <p class="aside-note">For {{ table.label|lower }}, the mean size of the difference (ignoring whether it is above or below) over the {{ table.n }} samples is {{ table.mean_absolute_error }}&nbsp;g/L. A share of measured can look large where the measured value is small. The model&rsquo;s column is a prediction, and the measured column is your lab&rsquo;s own measurement.</p>
+  </section>
+  {% endfor %}
+  <dl id="result-reading" class="kv reading">
+    <dt>What this means</dt>
+    <dd>Where the two columns differ, the model and your run disagree about what happened under those conditions. Nothing was fitted, so the differences are the model&rsquo;s own errors for this run and any errors in your measurements together.</dd>
+    <dt>What it cannot tell you</dt>
+    <dd>It cannot tell you which of the numbers inside the model is responsible for a difference, whether your run is typical, or how the model would do on a run you have not uploaded. One run is one comparison. The model also failed its one comparison with an independent fermentation, so a difference between it and your run does not by itself show that your run is wrong.</dd>
+  </dl>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

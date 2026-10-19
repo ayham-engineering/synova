@@ -18,6 +18,7 @@ PAGES = {
     "error": "/no-such-address",
     "engine2": "/engine2/",
     "strain-comparison": "/strain-comparison/",
+    "lab-data": "/lab-data/",
 }
 
 # Engine 1's page is very tall, and a whole-page reference of it weighs megabytes in git for every change. It is compared

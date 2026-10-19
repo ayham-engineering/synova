@@ -21,18 +21,18 @@ from typing import Callable
 CONDITION_FIELDS = (
     ("temperature_c", "Temperature the culture was held at", "°C", True),
     ("initial_sugar_g_per_l", "Sugar in the culture at time 0", "g/L", True),
-    ("initial_biomass_g_per_l", "Yeast (dry weight) in the culture at time 0", "g/L", True),
+    ("initial_biomass_g_per_l", "Yeast in the culture at time 0, as dry weight (the mass of the yeast once dried, per litre of culture)", "g/L", True),
     ("initial_ethanol_g_per_l", "Ethanol already in the culture at time 0 (leave out if none)", "g/L", False),
 )
 METHOD_FIELDS = (
     ("strain", "The yeast strain", "text", True),
     ("medium", "The growth medium", "text", True),
-    ("aeration", "Whether air was supplied (for example anaerobic, aerobic)", "text", True),
-    ("culture_mode", "How the culture was run (for example batch)", "text", True),
+    ("aeration", "Whether air was supplied (for example anaerobic, which means without air, or aerobic, with air)", "text", True),
+    ("culture_mode", "How the culture was run (for example batch, which means filled once and left to ferment)", "text", True),
     ("ph", "The acidity the culture was held at (pH), or the word uncontrolled", "number or text", True),
     ("biomass_method", "How yeast was measured (for example dry weight, or optical density converted to dry weight)", "text", True),
-    ("sugar_method", "How sugar was measured (for example HPLC)", "text", True),
-    ("ethanol_method", "How ethanol was measured (for example HPLC, or a distillate method)", "text", True),
+    ("sugar_method", "How sugar was measured (for example HPLC, an instrument that separates the chemicals in a liquid and measures each)", "text", True),
+    ("ethanol_method", "How ethanol was measured (for example HPLC, or by distilling the ethanol off and measuring it)", "text", True),
 )
 VARIABLES = (
     ("biomass_g_per_l", "Yeast", True),

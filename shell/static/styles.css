@@ -283,6 +283,12 @@ input, select, textarea { caret-color: var(--caret); }
   border-bottom: 2px solid transparent;
 }
 
+/* Four apps fit on one row at phone width: a smaller type size and tighter gaps keep the header one row high. */
+@media (max-width: 400px) {
+  #site-navigation { gap: 0 8px; font-size: 13px; }
+  #site-navigation a { padding: 12px 2px; min-height: 47.75px; } /* the row stays as high as it was with three links */
+}
+
 #site-navigation a:hover {
   color: var(--link-text);
   border-bottom-color: var(--link-text);

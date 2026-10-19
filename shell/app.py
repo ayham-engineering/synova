@@ -1,6 +1,6 @@
 """The shell application.
 
-Mounts both engines and Strain comparison under one origin without absorbing their routes: each
+Mounts both engines, Strain comparison and Lab data under one origin without absorbing their routes: each
 keeps its own application object, its own exception handlers and its own
 test seam (ADR-0005). A mount is composition, not fusion - no view shows
 both engines' results together, and every result carries the evidence
@@ -21,7 +21,9 @@ from jinja2 import StrictUndefined
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from engine1.app import app as engine1_app
+from engine1.bridge import simulate_course
 from engine2.app import app as engine2_app
+from labdata.app import app as labdata_app
 from shell.landing import strain_counts
 from strain_comparison.app import app as strain_comparison_app
 from typography import typeset
@@ -45,6 +47,9 @@ app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 app.mount("/engine1", engine1_app)
 app.mount("/engine2", engine2_app)
 app.mount("/strain-comparison", strain_comparison_app)
+# The explicit, labelled transfer (ADR-0011): Lab data imports no engine, so the shell hands it Engine 1's simulation.
+labdata_app.state.simulate = simulate_course
+app.mount("/lab-data", labdata_app)
 
 
 @app.get("/", response_class=HTMLResponse)

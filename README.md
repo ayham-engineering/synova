@@ -171,6 +171,8 @@ against merging measured and predicted evidence.
 
 Strain-condition simulation: Engine 1 can simulate one Trivellin et al. 2023 strain under 17 of their 29 conditions by multiplying the model's maximum growth rate by that strain's measured growth ratio (its rate under the condition over CEN.PK113-7D's on 20 g/L glucose). The 12 other conditions are shown disabled with their reasons. The bands come from the strain's replicates and are not a full uncertainty estimate; carrying a plate ratio into a fermenter simulation is a modelling choice; and because the model failed validation, the output is predicted evidence only and never enters Strain comparison.
 
+Lab data (`/lab-data/`): a fourth app for a lab's own measurements, kept apart from the model. Its first feature compares an uploaded fermentation run with Engine 1's simulation of the same conditions, showing the error for each variable at each time. The run goes in a documented CSV template (download it from the page: `# key: value` lines for the conditions and methods, then a table of time_h, biomass_g_per_l, sugar_g_per_l, ethanol_g_per_l and optionally glycerol_g_per_l). Nothing is fitted: calibration would need a pre-registered held-out design and is future work. See `docs/adr/0011-lab-data-is-a-separate-mounted-app.md`.
+
 Future work (not scheduled):
 - **Calibration on wet-lab time-course data**: fit the same equations to
   a strain's own sugar, ethanol and biomass time-courses.

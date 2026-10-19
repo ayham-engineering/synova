@@ -6,6 +6,14 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Lab data app with fermentation-run comparison (ticket 13)
+
+Added
+- A fourth app, Lab data, mounted at `/lab-data/` and in the navigation (`labdata/app.py`, `labdata/runs.py`). A lab downloads a documented fermentation run template, uploads a run, and sees its measured yeast, sugar, ethanol and glycerol beside Engine 1's simulation of the same conditions, with the difference at each time point and the mean size of the difference. Measured numbers are labelled "Measured, your lab" and the simulation "Predicted"; nothing is fitted.
+- Full-sentence validation errors for a file that does not follow the template, and a message when the app runs on its own and has no simulation.
+- `engine1/bridge.py`: the one function the shell hands to Lab data, so Lab data imports no engine (ADR-0011).
+- Tests reuse the real van Aalst et al. 2023 batch data committed for ticket 11.
+
 ### 2026-10-19: Strain-condition simulation (ticket 12)
 
 Added

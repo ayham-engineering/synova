@@ -28,6 +28,7 @@
         ("engine1", "/engine1/", "Engine 1"),
         ("engine2", "/engine2/", "Engine 2"),
         ("strain-comparison", "/strain-comparison/", "Strain comparison"),
+        ("lab-data", "/lab-data/", "Lab data"),
       ] %}
       <a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %} data-app="{{ key }}">{{ label }}</a>
       {%- endfor %}
@@ -36,7 +37,7 @@
     {#- Running on its own the other apps are not here, so nothing links to
         them: just this app's name. -#}
     <nav id="site-navigation" aria-label="This app">
-      <span class="app-name" aria-current="page" data-app="{{ here }}">{{ {"engine1": "Engine 1", "engine2": "Engine 2", "strain-comparison": "Strain comparison"}.get(here, "") }}</span>
+      <span class="app-name" aria-current="page" data-app="{{ here }}">{{ {"engine1": "Engine 1", "engine2": "Engine 2", "strain-comparison": "Strain comparison", "lab-data": "Lab data"}.get(here, "") }}</span>
     </nav>
     {%- endif %}
   </div>
