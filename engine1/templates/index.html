@@ -131,6 +131,38 @@
       {{ field_error(form.death_field.key) }}
     </fieldset>
 
+    <fieldset id="second-batch-field" class="condition second-batch">
+      <legend><span class="var-name">Compare with a second batch</span> <span class="optional">optional</span></legend>
+      <p class="bounds-note">Fill in any of these to also predict a second batch, called batch B, and compare it with the batch above, called batch A. A box you leave blank takes batch A&rsquo;s value, so you can change one thing at a time. Each {{ term("Draw", "draw") }} is one run of a batch with the uncertain values picked at random within what their sources published. Both batches are worked out on the same draws (a {{ term("Paired comparison", "paired comparison") }}), and the page reports the difference between them with its range. Leave every box blank to predict batch A alone.</p>
+      <div class="condition-grid">
+        {% for field in form.b_fields %}
+        <div id="{{ field.key }}-field" class="condition">
+          <label class="field" for="{{ field.key }}"><span class="var-name">{{ field.label }}</span> <span class="var-unit">{{ field.unit|typeset }}</span>
+            <input type="number" step="any" id="{{ field.key }}" name="{{ field.key }}" value="{{ form.entered[field.key] }}"{{ invalid(field.key) }}>
+          </label>
+          <p class="tag-line">{{ tags(["setting"]) }}</p>
+          {{ field_error(field.key) }}
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset id="bands-field" class="condition second-batch">
+      <legend><span class="var-name">Settings for the uncertainty bands</span> <span class="optional">optional</span></legend>
+      <p class="bounds-note">The bands come from {{ form.default_draws }} {{ term("Draw", "draws") }} by default. The {{ term("Random seed", "random seed") }} is the whole number that fixes the random picking, so the same seed and the same inputs give exactly the same bands. The default seed is {{ form.default_seed }}. Leave a box blank to use the default. Fewer than 100 draws is quicker but makes the edges of the bands rougher. The number of draws must be a whole number from {{ form.min_draws }} to {{ form.max_draws }}; the upper limit stops one request from slowing the tool down for everyone else, and a number outside it is refused, never adjusted.</p>
+      <div class="condition-grid">
+        {% for field in (form.seed_field, form.draws_field) %}
+        <div id="{{ field.key }}-field" class="condition">
+          <label class="field" for="{{ field.key }}"><span class="var-name">{{ field.label }}</span> <span class="var-unit">{{ field.unit }}</span>
+            <input type="number" step="1" id="{{ field.key }}" name="{{ field.key }}" value="{{ form.entered[field.key] }}" placeholder="{{ form.default_seed if field.key == 'seed' else form.default_draws }}"{{ invalid(field.key) }}>
+          </label>
+          <p class="tag-line">{{ tags(["setting"]) }}</p>
+          {{ field_error(field.key) }}
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
     <div class="form-foot">
       <button class="btn" type="submit">Predict the batch</button>
     </div>
@@ -154,7 +186,7 @@
     <dt>What this means</dt>
     <dd>{% if result.no_growth %}At this temperature the model lets no yeast grow, so the batch is slow and makes little ethanol.{% else %}This is how the model says the batch would go if its inputs are right: how fast the sugar is used up and how much ethanol builds up as it is. It helps with planning how long a batch takes.{% endif %}</dd>
     <dt>What it cannot tell you</dt>
-    <dd>It cannot tell you that a real batch would behave this way. The model has not been compared with a real fermentation, the line shows no range of uncertainty yet, and the {{ term("Titre", "ethanol concentration") }} at the end is set by your sugar and the cited yield and not worked out by the model.</dd>
+    <dd>It cannot tell you that a real batch would behave this way. The model has not been compared with a real fermentation, the bands around the line leave out every value that has no published spread, so they understate the real uncertainty, and the {{ term("Titre", "ethanol concentration") }} at the end is set by your sugar and the cited yield and not worked out by the model.</dd>
   </dl>
 
   {% set tc = result.tc %}
@@ -185,6 +217,7 @@
         </g>
         <defs><clipPath id="tc-clip"><rect class="clip-reveal" data-clip x="50" y="0" width="{{ tc.clip_width }}" height="{{ tc.height }}" data-width="{{ tc.clip_width }}"/></clipPath></defs>
         <g clip-path="url(#tc-clip)" aria-hidden="true">
+          {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}{% if series.band_path %}<path class="band-fill bf-{{ series.name }}" d="{{ series.band_path }}"/>{% endif %}{% endfor %}{% endfor %}
           {% for panel in (tc.upper, tc.lower) %}{% for series in panel.series %}
           <path class="line l-{{ series.name }}" d="{{ series.path }}"/>
           {% endfor %}{% endfor %}
@@ -201,7 +234,7 @@
         </g>
       </svg>
     </div>
-    <figcaption class="figure-caption tc-copy"><span class="fig-num">Figure 1.</span> Predicted concentrations over the {{ tc.duration|round|int }}&nbsp;h run: {{ result.conditions.temperature_C|round(1) }}&nbsp;°C, {{ result.conditions.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar and {{ result.conditions.inoculum_g_L|round(2) }}&nbsp;g/L yeast at the start. Sugar, ethanol and glycerol share the upper axis; yeast ({{ term("Biomass", "biomass") }}) has its own axis, scaled to its own range. Each series differs by line, marker shape and label as well as colour. The readout shows only the {{ tc.sample_count }} computed sample points listed in the table beneath.
+    <figcaption class="figure-caption tc-copy"><span class="fig-num">Figure 1.</span> Predicted concentrations over the {{ tc.duration|round|int }}&nbsp;h run: {{ result.conditions.temperature_C|round(1) }}&nbsp;°C, {{ result.conditions.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar and {{ result.conditions.inoculum_g_L|round(2) }}&nbsp;g/L yeast at the start. Sugar, ethanol and glycerol share the upper axis; yeast ({{ term("Biomass", "biomass") }}) has its own axis, scaled to its own range. Each series differs by line, marker shape and label as well as colour. The shaded strip around each line is the {{ term("Uncertainty band", "uncertainty band") }}, the 5th to the 95th percentile of {{ result.uncertainty.used }} seeded draws (seed {{ result.uncertainty.seed }}). These bands understate the real uncertainty, because every value with no published spread is held fixed; the section &ldquo;How far the prediction could move&rdquo; lists them. The model has not been compared with a real fermentation. The readout shows only the {{ tc.sample_count }} computed sample points listed in the table beneath, and the line is the run with the cited values, not the middle of the band.
       {{ evidence_label("predicted") }}
       <button class="btn-ghost" type="button" id="replay" data-replay hidden>Replay 0&ndash;{{ tc.duration|round|int }}&nbsp;h</button>
     </figcaption>
@@ -210,6 +243,11 @@
   <section id="time-course-twin" class="twin" data-reveal>
     <h3>Data behind Figure&nbsp;1</h3>
     {{ results_table("time-course-table", tc.twin_columns, tc.twin_rows, "") }}
+  </section>
+
+  <section id="band-twin" class="twin" data-reveal>
+    <h3>Band behind Figure&nbsp;1</h3>
+    {{ results_table("band-table", tc.band_columns, tc.band_rows, "") }}
   </section>
 
   <section id="outputs-section" class="twin" data-reveal>
@@ -229,6 +267,102 @@
     ], output_rows, "") }}
     <p class="aside-note">Sugar at or below {{ form.depletion_threshold }}&nbsp;g/L counts as used up. That is the team&rsquo;s {{ term("Depletion threshold", "depletion threshold") }}, a definition taken from the prototype and not a measurement.</p>
   </section>
+
+  {% set u = result.uncertainty %}
+  <section id="uncertainty-section" class="twin" data-reveal>
+    <h3>How far the prediction could move</h3>
+    <div id="bands-understate" class="engine-notice" role="note">
+      <p class="caps notice-head">The bands understate the real uncertainty</p>
+      <p>{{ u.statement }}</p>
+    </div>
+    <p id="uncertainty-summary" class="lead">The bands come from {{ u.used }} of {{ u.requested }} seeded draws with the random seed {{ u.seed }}. They show the middle 90% of the predictions: the 5th to the 95th percentile.{% if u.left_out %} {{ u.left_out }} {{ "draw was" if u.left_out == 1 else "draws were" }} left out because the model refused to run {{ "it" if u.left_out == 1 else "them" }} (for example, yields that together add up to more than the sugar supplied), and none was adjusted to fit. The first reason was: {{ u.left_out_reason|typeset }}{% else %} No draw was refused.{% endif %} Run it again with the same seed and the same inputs and you get the same numbers.</p>
+
+    {% set end_rows = [] %}
+    {% for row in u.ends %}
+    {% set tag_cell %}{{ tags(row.tags) }}{% endset %}
+    {% set _ = end_rows.append({"cells": {"quantity": row.label|typeset, "as_run": row.as_run, "low": row.low, "median": row.median, "high": row.high, "reached": row.reached, "unit": row.unit|typeset, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("band-ends", [
+      {"key": "quantity", "label": "What"},
+      {"key": "as_run", "label": "As run"},
+      {"key": "low", "label": "5th percentile"},
+      {"key": "median", "label": "Middle of the draws"},
+      {"key": "high", "label": "95th percentile"},
+      {"key": "reached", "label": "Draws with a value"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], end_rows, "") }}
+
+    <p class="aside-note"><strong>As run</strong> is the batch worked out once with the cited values, which is the line in Figure&nbsp;1. <strong>Middle of the draws</strong> is the middle of the results of the draws, so it can differ a little from the as-run number: the cited value is not always the middle of what its source published (Ks, for one, is at the low end of its range). <strong>Draws with a value</strong> is how many draws gave a number for that row; a time is missing for a draw in which the sugar was not used up within the run. Sugar at or below {{ form.depletion_threshold }}&nbsp;g/L counts as used up (the {{ term("Depletion threshold", "depletion threshold") }}). A tag shows what the number rests on, not that anyone measured it: every number here is predicted.</p>
+
+    <h4>Values drawn from a published spread</h4>
+    <p class="aside-note">A <em>standard deviation</em> says how far values typically fall from the centre: about two out of three fall within one standard deviation of it. A <em>normal distribution</em> is the bell-shaped spread in which most values sit near the centre and few sit far from it. Papers, conditions and reading levels for every value are in the table &ldquo;The values the model uses&rdquo; further down.</p>
+    {% set varied_rows = [] %}
+    {% for row in u.varied %}
+    {% set tag_cell %}{{ tags([row.tag]) }}{% endset %}
+    {% set _ = varied_rows.append({"cells": {"quantity": row.label|typeset, "how": row.how|typeset, "unit": row.unit|typeset, "tag": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("drawn-table", [
+      {"key": "quantity", "label": "Value"},
+      {"key": "how", "label": "How it was drawn"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tag", "label": "Where the spread comes from"},
+    ], varied_rows, "") }}
+    {% if u.ks_note %}<p class="aside-note">{{ u.ks_note|typeset }} The three growth temperatures are drawn one at a time, because the paper gives no link between their errors; any such link is not in the bands.</p>{% endif %}
+
+    <h4>Values held fixed because they have no published spread</h4>
+    <p class="aside-note">Each of these is the same in every draw. Each is a {{ term("Held-fixed value", "held-fixed value") }}, which is why the bands understate the real uncertainty. {{ u.held_choices }} of the {{ u.held|length }} are modelling choices, which no source supports; the others come from papers that print no spread for them.</p>
+    {% set held_rows = [] %}
+    {% for row in u.held %}
+    {% set tag_cell %}{{ tags([row.tag]) }}{% endset %}
+    {% set _ = held_rows.append({"cells": {"quantity": row.label|typeset, "value": row.value, "unit": row.unit|typeset, "tag": tag_cell, "why": row.why|typeset}}) %}
+    {% endfor %}
+    {{ results_table("held-fixed-table", [
+      {"key": "quantity", "label": "Value"},
+      {"key": "value", "label": "Held at"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tag", "label": "Where the value comes from"},
+      {"key": "why", "label": "Why it is not drawn"},
+    ], held_rows, "") }}
+    <p class="aside-note">Also held fixed, and not parameters: the conditions you set (a setting has no uncertainty of its own here), the form of the equations, and the shape of the temperature curve (the equation of Rosso et&nbsp;al. 1993, a paper the team has not read).</p>
+
+    <dl id="uncertainty-reading" class="kv reading">
+      <dt>What this means</dt>
+      <dd>A narrow band says the prediction does not move much when the values that have a published spread move within it. It does not say the prediction is right, because the values held fixed are not moved. A wide band says the prediction does move, so a tighter measurement of those values would help. The bands and ranges cover only the draws that ran, and a time until the sugar is used up covers only the draws in which the sugar was used up, so a slow draw that never finished is not in that range. The edges of the band come from {{ u.used }} draws, so they are themselves a little uncertain: run it again with another seed and the edges will shift slightly.</dd>
+      <dt>What it cannot tell you</dt>
+      <dd>It cannot tell you that a real batch will fall inside the band. The model has not been compared with a real fermentation, and the held-fixed values listed above, which include the four modelling choices, are not varied at all. The ethanol at the end moves only as far as the spread of the ethanol yield, because the model sets it from your sugar and that yield; that is a feature of the model, not evidence that real batches are as steady.</dd>
+    </dl>
+  </section>
+
+  {% if result.comparison %}
+  {% set cmp = result.comparison %}
+  <section id="comparison-section" class="twin" data-reveal>
+    <h3>Batch B compared with batch A</h3>
+    <p id="comparison-summary" class="lead">{{ cmp.lead|typeset }}</p>
+    <p class="aside-note">Batch A is {{ cmp.a.temperature_C|round(1) }}&nbsp;°C, {{ cmp.a.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar, {{ cmp.a.inoculum_g_L|round(2) }}&nbsp;g/L yeast, {{ cmp.a.duration_h|round(1) }}&nbsp;h. Batch B is {{ cmp.b.temperature_C|round(1) }}&nbsp;°C, {{ cmp.b.initial_sugar_g_L|round(1) }}&nbsp;g/L sugar, {{ cmp.b.inoculum_g_L|round(2) }}&nbsp;g/L yeast, {{ cmp.b.duration_h|round(1) }}&nbsp;h. {% if cmp.same %}The two batches have the same settings, so every difference is exactly zero. That is expected, and it shows both were worked out on the same draws.{% else %}They differ in: {{ cmp.changed|join(", ") }}.{% endif %} Both were worked out on the same {{ cmp.used }} draws{% if cmp.left_out %}; {{ cmp.left_out }} {{ "draw was" if cmp.left_out == 1 else "draws were" }} left out of both because the model refused one of the two batches on {{ "it" if cmp.left_out == 1 else "them" }}{% endif %}. The difference is batch B minus batch A, taken draw by draw. The difference in the middle can differ a little from the difference between the two &ldquo;as run&rdquo; columns, because those use the cited values and the middle is taken over the draws. Every number is predicted; a tag shows what a number rests on, not that anyone measured it.</p>
+    {% set cmp_rows = [] %}
+    {% for row in cmp.rows %}
+    {% set tag_cell %}{{ tags(row.tags) }}{% endset %}
+    {% set _ = cmp_rows.append({"cells": {"quantity": row.label|typeset, "a": row.a, "b": row.b, "middle": row.middle, "range": row.range, "higher": row.higher, "unit": row.unit|typeset, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("comparison-table", [
+      {"key": "quantity", "label": "What"},
+      {"key": "a", "label": "Batch A as run"},
+      {"key": "b", "label": "Batch B as run"},
+      {"key": "middle", "label": "Difference, B minus A (middle of the draws)"},
+      {"key": "range", "label": "Range of the difference (5th to 95th percentile)"},
+      {"key": "higher", "label": "Draws where B is higher than A"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], cmp_rows, "") }}
+    <dl id="comparison-reading" class="kv reading">
+      <dt>What this means</dt>
+      <dd>If the range of the difference stays on one side of zero, the model predicts B differs from A in that direction whatever the varied values turn out to be within their published spreads (the held-fixed values are not varied). If the range crosses zero, the model cannot separate the two batches on that measure.</dd>
+      <dt>What it cannot tell you</dt>
+      <dd>It cannot tell you that a real pair of batches would differ this way. The range of the difference is as wide as the varied values make it, but they leave out every held-fixed value listed above, so the true range of the difference is wider. A time until the sugar is used up is compared only in draws where it was used up in both batches, and the last column says how many draws that was.</dd>
+    </dl>
+  </section>
+  {% endif %}
 
   <section id="sensitivity-section" class="twin" data-reveal>
     <h3>How much the modelling choices change this run</h3>

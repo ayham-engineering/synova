@@ -47,7 +47,7 @@ def working_cardinals(env: dict[str, Any]) -> CardinalTemps:
 
 def cardinal_spreads(env: dict[str, Any]) -> CardinalTemps:
     """The standard deviations Table 1 gives for the three cardinal temperatures
-    (each from three independent fits), for the Monte Carlo draws of a later step."""
+    (each from three independent fits), for the Monte Carlo draws in engine1/uncertainty.py."""
     t = env["temperature"]
     return CardinalTemps(T_min=float(t["T_min"]["sd"]), T_opt=float(t["T_opt"]["sd"]), T_max=float(t["T_max"]["sd"]))
 

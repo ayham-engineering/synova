@@ -207,8 +207,10 @@ model**, ported from synova-v7, the team's browser prototype
 ([ADR-0008](adr/0008-replace-engine-1-with-the-batch-kinetics-model.md)).
 `engine1/` now serves one page that runs a predicted batch (temperature, sugar,
 inoculum and run length in; yeast, sugar, ethanol and glycerol over time out) and
-explains why the earlier engine was retired. The rest of the planned engine
-(uncertainty bands, an optimizer, the validation comparison) is not built.
+explains why the earlier engine was retired. The page also draws seeded 5th to 95th percentile
+uncertainty bands around the prediction and compares two batches on the same
+draws (below, "Uncertainty bands"). The rest of the planned engine
+(an optimizer, the validation comparison) is not built.
 The subsections below, down to "Shape", describe the retired design and
 are kept as the record of what was built and why it was retired. They are
 replaced, one section at a time, as the new engine is built.
@@ -349,6 +351,28 @@ solver and the sweep stay free to change. Engine 1 is deliberately not
 folded into `engine2/`: the two engines
 being separately labelled is what the whole architecture rests on, and a
 shared package invites exactly the fusion ADR-0004 forbids.
+
+### Uncertainty bands and the paired comparison (ticket 08)
+
+`engine1/uncertainty.py` sits beside the simulate seam and calls it; it does not
+change it. A **plan** (`plan_from_config`) reads each parameter record's published
+spread: a standard deviation gives a normal draw centred on the cited value, a range
+gives a uniform draw across it, and the three cardinal temperatures are drawn
+normally with the standard deviations of Table 1 of Lip et al. (2020). A parameter
+with no published spread, or one the user typed, is **held fixed**: it is not in the
+draw set at all, so it cannot vary, and the page lists every one. `draw(plan, seed, n)`
+gives each parameter its own random stream, derived from the seed and the parameter's
+fixed place in `CANONICAL_KEYS`, so the same seed reproduces exactly and holding one
+more value fixed does not move the others' draws. `run_ensemble` solves the batch once
+per draw through `simulate_conditions` and keeps every curve and three summary numbers
+per draw; `Ensemble.band` is the 5th and 95th percentile at each time. `compare` runs
+two scenarios on the same draws and takes B minus A draw by draw. A draw the model
+refuses (a yield past the Gay-Lussac limit, cardinal temperatures out of order) is
+counted and left out of both scenarios, never clipped. Cost: a draw is a full Radau
+solve (about 0.07 s), so the page defaults to 100 draws and refuses fewer than 20 or
+more than 200. The bands understate the real uncertainty because the held-fixed values,
+which include the four modelling choices, do not vary; the cardinal temperatures are
+drawn independently because the paper gives no link between their errors.
 
 ---
 

@@ -79,7 +79,7 @@
       "used": false,
       "note": "The same fit's optimal growth rate. Not used: the model's maximum growth rate comes from Pagliardini et al. (2010), and the temperature relation only scales it."
     },
-    "sd_meaning": "Standard deviations as Table 1 gives them: each was obtained from three independent non-linear fits (the table's caption). They are the spreads the Monte Carlo draws of a later step will use."
+    "sd_meaning": "Standard deviations as Table 1 gives them: each was obtained from three independent non-linear fits (the table's caption). They are the spreads the Monte Carlo draws in engine1/uncertainty.py use."
   },
   "pH": {
     "model": "none",

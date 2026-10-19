@@ -525,3 +525,113 @@ def test_a_run_where_the_sugar_is_not_used_up_says_so_instead_of_comparing_times
 
     assert "the sugar is not used up in the time given, so the time until it is used up cannot be compared" in text
     assert "not reached" in _text(_table_rows(page, "sensitivity-table")[0])
+
+
+# ------------------------------------------- uncertainty bands and comparison (ticket 08)
+
+BANDS = {**PREDICT, "seed": "7", "draws": "20"}
+
+
+def test_a_run_carries_its_bands_with_the_seed_the_draws_and_the_plain_statement(client: TestClient) -> None:
+    page = client.post("/engine1/", data=BANDS).text
+    text = _text(page)
+
+    assert 'class="band-fill bf-ethanol"' in page and 'class="band-fill bf-biomass"' in page
+    assert "from 20 of 20 seeded draws with the random seed 7" in text
+    assert "the middle 90% of the predictions: the 5th to the 95th percentile" in text
+    assert "These bands understate the real uncertainty." in text
+    assert "Every value with no published spread is held at its single value in every draw" in text
+    assert 'id="bands-understate"' in page, "the statement is always visible, not in a closed detail"
+
+
+def test_the_same_seed_gives_the_same_page_numbers_and_another_seed_does_not(client: TestClient) -> None:
+    def rows(data: dict[str, str]) -> list[str]:
+        return [_text(r) for r in _table_rows(client.post("/engine1/", data=data).text, "band-table")]
+
+    assert rows(BANDS) == rows(BANDS)
+    assert rows(BANDS) != rows({**BANDS, "seed": "8"})
+
+
+def test_every_held_fixed_value_is_listed_with_its_unit_and_tag_and_no_drawn_value_is(client: TestClient) -> None:
+    page = client.post("/engine1/", data=BANDS).text
+    held = " ".join(_text(r) for r in _table_rows(page, "held-fixed-table"))
+    drawn = " ".join(_text(r) for r in _table_rows(page, "drawn-table"))
+
+    for name in ("Ki,S", "(nx)", "(ms)", "(Pmax,p)", "(np)", "(Ygs)", "(kd)"):
+        assert name in held
+    for name in ("(µmax)", "(Ks)", "(Pmax,x)", "(Yxs)", "(Yps)", "(Tmin)", "(Topt)", "(Tmax)"):
+        assert name in drawn and name not in held
+    assert len(_table_rows(page, "held-fixed-table")) == 7 and len(_table_rows(page, "drawn-table")) == 8
+    assert "a standard deviation of 0.02 1/h" in drawn and "Any value from 11.4 to 11.7 g/L" in drawn
+    assert "g/L" in held and "provenance" not in held
+
+
+def test_a_yield_the_user_typed_moves_from_the_drawn_list_to_the_held_fixed_list(client: TestClient) -> None:
+    page = client.post("/engine1/", data={**BANDS, "ethanol_yield_g_per_g": "0.40"}).text
+    held = " ".join(_text(r) for r in _table_rows(page, "held-fixed-table"))
+    drawn = " ".join(_text(r) for r in _table_rows(page, "drawn-table"))
+
+    assert "(Yps)" in held and "(Yps)" not in drawn
+    assert "You typed this value, so the bands do not vary it." in held
+
+
+COMPARE = {**BANDS, "b_initial_sugar_g_per_l": "150"}
+
+
+def test_two_batches_are_compared_on_the_same_draws_with_the_difference_and_its_range(client: TestClient) -> None:
+    from engine1.parameters import params_from_config
+    from engine1.simulate import Conditions
+    from engine1.uncertainty import compare, plan_from_config, summarise
+    from engine1.view import _environment
+    from engine1.parameters import load_environment_config
+
+    page = client.post("/engine1/", data=COMPARE).text
+    env, kinetics, _ = _environment()
+    expected = compare(Conditions(30.0, 100.0, 0.1, 72.0), Conditions(30.0, 150.0, 0.1, 72.0), params_from_config(kinetics), env,
+                       plan_from_config(kinetics, load_environment_config()), seed=7, n=20)
+    low, median, high = summarise(expected.difference["final_ethanol_g_L"])
+    rows = _table_rows(page, "comparison-table")
+    ethanol = _text(rows[1])
+
+    assert 'id="comparison-section"' in page and len(rows) == 3
+    assert f"+{median:.1f}" in ethanol and f"+{low:.1f} to +{high:.1f}" in ethanol
+    assert "Difference, B minus A" in _text(page) and "Range of the difference (5th to 95th percentile)" in _text(page)
+    assert "Both were worked out on the same 20 draws" in _text(page)
+    assert "20 of 20" in ethanol, "draws where B is higher"
+
+
+def test_two_identical_batches_differ_by_zero_in_every_draw_on_the_page(client: TestClient) -> None:
+    page = client.post("/engine1/", data={**BANDS, "b_temperature_c": "30"}).text
+    text = _text(page)
+
+    assert "so every difference is exactly zero" in text
+    for row in _table_rows(page, "comparison-table"):
+        assert "0.0 to 0.0" in _text(row)
+
+
+def test_without_a_second_batch_there_is_no_comparison(client: TestClient) -> None:
+    assert "comparison-section" not in client.post("/engine1/", data=BANDS).text
+
+
+def test_a_second_batch_the_model_cannot_run_is_refused_beside_its_own_field(client: TestClient) -> None:
+    response = client.post("/engine1/", data={**BANDS, "b_initial_sugar_g_per_l": "-5"})
+    page = response.text
+
+    assert response.status_code == 400
+    assert 'id="b_initial_sugar_g_per_l"' in page and 'aria-invalid="true"' in page
+    assert "The second batch cannot be run." in _text(page)
+
+
+@pytest.mark.parametrize("field,value", [("draws", "5"), ("draws", "1000"), ("draws", "ten"), ("seed", "-1"), ("seed", "1.5")])
+def test_a_seed_or_a_number_of_draws_outside_what_is_allowed_is_refused_not_adjusted(client: TestClient, field: str, value: str) -> None:
+    response = client.post("/engine1/", data={**BANDS, field: value})
+
+    assert response.status_code == 400
+    assert f'id="{field}"' in response.text and 'aria-invalid="true"' in response.text
+    assert "result-summary" not in response.text
+
+
+def test_a_blank_seed_and_draws_use_the_defaults_and_say_so(client: TestClient) -> None:
+    text = _text(client.post("/engine1/", data={**PREDICT, "draws": "20"}).text)
+
+    assert "with the random seed 2026" in text

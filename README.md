@@ -55,6 +55,9 @@ All data files above are kept out of git per this repo's size/data constraints (
   held, and no swing for an input at zero), adapted to move the model's kinetic values and
   read the batch's outputs, in `engine1/sensitivity.py`. It also searched for sources for four
   values and kept all four as modelling choices (see `docs/research/engine1-modelling-choices-source-search.md`).
+  The uncertainty-bands step (ticket 08) ported nothing: `engine1/uncertainty.py` is new code written
+  for this repository (seeded draws, percentile bands and the paired comparison), credited to
+  iGEM Team Al-Nahrain-IRAQ 2026 and licensed Apache-2.0 like the rest.
   Each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description

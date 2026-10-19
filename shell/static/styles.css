@@ -1613,3 +1613,14 @@ button.term::after {
   #sensitivity-table td[data-column-key="tag"]::before { content: "Where the choice comes from"; }
   #choices-table td[data-column-key="quantity"]::before, #sensitivity-table td[data-column-key="choice"]::before { content: none; }
 }
+
+/* Ticket 08: uncertainty bands behind each line, in the line's own colour at low opacity. */
+.chart .band-fill { stroke: none; opacity: 0.18; }
+.chart .bf-sugar { fill: var(--page-text); }
+.chart .bf-ethanol { fill: var(--evidence-predicted); }
+.chart .bf-biomass { fill: var(--evidence-measured); }
+.chart .bf-glycerol { fill: var(--page-text-secondary); }
+.second-batch { max-width: none; }
+#bands-understate { margin: 0 0 16px; }
+#uncertainty-section h4 { margin: 24px 0 8px; font-size: 1.125rem; }
+#uncertainty-summary, #comparison-summary { margin-bottom: 20px; }

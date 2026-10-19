@@ -56,6 +56,21 @@ A value or form that the model needs and that no source gives. It is shown where
 **Sensitivity**
 How much a result changes when one input is moved and the rest are kept. Engine 1 moves each modelling choice on its own to 80% and to 120% of the value a run uses and works the batch out again. The 20% is a size chosen to compare the choices, not a published uncertainty. A value of zero has no 20% to move, so its row says it was not computed.
 
+**Draw**
+One complete set of the model's values, each picked at random within what its source published, used to work the batch out once. Engine 1 works the batch out many times, each time with a fresh draw, and the spread of the results is the uncertainty band. A value whose source prints a standard deviation is picked from a bell-shaped (normal) distribution centred on the cited value; a value whose source prints a range is picked evenly across that range; a value with no published spread is not picked at all (see **Held-fixed value**). A draw the model refuses to run (for example, one whose yields together add up to more than the sugar supplied) is counted and left out, never adjusted to fit.
+
+**Uncertainty band**
+The shaded strip around a predicted line that holds the middle 90% of the draws at each moment: the 5th to the 95th percentile, so about 5% of the draws fall below it and about 5% above (the 5th percentile is the value that 5% of the draws fall below, and the 95th the value that 95% fall below). It shows how much the prediction moves because the published values are uncertain. It is not a forecast that a real batch will land inside it, and it is narrower than the real uncertainty (see **Held-fixed value**).
+
+**Random seed**
+The whole number that fixes the random picking. The same seed with the same inputs gives exactly the same draws and the same bands, so a result can be reproduced; a different seed gives a different set of draws, and the bands move a little.
+
+**Held-fixed value**
+A model value with no published spread, which is therefore the same in every draw. Engine 1 lists every one next to its bands. Because they are not varied, the bands understate the real uncertainty. A value the user types is held fixed too, because it has no published spread.
+
+**Paired comparison**
+A comparison of two batches in which both are worked out on the same draws, and the difference between them is taken draw by draw. It reports that difference and its 5th to 95th percentile range, not two overlapping bands, because whatever the uncertain values do to batch A they do to batch B as well: a draw that makes the yeast grow faster speeds up both batches, so it barely changes the difference between them.
+
 **Provenance tag**
 A small label beside a number that says where the number came from. There are four: **From a paper** (the number is read from a cited source), **Your setting** (you typed it in), **From your data** (it is computed from a file you uploaded) and **Modelling choice** (the model needs a value and no source gives one; see **Modelling choice**). A result label says what kind of claim a result is; a provenance tag says where one input number came from.
 

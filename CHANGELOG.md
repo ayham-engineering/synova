@@ -6,6 +6,18 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Seeded uncertainty bands and a paired comparison of two batches (ticket 08)
+
+Added
+- Every prediction on the Engine 1 page carries 5th to 95th percentile bands (Figure 1 and a table behind it), from seeded draws of the values whose source prints a spread: a normal draw for a published standard deviation (µmax, Pmax,x, Yxs, Yps, and Tmin, Topt and Tmax with the standard deviations of Table 1 of Lip et al. 2020) and a uniform draw for a published range (Ks). The seed, the number of draws run and the number left out are shown. The defaults are seed 2026 and 100 draws; both can be set (20 to 200 draws, a number outside that is refused, never adjusted). The same seed and inputs give identical bands (`engine1/uncertainty.py`).
+- A section, "How far the prediction could move", that lists every value drawn and every value held fixed because it has no published spread (seven, including the four modelling choices; a yield or death rate the user types is held fixed too), and says in plain words that the bands therefore understate the real uncertainty.
+- An optional second batch (four fields, each blank meaning batch A's value). Both batches are worked out on the same draws and the page reports B minus A, draw by draw: the middle, its 5th to 95th percentile range and the number of draws where B is higher, not two overlapping bands. A depletion time is compared only in draws where both batches reached it.
+- Glossary entries for Draw, Uncertainty band, Random seed, Held-fixed value and Paired comparison.
+
+Changed
+- The note under the result no longer says the line shows no range of uncertainty. It says the bands leave out every value with no published spread.
+- The Engine 1 form reference images were regenerated for the new fields. No code was ported from synova-v7 in this step.
+
 ### 2026-10-19: Four modelling choices, a source search for each, and how much they change a run (ticket 07)
 
 Added

@@ -13,7 +13,9 @@ import math
 from dataclasses import dataclass, replace
 from typing import Any
 
-from engine1 import figures, sensitivity
+import numpy as np
+
+from engine1 import figures, sensitivity, uncertainty
 from engine1.environment import CardinalTemps, cardinal_spreads, no_growth_at, working_cardinals
 from engine1.parameters import (
     YPS_THEORETICAL_MAX,
@@ -49,6 +51,12 @@ DEFAULT_VALUES = {
     "duration_hours": "72",
     "ethanol_yield_g_per_g": "",
     "death_rate_per_h": "",
+    "b_temperature_c": "",
+    "b_initial_sugar_g_per_l": "",
+    "b_inoculum_g_per_l": "",
+    "b_duration_hours": "",
+    "seed": str(uncertainty.DEFAULT_SEED),
+    "draws": str(uncertainty.DEFAULT_DRAWS),
 }
 
 FIELDS: list[dict[str, str]] = [
@@ -63,6 +71,11 @@ FIELD_OF_CONDITION = {
     "inoculum_g_L": "inoculum_g_per_l",
     "duration_h": "duration_hours",
 }
+# The second batch's fields: the same four, each blank meaning "the same as the first batch".
+B_FIELDS: list[dict[str, str]] = [{**f, "key": "b_" + f["key"], "label": f["label"] + ", batch B"} for f in FIELDS]
+B_FIELD_OF_CONDITION = {k: "b_" + v for k, v in FIELD_OF_CONDITION.items()}
+SEED_FIELD = {"key": "seed", "label": "Random seed", "unit": "a whole number"}
+DRAWS_FIELD = {"key": "draws", "label": "Number of draws", "unit": "a whole number"}
 YIELD_FIELD = {"key": "ethanol_yield_g_per_g", "label": "Ethanol yield on sugar", "unit": "g/g"}
 DEATH_FIELD = {"key": "death_rate_per_h", "label": "Yeast death rate", "unit": "1/h"}
 
@@ -130,6 +143,23 @@ class Parsed:
     conditions: Conditions
     yield_override: float | None
     death_rate_override: float | None
+    scenario_b: Conditions | None = None
+    seed: int = uncertainty.DEFAULT_SEED
+    draws: int = uncertainty.DEFAULT_DRAWS
+
+
+def _whole(raw: str, key: str, name: str, default: int) -> int:
+    """A whole number, or the default when the box is blank."""
+    text = raw.strip()
+    if not text:
+        return default
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or value != int(value):
+        raise Refusal([f"The {name} must be a whole number. Enter a number such as {default}."], key)
+    return int(value)
 
 
 def _number(raw: str, key: str, name: str, unit: str, example: str) -> float:
@@ -163,7 +193,28 @@ def parse(values: dict[str, str]) -> Parsed:
             ["The yeast death rate must be zero or more, in 1/h, because a negative rate would make the yeast multiply on their own. Enter 0 or a positive number such as 0.01."],
             "death_rate_per_h",
         )
-    return Parsed(Conditions(temperature, sugar, yeast, hours), override, death)
+    conditions = Conditions(temperature, sugar, yeast, hours)
+    seed = _whole(values.get("seed", ""), "seed", "random seed", uncertainty.DEFAULT_SEED)
+    draws = _whole(values.get("draws", ""), "draws", "number of draws", uncertainty.DEFAULT_DRAWS)
+    return Parsed(conditions, override, death, _parse_second_batch(values, conditions), seed, draws)
+
+
+def _parse_second_batch(values: dict[str, str], first: Conditions) -> Conditions | None:
+    """The second batch: each blank field is the first batch's value. All four blank means no comparison."""
+    raw = {f["key"]: values.get(f["key"], "").strip() for f in B_FIELDS}
+    if not any(raw.values()):
+        return None
+    names = {"temperature_c": ("temperature of the second batch", "degrees Celsius", "35"),
+             "initial_sugar_g_per_l": ("sugar at the start of the second batch", "grams per litre", "150"),
+             "inoculum_g_per_l": ("yeast at the start of the second batch", "grams per litre", "0.1"),
+             "duration_hours": ("run length of the second batch", "hours", "72")}
+    same = {"temperature_c": first.temperature_C, "initial_sugar_g_per_l": first.initial_sugar_g_L,
+            "inoculum_g_per_l": first.inoculum_g_L, "duration_hours": first.duration_h}
+    numbers = {}
+    for key, (name, unit, example) in names.items():
+        text = raw["b_" + key]
+        numbers[key] = _number(text, "b_" + key, name, unit, example) if text else same[key]
+    return Conditions(numbers["temperature_c"], numbers["initial_sugar_g_per_l"], numbers["inoculum_g_per_l"], numbers["duration_hours"])
 
 
 def _environment() -> tuple[Environment, dict[str, Any], dict[str, Any]]:
@@ -182,6 +233,15 @@ class Run:
     cardinals: CardinalTemps
     no_growth: bool
     sensitivity: sensitivity.Sensitivity
+    plan: uncertainty.SpreadPlan
+    ensemble: uncertainty.Ensemble
+    course_b: TimeCourse | None = None
+    comparison: uncertainty.Comparison | None = None
+
+
+def _second_batch_refusal(refusal: Refusal) -> Refusal:
+    """Say which batch a refusal concerns, and point at the second batch's own field."""
+    return Refusal(["The second batch cannot be run. " + " ".join(refusal.reasons)], B_FIELD_OF_CONDITION.get(refusal.field or "", refusal.field))
 
 
 def run(values: dict[str, str]) -> Run:
@@ -203,6 +263,19 @@ def run(values: dict[str, str]) -> Run:
             # With only the yield changed, a stoichiometry refusal is about it.
             refusal.field = YIELD_FIELD["key"]
         raise
+    typed = {k for k, v in (("Yps", parsed.yield_override), ("kd", parsed.death_rate_override)) if v is not None}
+    plan = uncertainty.plan_from_config(kinetics, load_environment_config(), typed)
+    course_b: TimeCourse | None = None
+    comparison: uncertainty.Comparison | None = None
+    if parsed.scenario_b is None:
+        ensemble = uncertainty.run_ensemble(parsed.conditions, params, env, plan, parsed.seed, parsed.draws)
+    else:
+        try:
+            course_b = simulate_conditions(parsed.scenario_b, params, env)
+        except Refusal as refusal:
+            raise _second_batch_refusal(refusal) from None
+        comparison = uncertainty.compare(parsed.conditions, parsed.scenario_b, params, env, plan, parsed.seed, parsed.draws)
+        ensemble = comparison.a
     return Run(
         parsed,
         params,
@@ -211,6 +284,10 @@ def run(values: dict[str, str]) -> Run:
         env.cardinals,
         no_growth_at(parsed.conditions.temperature_C, env.cardinals),
         sensitivity.analyse(parsed.conditions, params, env),
+        plan,
+        ensemble,
+        course_b,
+        comparison,
     )
 
 
@@ -377,6 +454,13 @@ def form_view(values: dict[str, str]) -> dict[str, Any]:
         "cardinals": working_cardinals(load_environment_config()),
         "spreads": cardinal_spreads(load_environment_config()),
         "swing": f"{sensitivity.SWING:.0%}",
+        "b_fields": B_FIELDS,
+        "seed_field": SEED_FIELD,
+        "draws_field": DRAWS_FIELD,
+        "min_draws": uncertainty.MIN_DRAWS,
+        "max_draws": uncertainty.MAX_DRAWS,
+        "default_seed": uncertainty.DEFAULT_SEED,
+        "default_draws": uncertainty.DEFAULT_DRAWS,
     }
 
 
@@ -482,12 +566,149 @@ def sensitivity_view(r: Run) -> dict[str, Any]:
             "low_pct": f"{100 * (1 - sensitivity.SWING):.0f}", "high_pct": f"{100 * (1 + sensitivity.SWING):.0f}", "kd_is_yours": typed_kd}
 
 
+CARDINAL_WORDS = {
+    "T_min": "Lowest temperature with growth (Tmin)",
+    "T_opt": "Best temperature for growth (Topt)",
+    "T_max": "Highest temperature with growth (Tmax)",
+}
+KEY_UNITS = {"T_min": "°C", "T_opt": "°C", "T_max": "°C"}
+
+# The standing statement, in full, beside every set of bands. Written once so the page and the tests read the same words.
+UNDERSTATE_STATEMENT = (
+    "These bands understate the real uncertainty. They vary only the values whose source prints a spread. "
+    "Every value with no published spread is held at its single value in every draw, and the list below names them, "
+    "so the true range of what could happen is wider than the shaded band."
+)
+
+
+def _range_text(low: float, high: float, places: int = 1) -> str:
+    return f"{num(low, places)} to {num(high, places)}"
+
+
+def _how_drawn(spread: uncertainty.Spread, unit: str) -> str:
+    unit_text = "" if unit == "-" else f" {unit}"
+    if spread.kind == "normal":
+        return f"A normal distribution centred on {spread.mean:g}{unit_text} with a standard deviation of {spread.sd:g}{unit_text}"
+    return f"Any value from {spread.low:g} to {spread.high:g}{unit_text}, equally likely"
+
+
+def uncertainty_view(r: Run) -> dict[str, Any]:
+    """The bands' settings, what was drawn and what was held fixed, and the end-of-run ranges."""
+    e = r.ensemble
+    parameters = load_kinetics_config()["parameters"]
+    varied = []
+    for spread in r.plan.varied:
+        unit = KEY_UNITS.get(spread.key) or parameters[spread.key]["unit"]
+        varied.append({
+            "label": CARDINAL_WORDS.get(spread.key) or PARAMETER_WORDS[spread.key],
+            "how": _how_drawn(spread, unit),
+            "unit": "no unit (a plain number)" if unit == "-" else unit,
+            "tag": "paper",
+        })
+    held = []
+    for fixed in r.plan.held_fixed:
+        spec = parameters[fixed.key]
+        typed = fixed.reason == "typed"
+        value = {"Yps": r.parsed.yield_override, "kd": r.parsed.death_rate_override}.get(fixed.key) if typed else fixed.value
+        held.append({
+            "label": PARAMETER_WORDS[fixed.key],
+            "value": f"{value:g}",
+            "unit": "no unit (a plain number)" if spec["unit"] == "-" else spec["unit"],
+            "tag": "setting" if typed else STATUS_TAG[spec["status"]],
+            "why": "You typed this value, so the bands do not vary it." if typed else "No spread is published for this value, so it is the same in every draw.",
+        })
+    as_run = _as_run(r.timecourse)
+    ends = []
+    for name, label, unit in SENSITIVITY_OUTPUTS:
+        low, median, high = uncertainty.summarise(e.metrics[name])
+        reached = int(np.count_nonzero(~np.isnan(e.metrics[name])))
+        base = as_run[name]
+        undefined = reached == 0
+        ends.append({
+            "label": label, "unit": unit, "tags": ["setting", "paper"],
+            "as_run": _fmt(base),
+            "low": "not reached" if undefined else num(low), "median": "not reached" if undefined else num(median),
+            "high": "not reached" if undefined else num(high),
+            "reached": f"{reached} of {len(e.used)}" if name == "depletion_time_h" else f"{len(e.used)} of {len(e.used)}",
+        })
+    left_out = len(e.refused)
+    ks = parameters["Ks"]
+    return {
+        "seed": e.seed, "requested": e.n_requested, "used": len(e.used), "left_out": left_out,
+        "left_out_reason": e.refused[0].reason if e.refused else "",
+        "statement": UNDERSTATE_STATEMENT, "held_choices": sum(1 for h in held if h["tag"] == "choice"), "varied": varied, "held": held, "ends": ends,
+        "ks_note": (f"The line is drawn with the paper's first value of Ks, {ks['value']:g} g/L, the low end of its reported range; "
+                    "the draws spread evenly across the whole range.") if any(v.key == "Ks" for v in r.plan.varied) else "",
+        "min_draws": uncertainty.MIN_DRAWS, "max_draws": uncertainty.MAX_DRAWS,
+    }
+
+
+def _as_run(course: TimeCourse) -> dict[str, float | None]:
+    """The three numbers the bands and the comparison read, for the batch worked out once with the cited values."""
+    metrics = compute_metrics(course)
+    return {"depletion_time_h": metrics.depletion_time_h, "final_ethanol_g_L": metrics.final_ethanol_g_L,
+            "final_biomass_g_L": float(course.biomass[-1])}
+
+
+def _fmt(value: float | None) -> str:
+    return "not reached" if value is None else num(value)
+
+
+def _signed(value: float, places: int = 1) -> str:
+    text = num(value, places)
+    return text if text.startswith(MINUS) or float(text.replace(MINUS, "-")) == 0 else "+" + text
+
+
+def comparison_view(r: Run) -> dict[str, Any] | None:
+    """Batch B against batch A on the same draws: the difference per draw, summarised."""
+    c = r.comparison
+    if c is None or r.parsed.scenario_b is None or r.course_b is None:
+        return None
+    a, b = r.parsed.conditions, r.parsed.scenario_b
+    as_run_a, as_run_b = _as_run(r.timecourse), _as_run(r.course_b)
+    rows = []
+    for name, label, unit in SENSITIVITY_OUTPUTS:
+        diff = c.difference[name]
+        kept = diff[~np.isnan(diff)]
+        va, vb = as_run_a[name], as_run_b[name]
+        if kept.size == 0:
+            rows.append({"label": label, "unit": unit, "a": _fmt(va), "b": _fmt(vb),
+                         "middle": "not defined", "range": "not defined", "higher": f"0 of {len(c.used)}", "tags": ["setting", "paper"]})
+            continue
+        low, median, high = uncertainty.summarise(diff)
+        rows.append({
+            "label": label, "unit": unit, "a": _fmt(va), "b": _fmt(vb),
+            "middle": _signed(median), "range": f"{_signed(low)} to {_signed(high)}",
+            "higher": f"{int(np.count_nonzero(kept > 0))} of {kept.size}", "tags": ["setting", "paper"],
+        })
+    changed = [word for word, x, y in (("temperature", a.temperature_C, b.temperature_C), ("sugar at the start", a.initial_sugar_g_L, b.initial_sugar_g_L),
+                                        ("yeast at the start", a.inoculum_g_L, b.inoculum_g_L), ("run length", a.duration_h, b.duration_h)) if x != y]
+    ethanol = next(row for row in rows if str(row["label"]).startswith("Ethanol"))
+    time_row = next(row for row in rows if str(row["label"]).startswith("Time"))
+    if ethanol["middle"] == "not defined":
+        lead = "The difference in ethanol could not be worked out."
+    else:
+        lead = (f"Batch B minus batch A, as predicted: the ethanol at the end differs by {ethanol['middle']} g/L in the middle, "
+                f"and by {ethanol['range']} g/L in the middle 90% of the draws ({uncertainty.LOW_PERCENT}th to {uncertainty.HIGH_PERCENT}th percentile of the differences).")
+    if time_row["middle"] == "not defined":
+        lead += " The sugar was not used up in both batches in any draw, so the difference in the time it takes is not defined."
+    else:
+        lead += f" The time until the sugar is used up differs by {time_row['middle']} h in the middle, within {time_row['range']} h in the middle 90% of the draws."
+    return {
+        "lead": lead, "rows": rows, "a": a, "b": b, "changed": changed, "same": not changed,
+        "used": len(c.used), "requested": c.n_requested, "left_out": len(c.refused),
+    }
+
+
 def result_view(r: Run) -> dict[str, Any]:
     points = figures.sample_points(r.timecourse)
+    bands = figures.sample_bands(r.ensemble)
     return {
         "summary": summary_sentences(r),
         "outputs": output_rows(r),
-        "tc": figures.time_course(points),
+        "tc": figures.time_course(points, bands),
+        "uncertainty": uncertainty_view(r),
+        "comparison": comparison_view(r),
         "no_growth": r.no_growth,
         "depleted": r.metrics.depletion_time_h is not None,
         "conditions": r.parsed.conditions,

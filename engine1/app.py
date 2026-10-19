@@ -126,6 +126,12 @@ def simulate(
     duration_hours: str = Form(""),
     ethanol_yield_g_per_g: str = Form(""),
     death_rate_per_h: str = Form(""),
+    b_temperature_c: str = Form(""),
+    b_initial_sugar_g_per_l: str = Form(""),
+    b_inoculum_g_per_l: str = Form(""),
+    b_duration_hours: str = Form(""),
+    seed: str = Form(""),
+    draws: str = Form(""),
 ) -> HTMLResponse:
     """Run one batch. A refused input comes back as the form again, with the
     reason beside the field and the values as typed, and status 400."""
@@ -136,6 +142,12 @@ def simulate(
         "duration_hours": duration_hours,
         "ethanol_yield_g_per_g": ethanol_yield_g_per_g,
         "death_rate_per_h": death_rate_per_h,
+        "b_temperature_c": b_temperature_c,
+        "b_initial_sugar_g_per_l": b_initial_sugar_g_per_l,
+        "b_inoculum_g_per_l": b_inoculum_g_per_l,
+        "b_duration_hours": b_duration_hours,
+        "seed": seed,
+        "draws": draws,
     }
     try:
         outcome = view.run(values)

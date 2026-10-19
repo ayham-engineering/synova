@@ -12,6 +12,7 @@ import math
 from typing import Any
 
 from engine1.simulate import TimeCourse
+from engine1.uncertainty import Ensemble
 
 WIDTH = 800
 PLOT_LEFT, PLOT_RIGHT = 56, 690
@@ -39,11 +40,27 @@ TWIN_COLUMNS = [
 ]
 
 
+def sample_indices(count: int) -> list[int]:
+    indices = list(range(0, count, SAMPLE_EVERY))
+    if indices[-1] != count - 1:
+        indices.append(count - 1)
+    return indices
+
+
+def sample_bands(ensemble: Ensemble) -> dict[str, list[tuple[float, float]]]:
+    """The 5th to 95th percentile at the same sample points, keyed like the data table's columns."""
+    indices = sample_indices(len(ensemble.t))
+    names = {"sugar_g_per_l": "sugar", "ethanol_g_per_l": "ethanol", "glycerol_g_per_l": "glycerol", "biomass_g_per_l": "biomass"}
+    bands = {}
+    for key, name in names.items():
+        low, _, high = ensemble.band(name)
+        bands[key] = [(max(float(low[i]), 0.0), max(float(high[i]), 0.0)) for i in indices]
+    return bands
+
+
 def sample_points(tc: TimeCourse) -> list[dict[str, float]]:
     """The sample points, as rows keyed like the data table's columns."""
-    indices = list(range(0, len(tc.t), SAMPLE_EVERY))
-    if indices[-1] != len(tc.t) - 1:
-        indices.append(len(tc.t) - 1)
+    indices = sample_indices(len(tc.t))
     return [
         {
             "time_hours": float(tc.t[i]),
@@ -81,13 +98,18 @@ def _decimals(key: str) -> int:
     return 2 if key == "glycerol_g_per_l" else 1
 
 
-def time_course(points: list[dict[str, float]]) -> dict[str, Any]:
+def time_course(points: list[dict[str, float]], bands: dict[str, list[tuple[float, float]]] | None = None) -> dict[str, Any]:
     """The run as a two-panel figure: sugar, ethanol and glycerol share the
     upper axis, biomass has its own below."""
     duration = points[-1]["time_hours"]
     upper_keys = ("sugar_g_per_l", "ethanol_g_per_l", "glycerol_g_per_l")
-    upper_top, upper_ticks = _axis(max(max(p[k] for k in upper_keys) for p in points))
-    lower_top, lower_ticks = _axis(max(p["biomass_g_per_l"] for p in points))
+    bands = bands or {}
+
+    def highest(key: str) -> float:
+        return max([p[key] for p in points] + [high for _, high in bands.get(key, [])])
+
+    upper_top, upper_ticks = _axis(max(highest(k) for k in upper_keys))
+    lower_top, lower_ticks = _axis(highest("biomass_g_per_l"))
 
     def x_of(h: float) -> float:
         return PLOT_LEFT + (PLOT_RIGHT - PLOT_LEFT) * h / duration
@@ -99,9 +121,16 @@ def time_course(points: list[dict[str, float]]) -> dict[str, Any]:
         series: list[dict[str, Any]] = []
         for key in keys:
             xy = [(x_of(p["time_hours"]), y_of(p[key])) for p in points]
+            band_path = ""
+            if key in bands:
+                upper_edge = [(x_of(p["time_hours"]), y_of(high)) for p, (_, high) in zip(points, bands[key], strict=True)]
+                lower_edge = [(x_of(p["time_hours"]), y_of(low)) for p, (low, _) in zip(points, bands[key], strict=True)]
+                ring = upper_edge + lower_edge[::-1]
+                band_path = " ".join(f"{'L' if i else 'M'}{x:.1f} {y:.1f}" for i, (x, y) in enumerate(ring)) + " Z"
             series.append({
                 **SERIES[key],
                 "key": key,
+                "band_path": band_path,
                 "path": " ".join(f"{'L' if i else 'M'}{x:.1f} {y:.1f}" for i, (x, y) in enumerate(xy)),
                 "markers": [{"x": round(x, 1), "y": round(y, 1)} for x, y in xy[::MARKER_EVERY]],
                 "end_y": round(xy[-1][1] + 4, 1),
@@ -148,6 +177,15 @@ def time_course(points: list[dict[str, float]]) -> dict[str, Any]:
         "twin_rows": [
             {"cells": {c["key"]: f"{p[c['key']]:.{_decimals(c['key'])}f}" for c in TWIN_COLUMNS}} for p in points
         ],
+        "band_columns": [{"key": "time_hours", "label": "Time (h)"}] + [
+            {"key": k, "label": f"{TWIN_COLUMNS[i + 1]['label'][:-6]} 5th to 95th percentile (g/L)"}
+            for i, k in enumerate(("sugar_g_per_l", "ethanol_g_per_l", "glycerol_g_per_l", "biomass_g_per_l"))
+        ],
+        "band_rows": [
+            {"cells": {"time_hours": f"{p['time_hours']:.1f}", **{
+                k: f"{bands[k][i][0]:.{_decimals(k)}f} to {bands[k][i][1]:.{_decimals(k)}f}" for k in bands}}}
+            for i, p in enumerate(points)
+        ] if bands else [],
         "final": {s["key"]: s for panel in (upper, lower) for s in panel["series"]},
         "final_time": f"{duration:.1f}",
         "final_values": {k: f"{last[k]:.{_decimals(k)}f}" for k in SERIES},
