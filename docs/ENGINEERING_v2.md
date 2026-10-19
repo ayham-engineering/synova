@@ -731,6 +731,28 @@ fields were aligned (the yeast label was shortened so its input lines up) and th
 *Suite.* Run in a clean Python 3.12 environment built with `make install`: 529 passed, 2 expected strict failures; mypy
 clean over 100 files.
 
+**Pre-registration, step 4: Trivellin et al.'s maximum specific growth rate (written 2026-10-19, before any fit was run on their curves).**
+
+*Question.* Can the team reproduce, from Trivellin et al.'s own raw growth curves, the maximum specific growth rates (µmax) they published? Lab data will give a growth ratio "computed the way Trivellin et al. computed theirs", and that sentence is only true if it can be shown.
+
+*Strains.* Ethanol Red (file `ETRED`) is one of the paper's 24 strains: the strain list in the Methods section (Trivellin, Rugbjerg and Olsson 2023, doi:10.26508/lsa.202302215) names it ("Ethanol Red, kindly provided by Société Industrielle Lesaffre"), and the pinned upstream commit holds 24 processed phenotype files, among them `ETRED_phenotype.csv`. CEN.PK113-7D is `CENPK7D`.
+
+*Wells and tolerance (fixed now).* First cultivation, the three 20 g/L glucose wells (H1, H2, H3) of each of the two strains: six wells. The pass criterion for each is |ours − published| ≤ 0.5% of the published value. In addition, a no-growth call (a published µmax of exactly zero, set by the script when the fit's r² is below 0.985) must agree in both directions for every well of the two committed plates, 174 wells in all; the published tables hold 14 such wells (12 for CEN.PK113-7D, 2 for Ethanol Red). The six 20 g/L wells all grew, so the no-growth check on them alone would prove nothing, which is why it covers the whole plate. Agreement on the other 168 wells' µmax values is reported but is not a pass criterion. The result will be reported as it comes. If any criterion fails it is recorded as a finding with the numbers, the test is marked a strict expected failure, and the method is not adjusted to fit.
+
+*What the authors did.* From their analysis script (`scripts/strain_phenotype_calc.Rmd`, MIT licence; the script is the only place the settings are written, because the paper's Methods say only that the green values "were used to calculate" µmax): time converted from minutes to hours; the nine empty wells H4 to H12 dropped; no blank subtraction; the raw green value passed to `growthrates::all_splines(value ~ timeh | group + condition + replicate, spar = 0.7)`; µmax taken from the results table; µmax set to zero where the table's r² is below 0.985. The second cultivation used spar = 0.5 and is out of scope here.
+
+*Log-transformed fit, confirmed from the documentation.* The growthrates help pages for `all_splines` and `fit_spline` (package version 0.8.5) both say "spline fitting is always done with log-transformed data, assuming exponential growth at the time point of the maximum of its first derivative". The authors passed the raw value, so the logarithm is taken inside the function, and ours takes the natural logarithm too.
+
+*Method, built from published documents only.* The documents used: the R `smooth.spline` help page (R 4.5.3): the penalised criterion, the relation λ = r · 256^(3·spar − 1) with r = tr(X′WX)/tr(Σ), Σ[i,j] = ∫B″ᵢB″ⱼ dt, weights scaled to trace n, x rescaled to [0, 1], and the statement that with fewer knots than points the result is a regression spline; the `fit_spline`, `all_splines` and package help pages of growthrates 0.8.5; and Trivellin's analysis script. The spline literature the help page cites (Chambers and Hastie 1992; Green and Silverman 1994; Hastie and Tibshirani 1990) is not reproduced: the help page states what is needed. No R source was opened or translated, and neither growthrates nor stats code was read. Choices the documents leave open, fixed now:
+
+1. Knot count. The help page says only that all distinct x are used when there are 49 or fewer, and fewer for more, "evenly spaced in 1:n". It gives no formula. The count for each n is taken as a table of values that R's documented function `.nknots.smspl(n)` returns when called (a black-box call, not a reading of its source), kept as data. Indices are the nearest integers to `linspace(1, n, knots)`.
+2. The maximum of the first derivative is the continuous maximum over the observed time range. (The growthrates page says it searches a grid of `optgrid` steps, 50 by default in `all_splines`, and does not say whether the search is refined afterwards. The 50-step grid reading will be run as a sensitivity.)
+3. r² is 1 − SS_res/SS_tot of the spline's fitted values against the log-transformed data at the observed times. The growthrates page says only "coefficient of determination". The raw-scale reading will be run as a sensitivity.
+
+*Second reference.* The growthrates package (version recorded below) is run offline on the same curves, in a throwaway R environment outside the repository, with the authors' call, as a second reference. Nothing R-based is committed and nothing R-based is a runtime dependency.
+
+*Data licence.* The curves come from the pinned commit of github.com/cectri/Robustness_Trade-offs (923a2e8), MIT licence, copyright 2023 cectri, with the article under CC BY 4.0; the licence file is kept beside them. The repository states no separate data licence, and the MIT text refers to software and documentation, which is the same reading ADR-0007 already relies on for the processed table.
+
 ---
 
 ## 23. The project broke its own no-synthetic-data rule in its tests (2026-10-19)
