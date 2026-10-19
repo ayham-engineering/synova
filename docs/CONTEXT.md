@@ -11,7 +11,7 @@ The measured-evidence gene-candidate-discovery tool. Every claim it makes traces
 The predicted-evidence counterpart to Engine 2: the **Batch kinetics model** on the conditions side, being rebuilt and currently unvalidated (see **Engine validation**), with no prediction shown on its page while the rebuild is in progress. A yeast-GEM genome-scale simulation on the genotype side was once planned; it is not built and is outside the rebuild, because a gene-to-yield prediction would break the project's rule against merging measured and predicted evidence into one claim (ADR-0008). Kept strictly separate from Engine 2 so measured and predicted evidence are never blurred into one number.
 
 **Batch kinetics model**
-A model of a batch fermentation that describes how the amounts of yeast, sugar, ethanol and glycerol in one batch change hour by hour under chosen conditions. Growth slows when the sugar is very plentiful and when the ethanol the batch has made builds up. The ethanol made from each gram of sugar is a number taken from a paper, so for any batch that finishes the amount of ethanol follows from the sugar supplied, and conditions such as temperature change only how fast the batch finishes. It refuses any set of model values that would make more product than the sugar can supply. Every parameter is taken from a published source and cited individually, with the conditions it was measured under; none is fitted to this project's own measurements.
+A model of how fast things happen in a batch fermentation: it describes how the amounts of yeast, sugar, ethanol and glycerol in one batch change hour by hour under chosen conditions. Growth slows when the sugar is very plentiful and when the ethanol the batch has made builds up. The ethanol made from each gram of sugar is a number taken from a paper, so for any batch that finishes the amount of ethanol follows from the sugar supplied, and conditions such as temperature change only how fast the batch finishes. It refuses any set of model values that would make more product than the sugar can supply. Most of its values are taken from a published source and cited individually, with the conditions they were measured under; the few that no source gives are marked as modelling choices, and none is fitted to this project's own measurements.
 _Avoid_: mechanistic yield model (the retired Ghose-Tyagi engine's name; that engine did not keep a mass balance), yield model, yield predictor
 
 **Conditions optimizer**
@@ -54,7 +54,7 @@ The yeast put into a batch at the start, given here as grams of dry yeast in eac
 The dry weight of yeast cells in each litre of broth, in grams per litre. It grows as the yeast multiplies.
 
 **Titre**
-The concentration of ethanol in the broth, in grams per litre.
+The concentration of ethanol in the liquid, in grams per litre.
 
 **Gay-Lussac limit**
 The most ethanol that chemistry allows from a given mass of sugar, 0.511 g of ethanol for every 1 g of sugar, because each sugar molecule can make at most two ethanol molecules (and two of carbon dioxide). The batch kinetics model refuses any ethanol yield above it and never lowers a refused value to fit.

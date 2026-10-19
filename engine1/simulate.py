@@ -128,7 +128,7 @@ def _check_batch_inputs(S0: float, X0: float, t_end: float) -> None:
     if not math.isfinite(t_end) or t_end <= 0:
         raise Refusal(["The run length must be a number greater than zero, in hours. Enter a length above 0 h."], "duration_h")
     if t_end > MAX_RUN_HOURS:
-        raise Refusal([f"The run length is limited to {MAX_RUN_HOURS:g} h so that one request cannot hold up the server. Enter a length of {MAX_RUN_HOURS:g} h or less."], "duration_h")
+        raise Refusal([f"The run length is limited to {MAX_RUN_HOURS:g} h so that one very long run cannot slow the tool down for everyone else. Enter a length of {MAX_RUN_HOURS:g} h or less."], "duration_h")
 
 
 @dataclass(frozen=True)

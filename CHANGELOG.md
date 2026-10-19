@@ -6,6 +6,11 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Licence of the Schurch et al. count data kept with the fixtures
+
+Added
+- The upstream MIT licence text of the Schurch et al. count data, copyright line unchanged, is kept at `tests/engine2/fixtures/LICENSE-Schurch`. `docs/DATA.md` states both licence readings and cites Schurch et al. (2016), Gierliński et al. (2015) and ENA PRJEB5348.
+
 ### 2026-10-19: Engine 1 predicts one batch (ticket 03)
 
 Added
@@ -18,7 +23,6 @@ Added
   describe a batch. Sugar at or below 1 g/L counts as depleted, a definition taken from the prototype.
 - Shared components for every page: the three result labels, the four provenance tags, and term definitions reachable by
   hover, tap and keyboard, drawn from `docs/CONTEXT.md`.
-- The upstream MIT licence of the Schurch et al. count data is kept at `tests/engine2/fixtures/LICENSE-Schurch`.
 
 Changed
 - The Engine 1 holding page is replaced by the real page, which keeps the account of why the earlier engine was retired.
