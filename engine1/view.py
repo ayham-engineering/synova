@@ -10,12 +10,13 @@ reason beside its field.
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
 
-from engine1 import figures, sensitivity, uncertainty
+from engine1 import figures, optimizer, sensitivity, uncertainty
 from engine1.environment import CardinalTemps, cardinal_spreads, no_growth_at, working_cardinals
 from engine1.parameters import (
     YPS_THEORETICAL_MAX,
@@ -57,6 +58,19 @@ DEFAULT_VALUES = {
     "b_duration_hours": "",
     "seed": str(uncertainty.DEFAULT_SEED),
     "draws": str(uncertainty.DEFAULT_DRAWS),
+    # The optimizer's own form. Its ranges are search settings, not claims: the temperature range is the
+    # 12 to 40 °C the cited plates covered; sugar and yeast have no cited range, so these are the team's choices.
+    "opt_objective": "titre",
+    "opt_temperature_low": "12",
+    "opt_temperature_high": "40",
+    "opt_sugar_low": "50",
+    "opt_sugar_high": "300",
+    "opt_inoculum_low": "0.05",
+    "opt_inoculum_high": "5",
+    "opt_duration_hours": "72",
+    "opt_max_residual": "5",
+    "opt_seed": str(uncertainty.DEFAULT_SEED),
+    "opt_draws": str(uncertainty.DEFAULT_DRAWS),
 }
 
 FIELDS: list[dict[str, str]] = [
@@ -715,4 +729,181 @@ def result_view(r: Run) -> dict[str, Any]:
         "yield_is_yours": r.parsed.yield_override is not None,
         "death_rate_is_yours": r.parsed.death_rate_override is not None,
         "sensitivity": sensitivity_view(r),
+    }
+
+
+# ------------------------------------------------------------- conditions optimizer
+
+OBJECTIVE_WORDS: dict[str, dict[str, str]] = {
+    "titre": {"label": "Highest ethanol at the end of the run", "short": "ethanol at the end of the run", "unit": "g/L", "places": "1"},
+    "productivity": {"label": "Most ethanol made per hour", "short": "ethanol made per hour", "unit": "g/L/h", "places": "2"},
+    "time_to_depletion": {"label": "Shortest time until the sugar is used up", "short": "time until the sugar is used up", "unit": "h", "places": "1"},
+}
+# (variable, label, unit, field prefix, example for the refusal text)
+OPT_VARIABLES = (
+    ("temperature_C", "Temperature", "°C", "opt_temperature", "30"),
+    ("initial_sugar_g_L", "Sugar at the start", "g/L", "opt_sugar", "100"),
+    ("inoculum_g_L", "Yeast at the start", "g/L", "opt_inoculum", "0.1"),
+)
+FLAT_TITRE_SENTENCE = (
+    "In this model the ethanol at the end is the sugar a batch uses times the cited yield, and temperature and yeast only change how fast that happens, "
+    "so batches that use up the same sugar finish with the same ethanol."
+)
+INOCULUM_COST_SENTENCE = "Nothing in this model makes yeast at the start cost anything, so more yeast never counts against a batch, and the search stops at the most it was allowed. This is not a recommendation to use that much."
+
+
+@dataclass
+class OptimizerRun:
+    request: optimizer.SearchRequest
+    optimum: optimizer.Optimum
+    seed: int
+    draws: int
+    ensemble: uncertainty.Ensemble | None
+    best_course: TimeCourse | None
+
+
+def parse_optimizer(values: dict[str, str]) -> tuple[optimizer.SearchRequest, int, int]:
+    """The optimizer form as a search request, or a Refusal naming the field and what to do."""
+    objective = values.get("opt_objective", "").strip()
+    if objective not in optimizer.OBJECTIVES:
+        raise Refusal(["Choose what to optimise: the highest ethanol, the most ethanol per hour, or the shortest time until the sugar is used up."], "opt_objective")
+    bounds: dict[str, optimizer.Bounds] = {}
+    for var, label, unit, prefix, example in OPT_VARIABLES:
+        lows = []
+        for end in ("low", "high"):
+            key = f"{prefix}_{end}"
+            lows.append(_number(values.get(key, ""), key, f"{'lowest' if end == 'low' else 'highest'} {label.lower()} to search", unit, example))
+        low, high = lows
+        if high <= low:
+            raise Refusal([f"The highest {label.lower()} to search must be greater than the lowest, which is {num(low, 2)} {unit}. Enter a larger number, or a smaller lowest value."], f"{prefix}_high")
+        if var != "temperature_C" and low <= 0:
+            raise Refusal([f"The lowest {label.lower()} to search must be greater than zero, in {unit}. With none of it nothing ferments, so enter an amount above 0 {unit}."], f"{prefix}_low")
+        bounds[var] = optimizer.Bounds(low, high)
+    hours = _number(values.get("opt_duration_hours", ""), "opt_duration_hours", "run length", "hours", "72")
+    if hours <= 0 or hours > MAX_RUN_HOURS:
+        raise Refusal([f"The run length must be greater than zero and at most {MAX_RUN_HOURS:g} h, so that one run cannot slow the tool down for everyone else. Enter a length such as 72 h."], "opt_duration_hours")
+    raw_limit = values.get("opt_max_residual", "").strip()
+    limit = _number(raw_limit, "opt_max_residual", "most sugar you accept left over", "grams per litre", "5") if raw_limit else None
+    if limit is not None and limit < 0:
+        raise Refusal(["The most sugar you accept left over must be zero or more, in g/L. Enter 0 to accept none, or a number such as 5."], "opt_max_residual")
+    seed = _whole(values.get("opt_seed", ""), "opt_seed", "random seed", uncertainty.DEFAULT_SEED)
+    draws = _whole(values.get("opt_draws", ""), "opt_draws", "number of draws", uncertainty.DEFAULT_DRAWS)
+    try:
+        uncertainty.check_request(seed, draws)
+    except Refusal as refusal:
+        # The shared check names the batch form's fields; this form's are prefixed.
+        refusal.field = {"seed": "opt_seed", "draws": "opt_draws"}.get(refusal.field or "", refusal.field)
+        raise
+    request = optimizer.SearchRequest(
+        objective, bounds["temperature_C"], bounds["initial_sugar_g_L"], bounds["inoculum_g_L"], hours, limit
+    )
+    return request, seed, draws
+
+
+def run_optimizer(values: dict[str, str]) -> OptimizerRun:
+    """Search for the best conditions with as-run simulations, then work out bands for the optimum only."""
+    request, seed, draws = parse_optimizer(values)
+    env, kinetics, env_config = _environment()
+    params = params_from_config(kinetics)
+    started = time.monotonic()
+    ensemble = course = None
+    try:
+        optimum = optimizer.optimize(request, params, env, started)
+        if optimum.best is not None:
+            best = optimum.best.conditions
+            plan = uncertainty.plan_from_config(kinetics, env_config)
+            ensemble = uncertainty.run_ensemble(best, params, env, plan, seed, draws, deadline=started + optimizer.MAX_SECONDS)
+            course = simulate_conditions(best, params, env)
+    except TimeoutError:
+        raise Refusal(
+            [f"This request took longer than the {optimizer.MAX_SECONDS:g} s allowed for the search and the bands together, so it was stopped and no answer is given. "
+             "Enter a shorter run length, a narrower range to search or fewer draws."],
+            "opt_duration_hours",
+        ) from None
+    return OptimizerRun(request, optimum, seed, draws, ensemble, course)
+
+
+def _objective_text(value: float, objective: optimizer.Objective) -> str:
+    words = OBJECTIVE_WORDS[objective]
+    return num(optimizer.shown_value(value, objective), int(words["places"]))
+
+
+def optimizer_view(o: OptimizerRun) -> dict[str, Any]:
+    """What the optimizer's answer band shows: a ranking, or the reason there is none."""
+    answer, objective = o.optimum, o.request.objective
+    words = OBJECTIVE_WORDS[objective]
+    unit = words["unit"]
+    limit = o.request.max_residual_sugar_g_L
+    limit_text = "no limit on the sugar left over" if limit is None else f"your limit of at most {num(limit, 1)} g/L of sugar left over"
+    view: dict[str, Any] = {
+        "objective": words["label"], "short": words["short"], "unit": unit, "limit_text": limit_text,
+        "searched": answer.searched, "feasible": answer.feasible_count, "evaluations": answer.evaluations,
+        "could_not_run": answer.could_not_run, "spread": f"{100 * answer.relative_spread:.2f}",
+        "flat_limit": f"{100 * optimizer.FLAT_TOLERANCE:g}", "outcome": "ranked", "hours": num(o.request.duration_h), "refine_runs": answer.evaluations - answer.searched,
+        "threshold": f"{DEPLETION_THRESHOLD_G_L:g}", "is_time": objective == "time_to_depletion",
+        "why_flat": FLAT_TITRE_SENTENCE if objective == "titre" else "",
+        "ranking": [], "flags": [], "bands": [], "best": None,
+    }
+    if answer.feasible_count == 0:
+        view["outcome"] = "none"
+        return view
+    if answer.flat:
+        view["outcome"] = "flat"
+        return view
+    assert answer.best is not None and answer.best.value is not None
+    top = answer.best.value
+    for rank, e in enumerate(answer.ranking, start=1):
+        assert e.value is not None
+        diff = optimizer.shown_value(e.value, objective) - optimizer.shown_value(top, objective)
+        view["ranking"].append({
+            "rank": rank, "temperature": num(e.conditions.temperature_C), "sugar": num(e.conditions.initial_sugar_g_L),
+            "inoculum": num(e.conditions.inoculum_g_L, 2), "value": _objective_text(e.value, objective),
+            "difference": "the best found" if rank == 1 else _signed(diff, int(words["places"])),
+            "residual": num(e.metrics.residual_sugar_g_L),
+        })
+    best = answer.best
+    view["best"] = {"temperature": num(best.conditions.temperature_C), "sugar": num(best.conditions.initial_sugar_g_L),
+                    "inoculum": num(best.conditions.inoculum_g_L, 2), "value": _objective_text(top, objective)}
+    edge = {"temperature_C": ("temperature", "°C", o.request.temperature_C), "initial_sugar_g_L": ("sugar at the start", "g/L", o.request.initial_sugar_g_L),
+            "inoculum_g_L": ("yeast at the start", "g/L", o.request.inoculum_g_L)}
+    for var in answer.at_bound:
+        name, var_unit, bounds = edge[var]
+        value = getattr(best.conditions, var)
+        side = "highest" if optimizer.fraction_of_range(var, bounds, value) > 0.5 else "lowest"
+        text = (f"The best {name} found, {num(value, 2)} {var_unit}, is the {side} value that was searched, so a better one may lie outside the range. "
+                "Widen the range to find out.")
+        if var == "inoculum_g_L" and side == "highest":
+            text += " " + INOCULUM_COST_SENTENCE
+        view["flags"].append(text)
+    assert o.ensemble is not None and o.best_course is not None
+    as_run = _as_run(o.best_course)
+    for name, label, out_unit in SENSITIVITY_OUTPUTS:
+        low, median, high = uncertainty.summarise(o.ensemble.metrics[name])
+        reached = int(np.count_nonzero(~np.isnan(o.ensemble.metrics[name])))
+        missing = reached == 0
+        view["bands"].append({
+            "label": label, "unit": out_unit, "as_run": _fmt(as_run[name]),
+            "low": "not reached" if missing else num(low), "median": "not reached" if missing else num(median), "high": "not reached" if missing else num(high),
+            "reached": f"{reached} of {len(o.ensemble.used)}",
+        })
+    view["draws_used"] = len(o.ensemble.used)
+    view["draws_requested"] = o.ensemble.n_requested
+    view["seed"] = o.seed
+    return view
+
+
+def optimizer_form() -> dict[str, Any]:
+    return {
+        "objectives": [{"key": k, "label": OBJECTIVE_WORDS[k]["label"]} for k in optimizer.OBJECTIVES],
+        "variables": [{"label": label, "unit": unit, "low": f"{prefix}_low", "high": f"{prefix}_high"} for _, label, unit, prefix, _ in OPT_VARIABLES],
+        "grid": " by ".join(str(optimizer.GRID_POINTS[v]) for v in optimizer.SEARCH_VARS),
+        "max_simulations": optimizer.MAX_SIMULATIONS,
+        "max_refine": optimizer.MAX_REFINE_EVALUATIONS,
+        "grid_words": f"{optimizer.GRID_POINTS['temperature_C']} temperatures by {optimizer.GRID_POINTS['initial_sugar_g_L']} amounts of sugar by {optimizer.GRID_POINTS['inoculum_g_L']} amounts of yeast",
+        "grid_total": optimizer.GRID_POINTS["temperature_C"] * optimizer.GRID_POINTS["initial_sugar_g_L"] * optimizer.GRID_POINTS["inoculum_g_L"],
+        "max_seconds": f"{optimizer.MAX_SECONDS:g}",
+        "flat_limit": f"{100 * optimizer.FLAT_TOLERANCE:g}",
+        "max_run_hours": f"{MAX_RUN_HOURS:g}",
+        "min_draws": uncertainty.MIN_DRAWS,
+        "max_draws": uncertainty.MAX_DRAWS,
     }

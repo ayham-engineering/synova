@@ -25,6 +25,7 @@ PAGES = {
 ENGINE1_SECTIONS = [
     ("hero", ".hero-split", None),
     ("form", "section[aria-labelledby='form-heading']", None),
+    ("optimizer", "#optimizer", 1500),
     ("choices", "#modelling-choices", 1500),
     ("values", "#values-used", 1500),
     ("limits", "#cannot-tell", None),

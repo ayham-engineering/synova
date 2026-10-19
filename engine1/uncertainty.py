@@ -24,6 +24,7 @@ cancels in the part the two scenarios share.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
@@ -32,7 +33,7 @@ from numpy.typing import NDArray
 
 from engine1.environment import CardinalTemps, cardinal_spreads, working_cardinals
 from engine1.parameters import PARAM_KEYS, KineticParams, Refusal
-from engine1.simulate import Conditions, Environment, TimeCourse, compute_metrics, simulate_conditions
+from engine1.simulate import DRAW_ATOL, DRAW_RTOL, Conditions, Environment, TimeCourse, compute_metrics, simulate_conditions
 
 FloatArray = NDArray[np.float64]
 
@@ -172,7 +173,9 @@ def _run_one(conditions: Conditions, params: KineticParams, env: Environment, dr
     if problem is not None:
         return RefusedDraw(i, problem)
     try:
-        return simulate_conditions(conditions, drawn_params, replace(env, cardinals=drawn_cardinals))
+        return simulate_conditions(
+            conditions, drawn_params, replace(env, cardinals=drawn_cardinals), rtol=DRAW_RTOL, atol=DRAW_ATOL
+        )
     except Refusal as refusal:
         return RefusedDraw(i, " ".join(refusal.reasons) + " The draw was left out.")
 
@@ -197,7 +200,7 @@ def _ensemble(draws: DrawSet, results: dict[int, TimeCourse], refused: list[Refu
     )
 
 
-def _check_request(seed: int, n: int) -> None:
+def check_request(seed: int, n: int) -> None:
     if not MIN_DRAWS <= n <= MAX_DRAWS:
         raise Refusal(
             [f"The number of draws must be between {MIN_DRAWS} and {MAX_DRAWS}: fewer than {MIN_DRAWS} cannot give a stable 5th and 95th percentile, "
@@ -212,13 +215,19 @@ def _no_draws_ran(refused: list[RefusedDraw], n: int) -> Refusal:
     return Refusal([f"None of the {n} draws could be run, for example: {refused[0].reason} Check the parameter spreads."])
 
 
-def run_ensemble(conditions: Conditions, params: KineticParams, env: Environment, plan: SpreadPlan, seed: int, n: int) -> Ensemble:
-    """The batch under `n` seeded draws of the parameters with a published spread."""
-    _check_request(seed, n)
+def run_ensemble(
+    conditions: Conditions, params: KineticParams, env: Environment, plan: SpreadPlan, seed: int, n: int, deadline: float | None = None
+) -> Ensemble:
+    """The batch under `n` seeded draws of the parameters with a published spread.
+
+    `deadline` is a time.monotonic() value; passing it raises TimeoutError instead of returning bands that stopped part way."""
+    check_request(seed, n)
     draws = draw(plan, seed, n)
     results: dict[int, TimeCourse] = {}
     refused: list[RefusedDraw] = []
     for i in range(n):
+        if deadline is not None and time.monotonic() > deadline:
+            raise TimeoutError
         outcome = _run_one(conditions, params, env, draws, i)
         if isinstance(outcome, RefusedDraw):
             refused.append(outcome)
@@ -247,7 +256,7 @@ class Comparison:
 
 def compare(a: Conditions, b: Conditions, params: KineticParams, env: Environment, plan: SpreadPlan, seed: int, n: int) -> Comparison:
     """Scenario B against scenario A on the same draws. A draw either scenario refuses is left out of both."""
-    _check_request(seed, n)
+    check_request(seed, n)
     draws = draw(plan, seed, n)
     results_a: dict[int, TimeCourse] = {}
     results_b: dict[int, TimeCourse] = {}

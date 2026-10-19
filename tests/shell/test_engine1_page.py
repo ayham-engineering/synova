@@ -20,6 +20,7 @@ import re
 import pytest
 
 from fastapi.testclient import TestClient
+from httpx import Response
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 PRODUCT_SOURCE = ("engine1", "engine2", "shell", "strain_comparison", "strains")
@@ -635,3 +636,155 @@ def test_a_blank_seed_and_draws_use_the_defaults_and_say_so(client: TestClient) 
     text = _text(client.post("/engine1/", data={**PREDICT, "draws": "20"}).text)
 
     assert "with the random seed 2026" in text
+
+
+# ----------------------------------------------------------------- conditions optimizer (ticket 09)
+
+SEARCH = {
+    "opt_objective": "productivity",
+    "opt_temperature_low": "20",
+    "opt_temperature_high": "38",
+    "opt_sugar_low": "50",
+    "opt_sugar_high": "200",
+    "opt_inoculum_low": "0.05",
+    "opt_inoculum_high": "5",
+    "opt_duration_hours": "72",
+    "opt_max_residual": "5",
+    "opt_seed": "",
+    "opt_draws": "20",
+}
+
+
+@pytest.fixture(autouse=True)
+def small_search_grid(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Three points per condition keep each search to a few seconds; the limit test uses the real numbers."""
+    from engine1 import optimizer
+
+    for var in optimizer.GRID_POINTS:
+        monkeypatch.setitem(optimizer.GRID_POINTS, var, 3)
+
+
+def _search(client: TestClient, **changes: str) -> Response:
+    return client.post("/engine1/optimize", data={**SEARCH, **changes})
+
+
+def test_the_search_form_is_on_the_page_and_says_what_one_request_is_limited_to(client: TestClient) -> None:
+    from engine1 import optimizer
+
+    text = _text(client.get("/engine1/").text)
+
+    assert "Find better conditions" in text and "relative ranking" in text
+    assert f"at most {optimizer.MAX_SIMULATIONS} times" in text
+    assert f"longer than {optimizer.MAX_SECONDS:g} s in all is stopped, and the page says so instead of giving an answer" in text
+    assert "no cost goal" in text
+
+
+def test_a_search_names_the_best_conditions_as_a_ranking_with_units_and_bands_for_the_top_only(client: TestClient) -> None:
+    response = _search(client)
+    text = _text(response.text)
+
+    assert response.status_code == 200
+    assert "the model ranks first" in text and "not as the amount a real batch would give" in text
+    assert 'id="optimizer-ranking"' in response.text and "Compared with the best (g/L/h)" in text
+    assert "worked out for the top result only" in text
+    assert "What this means" in text and "What it cannot tell you" in text
+
+
+def test_the_same_search_gives_the_same_page_numbers(client: TestClient) -> None:
+    def ranking(html: str) -> str:
+        return _text(html.split('id="optimizer-ranking"')[1].split("</table>")[0])
+
+    assert ranking(_search(client).text) == ranking(_search(client).text)
+
+
+def test_a_flat_objective_is_refused_in_words_and_no_best_is_named(client: TestClient) -> None:
+    response = _search(client, opt_objective="titre", opt_sugar_low="100", opt_sugar_high="100.1", opt_max_residual="1",
+                       opt_temperature_low="30", opt_temperature_high="34", opt_inoculum_low="1", opt_inoculum_high="5")
+    text = _text(response.text)
+
+    assert response.status_code == 200
+    assert "The model cannot tell these conditions apart on the ethanol at the end of the run" in text
+    assert "so no best conditions are given" in text
+    assert "the sugar a batch uses times the cited yield" in text
+    assert "the model ranks first" not in text and 'id="optimizer-ranking"' not in response.text and 'id="optimizer-bands"' not in response.text
+
+
+def test_a_goal_other_than_titre_that_is_flat_gives_no_titre_explanation(client: TestClient) -> None:
+    text = _text(_search(client, opt_objective="productivity", opt_sugar_low="100", opt_sugar_high="100", opt_temperature_low="30",
+                         opt_temperature_high="30", opt_inoculum_low="1", opt_inoculum_high="1.0001").text)
+    assert "the sugar a batch uses times the cited yield" not in text
+
+
+def test_a_best_on_the_edge_of_the_range_is_flagged_and_inoculum_says_nothing_makes_it_cost(client: TestClient) -> None:
+    text = _text(_search(client, opt_objective="time_to_depletion").text)
+
+    assert "On the edge of the range" in text
+    assert "is the highest value that was searched, so a better one may lie outside the range" in text
+    assert "Nothing in this model makes yeast at the start cost anything" in text
+
+
+def test_a_best_inside_the_range_has_no_edge_flag(client: TestClient) -> None:
+    text = _text(_search(client, opt_temperature_low="5", opt_temperature_high="45", opt_inoculum_low="0.1", opt_inoculum_high="0.1001").text)
+    assert "temperature found" not in text
+
+
+def test_a_run_that_leaves_more_sugar_than_the_limit_is_never_in_the_ranking(client: TestClient) -> None:
+    from engine1 import view
+
+    changes = {"opt_objective": "titre", "opt_sugar_low": "100", "opt_sugar_high": "300", "opt_max_residual": "1"}
+    text = _text(_search(client, **changes).text)
+    searched = view.run_optimizer({**view.DEFAULT_VALUES, **SEARCH, **changes})
+
+    assert "the model ranks first" in text and "your limit of at most 1.0 g/L of sugar left over" in text
+    assert searched.optimum.ranking and all(e.metrics.residual_sugar_g_L <= 1.0 for e in searched.optimum.ranking)
+    unlimited = view.run_optimizer({**view.DEFAULT_VALUES, **SEARCH, **changes, "opt_max_residual": ""})
+    assert unlimited.optimum.best is not None and unlimited.optimum.best.metrics.residual_sugar_g_L > 1.0, "the limit changed the answer"
+
+
+def test_when_no_combination_is_within_the_limit_the_page_says_so_and_names_nothing(client: TestClient) -> None:
+    text = _text(_search(client, opt_max_residual="0", opt_sugar_low="250", opt_sugar_high="300", opt_temperature_low="12", opt_temperature_high="14",
+                         opt_inoculum_low="0.05", opt_inoculum_high="0.06", opt_duration_hours="5").text)
+    assert "None of the" in text and "can be recommended" in text and "the model ranks first" not in text
+
+
+@pytest.mark.parametrize(
+    "field,value,words",
+    [
+        ("opt_objective", "cost", "Choose what to optimise"),
+        ("opt_temperature_low", "warm", "must be a number"),
+        ("opt_temperature_high", "20", "must be greater than the lowest"),
+        ("opt_sugar_low", "0", "must be greater than zero"),
+        ("opt_inoculum_low", "-1", "must be greater than zero"),
+        ("opt_duration_hours", "0", "greater than zero and at most"),
+        ("opt_max_residual", "-1", "zero or more"),
+        ("opt_draws", "5", "between 20 and 200"),
+    ],
+)
+def test_a_search_input_the_model_cannot_use_is_refused_beside_its_field_and_never_adjusted(client: TestClient, field: str, value: str, words: str) -> None:
+    response = _search(client, **{field: value})
+    text = _text(response.text)
+
+    assert response.status_code == 400
+    assert "Your search was not run, and no value was changed to make it fit" in text
+    assert words in text
+    assert f'id="{field}" name="{field}"' in response.text and 'aria-invalid="true"' in response.text
+
+
+def test_a_search_that_takes_longer_than_the_time_limit_is_stopped_with_no_answer(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from engine1 import optimizer
+
+    monkeypatch.setattr(optimizer, "MAX_SECONDS", 0.0)
+    response = _search(client)
+
+    assert response.status_code == 400
+    assert "took longer than the 0 s allowed for the search and the bands together" in _text(response.text) and "the model ranks first" not in _text(response.text)
+
+
+def test_the_value_the_ranking_gives_the_top_conditions_is_the_value_the_bands_table_gives_as_run(client: TestClient) -> None:
+    from engine1 import view
+
+    changes = {"opt_objective": "time_to_depletion"}
+    searched = view.run_optimizer({**view.DEFAULT_VALUES, **SEARCH, **changes})
+    shown = view.optimizer_view(searched)
+
+    assert shown["ranking"][0]["value"] == shown["bands"][0]["as_run"], "one set of conditions, one time until the sugar is used up"

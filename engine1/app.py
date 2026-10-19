@@ -92,9 +92,12 @@ def _page(
     values: dict[str, str],
     *,
     outcome: view.Run | None = None,
+    searched: view.OptimizerRun | None = None,
     refusal: Refusal | None = None,
+    searching: bool = False,
     status_code: int = 200,
 ) -> HTMLResponse:
+    values = {**view.DEFAULT_VALUES, **values}
     parameters = view.parameter_rows(outcome)
     environment = view.environment_rows()
     context: dict[str, Any] = {
@@ -105,6 +108,9 @@ def _page(
         "environment": environment,
         "result": view.result_view(outcome) if outcome is not None else None,
         "choices": view.modelling_choices(),
+        "searching": searching,
+        "opt": view.optimizer_form(),
+        "optimum": view.optimizer_view(searched) if searched is not None else None,
         "refusal": refusal,
         "refusal_field": refusal.field if refusal is not None else None,
     }
@@ -154,3 +160,40 @@ def simulate(
     except Refusal as refusal:
         return _page(request, values, refusal=refusal, status_code=400)
     return _page(request, values, outcome=outcome)
+
+
+@app.post("/optimize", response_class=HTMLResponse)
+def optimize(
+    request: Request,
+    opt_objective: str = Form(""),
+    opt_temperature_low: str = Form(""),
+    opt_temperature_high: str = Form(""),
+    opt_sugar_low: str = Form(""),
+    opt_sugar_high: str = Form(""),
+    opt_inoculum_low: str = Form(""),
+    opt_inoculum_high: str = Form(""),
+    opt_duration_hours: str = Form(""),
+    opt_max_residual: str = Form(""),
+    opt_seed: str = Form(""),
+    opt_draws: str = Form(""),
+) -> HTMLResponse:
+    """Search for the best conditions. A refused input comes back as the page with the reason beside
+    the field and the values as typed, and status 400; the answer comes back on the same page."""
+    values = {
+        "opt_objective": opt_objective,
+        "opt_temperature_low": opt_temperature_low,
+        "opt_temperature_high": opt_temperature_high,
+        "opt_sugar_low": opt_sugar_low,
+        "opt_sugar_high": opt_sugar_high,
+        "opt_inoculum_low": opt_inoculum_low,
+        "opt_inoculum_high": opt_inoculum_high,
+        "opt_duration_hours": opt_duration_hours,
+        "opt_max_residual": opt_max_residual,
+        "opt_seed": opt_seed,
+        "opt_draws": opt_draws,
+    }
+    try:
+        searched = view.run_optimizer(values)
+    except Refusal as refusal:
+        return _page(request, values, refusal=refusal, searching=True, status_code=400)
+    return _page(request, values, searched=searched)

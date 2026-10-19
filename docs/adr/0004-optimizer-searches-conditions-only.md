@@ -39,6 +39,12 @@ process nor the target application.
 "mechanistic yield model" was retired and is being replaced by a batch kinetics
 model. The decision about the optimizer's scope is unchanged.
 
+**Note (2026-10-19, ticket 09).** The optimizer now exists, in the rebuilt Engine 1 (`engine1/optimizer.py`,
+ported from the team's browser prototype). Its scope is the one this ADR set: it searches temperature,
+initial sugar and inoculum only, for one of three objectives (ethanol at the end, ethanol per hour, time
+until the sugar is used up), and no genotype effect enters what it ranks. The scope did not change, so no
+new ADR was written. It has no economic objective because the model has no costs.
+
 **Note (2026-10-08, issue #43).** The yeast-GEM layer this ADR pairs with
 the optimizer has not been built; nothing in the code calls a metabolic
 model. The decision still governs any future genotype side. Simulated

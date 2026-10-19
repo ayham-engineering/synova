@@ -1624,3 +1624,13 @@ button.term::after {
 #bands-understate { margin: 0 0 16px; }
 #uncertainty-section h4 { margin: 24px 0 8px; font-size: 1.125rem; }
 #uncertainty-summary, #comparison-summary { margin-bottom: 20px; }
+
+/* Ticket 09: the conditions optimizer band. */
+#optimizer-summary { margin-bottom: 12px; }
+#optimizer-limit { margin: 0 0 24px; }
+#optimizer-form > .condition, #optimizer-form > .condition-grid { margin-bottom: 8px; }
+#optimizer .range-pair { display: grid; gap: 12px; }
+#optimizer-result { margin-top: 32px; }
+#optimizer-result h4 { margin: 24px 0 8px; font-size: 1.125rem; }
+#optimizer-result .optimizer-flag { margin: 0 0 16px; }
+#optimizer-counts { margin-top: 16px; }

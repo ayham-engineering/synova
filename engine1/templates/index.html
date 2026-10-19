@@ -12,7 +12,7 @@
 {% macro field_error(key) -%}
 {% if refusal and refusal_field == key %}
 <div id="run-error" class="field-error" role="alert">
-  <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your batch was not run, and no value was changed to make it fit.</p>
+  <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% else %}Your batch was not run{% endif %}, and no value was changed to make it fit.</p>
   {% for reason in refusal.reasons %}<p class="refusal-reason">{{ reason|typeset }}</p>{% endfor %}
 </div>
 {% endif %}
@@ -37,7 +37,7 @@
 {%- endmacro %}
 
 {% block content %}
-<div data-state="{% if refusal %}refused{% elif result %}result{% else %}empty{% endif %}">
+<div data-state="{% if refusal %}refused{% elif result or optimum %}result{% else %}empty{% endif %}">
 
 <section class="hero-split">
   <div class="intro">
@@ -45,7 +45,7 @@
     <p id="engine1-summary" class="lead">Engine 1 predicts how yeast in one batch, a single tank filled once and left to ferment, turns sugar into ethanol. You choose the temperature, the sugar and yeast at the start and how long the batch runs, and it draws the yeast, sugar, ethanol and glycerol hour by hour. It uses a {{ term("Batch kinetics model", "batch kinetics model") }} that has not yet been compared with a real fermentation, so every line it draws is a prediction.</p>
     <p id="engine1-evidence-meaning" class="aside-note"><strong>Predicted evidence</strong> is what a model calculates from its inputs. <strong>Measured evidence</strong>, which Engine 2 reports, is what someone recorded in an experiment. This page only ever shows predicted evidence, and the two kinds are never combined into one number.</p>
     {% if refusal %}
-    <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your batch was not run. <a href="#run-error">Go to the reason</a>.</p>
+    <p class="refusal-summary">{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% else %}Your batch was not run{% endif %}. <a href="#run-error">Go to the reason</a>.</p>
     {% endif %}
   </div>
 
@@ -76,7 +76,7 @@
 
   {% if refusal and not refusal_field %}
   <div id="run-error" class="field-error" role="alert">
-    <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your batch was not run, and no value was changed to make it fit.</p>
+    <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} {% if searching %}Your search was not run{% else %}Your batch was not run{% endif %}, and no value was changed to make it fit.</p>
     {% for reason in refusal.reasons %}<p class="refusal-reason">{{ reason|typeset }}</p>{% endfor %}
   </div>
   {% endif %}
@@ -392,6 +392,164 @@
   </section>
 </section>
 {% endif %}
+
+{% macro opt_pair(low_key, high_key, label, unit) -%}
+<div class="range-pair">
+  <label class="field" for="{{ low_key }}">Lowest to search, in {{ unit|typeset }}
+    <input type="number" step="any" id="{{ low_key }}" name="{{ low_key }}" value="{{ form.entered[low_key] }}"{{ invalid(low_key) }}>
+  </label>
+  {{ field_error(low_key) }}
+  <label class="field" for="{{ high_key }}">Highest to search, in {{ unit|typeset }}
+    <input type="number" step="any" id="{{ high_key }}" name="{{ high_key }}" value="{{ form.entered[high_key] }}"{{ invalid(high_key) }}>
+  </label>
+  {{ field_error(high_key) }}
+  <p class="tag-line">{{ tags(["setting"]) }}</p>
+</div>
+{%- endmacro %}
+
+<section id="optimizer" class="band" aria-labelledby="optimizer-heading">
+  <div class="band-head">
+    <h2 id="optimizer-heading" class="band-title">Find better conditions</h2>
+    {{ evidence_label("predicted") }}
+  </div>
+  <p id="optimizer-summary" class="lead">The {{ term("Conditions optimizer", "conditions optimizer") }} tries many combinations of temperature, sugar at the start and yeast at the start, works the batch out for each, and ranks the best ones for the goal you choose. Its answer is a {{ term("Relative ranking", "relative ranking") }}: which conditions the model puts above which, and not an amount to expect. The model has not been compared with a real fermentation, so the ranking holds only as far as the model does.</p>
+  <p id="optimizer-limit" class="aside-note">One search works the batch out at most {{ opt.max_simulations }} times: a grid of {{ opt.grid_words }} ({{ opt.grid_total }} combinations), then a refine step that nudges the best combination up or down, one condition at a time, for as long as that keeps improving it (at most {{ opt.max_refine }} more runs, so {{ opt.max_simulations }} in all). The search and the bands for its top result share one clock: a request that takes longer than {{ opt.max_seconds }}&nbsp;s in all is stopped, and the page says so instead of giving an answer. The same request always gives the same answer. The uncertainty bands are worked out for the top result only.</p>
+
+  <form id="optimizer-form" method="post" action="optimize#optimizer-result" novalidate>
+    <fieldset id="opt_objective-field" class="condition">
+      <legend><span class="var-name">Goal</span> <span class="var-unit">choose one</span></legend>
+      <label class="field" for="opt_objective">What to look for
+        <select id="opt_objective" name="opt_objective"{{ invalid("opt_objective") }}>
+          {% for o in opt.objectives %}<option value="{{ o.key }}"{% if form.entered.opt_objective == o.key %} selected{% endif %}>{{ o.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <p class="bounds-note">Only one goal is searched at a time. There is no cost goal, because this model puts no price on sugar, yeast or time.</p>
+      {{ field_error("opt_objective") }}
+    </fieldset>
+
+    <div class="condition-grid">
+      {% for v in opt.variables %}
+      <fieldset id="{{ v.low }}-field" class="condition">
+        <legend><span class="var-name">{{ v.label }}</span> <span class="var-unit">{{ v.unit|typeset }}</span></legend>
+        {{ opt_pair(v.low, v.high, v.label, v.unit) }}
+        <p class="bounds-note">
+          {%- if v.unit == "°C" -%}
+          The starting range, 12 to 40&nbsp;°C, is the range the cited growth measurements covered (Lip et&nbsp;al. 2020, Table&nbsp;1). A range is a setting, not a range in which the model is known to rank correctly.
+          {%- else -%}
+          No cited range exists for this input, so the starting range is the team&rsquo;s choice, not a recommendation.{% if v.unit == "g/L" and "Yeast" in v.label %} The search steps through the yeast range by ratios, because amounts of yeast differ by factors, not by fixed amounts.{% endif %}
+          {%- endif -%}
+        </p>
+      </fieldset>
+      {% endfor %}
+    </div>
+
+    <div class="condition-grid">
+      <fieldset id="opt_duration_hours-field" class="condition">
+        <legend><span class="var-name">Run length</span> <span class="var-unit">h</span></legend>
+        <label class="field" for="opt_duration_hours">Value in h
+          <input type="number" step="any" id="opt_duration_hours" name="opt_duration_hours" value="{{ form.entered.opt_duration_hours }}"{{ invalid("opt_duration_hours") }}>
+        </label>
+        <p class="bounds-note">Every combination is run for this long. It is fixed, not searched, so the search cannot simply choose a longer batch. Up to {{ opt.max_run_hours }}&nbsp;h.</p>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+        {{ field_error("opt_duration_hours") }}
+      </fieldset>
+      <fieldset id="opt_max_residual-field" class="condition">
+        <legend><span class="var-name">Most sugar you accept left over</span> <span class="var-unit">g/L</span> <span class="optional">optional</span></legend>
+        <label class="field" for="opt_max_residual">Value in g/L, blank for no limit
+          <input type="number" step="any" id="opt_max_residual" name="opt_max_residual" value="{{ form.entered.opt_max_residual }}"{{ invalid("opt_max_residual") }}>
+        </label>
+        <p class="bounds-note">A run that leaves more sugar than this at the end is an {{ term("Infeasible run", "infeasible run") }} and is never recommended, because it wastes feedstock. A run that has no value for the goal, such as a time until the sugar is used up for a batch that never uses it up, is infeasible too.</p>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+        {{ field_error("opt_max_residual") }}
+      </fieldset>
+    </div>
+
+    <fieldset id="opt-bands-field" class="condition second-batch">
+      <legend><span class="var-name">Settings for the uncertainty bands of the top result</span> <span class="optional">optional</span></legend>
+      <p class="bounds-note">The bands are worked out only for the top result. The {{ term("Random seed", "random seed") }} fixes the random picking, so the same seed gives the same bands. Leave a box blank to use the default ({{ form.default_seed }} for the seed, {{ form.default_draws }} for the draws). The number of {{ term("Draw", "draws") }} must be a whole number from {{ opt.min_draws }} to {{ opt.max_draws }}; a number outside that is refused, never adjusted.</p>
+      <div class="condition-grid">
+        {% for key, label in (("opt_seed", "Random seed"), ("opt_draws", "Number of draws")) %}
+        <div id="{{ key }}-field" class="condition">
+          <label class="field" for="{{ key }}"><span class="var-name">{{ label }}</span> <span class="var-unit">a whole number</span>
+            <input type="number" step="1" id="{{ key }}" name="{{ key }}" value="{{ form.entered[key] }}" placeholder="{{ form.default_seed if key == 'opt_seed' else form.default_draws }}"{{ invalid(key) }}>
+          </label>
+          <p class="tag-line">{{ tags(["setting"]) }}</p>
+          {{ field_error(key) }}
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="form-foot">
+      <button class="btn" type="submit">Search for the best conditions</button>
+    </div>
+  </form>
+
+  {% if optimum %}
+  <section id="optimizer-result" class="twin" data-reveal aria-labelledby="optimizer-result-heading">
+    <h3 id="optimizer-result-heading">What the search found</h3>
+    {% if optimum.outcome == "none" %}
+    <p id="optimizer-summary-result" class="lead">{{ status_label({"kind": "flagged", "label": "No answer"}) }} None of the {{ optimum.searched }} combinations searched can be recommended: each one either leaves more than the limit of sugar or has no value for this goal. Raise the most sugar you accept left over, lengthen the run or widen the ranges, then search again.</p>
+    {% elif optimum.outcome == "flat" %}
+    <p id="optimizer-summary-result" class="lead">{{ status_label({"kind": "flagged", "label": "Flat"}) }} The model cannot tell these conditions apart on the {{ optimum.short }}, which makes the goal a {{ term("Flat objective", "flat objective") }} in these ranges. Across the {{ optimum.feasible }} feasible combinations the best and the worst differ by {{ optimum.spread }}% of the larger of the two values, which is under the {{ optimum.flat_limit }}% needed before it names a best, so no best conditions are given.{% if optimum.why_flat %} {{ optimum.why_flat }}{% endif %} Choose another goal, or widen the ranges, to look for a difference.</p>
+    {% else %}
+    <p id="optimizer-summary-result" class="lead">For the goal &ldquo;{{ optimum.objective|lower }}&rdquo;, the model ranks first {{ optimum.best.temperature }}&nbsp;°C, {{ optimum.best.sugar }}&nbsp;g/L of sugar and {{ optimum.best.inoculum }}&nbsp;g/L of yeast at the start, which gives {{ optimum.best.value }}&nbsp;{{ optimum.unit }} in a run of {{ optimum.hours }}&nbsp;h, with {{ optimum.limit_text }}. Read it as &ldquo;better than the others listed&rdquo;, not as the amount a real batch would give.</p>
+    {% for flag in optimum.flags %}
+    <div class="engine-notice optimizer-flag" role="note">
+      <p class="caps notice-head">On the edge of the range</p>
+      <p>{{ flag|typeset }}</p>
+    </div>
+    {% endfor %}
+    {% set rank_rows = [] %}
+    {% for row in optimum.ranking %}
+    {% set tag_cell %}{{ tags(["setting", "paper"]) }}{% endset %}
+    {% set _ = rank_rows.append({"cells": {"rank": row.rank, "temperature": row.temperature, "sugar": row.sugar, "inoculum": row.inoculum, "value": row.value, "difference": row.difference, "residual": row.residual, "tags": tag_cell}}) %}
+    {% endfor %}
+    <p id="optimizer-ranking-note" class="aside-note">The conditions are your settings. The numbers they give rest on cited values from papers, which were measured in other conditions than a real batch of yours (the table of values below says which), and that is why each row carries both tags. The table lists the best five different combinations the search tried. A difference shown as 0.0 (or 0.00) is smaller than the last digit shown, so those rows are tied on this goal even when the last digit of their values differs.{% if optimum.is_time %} Sugar at or below {{ optimum.threshold }}&nbsp;g/L counts as used up, which is the team&rsquo;s {{ term("Depletion threshold", "depletion threshold") }}, a definition and not a measurement.{% endif %}</p>
+    {{ results_table("optimizer-ranking", [
+      {"key": "rank", "label": "Rank"},
+      {"key": "temperature", "label": "Temperature (°C)"},
+      {"key": "sugar", "label": "Sugar at the start (g/L)"},
+      {"key": "inoculum", "label": "Yeast at the start (g/L)"},
+      {"key": "value", "label": optimum.short|capitalize ~ " (" ~ optimum.unit ~ ")"},
+      {"key": "difference", "label": "Compared with the best (" ~ optimum.unit ~ ")"},
+      {"key": "residual", "label": "Sugar left at the end (g/L)"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], rank_rows, "") }}
+
+    <h4>How far the top result could move</h4>
+    <p id="optimizer-bands-summary" class="aside-note">The bands come from {{ optimum.draws_used }} of {{ optimum.draws_requested }} seeded draws with the random seed {{ optimum.seed }}, worked out for the top result only. They show the 5th to the 95th percentile (the value that 5% of the draws fall below, and the value that 95% fall below; the middle of the draws is the median), and they understate the real uncertainty, because every value with no published spread is held fixed. They say how far the top result could move, not whether another combination would beat it.</p>
+    {% set band_rows = [] %}
+    {% for row in optimum.bands %}
+    {% set tag_cell %}{{ tags(["setting", "paper"]) }}{% endset %}
+    {% set _ = band_rows.append({"cells": {"quantity": row.label|typeset, "as_run": row.as_run, "low": row.low, "median": row.median, "high": row.high, "reached": row.reached, "unit": row.unit|typeset, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("optimizer-bands", [
+      {"key": "quantity", "label": "What"},
+      {"key": "as_run", "label": "As run"},
+      {"key": "low", "label": "5th percentile"},
+      {"key": "median", "label": "Middle of the draws"},
+      {"key": "high", "label": "95th percentile"},
+      {"key": "reached", "label": "Draws with a value"},
+      {"key": "unit", "label": "Unit"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], band_rows, "") }}
+    {% endif %}
+    <p id="optimizer-counts" class="aside-note">{{ optimum.evaluations }} runs of the batch model were used: {{ optimum.searched }} on the grid and {{ optimum.refine_runs }} in the refine step. {{ optimum.feasible }} of the {{ optimum.searched }} grid combinations were feasible, which means they met {{ optimum.limit_text }} and had a value for this goal.{% if optimum.could_not_run %} {{ optimum.could_not_run }} could not be run by the solver and were counted as infeasible.{% endif %}</p>
+    <dl id="optimizer-reading" class="kv reading">
+      {% if optimum.outcome == "ranked" %}
+      <dt>What this means</dt>
+      <dd>For the values it was given, the model puts the first row above the others on this goal. Rows whose value is close to the first are nearly as good on that goal. To see the whole time course of a row, type its numbers into the form above and predict the batch.</dd>
+      {% else %}
+      <dt>What this means</dt>
+      <dd>On this goal and in these ranges the model has no reason to prefer one combination over another, so it does not pick one. That is a result about the model, and it says nothing about whether a real batch would differ.</dd>
+      {% endif %}
+      <dt>What it cannot tell you</dt>
+      <dd>It cannot tell you that a real batch would rank the same way, or finish in the time shown, because the model has not been compared with a real fermentation. The ranking was worked out with the cited values only, so it does not say how sure the ranking is: the bands show how far the top result&rsquo;s own numbers could move, not whether another row would beat it. The best combination found may not be the best that exists, because the search tries a limited number of combinations.</dd>
+    </dl>
+  </section>
+  {% endif %}
+</section>
 
 <section id="modelling-choices" class="band" aria-labelledby="choices-heading">
   <div class="band-head">

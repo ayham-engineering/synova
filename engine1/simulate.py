@@ -32,6 +32,10 @@ from engine1.parameters import KineticParams, Refusal, validate_params, YPS_THEO
 SOLVER_METHOD = "Radau"
 RTOL = 1e-8
 ATOL = 1e-10
+# The looser tolerances the prototype used for its uncertainty runs. Only the Monte Carlo draws
+# use them; the as-run prediction and the port-fidelity check keep RTOL and ATOL above.
+DRAW_RTOL = 1e-6
+DRAW_ATOL = 1e-8
 
 # Sugar at or below this counts as depleted. It is a definition taken from the
 # prototype, not a measured value; the page and the docs say so.
@@ -83,6 +87,8 @@ def simulate_batch(
     n_points: int = 289,
     P0: float = 0.0,
     G0: float = 0.0,
+    rtol: float = RTOL,
+    atol: float = ATOL,
 ) -> TimeCourse:
     """Simulate a batch with fixed parameters (no temperature scaling).
 
@@ -94,7 +100,7 @@ def simulate_batch(
     t_eval = np.linspace(0.0, t_end, n_points)
     y0 = np.array([X0, S0, P0, G0, 0.0, 0.0])
     sol = solve_ivp(
-        batch_rhs(params), (0.0, t_end), y0, method=SOLVER_METHOD, t_eval=t_eval, rtol=RTOL, atol=ATOL
+        batch_rhs(params), (0.0, t_end), y0, method=SOLVER_METHOD, t_eval=t_eval, rtol=rtol, atol=atol
     )
     if not sol.success:
         raise RuntimeError(f"The {SOLVER_METHOD} solver stopped at t={sol.t[-1] if len(sol.t) else 0:g} h: {sol.message}")
@@ -106,7 +112,12 @@ def simulate_batch(
 
 
 def simulate_conditions(
-    conditions: Conditions, params: KineticParams, env: Environment, n_points: int = PAGE_POINTS
+    conditions: Conditions,
+    params: KineticParams,
+    env: Environment,
+    n_points: int = PAGE_POINTS,
+    rtol: float = RTOL,
+    atol: float = ATOL,
 ) -> TimeCourse:
     """Simulate a batch under user conditions: temperature scales the growth
     rate, then the batch is solved."""
@@ -117,6 +128,8 @@ def simulate_conditions(
         t_end=conditions.duration_h,
         params=effective,
         n_points=n_points,
+        rtol=rtol,
+        atol=atol,
     )
 
 

@@ -2,7 +2,7 @@
 
 Inputs are the cited parameter values and spreads from the config (real published
 numbers) and conditions a user would type, so nothing here is data. Every expected
-value is computed by a direct run of the simulate seam with the draw's own numbers,
+value is computed by a direct run of the simulate seam with the draw's own numbers and the draws' solver tolerances,
 which is what a draw is defined to be, so the module cannot drift from the model.
 """
 
@@ -15,7 +15,7 @@ import pytest
 
 from engine1.environment import CardinalTemps
 from engine1.parameters import PARAM_KEYS, YPS_THEORETICAL_MAX, KineticParams, load_environment_config, load_kinetics_config, params_from_config
-from engine1.simulate import Conditions, Environment, compute_metrics, simulate_conditions
+from engine1.simulate import DRAW_ATOL, DRAW_RTOL, Conditions, Environment, compute_metrics, simulate_conditions
 from engine1.uncertainty import (
     MIN_DRAWS,
     Spread,
@@ -141,7 +141,9 @@ def test_each_draw_is_a_direct_run_of_the_model_with_that_draws_numbers() -> Non
     assert len(ensemble.used) == FEW and not ensemble.refused
     for row, i in enumerate(ensemble.used):
         drawn_params, drawn_cardinals = draw_inputs(params, env.cardinals, ensemble.draws, i)
-        direct = simulate_conditions(CONDITIONS, drawn_params, replace(env, cardinals=drawn_cardinals))
+        direct = simulate_conditions(
+            CONDITIONS, drawn_params, replace(env, cardinals=drawn_cardinals), rtol=DRAW_RTOL, atol=DRAW_ATOL
+        )
         assert np.array_equal(ensemble.curves["ethanol"][row], direct.ethanol)
         assert np.array_equal(ensemble.curves["biomass"][row], direct.biomass)
         assert ensemble.metrics["final_ethanol_g_L"][row] == compute_metrics(direct).final_ethanol_g_L
@@ -200,8 +202,8 @@ def test_the_paired_difference_is_worked_out_draw_by_draw() -> None:
     for row, i in enumerate(result.used):
         drawn_params, drawn_cardinals = draw_inputs(params, env.cardinals, result.draws, i)
         scenario_env = replace(env, cardinals=drawn_cardinals)
-        direct_a = compute_metrics(simulate_conditions(a, drawn_params, scenario_env))
-        direct_b = compute_metrics(simulate_conditions(b, drawn_params, scenario_env))
+        direct_a = compute_metrics(simulate_conditions(a, drawn_params, scenario_env, rtol=DRAW_RTOL, atol=DRAW_ATOL))
+        direct_b = compute_metrics(simulate_conditions(b, drawn_params, scenario_env, rtol=DRAW_RTOL, atol=DRAW_ATOL))
         assert result.difference["final_ethanol_g_L"][row] == direct_b.final_ethanol_g_L - direct_a.final_ethanol_g_L
         assert result.a.metrics["final_ethanol_g_L"][row] == direct_a.final_ethanol_g_L
         assert result.b.metrics["final_ethanol_g_L"][row] == direct_b.final_ethanol_g_L
@@ -274,3 +276,39 @@ def test_the_cardinals_used_by_a_draw_start_from_the_working_ones() -> None:
     assert cardinals.T_min == drawn.values["T_min"][0]
     assert cardinals.T_opt == drawn.values["T_opt"][0]
     assert cardinals.T_max == drawn.values["T_max"][0]
+
+
+# Fixed before the loose tolerances were measured: with the draws at the looser tolerances, no band edge may
+# move by this much against the same draws at the tight ones. 0.05 g/L is about a tenth of a percent of the
+# smallest ethanol value on the page's bands, and 0.05 h is three minutes of a batch that takes about a day.
+BAND_EDGE_LIMIT_G_L = 0.05
+DEPLETION_EDGE_LIMIT_H = 0.05
+
+
+def test_looser_solver_tolerances_for_the_draws_move_the_band_edges_by_less_than_the_stated_amount(monkeypatch: pytest.MonkeyPatch) -> None:
+    params, env, plan = _setup()
+    loose = run_ensemble(CONDITIONS, params, env, plan, 2026, 100)
+    monkeypatch.setattr("engine1.uncertainty.DRAW_RTOL", 1e-8)
+    monkeypatch.setattr("engine1.uncertainty.DRAW_ATOL", 1e-10)
+    tight = run_ensemble(CONDITIONS, params, env, plan, 2026, 100)
+
+    assert list(loose.used) == list(tight.used)
+    for name in ("biomass", "sugar", "ethanol", "glycerol"):
+        for edge_loose, edge_tight in zip(loose.band(name), tight.band(name), strict=True):
+            assert float(np.max(np.abs(edge_loose - edge_tight))) < BAND_EDGE_LIMIT_G_L, name
+    for name, limit in (("depletion_time_h", DEPLETION_EDGE_LIMIT_H), ("final_ethanol_g_L", BAND_EDGE_LIMIT_G_L), ("final_biomass_g_L", BAND_EDGE_LIMIT_G_L)):
+        for a, b in zip(summarise(loose.metrics[name]), summarise(tight.metrics[name]), strict=True):
+            assert abs(a - b) < limit, name
+
+
+def test_the_as_run_prediction_keeps_the_tight_tolerances() -> None:
+    params, env, _ = _setup()
+    assert simulate_conditions(CONDITIONS, params, env).ethanol[-1] == simulate_conditions(CONDITIONS, params, env, rtol=1e-8, atol=1e-10).ethanol[-1]
+
+
+def test_a_deadline_that_has_passed_stops_the_draws_and_gives_no_partial_bands() -> None:
+    import time
+
+    params, env, plan = _setup()
+    with pytest.raises(TimeoutError):
+        run_ensemble(CONDITIONS, params, env, plan, 2026, FEW, deadline=time.monotonic() - 1.0)

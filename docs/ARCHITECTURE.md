@@ -210,7 +210,7 @@ inoculum and run length in; yeast, sugar, ethanol and glycerol over time out) an
 explains why the earlier engine was retired. The page also draws seeded 5th to 95th percentile
 uncertainty bands around the prediction and compares two batches on the same
 draws (below, "Uncertainty bands"). The rest of the planned engine
-(an optimizer, the validation comparison) is not built.
+(the validation comparison) is not built. The conditions optimizer is (below, "Conditions optimizer").
 The subsections below, down to "Shape", describe the retired design and
 are kept as the record of what was built and why it was retired. They are
 replaced, one section at a time, as the new engine is built.
@@ -417,3 +417,20 @@ out of scope - this was flagged from the project's earliest planning as
 a time sink without a metabolic-modelling specialist, and the three
 functions above are chosen specifically because each is a single,
 well-defined model call.
+
+### Conditions optimizer (ticket 09)
+
+`engine1/optimizer.py` calls the simulate seam and does not change it. `optimize(request, params, env)`
+runs a 6 by 6 by 4 grid over temperature, initial sugar and inoculum (inoculum on a log scale), then a
+pattern-search refine from the best grid point. Every point is one as-run simulation with the cited
+values and the tight solver tolerances. The objective is one of final ethanol, ethanol per hour
+(`Metrics.productivity_g_L_h`) or time until the sugar is used up (negated, so larger is always
+better); a run with no value for the objective, such as a time for a batch that never depletes, is not a
+candidate. A run whose residual sugar exceeds the user's limit is infeasible. If the best and worst
+feasible grid values differ by less than 0.5% of the larger magnitude, the answer is "flat": no best is
+named and the page says the model cannot tell the conditions apart. A best within 0.1% of the range of a
+search bound is flagged. Runtime is bounded two ways: at most 184 simulations (144 grid plus 40 refine),
+so the same request always gives the same answer, and a 60 s clock that refuses the request if it is
+reached. Uncertainty bands are worked out by `uncertainty.run_ensemble` for the top result only. The
+Monte Carlo draws use the looser tolerances `DRAW_RTOL` and `DRAW_ATOL`; the as-run simulations, the
+search and the port-fidelity check use `RTOL` and `ATOL`.

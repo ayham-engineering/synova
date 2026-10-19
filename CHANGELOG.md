@@ -6,6 +6,19 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Conditions optimizer, and looser solver tolerances for the uncertainty draws (ticket 09)
+
+Added
+- A section on the Engine 1 page, "Find better conditions". The visitor picks one goal (the most ethanol at the end of the run, the most ethanol per hour, or the shortest time until the sugar is used up), a range to search for temperature, sugar at the start and yeast at the start, a fixed run length and the most sugar they accept left over. The answer is a ranking of the five best combinations found, each compared with the best, with uncertainty bands worked out for the top one only. Ported from synova-v7, the team's browser prototype (`engine1/optimizer.py`).
+- When the goal barely varies (under 0.5% between the best and worst feasible combinations) the page says the model cannot tell the conditions apart and names no best. For the ethanol at the end of the run it adds one sentence on why. A best on the edge of a range is flagged, and for yeast the flag says nothing in the model makes yeast cost anything. A run that leaves more sugar than the limit is infeasible and is never recommended.
+- A limit on each request, stated on the page: at most 184 batch runs and 60 s.
+- Glossary entries for Search range, Flat objective and Infeasible run, and a rewritten Conditions optimizer entry.
+
+Changed
+- The Monte Carlo draws use solver tolerances of 1e-6 (relative) and 1e-8 (absolute), the ones the prototype used for its uncertainty runs; the as-run prediction, the optimizer's search and the port-fidelity check keep 1e-8 and 1e-10. A default run with bands takes 2.7 s instead of 5.7 s. A test shows every band edge at the default run moves by less than 0.05 g/L (and a depletion-time edge by less than 0.05 h), limits fixed before the shift was measured.
+- The glossary entry "Cited measurement range" was replaced by "Search range", because it described the retired engine's refusal behaviour.
+- The Engine 1 page reference images were regenerated for the new section (see ENGINEERING_v2.md).
+
 ### 2026-10-19: Seeded uncertainty bands and a paired comparison of two batches (ticket 08)
 
 Added

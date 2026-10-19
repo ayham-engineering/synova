@@ -58,6 +58,16 @@ All data files above are kept out of git per this repo's size/data constraints (
   The uncertainty-bands step (ticket 08) ported nothing: `engine1/uncertainty.py` is new code written
   for this repository (seeded draws, percentile bands and the paired comparison), credited to
   iGEM Team Al-Nahrain-IRAQ 2026 and licensed Apache-2.0 like the rest.
+  The conditions-optimizer step (ticket 09) ported the optimizer of the prototype's
+  `packages/core/src/optimize.ts` to `engine1/optimizer.py`: a grid search over temperature, initial
+  sugar and inoculum (inoculum on a log scale) followed by a bounded pattern-search refine, the
+  rule that a run leaving more sugar than the user's limit is infeasible, the refusal to name a best
+  when the objective varies by less than 0.5%, and the flag on a best that sits on a search bound.
+  Left out: the economic and yield objectives and the one-at-a-time slices. Changed: a
+  time-to-depletion objective, a fixed cap on simulations and a clock limit per request, a smaller
+  grid, and a short ranking in place of a single answer. The module's header credits iGEM Team
+  Al-Nahrain-IRAQ 2026 and keeps the Apache-2.0 notice. The same step also gave the Monte Carlo
+  draws the solver tolerances the prototype used for its uncertainty runs (`engine1/simulate.py`).
   Each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description
