@@ -788,3 +788,27 @@ def test_the_value_the_ranking_gives_the_top_conditions_is_the_value_the_bands_t
     shown = view.optimizer_view(searched)
 
     assert shown["ranking"][0]["value"] == shown["bands"][0]["as_run"], "one set of conditions, one time until the sugar is used up"
+
+
+def test_the_residual_sugar_limit_starts_at_the_amount_the_page_counts_as_used_up(client: TestClient) -> None:
+    from engine1 import view
+    from engine1.simulate import DEPLETION_THRESHOLD_G_L
+
+    html = client.get("/engine1/").text
+    text = _text(html)
+
+    assert view.DEFAULT_VALUES["opt_max_residual"] == f"{DEPLETION_THRESHOLD_G_L:g}" == "1"
+    assert re.search(r'id="opt_max_residual" name="opt_max_residual" value="1"', html)
+    assert "The box starts at 1 g/L, the same amount at or below which this page counts the sugar as used up" in text
+    assert "never recommends a batch that leaves sugar unused" in text and "Raise it" in text
+
+
+@pytest.mark.parametrize("objective", ["titre", "productivity", "time_to_depletion"])
+def test_a_search_with_the_starting_values_never_recommends_a_batch_that_leaves_sugar_unused(objective: str) -> None:
+    from engine1 import view
+    from engine1.simulate import DEPLETION_THRESHOLD_G_L
+
+    searched = view.run_optimizer({**view.DEFAULT_VALUES, "opt_objective": objective, "opt_draws": "20"})
+
+    assert searched.optimum.best is not None and searched.optimum.ranking
+    assert all(e.metrics.residual_sugar_g_L <= DEPLETION_THRESHOLD_G_L for e in searched.optimum.ranking)

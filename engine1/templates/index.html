@@ -458,7 +458,7 @@
         <label class="field" for="opt_max_residual">Value in g/L, blank for no limit
           <input type="number" step="any" id="opt_max_residual" name="opt_max_residual" value="{{ form.entered.opt_max_residual }}"{{ invalid("opt_max_residual") }}>
         </label>
-        <p class="bounds-note">A run that leaves more sugar than this at the end is an {{ term("Infeasible run", "infeasible run") }} and is never recommended, because it wastes feedstock. A run that has no value for the goal, such as a time until the sugar is used up for a batch that never uses it up, is infeasible too.</p>
+        <p class="bounds-note">A run that leaves more sugar than this at the end is an {{ term("Infeasible run", "infeasible run") }} and is never recommended, because it wastes feedstock. The box starts at {{ opt.default_residual }}&nbsp;g/L, the same amount at or below which this page counts the sugar as used up (the {{ term("Depletion threshold", "depletion threshold") }}), so a search that starts here never recommends a batch that leaves sugar unused. Raise it to let the search consider batches that leave more. A run that has no value for the goal, such as a time until the sugar is used up for a batch that never uses it up, is infeasible too.</p>
         <p class="tag-line">{{ tags(["setting"]) }}</p>
         {{ field_error("opt_max_residual") }}
       </fieldset>

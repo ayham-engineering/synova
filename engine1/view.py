@@ -68,7 +68,8 @@ DEFAULT_VALUES = {
     "opt_inoculum_low": "0.05",
     "opt_inoculum_high": "5",
     "opt_duration_hours": "72",
-    "opt_max_residual": "5",
+    # The same 1 g/L the page counts as "sugar used up", so the starting search never recommends a batch that leaves sugar unused.
+    "opt_max_residual": f"{DEPLETION_THRESHOLD_G_L:g}",
     "opt_seed": str(uncertainty.DEFAULT_SEED),
     "opt_draws": str(uncertainty.DEFAULT_DRAWS),
 }
@@ -904,6 +905,7 @@ def optimizer_form() -> dict[str, Any]:
         "max_seconds": f"{optimizer.MAX_SECONDS:g}",
         "flat_limit": f"{100 * optimizer.FLAT_TOLERANCE:g}",
         "max_run_hours": f"{MAX_RUN_HOURS:g}",
+        "default_residual": f"{DEPLETION_THRESHOLD_G_L:g}",
         "min_draws": uncertainty.MIN_DRAWS,
         "max_draws": uncertainty.MAX_DRAWS,
     }

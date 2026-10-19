@@ -16,6 +16,7 @@ Added
 
 Changed
 - The Monte Carlo draws use solver tolerances of 1e-6 (relative) and 1e-8 (absolute), the ones the prototype used for its uncertainty runs; the as-run prediction, the optimizer's search and the port-fidelity check keep 1e-8 and 1e-10. A default run with bands takes 2.7 s instead of 5.7 s. A test shows every band edge at the default run moves by less than 0.05 g/L (and a depletion-time edge by less than 0.05 h), limits fixed before the shift was measured.
+- The most sugar the optimizer accepts left over starts at 1 g/L, the same amount at or below which the page counts the sugar as used up, so a search with the starting values never recommends a batch that leaves sugar unused. It can be raised, or left blank for no limit.
 - The glossary entry "Cited measurement range" was replaced by "Search range", because it described the retired engine's refusal behaviour.
 - The Engine 1 page reference images were regenerated for the new section (see ENGINEERING_v2.md).
 
