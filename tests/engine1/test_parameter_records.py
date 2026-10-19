@@ -126,10 +126,11 @@ def test_sources_read_only_in_abstract_say_so_and_do_not_invent_their_conditions
         assert spec["measured"]["medium"] == "Not stated in the abstract", key
 
 
-def test_a_source_that_could_not_be_reached_is_marked_not_verified() -> None:
+def test_a_source_that_could_not_be_reached_is_marked_not_reached_and_a_missing_source_no_source() -> None:
+    assert _records()["kd"]["verification"]["level"] == "no_source"
     for key in ("n_x", "n_p"):
         spec = _records()[key]
-        assert spec["verification"]["level"] == "not_verified", key
+        assert spec["verification"]["level"] == "not_reached", key
         assert "could not be reached" in spec["verification"]["how"] or "refused access" in spec["verification"]["how"]
 
 

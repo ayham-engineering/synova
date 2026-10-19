@@ -322,7 +322,8 @@ def records_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "fed_batch": len(fed_batch),
         "full_text": levels["full_text"],
         "abstract_only": levels["abstract_only"],
-        "not_verified": levels["not_verified"],
+        "not_reached": levels["not_reached"],
+        "no_source": levels["no_source"],
     }
 
 

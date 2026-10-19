@@ -244,28 +244,28 @@ The entries in this section belong to the retired Ghose-Tyagi engine ([ADR-0008]
 
 ## Batch kinetics model sources
 
-Read on 2026-10-19 by the project's AI assistant (Claude Code); not yet repeated by a team member. "Full text" means the passage giving the value was read in the paper's text on PubMed Central.
+Read on 2026-10-19 with AI assistance. Not yet verified by the team: no team member has yet re-checked these values against the papers. "Full text" means the passage giving the value was read in the paper's text on PubMed Central.
 
 ### Pagliardini et al. 2010
-Pagliardini J et al. (2010), "Quantitative evaluation of yeast's requirement for glycerol formation in very high ethanol performance fed-batch process", *Microbial Cell Factories* 9:36. DOI [10.1186/1475-2859-9-36](https://doi.org/10.1186/1475-2859-9-36), PMID 20492645, PMC2887396. **Used for:** µmax, Pmax,x, Yxs, Yps, Ygs (Table 3, column WT). **Verification:** full text. **Caveat:** measured in an aerated fed-batch with strain CEN.PK113-7D at pH 4 and 30 °C; Ygs is the whole-run yield and its printed spread is not usable.
+Pagliardini J et al. (2010), "Quantitative evaluation of yeast's requirement for glycerol formation in very high ethanol performance fed-batch process", *Microbial Cell Factories* 9:36. DOI [10.1186/1475-2859-9-36](https://doi.org/10.1186/1475-2859-9-36), PMID 20492645, PMC2887396. **Used for:** µmax, Pmax,x, Yxs, Yps, Ygs (Table 3, column WT). **Reading level:** full text. **Caveat:** measured in an aerated fed-batch with strain CEN.PK113-7D at pH 4 and 30 °C; Ygs is the whole-run yield and its printed spread is not usable.
 
 ### Boender et al. 2009
-Boender LGM et al. (2009), "Quantitative physiology of *Saccharomyces cerevisiae* at near-zero specific growth rates", *Applied and Environmental Microbiology* 75:5607-5614. DOI [10.1128/AEM.00429-09](https://doi.org/10.1128/AEM.00429-09), PMID 19592533, PMC2737911. **Used for:** ms (0.50 mmol of glucose per g of biomass per hour, abstract and Results). **Verification:** abstract only. The abstract was read directly and gives the value and the anaerobic glucose-limited chemostats; the strain (CEN.PK113-7D), medium, pH 5 and 30 °C come from the PubMed Central page as summarised by a fetch tool, were not read directly, and are marked so on the page. **Caveat:** anaerobic, glucose-limited, almost no growth.
+Boender LGM et al. (2009), "Quantitative physiology of *Saccharomyces cerevisiae* at near-zero specific growth rates", *Applied and Environmental Microbiology* 75:5607-5614. DOI [10.1128/AEM.00429-09](https://doi.org/10.1128/AEM.00429-09), PMID 19592533, PMC2737911. **Used for:** ms (0.50 mmol of glucose per g of biomass per hour, abstract and Results). **Reading level:** abstract only. The abstract was read directly and gives the value and the anaerobic glucose-limited chemostats; the strain (CEN.PK113-7D), medium, pH 5 and 30 °C come from the PubMed Central page as summarised by a fetch tool, were not read directly, and are marked so on the page. **Caveat:** anaerobic, glucose-limited, almost no growth.
 
 ### Zentou et al. 2021
-Zentou H et al. (2021), "A new model of alcoholic fermentation under a byproduct inhibitory effect", *ACS Omega* 6:4137-4146. DOI [10.1021/acsomega.0c04025](https://doi.org/10.1021/acsomega.0c04025), PMID 33644536, PMC7906595. **Used for:** Ks (11.4 to 11.7 g/L). **Verification:** full text. **Caveat:** dry yeast of unnamed strain, rich medium with added by-products, microaeration for two hours.
+Zentou H et al. (2021), "A new model of alcoholic fermentation under a byproduct inhibitory effect", *ACS Omega* 6:4137-4146. DOI [10.1021/acsomega.0c04025](https://doi.org/10.1021/acsomega.0c04025), PMID 33644536, PMC7906595. **Used for:** Ks (11.4 to 11.7 g/L). **Reading level:** full text. **Caveat:** dry yeast of unnamed strain, rich medium with added by-products, microaeration for two hours.
 
 ### Luong 1985
-Luong JHT (1985), "Kinetics of ethanol inhibition in alcohol fermentation", *Biotechnology and Bioengineering* 27:280-285. DOI [10.1002/bit.260270311](https://doi.org/10.1002/bit.260270311), PMID 18553670. **Used for:** Pmax,p (115 g/L). **Verification:** abstract only. **Caveat:** ATCC 4126, anaerobic batch; medium, pH and temperature not in the abstract.
+Luong JHT (1985), "Kinetics of ethanol inhibition in alcohol fermentation", *Biotechnology and Bioengineering* 27:280-285. DOI [10.1002/bit.260270311](https://doi.org/10.1002/bit.260270311), PMID 18553670. **Used for:** Pmax,p (115 g/L). **Reading level:** abstract only. **Caveat:** ATCC 4126, anaerobic batch; medium, pH and temperature not in the abstract.
 
 ### Thatipamala et al. 1992
-Thatipamala R, Rohani S, Hill GA (1992), "Effects of high product and substrate inhibitions on the kinetics and biomass and product yields during ethanol batch fermentation", *Biotechnology and Bioengineering* 40:289-297. DOI [10.1002/bit.260400213](https://doi.org/10.1002/bit.260400213), PMID 18601115. **Used for:** Ki,S (150 g/L, the level above which substrate inhibition occurs). **Verification:** abstract only. **Caveat:** an onset level, not a fitted constant; strain, medium, pH and temperature not in the abstract.
+Thatipamala R, Rohani S, Hill GA (1992), "Effects of high product and substrate inhibitions on the kinetics and biomass and product yields during ethanol batch fermentation", *Biotechnology and Bioengineering* 40:289-297. DOI [10.1002/bit.260400213](https://doi.org/10.1002/bit.260400213), PMID 18601115. **Used for:** Ki,S (150 g/L, the level above which substrate inhibition occurs). **Reading level:** abstract only. **Caveat:** an onset level, not a fitted constant; strain, medium, pH and temperature not in the abstract.
 
 ### Lip et al. 2020 (published version)
-Lip KYF et al. (2020), *Biotechnology Reports* 26:e00462. DOI [10.1016/j.btre.2020.e00462](https://doi.org/10.1016/j.btre.2020.e00462), PMID 32477898, PMC7251540. **Used for:** the ranges behind Tmin, Topt and Tmax (Results 3.1). **Verification:** full text. **Caveat:** aerobic 24-well microtiter plates on 7.5 g/L glucose, not chemostats; the curve form (Rosso et al. 1993) was not opened.
+Lip KYF et al. (2020), *Biotechnology Reports* 26:e00462. DOI [10.1016/j.btre.2020.e00462](https://doi.org/10.1016/j.btre.2020.e00462), PMID 32477898, PMC7251540. **Used for:** the ranges behind Tmin, Topt and Tmax (Results 3.1). **Reading level:** full text. **Caveat:** aerobic 24-well microtiter plates on 7.5 g/L glucose, not chemostats; the curve form (Rosso et al. 1993) was not opened.
 
 ### Ghose & Tyagi (1979), for the batch kinetics model
-**Used for:** the linear form behind nx and np (the value 1 is the team's choice). **Verification:** not verified in this ticket: not in PubMed, and the publisher page refused access on 2026-10-19.
+**Used for:** the linear form behind nx and np (the value 1 is the team's choice). **Reading level:** source not reached: not in PubMed, and the publisher page refused access on 2026-10-19.
 
 ### Ghose & Tyagi (1979)
 

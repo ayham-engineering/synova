@@ -34,7 +34,7 @@
     "pmid": "32477898",
     "preprint_doi": "10.1101/2020.01.30.926709",
     "form_source": "Rosso L, Lobry JR, Flandrois JP (1993) J Theor Biol 162:447-463, doi:10.1006/jtbi.1993.1099",
-    "provenance": "Values and conditions read from the paper's full text by the AI assistant (Claude Code) on 2026-10-19; not yet re-checked by a team member. The curve form (Rosso et al. 1993) was not reached and is not verified.",
+    "provenance": "Values and conditions read from the paper's full text with AI assistance on 2026-10-19. Not yet verified by the team: the sources were read with AI assistance, and no team member has yet re-checked the values against the papers. The curve form (Rosso et al. 1993) was not reached.",
     "limitations": [
       "Only growth rate depends on temperature. Ethanol yield, ethanol tolerance (Pmax) and death rate do not. This is why the model cannot show a temperature penalty on titre; it can show one on productivity.",
       "The midpoint of each range is a modelling choice, not any one strain's measured value.",
@@ -58,7 +58,7 @@
     },
     "mismatch": "Measured as growth in small plates with 7.5 g/L glucose and air, not in a high-sugar batch with ethanol building up. Ethanol is known to lower the temperature yeast prefers (van Uden and da Cruz Duarte 1981, abstract), and this model does not include that.",
     "form_verification": {
-      "level": "not_verified",
+      "level": "not_reached",
       "how": "Rosso, Lobry and Flandrois (1993) is a paywalled journal article and was not reached on 2026-10-19; the paper of Lip et al. names the cardinal temperature model with inflection point as its secondary model.",
       "checked": "2026-10-19"
     }

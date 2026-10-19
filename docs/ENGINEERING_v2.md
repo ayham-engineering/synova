@@ -839,7 +839,7 @@ Context, not pass criteria: over all 160 growing wells the median difference is 
 
 **Build/Test, step 5: parameter records with measurement conditions (2026-10-19).**
 
-*What was read.* Each parameter's source was fetched and its passage read by the AI assistant, not copied from the earlier review: Pagliardini et al. (2010) in full text (Methods, Table 3, Results); Zentou et al. (2021) in full text (Results); Lip et al. (2020) in full text (Methods 2.1 to 2.3, Results 3.1); Boender et al. (2009) by abstract, plus a PubMed Central page that a fetch tool summarised; Luong (1985) and Thatipamala et al. (1992) by abstract only (paywalled); Ghose and Tyagi (1979) and Rosso et al. (1993) could not be reached. The results, with locations and the conditions of every measurement, are in `docs/research/engine1-batch-model-parameter-sourcing.md`. The verification levels are 9 full text, 3 abstract only and 3 not verified across the 15 values (12 kinetic parameters and 3 cardinal temperatures).
+*What was read.* Each parameter's source was fetched and its passage read with AI assistance, not copied from the earlier review: Pagliardini et al. (2010) in full text (Methods, Table 3, Results); Zentou et al. (2021) in full text (Results); Lip et al. (2020) in full text (Methods 2.1 to 2.3, Results 3.1); Boender et al. (2009) by abstract, plus a PubMed Central page that a fetch tool summarised; Luong (1985) and Thatipamala et al. (1992) by abstract only (paywalled); Ghose and Tyagi (1979) and Rosso et al. (1993) could not be reached. The results, with locations and the conditions of every measurement, are in `docs/research/engine1-batch-model-parameter-sourcing.md`. The verification levels are 9 full text, 3 abstract only and 3 not verified across the 15 values (12 kinetic parameters and 3 cardinal temperatures).
 
 *Corrections found by re-reading.* The earlier notes said the glycerol yield was a growth-phase value (the paper gives it for the whole run); said the cardinal temperatures were measured in chemostats (they came from aerobic microtiter plates); and carried cross-checks against Yeast-GEM and a "plausible envelope" for glycerol that could not be re-checked. Two sentences in the first draft of this ticket's own records (about when µmax occurs and which yield changes most with air) were found to be inference and were removed.
 
@@ -857,7 +857,7 @@ Context, not pass criteria: over all 160 growing wells the median difference is 
 2. Five of the twelve kinetic values rest on one paper measured with air and sugar added in portions. No source here says how far that is from a closed batch without air, so the page says it plainly and does not guess.
 3. Only 9 of the 15 values could be checked against full text. Two sources were paywalled to abstract only, and one (Ghose and Tyagi) and the curve form (Rosso) could not be reached at all. Reading sources through a summarising tool is not the same as reading them, and the page and record now say which fields came that way.
 4. A shared filter changed an approved page; the visual reference tests caught it before a person did.
-5. The checking was done by the assistant and has not been repeated by a team member. Every "Full text read" label on the page says what was read, not that a person confirmed it.
+5. Not yet verified by the team: the sources were read with AI assistance and no team member has yet re-checked the values against the papers. Every "Full text read" label on the page says what was read, not that a person confirmed it.
 
 ---
 

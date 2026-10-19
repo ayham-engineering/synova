@@ -137,7 +137,7 @@
         "temperature": "Not applicable"
       },
       "verification": {
-        "level": "not_verified",
+        "level": "not_reached",
         "how": "Ghose and Tyagi (1979) is not in PubMed and its Wiley page refused access (HTTP 403) on 2026-10-19. An earlier review recorded a full-text read; that was not re-checked.",
         "checked": "2026-10-19"
       },
@@ -217,7 +217,7 @@
         "temperature": "Not applicable"
       },
       "verification": {
-        "level": "not_verified",
+        "level": "not_reached",
         "how": "Same as nx: the source could not be reached on 2026-10-19.",
         "checked": "2026-10-19"
       },
@@ -325,13 +325,13 @@
         "temperature": "Not applicable"
       },
       "verification": {
-        "level": "not_verified",
+        "level": "no_source",
         "how": "No source exists to check: the value is an assumption.",
         "checked": "2026-10-19"
       },
       "mismatch": null
     }
   },
-  "record_fields": "Each parameter holds: value, unit, status, uncertainty (the published spread, where the source gives one), source and doi, location (where in the source), measured (strain, aeration, culture_mode, medium, pH, temperature), verification (level full_text, abstract_only or not_verified, how, checked), mismatch (plain words where the conditions differ from how the model uses the value), and note. A condition the source does not state is written as not stated, never filled in.",
-  "checked_by": "Values and conditions were read from the sources by the AI assistant (Claude Code) on 2026-10-19 and have not yet been re-checked by a team member. Where a field came from a summarised page and not from text read directly, it says so."
+  "record_fields": "Each parameter holds: value, unit, status, uncertainty (the published spread, where the source gives one), source and doi, location (where in the source), measured (strain, aeration, culture_mode, medium, pH, temperature), verification (level full_text, abstract_only, not_reached or no_source, how, date read), mismatch (plain words where the conditions differ from how the model uses the value), and note. A condition the source does not state is written as not stated, never filled in.",
+  "checked_by": "Not yet verified by the team: the sources were read with AI assistance, and no team member has yet re-checked the values against the papers. Each record says how much of its source was read; where a field came from a page summarised by a tool and not read directly, it says so."
 }

@@ -86,7 +86,8 @@ CONDITION_FIELDS = ("strain", "aeration", "culture_mode", "medium", "pH", "tempe
 VERIFICATION_LEVELS = {
     "full_text": "Full text read",
     "abstract_only": "Abstract only",
-    "not_verified": "Not verified",
+    "not_reached": "Source not reached",
+    "no_source": "No source",
 }
 
 

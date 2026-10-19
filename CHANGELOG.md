@@ -9,7 +9,7 @@ so entries are grouped by date under "Unreleased" until one is made.
 ### 2026-10-19: Engine 1 shows where each value came from and what it was measured under (ticket 05)
 
 Added
-- Every parameter record holds its source and the place in it, the yeast strain, air, culture mode, medium, pH and temperature it was measured under, a verification level (full text read, abstract only, not verified), its published spread where there is one, and a plain-words mismatch note where the conditions differ from the batch the model simulates. A record with a missing field is refused when the page loads.
+- Every parameter record holds its source and the place in it, the yeast strain, air, culture mode, medium, pH and temperature it was measured under, a reading level (full text read, abstract only, source not reached, no source), its published spread where there is one, and a plain-words mismatch note where the conditions differ from the batch the model simulates. A record with a missing field is refused when the page loads.
 - The Engine 1 page shows all of this beside each of the 15 values. The five values from Pagliardini et al. (2010) carry an "Aerated fed-batch" warning beside the number, with a sentence above the table saying why air matters. The table stacks on one line per cell below 1230 px wide.
 - `docs/research/engine1-batch-model-parameter-sourcing.md`, the sourcing record for the new parameter set; new entries in `docs/SOURCES.md`; CONTEXT.md entries for Fed-batch, Measurement conditions and Verification level.
 

@@ -247,7 +247,7 @@ def test_every_row_of_the_table_of_values_shows_where_in_the_source_the_conditio
         assert "Where in it:" in text and "Published spread:" in text, text[:80]
         for label in ("Yeast", "Air", "How it was grown", "Medium", "Acidity (pH)", "Temperature"):
             assert label in text, (label, text[:80])
-        assert re.search(r"Full text read|Abstract only|Not verified", text), text[:80]
+        assert re.search(r"Full text read|Abstract only|Source not reached|No source", text), text[:80]
 
 
 def test_the_aerated_fed_batch_warning_sits_in_the_row_of_each_pagliardini_value(client: TestClient) -> None:
@@ -269,10 +269,10 @@ def test_the_sentence_above_the_table_counts_what_the_table_shows(client: TestCl
     text = _text(client.get("/engine1/").text)
 
     assert "Of the 15 values below, 5 were measured in a fed-batch" in text
-    assert "9 were checked against the full text of the paper, 3 against its abstract only, and 3 could not be checked" in text
+    assert "9 were read in the full text of the paper, 3 in its abstract only, 2 cite a paper that could not be reached, and 1 has no source" in text
     assert "about 6 mmol of oxygen per gram of yeast made while it grew" in text
     assert "So growth, yeast yield and ethanol yield may differ without air" in text
-    assert "done by the project’s AI assistant and has not yet been repeated by a team member" in text
+    assert "Not yet verified by the team: the sources were read with AI assistance, and no team member has yet re-checked them against the papers" in text
 
 
 def test_a_typed_yield_replaces_the_papers_row_and_drops_the_warning_that_belonged_to_the_paper(
