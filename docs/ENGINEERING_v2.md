@@ -787,6 +787,17 @@ clean over 100 files.
 6. The Ethanol Red curve file has a trailing space in its time column name and irregular time steps (7 to 35 minutes), and the CEN.PK113-7D record ends at about 43 h, not 48. The method handles irregular times.
 7. No page changed in this ticket, so the shape, craft, polish and audit passes had nothing to run on.
 
+**Pre-registration, step 4, attempt 2 (written 2026-10-19, before any change to the method).**
+
+The team accepted attempt 1 as a recorded failure and decided on one bounded diagnosis. The source of `smooth.spline` and growthrates stays closed. The steps, in order:
+
+1. Check the `right − 1e-15` curvature evaluation in the exact-maximum search for numeric fragility, and fix it if it is a bug.
+2. In the throwaway R environment, call `smooth.spline(time_h, log(signal), spar = 0.7)` on the six 20 g/L glucose wells and read only its documented return values: `lambda`, `df`, `ratio`, `spar`, `fit$knot`, `fit$nk`, fitted values (`y`) and `x`. Also read whatever growthrates documents as the spline fit of `fit_spline`. Compare ours with these step by step (knot positions, ratio r, λ, effective degrees of freedom, fitted values). Fix only differences in how the spline is fitted. The target is to match the fit, never the published µmax, and the published values are not consulted while fixing.
+3. Re-run the unchanged pre-registered check (0.5% on the six wells, all 174 no-growth calls) as attempt 2. Attempt 1's failure stays in this log and as a strict expected failure record.
+4. If attempt 2 also fails, stop. The method ships labelled "differs from Trivellin et al.'s computation by about 1.5–7% on reference wells", and the growth ratio is stated to be affected too, because the error differs by strain (+6.6% CEN.PK113-7D, +1.5% Ethanol Red).
+
+Also done in this step, independent of the outcome: the unused `all_knots` option is removed, the constant 256 is named, the fixture loader in the tests is shared, and the upstream µmax2 duplication is recorded in docs/DATA.md as an observation about the source data (the authors are not contacted).
+
 ---
 
 ## 23. The project broke its own no-synthetic-data rule in its tests (2026-10-19)
