@@ -896,6 +896,26 @@ Context, not pass criteria: over all 160 growing wells the median difference is 
 5. A small change to the retired engine's notes moved the one reference image that was already the heaviest in history, so even a wording correction has a storage cost; WebP reduced it from 3 MB to 0.6 MB.
 6. Not yet verified by the team: the Table 1 values and their locations were read by the assistant and have not been re-checked by a team member.
 
+**Pre-registration, step 10: the date-waste consistency check (written 2026-10-19, before the new engine has been run on it).**
+
+*What this is.* A qualitative consistency check of the new engine's ranking of conditions against the only published date-waste study, Ahmad et al. 2021 (*Food Science & Nutrition* 9(4):2066-2074, DOI 10.1002/fsn3.2175, open access). It is not validation. Only the order of conditions is compared, never an ethanol number.
+
+*What the paper supplies (read in full text on 2026-10-19).* Three results are the paper's own: a temperature of 30 °C, an inoculum of 25%, and a 36 to 72 h window. The inoculum levels come from its Table 2 (5, 10, 15, 20, 25, 30, 35, 40, 45 and 50%, besides a no-inoculum control, which is left out of the sweep because the model cannot start without yeast). The temperatures 30, 35 and 40 °C come from its text. The lowest tested temperature, 25 °C, is read from the horizontal axis of its Fig. 1 and is recorded as read from the figure, not from the text, which describes it only as "a lower temperature".
+
+*Levels, fixed now.* Temperature 25 (from the figure), 30, 35 and 40 °C. Inoculum 5 to 50% in steps of 5. That is 40 conditions at each of two harvest times, 36 h and 72 h.
+
+*Modelling choices declared now.* The paper's own sugar level is not an independent result (see cycle 16), so the sugar at the start is 200 g/L, and the seed culture's yeast density is 5 g/L, so that an inoculum of p% means p/100 × 5 g/L of yeast at the start (1.25 g/L at 25%). Both are choices of the team, from no paper. Everything else is the page's cited parameter set, unchanged, with the paper's own strain-specific temperature input (the CEN.PK113-7D cardinal temperatures switched in on step 6, before this check).
+
+*What is compared.* Each of the 40 conditions is run once through the Engine 1 page's own route (a POST of the batch form with the run length set to the harvest time) and the ethanol at the end of the run is read from the page's time-course readout, in g/L to one decimal. The conditions are ranked by that number, highest first. The harvest times are analysed separately.
+
+*Pass criterion, fixed now.* The check passes at a harvest time if the top-ranked condition has a temperature within ±2.5 °C of 30 °C and an inoculum within ±10 percentage points of 25%. If several conditions share the top displayed value, every one of them must meet both limits, since the model has then not singled one out. The check passes overall only if both the 36 h and the 72 h harvests pass. Each is reported separately. A flat objective, meaning that the highest and lowest ethanol over the 40 conditions differ by less than 0.5% of the highest (the optimizer's own rule), counts as a fail.
+
+*On the tolerance.* The ±10 point inoculum tolerance is the one in the committed legacy test that ran against the retired engine. The superseded draft in cycle 21 proposed ±5. Both were fixed before any run of the new engine, and ±10 is the one used here.
+
+*Stated before the run.* A pass on temperature is not independent evidence. The model scales growth speed by the Rosso relation, whose optimum is an input (about 30 °C for CEN.PK113-7D), so a ranking that puts 30 °C first mostly restates that input. Only the inoculum half and the flat-objective outcome can carry information, and the result repeats this whatever it is. Also, the model makes the final ethanol a cited yield times the sugar used, so at a harvest long enough for every condition to finish, many conditions may tie; that is the model's behaviour, and a tie at the top is scored by the rule above.
+
+*Failure handling.* A failure is kept as a strict expected failure and recorded as a finding. No parameter, level or tolerance changes because of it.
+
 ---
 
 ## 23. The project broke its own no-synthetic-data rule in its tests (2026-10-19)
