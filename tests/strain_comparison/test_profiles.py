@@ -69,12 +69,10 @@ def test_hint_status_is_one_of_the_enum_values():
     assert {h.status for p in Profile for h in hints_for(p).values()} <= set(HintStatus)
 
 
-def test_loader_rejects_an_unknown_hint_status(tmp_path, monkeypatch):
-    bad = tmp_path / "hints.csv"
-    bad.write_text(
-        "profile,condition,hint,rationale,source,status\n"
-        "lignocellulosic,HMF_6,relevant,why,,made-up\n"
-    )
+def test_loader_rejects_an_unknown_hint_status(real_hints_with_one_defect, monkeypatch):
+    # The project's real hints file with one defect: the status of the real HMF_6 row is "made-up",
+    # which is not one of the allowed statuses.
+    bad = real_hints_with_one_defect("HMF_6", status="made-up")
     monkeypatch.setattr(profiles, "HINTS_PATH", bad)
     profiles._hints.cache_clear()
     try:

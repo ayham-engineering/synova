@@ -6,7 +6,7 @@ cross-reference.
 Reference data lives outside git under the gitignored `Data/` directory
 (docs/DATA.md). Their location is configurable via `ENGINE2_R64_PATH`,
 `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH` so tests can point at
-synthetic fixtures instead. Each file is parsed once per path and cached
+real subsets of the same files instead. Each file is parsed once per path and cached
 for the process - the GAF is ~139k lines. See docs/specs/spec-layers-0-4.md.
 """
 

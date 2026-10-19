@@ -10,7 +10,8 @@ engines' design, see [ARCHITECTURE.md](ARCHITECTURE.md).
 - Raw and intermediate data sit in `Data/`, which is git-ignored. Data files
   stay out of git and are destined for Zenodo (not yet uploaded). The only
   exceptions are the Strain comparison table and its test fixture below
-  (ADR-0007).
+  (ADR-0007), and the small real test fixtures and example files described
+  in "Test fixtures and example files" (ADR-0009).
 - Dependencies for the whole repository, notebooks included, are pinned in
   the root `requirements.txt`.
 - The notebooks in `experiments/` were first run in Google Colab with data
@@ -108,6 +109,66 @@ These assume ideal solutions and complete conversion. They come from stoichiomet
   - 300 g/L sucrose: 300 / 342.30 = 0.88 osmol/L, or ~1.75 osmol/L if fully hydrolysed to glucose and fructose.
 
   So Trivellin's high NaCl condition is *more* osmotically severe than the sucrose medium. The gap lies in the kind of stress (ionic, not sugar) and in the sugar range tested (≤ 65 g/L glucose), not in its severity.
+
+## Test fixtures and example files (real data)
+
+The project's rule is that no data is synthetic, and that rule covers test data. Until 2026-10-19 Engine 2's fixtures were invented, and the two example files offered to visitors on the Engine 2 page were copies of them, labelled "a synthetic test file". They are replaced by small real subsets of published data, built by one script and checked by a test. The decision and its trade-offs are in [ADR-0009](adr/0009-test-fixtures-are-small-real-subsets.md), and the audit that found the problem is cycle 23 of [ENGINEERING_v2.md](ENGINEERING_v2.md).
+
+Every fixture is **real**, or **real with exactly one named defect** where a test needs a case that real data does not contain. `tests/engine2/fixtures/PROVENANCE.json` records, for each file, its class, source, licence, row count, SHA-256 and (for a defect) what was changed and which real file it is based on. `tests/test_fixtures_are_real.py` fails the suite if a fixture is unregistered, if a checksum no longer matches, or if a marker of the old invented data returns.
+
+### What the fixtures are
+
+| File (in `tests/engine2/fixtures/`) | Class | Rows | Used for |
+|---|---|---|---|
+| `schurch2016_counts_wt_vs_snf2_200genes.csv` | real | 200 genes, 6 samples | the raw-counts path; also the example file offered on the Engine 2 page |
+| `schurch2016_deseq2_snf2_vs_wt_200genes.csv` | real (derived) | 200 | the precomputed path and the layer evidence; also the other example file |
+| `schurch2016_deseq2_two_contrasts_200genes.csv` | real (derived) | 200 | contrast selection (two contrasts that share a reference) |
+| `r64_annotation_subset.csv` | real (subset) | 199 | gene names, descriptions and loci |
+| `sgd_gaf_subset.gaf` | real (subset) | 19 | GO term matching |
+| `verified_catalogue_subset.csv` | real (subset) | 4 | the verified catalogue |
+| `defects/defect_duplicate_sample_names.csv` | real with one named defect | 20 | rejection of a duplicated sample name |
+| `defects/defect_non_integer_count.csv` | real with one named defect | 20 | rejection of a count written as a decimal |
+| `defects/defect_legacy_group_hint_row.csv` | real with one named defect | 20 | rejection of the legacy layout |
+| `defects/defect_unrecognised_contrast_columns.csv` | real with one named defect | 20 | rejection of a file with no recognisable contrast |
+| `defects/defect_r64_blank_coordinates.csv` | real with one named defect | 199 | a resolved gene with no coordinates |
+| `defects/defect_gaf_not_qualifier.gaf` | real with one named defect | 19 | a negated annotation |
+| `defects/defect_gaf_alias_collision.gaf` | real with one named defect | 19 | an ambiguous annotation row that carries a checked term |
+| `defects/defect_catalogue_secondary_status.csv` | real with one named defect | 4 | a catalogue entry with a secondary status |
+
+The two example files in `shell/static/examples/` are byte-for-byte copies of the first two files, and a test checks that. Two small tests also build a defect at test time from a real row: a hint with a changed status (Strain comparison), and an identifier changed on a real DESeq2 row (an accession with its version altered, and the shared mitochondrial accession).
+
+### Where each real source comes from, and its licence
+
+**Read counts and the DESeq2 results derived from them.** Schurch NJ, Schofield P, Gierliński M, Cole C, et al. (2016), *RNA* 22(6):839–851, [doi:10.1261/rna.053959.115](https://doi.org/10.1261/rna.053959.115), with Gierliński M, Cole C, Schofield P, Schurch NJ, et al. (2015), *Bioinformatics* 31(22):3625–3630, [doi:10.1093/bioinformatics/btv425](https://doi.org/10.1093/bioinformatics/btv425). The experiment has 48 wild-type and 48 *snf2*-deletion replicates of *S. cerevisiae* (BY4741). The counts are `Preprocessed_data/WT_countdata.tar.gz` and `Snf2_countdata.tar.gz` from [bartongroup/profDGE48](https://github.com/bartongroup/profDGE48) at commit `375dc0d57d9d1fa96a4245a6530e0fda34305891`, pinned by SHA-256 in the build script. Wild-type replicates 1 to 3 are the reference. The test group is *snf2* replicates 1 to 3 (contrast `Snf2set1_vs_WT`, also used as the single contrast `Snf2_vs_WT`), and the second contrast uses *snf2* replicates 4, 5 and 7 against the same wild-type replicates, skipping replicate 6, which is on the authors' own bad-replicate list. The DESeq2 results were computed here with pydeseq2 0.5.4, design `~condition`, on all 7,126 genes with no low-count filter (as a user's own DESeq2 run would give), and then restricted to the 200 genes, so some rows have the undefined adjusted p-value that DESeq2 genuinely gives to low-count genes.
+
+*Licence evidence, read on 2026-10-19.* The repository's `LICENCE` is the MIT licence, "Copyright (c) 2016 Christian Cole, Marek Gierlinski, Pieta Schofield, Nicholas Schurch. The University of Dundee". The article's page states "available under a Creative Commons License (Attribution 4.0 International)", and the raw reads are in the European Nucleotide Archive (project PRJEB5348), where the INSDC policy is "free and unrestricted access to all of the data records" with credit given by citation. The authors' `CITATION` file asks that both papers be cited, which this project does. This is the project's reading and not a legal opinion. The MIT text refers to "software and associated documentation files", and the authors published these preprocessed counts inside that repository. The project relies on that and on the INSDC policy, and the reading should be confirmed with the team's advisor before the wiki freeze.
+
+**R64 gene annotation.** `Data/R64.csv`, the project's local copy of the R64 annotation from Ensembl (descriptions are SGD's). Ensembl's legal page states that it "imposes no restrictions on access to, or use of, the data", with a caveat that users are responsible for any third-party restrictions; SGD's site footer carries a Creative Commons Attribution 4.0 badge. SHA-256 `3f6f65fc…acb81`.
+
+**GO annotations.** `Data/sgd.gaf`, generated by the Gene Ontology Consortium on 2026-05-21. The Consortium's citation policy states that its data and data products "are licensed under the Creative Commons Attribution 4.0 Unported License", and asks that the release be named, which the subset's header does. SHA-256 `e70470bd…0db`.
+
+**Verified catalogue.** Four of the 18 rows of the team's own catalogue (`Data/literature_gene_catalog (2).csv`, SHA-256 `02e518fa…a1691`), unchanged. It is the team's compilation of facts from the papers it cites, under this repository's licence.
+
+### How the genes were chosen
+
+The 200 genes are 23 chosen for what the tests need (each is validated against the real data by the build script, which stops if a source stops supporting its role) plus a fixed-step systematic sample of the other genes that have at least ten reads across the six samples. The roles include SNF2 itself, the gene deleted in the knockout condition, which falls by a log2 fold change of about −7.6 and so gives the suite an independent positive control; the four hexose transporter genes that matter for glucose uptake; genes carrying each of the six GO terms Engine 2 checks; an unnamed gene that is a real catalogue entry; real genes absent from R64; and mitochondrial genes with an undefined adjusted p-value.
+
+### Cases that real data does not contain
+
+The tests need several cases that the real files do not contain, which is why the defect fixtures exist. In each, exactly one thing is changed and the change is recorded.
+
+- The real GAF has no NOT-qualified annotation of any of the six checked terms, so one real annotation has its qualifier changed to NOT.
+- The real GAF has no ambiguous row that carries a checked term, so one real row of the gene DDR2 has its GO term replaced by a checked one.
+- The real R64 has no gene without coordinates, so one real row has its coordinates emptied.
+- No real mitochondrial gene is significant, so the shared mitochondrial accession is tested with the real 21S rRNA row (an mtDNA gene) keyed by that accession, and an accession with its version altered is tested the same way. Both are made inside the test.
+- None of the six genes with a secondary catalogue entry is significant, so the unnamed gene's real entry has its source type replaced by a real secondary text from the same catalogue.
+- The malformed uploads (a duplicated sample name, a decimal count, a legacy hint row, unrecognised column names) are malformed by definition, so each is real data with that one fault.
+
+`tests/engine2/test_defect_fixtures_catch_faults.py` checks that the defect fixtures do their job: it breaks the engine on purpose in the three ways the GAF and catalogue fixtures are designed to expose, and confirms that each fault shows on its fixture.
+
+### Rebuilding, and its limits
+
+`python -m tests.engine2.build_fixtures --reference-dir Data --cache <directory>` rebuilds every file. It needs the network once, for the counts, and the three local reference files, whose SHA-256 it checks. Those local files are not yet on Zenodo, so without them the fixtures cannot be rebuilt, but the committed fixtures and their checksums let anyone run the test suite. The subsets are small by design (200 genes), so they show that the engine behaves correctly on real genes and cannot show how well it performs on a whole genome.
 
 ## Analysis pipeline (`experiments/`)
 

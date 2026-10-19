@@ -6,6 +6,43 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-19: Test fixtures are real data
+
+Changed
+- Every Engine 2 test fixture is now real data, or real data with one named defect. The invented fixtures
+  (placeholder genes, made-up counts, a GAF file and a catalogue that said they were not real) are replaced by
+  200 genes of real read counts from Schurch et al. (2016), real DESeq2 results computed from them, and real rows
+  of R64, the SGD gene association file and the team's verified catalogue. See
+  `docs/adr/0009-test-fixtures-are-small-real-subsets.md` and cycle 23 of the engineering log.
+- The two example files offered on the Engine 2 page are copies of the real files, and the page now says what they
+  are (an example drawn from a published experiment, not the project's own, with the results computed here).
+  The two Engine 2 reference images were regenerated.
+- Engine 2 tests were ported to real rows with their names and assertion strength kept. The expected result of the
+  raw-counts analysis now comes from an independent pydeseq2 run recorded at build time, and the knocked-out gene
+  SNF2 must fall. Two Strain comparison tests build their hint rows from a real row with one changed field.
+- The README's AI-use disclosure names every Claude model found in the commit trailers (four, with date ranges)
+  and says that model versions changed during the project. The Strain fixtures' provenance now states a licence.
+  A docstring in `engine2/annotation.py` that still called the test fixtures synthetic was corrected; no behaviour changed.
+- `make reproduce` pointed at a test path that moved when the retired Engine 1 went to `legacy/`, so it stopped with an error.
+  It now runs the retired engine's date-waste check from `tests/legacy`, and the prose paths in `docs/SOURCES.md` and
+  `docs/ARCHITECTURE.md` that described that engine's files as current were updated.
+
+Added
+- `tests/engine2/build_fixtures.py`, which writes every Engine 2 fixture from inputs pinned by SHA-256, and
+  `tests/engine2/fixtures/PROVENANCE.json`, which records each file's class, source, licence and checksum.
+- `tests/test_fixtures_are_real.py`, which fails the suite if a fixture is unregistered, if a checksum no longer
+  matches, or if a marker of the old invented data returns.
+- `tests/engine2/test_defect_fixtures_catch_faults.py`, which breaks the engine on purpose in three ways and checks that
+  each fault shows on its defect fixture.
+- `docs/DATA.md`, section "Test fixtures and example files (real data)", and ADR-0009.
+
+Removed
+- The ten invented Engine 2 fixture files and the two invented example files.
+
+Attribution
+- Data: Schurch et al. (2016) and Gierliński et al. (2015), counts from bartongroup/profDGE48 (MIT); R64 from
+  Ensembl; SGD; Gene Ontology Consortium (CC BY 4.0). Nothing has been ported from synova-v7.
+
 ### 2026-10-19: Engine 1 retired, holding page in its place
 
 Changed

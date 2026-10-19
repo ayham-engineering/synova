@@ -297,7 +297,7 @@ A request outside it is refused, not answered with a warning. Temperature
 (the span of the cited cardinal temperatures) and inoculum (the 5-50%
 Ahmad et al. 2021 tested) have cited ranges. **Initial sugar has none**:
 its bound is an explicit gap and the search is not clamped
-(`engine1/bounds.py`). The temperature bound covers only where growth is
+(`legacy/engine1/bounds.py`). The temperature bound covers only where growth is
 cited to occur; the kinetic constants were fitted at one temperature, so
 it is not a range over which the model is validated.
 

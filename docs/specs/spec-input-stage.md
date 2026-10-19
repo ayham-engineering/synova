@@ -1,3 +1,5 @@
+> **Reversed (2026-10-19).** This spec's decision to use synthetic fixtures broke the project's rule that no data is synthetic, and it was reversed: every fixture is now real data, or real data with one named defect ([ADR-0009](../adr/0009-test-fixtures-are-small-real-subsets.md), cycle 23 of [ENGINEERING_v2.md](../ENGINEERING_v2.md)). The text below is kept unchanged as the record of what was decided.
+
 ## Problem Statement
 
 Engine 2's analysis layers are specified but there is no way for anyone to actually put data into them. Today, using Engine 2 means opening a notebook, editing a hard-coded path, and knowing in advance which columns of a DESeq2 file matter — which restricts the tool to the person who wrote the notebook.

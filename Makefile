@@ -26,10 +26,11 @@ test: install
 	$(PY) -m mypy
 
 # Rebuild strains/data/trivellin_phenotypes.csv from the pinned upstream commit
-# (ADR-0007), check it against the committed hash, then run the Engine 1
-# date-waste validation check, which is a known, expected failure (xfail).
+# (ADR-0007), check it against the committed hash, then run the retired
+# Engine 1's date-waste check (tests/legacy), which is a known, expected
+# failure (xfail) kept as the record of why that engine was replaced.
 reproduce: install
 	$(PY) -m strains.build_trivellin_table
 	git diff --exit-code -- strains/data
 	$(PY) -m pytest tests/strains/test_trivellin_table.py -q
-	$(PY) -m pytest tests/engine1/test_date_waste_validation.py -rx -q
+	$(PY) -m pytest tests/legacy/engine1/test_date_waste_validation.py -rx -q

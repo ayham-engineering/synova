@@ -17,7 +17,8 @@ from fastapi.testclient import TestClient
 from engine1.app import app as engine1_app
 from engine2.app import app as engine2_app
 from strain_comparison.app import app as strain_app
-from tests.conftest import ENGINE2_FIXTURES_DIR, ENGINE2_REFERENCE_DATA_PATHS
+from tests.conftest import ENGINE2_REFERENCE_DATA_PATHS
+from tests.engine2.real_fixtures import COUNTS, DE_SINGLE, DEFECT_NON_INTEGER_COUNT, SINGLE_CONTRAST
 
 def assert_every_local_link_resolves(client: TestClient, url: str, html: str) -> int:
     checked = 0
@@ -50,22 +51,23 @@ def test_engine_2_on_its_own_shows_its_name_and_no_dead_links(monkeypatch: pytes
     for variable, path in ENGINE2_REFERENCE_DATA_PATHS.items():
         monkeypatch.setenv(variable, path)
     client = TestClient(engine2_app)
-    pre = open(f"{ENGINE2_FIXTURES_DIR}/precomputed_ranked_genes_3x2.csv", "rb").read()
-    raw = open(f"{ENGINE2_FIXTURES_DIR}/clean_standard_input_200x6.csv", "rb").read()
+    pre = DE_SINGLE.read_bytes()
+    raw = COUNTS.read_bytes()
 
     upload = client.post("/uploads/precomputed", files={"file": ("x.csv", pre, "text/csv")}).json()["upload_id"]
     pages = {
         "/": client.get("/").text,
         f"/uploads/{upload}/contrasts": client.get(f"/uploads/{upload}/contrasts").text,
-        f"/uploads/{upload}/contrast": client.post(f"/uploads/{upload}/contrast", json={"contrast": "TEST_vs_CTRL"}).text,
+        f"/uploads/{upload}/contrast": client.post(f"/uploads/{upload}/contrast", json={"contrast": SINGLE_CONTRAST}).text,
         f"/uploads/{upload}/contrast/confirm": client.post(
-            f"/uploads/{upload}/contrast/confirm", json={"contrast": "TEST_vs_CTRL", "confirmed": True}
+            f"/uploads/{upload}/contrast/confirm", json={"contrast": SINGLE_CONTRAST, "confirmed": True}
         ).text,
     }
     raw_id = client.post("/uploads/raw-counts", files={"file": ("x.csv", raw, "text/csv")}).json()["upload_id"]
     pages[f"/uploads/{raw_id}/checklist"] = client.get(f"/uploads/{raw_id}/checklist").text
     pages["/uploads/raw-counts"] = client.post(
-        "/uploads/raw-counts", files={"file": ("bad.csv", b"Geneid,s1,s2\nG1,1.5,2\n", "text/csv")}
+        "/uploads/raw-counts",
+        files={"file": ("bad.csv", DEFECT_NON_INTEGER_COUNT.read_bytes(), "text/csv")},
     ).text
     assert "ranked-genes" in pages[f"/uploads/{upload}/contrast/confirm"]
     checked = 0

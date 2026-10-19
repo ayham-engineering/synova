@@ -25,13 +25,13 @@
     <legend class="sr-only">Input path</legend>
     <div class="choices">
       <label class="choice">
-        <input type="radio" name="path" value="precomputed" data-endpoint="/uploads/precomputed" data-example="precomputed_ranked_genes_3x2.csv" data-hint="DESeq2 results, CSV, one row per gene" data-example-note="precomputed_ranked_genes_3x2.csv &mdash; a synthetic test file" data-default>
+        <input type="radio" name="path" value="precomputed" data-endpoint="/uploads/precomputed" data-example="schurch2016_deseq2_snf2_vs_wt_200genes.csv" data-hint="DESeq2 results, CSV, one row per gene" data-example-note="schurch2016_deseq2_snf2_vs_wt_200genes.csv &mdash; an example, not the project&rsquo;s own experiment. DESeq2 results computed here from read counts published by Schurch et al. (2016): yeast with the SNF2 gene deleted against normal yeast, for 200 of the study&rsquo;s roughly 7,000 genes" data-default>
         <span class="caps path">Path A</span>
         <span class="path-name">DESeq2 results</span>
         <span class="path-about">A wide CSV: <code>Geneid</code>, then <code>log2FC_X_vs_Y</code> and <code>padj_X_vs_Y</code> pairs. You pick a contrast and confirm its reference group.</span>
       </label>
       <label class="choice">
-        <input type="radio" name="path" value="raw-counts" data-endpoint="/uploads/raw-counts" data-example="clean_standard_input_200x6.csv" data-hint="Integer counts, CSV, one column per sample" data-example-note="clean_standard_input_200x6.csv &mdash; a synthetic test file, samples s1&ndash;s6">
+        <input type="radio" name="path" value="raw-counts" data-endpoint="/uploads/raw-counts" data-example="schurch2016_counts_wt_vs_snf2_200genes.csv" data-hint="Integer counts, CSV, one column per sample" data-example-note="schurch2016_counts_wt_vs_snf2_200genes.csv &mdash; an example, not the project&rsquo;s own experiment. Read counts (how many sequencing reads matched each gene, a measure of how active it is) published by Schurch et al. (2016) for 200 of the study&rsquo;s roughly 7,000 genes: three repeat samples of normal (wild-type) yeast, WT_rep01&ndash;03, and three with the SNF2 gene deleted, Snf2_rep01&ndash;03">
         <span class="caps path">Path B</span>
         <span class="path-name">Raw counts</span>
         <span class="path-about"><code>Geneid</code> plus one integer column per sample. You assign each sample a role; DESeq2 runs here.</span>
@@ -51,7 +51,7 @@
   <div class="upload-actions">
     <button class="btn btn-measured" type="submit" data-submit disabled>Upload this file</button>
     <button class="btn-ghost" type="button" data-example-button>Use the example file</button>
-    <span class="note" data-example-note-text>precomputed_ranked_genes_3x2.csv &mdash; a synthetic test file</span>
+    <span class="note" data-example-note-text>schurch2016_deseq2_snf2_vs_wt_200genes.csv &mdash; an example, not the project&rsquo;s own experiment. DESeq2 results computed here from read counts published by Schurch et al. (2016): yeast with the SNF2 gene deleted against normal yeast, for 200 of the study&rsquo;s roughly 7,000 genes</span>
   </div>
   <noscript><p class="refusals">This step needs JavaScript to send your file. The same upload can be made by posting a file to <code>uploads/raw-counts</code> or <code>uploads/precomputed</code>.</p></noscript>
   <p class="refusals">Refused with a reason, never silently fixed: non-integer counts, duplicate sample IDs, a file with no matching contrast columns, or a legacy group-hint file.</p>

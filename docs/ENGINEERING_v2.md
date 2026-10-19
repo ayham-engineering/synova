@@ -681,6 +681,83 @@ is never used to judge the new one.
 
 ---
 
+## 23. The project broke its own no-synthetic-data rule in its tests (2026-10-19)
+
+**Design.** The project's rule is that no data is synthetic, and that the rule covers test data. Engine 2's tests did not follow it. Its fixtures were invented from the first commits: genes called "Test gene one", made-up counts for 200 invented genes, a GAF file whose own header said "Synthetic fixture ... not the real SGD GAF", and a catalogue citing "Test et al. 2025 Test Journal" with a placeholder DOI. Nothing noticed the breach, because no test enforced the rule. Two early specs had also written the choice down as a design decision. The input-stage spec said "Fixtures are small synthetic files committed alongside the tests", and the layers spec said "Reference data is synthetic and committed with the tests". The two example files offered to visitors on the Engine 2 page were copies of those fixtures, labelled "a synthetic test file". The rebuild plan asked for an audit of every fixture in every app, and this cycle records it.
+
+The method was to list every file under the test directories and every file offered to visitors, and every test module that builds its own data, and to class each item as **real**, **real with one named defect**, or **synthetic**. A fourth class, **not data**, covers inputs that are settings or strings and not observations: a sugar type and concentration typed into a calculator, a process temperature, a set of conditions picked in a form, a text string tested against a typography rule, or a hostile string whose purpose is to be shown as text. The target was that nothing remains in the synthetic class.
+
+**The audit.**
+
+| Item | Class before | What was done | Class now |
+|---|---|---|---|
+| `clean_standard_input_200x6.csv` (Engine 2; also a visitor example) | synthetic: 200 invented genes, invented counts | replaced by 200 genes of real read counts, three wild-type and three snf2-deletion replicates (Schurch et al. 2016) | real |
+| `precomputed_ranked_genes_3x2.csv` (Engine 2; also a visitor example) | synthetic: five rows, invented values, a made-up identifier | replaced by real DESeq2 results computed from the real counts | real, derived |
+| `wide_multicontrast_5x2.csv` | synthetic | replaced by real results for two contrasts that share a reference | real, derived |
+| `no_recognisable_contrasts.csv` | synthetic | the real results table with its columns renamed | real with one defect |
+| `duplicate_sample_ids_2x3.csv` | synthetic | real counts with one sample column renamed to duplicate another | real with one defect |
+| `non_integer_counts_2x2.csv` | synthetic | real counts with one count written as a decimal | real with one defect |
+| `legacy_group_hint_2x3.csv` | synthetic | real counts with the legacy group-hint row above the header | real with one defect |
+| `r64_annotation.csv` | synthetic: invented descriptions and coordinates, and a gene symbol attached to the wrong identifier | real R64 rows for the 200 genes | real subset |
+| `sgd_annotation.gaf` | synthetic (its own header said so) | real GAF rows for the six checked terms and for one ambiguous gene | real subset |
+| `literature_catalog.csv` | synthetic: a placeholder paper, placeholder DOIs, and CRZ1 attached to the wrong identifier | four real rows of the team's verified catalogue, unchanged | real subset |
+| `shell/static/examples/*.csv` (two files shown to visitors) | synthetic, labelled as such on the page | byte-for-byte copies of the two real files above; the page now says what they are | real |
+| `tests/strains/fixtures/trivellin_robustness_upstream*.csv` | real: output of the upstream authors' own R scripts | unchanged; its provenance now states a class, a source and a licence | real |
+| Engine 2 tests: 39 layer tests with inline gene rows | synthetic: invented genes, fold changes and p-values | every row is a real DESeq2 row looked up by gene; reference values are real rows | real |
+| Engine 2 tests: raw-counts flow, precomputed flow, upload store | synthetic: invented sample names, genes and counts of rows | real sample names and genes; expected results from an independent pydeseq2 run | real |
+| Engine 2 tests: escaping tests | invented placeholder gene and values around hostile strings | the hostile strings are kept (they are the point) and attached to a real row | real with one defect |
+| Two tests posting an inline made-up upload (`G1,1.5,2`) | synthetic | the real counts with one decimal count | real with one defect |
+| Strain comparison tests: two hand-typed hint rows (one with the status "made-up") | synthetic | a real hint row with one field changed, built at test time | real with one defect |
+| Strain comparison tests: Trivellin table, robustness fixture, heatmap | real | unchanged | real |
+| Strain comparison and shell tests: sugar type and concentration, process temperature, conditions chosen, typography strings, expected well lists from the paper's own preprocessing | not data | unchanged; the well lists are documented in `docs/DATA.md` | not data / real |
+| Retired Engine 1 tests (`tests/legacy`, ten modules; itemised below) | not data: the engine's own cited parameters and grids a user would type | unchanged | not data |
+| Visual reference images | screenshots, not data | regenerated only where a page changed | not data |
+
+**Result.** In a fresh environment built by `make install` from the system Python 3.12.15, whose 159 installed packages match the pins exactly, `make test` gives 490 passed and 2 expected failures (the retired engine's recorded date-waste failure), and mypy is clean over 91 files. Before the fixture work, at the end of the previous step, the same suite gave 466 passed and 2 expected failures. `make reproduce` exits cleanly. Rebuilding the fixtures from their pinned sources reproduces every checksum exactly.
+
+**The test modules, one by one.** The audit table groups tests by what they use. This table lists every module that builds or reads data, so nothing is hidden inside a group row. "Not data" means the module's inputs are settings a user would type, cited parameters, or strings tested against a rule, and none is an observation presented as one.
+
+| Module | What it feeds the code | Class |
+|---|---|---|
+| `tests/engine2/test_layers_stub.py` | real DESeq2 rows looked up by gene; real R64, GAF and catalogue rows; three real-with-one-defect fixtures | real, real with one defect |
+| `tests/engine2/test_defect_fixtures_catch_faults.py` | the same real rows and defect fixtures, with the engine broken on purpose | real, real with one defect |
+| `tests/engine2/test_raw_counts_flow.py` | the real counts, and three real-with-one-defect uploads | real, real with one defect |
+| `tests/engine2/test_precomputed_flow.py` | the real DESeq2 tables, one real-with-one-defect upload, one defect catalogue | real, real with one defect |
+| `tests/engine2/test_rendering_escaping.py` | the real SNF2 row with a hostile string in one field | real with one defect |
+| `tests/engine2/test_upload_store.py` | the real sample names | real |
+| `tests/engine2/test_engine2_standalone.py`, `tests/shell/test_assets.py` | the two real example files | real |
+| `tests/test_standalone_links.py`, `tests/visual/test_engine2_flow.py` | the real example files and the real counts with one decimal count | real, real with one defect |
+| `tests/test_fixtures_are_real.py` | the fixture files and their provenance | real |
+| `tests/strains/test_trivellin_table.py` | the committed Trivellin table; well lists from the authors' own preprocessing, documented in `docs/DATA.md` | real |
+| `tests/strain_comparison/test_heatmap.py`, `test_robustness.py`, `test_strain_comparison_http.py` | the committed Trivellin table and the upstream robustness fixture | real |
+| `tests/strain_comparison/test_gaps.py` | a sugar type, a concentration and a process temperature typed into a calculator | not data |
+| `tests/strain_comparison/test_profiles.py`, `test_export.py` | the project's real hints file, with one field changed in two tests | real, real with one defect |
+| `tests/shell/test_shell.py`, `tests/test_typography.py`, `tests/test_process_context.py` | pages, a typography string, and the retired engine's own parameters | not data |
+| `tests/shell/test_engine1_holding_page.py` | the recorded finding that the page shows, which a test re-derives from the retired engine | model output, recorded |
+| `tests/legacy/engine1/test_engine1_parameters.py`, `test_date_waste_validation.py` | the retired engine's cited parameters and the one published study's three fields | real |
+| `tests/legacy/engine1/test_app.py`, `test_grid_sweep.py`, `test_request_validation.py`, `test_presentation.py`, `test_engine1_form_via_shell.py`, `test_engine1_standalone.py` | grids of temperature, sugar and inoculum, which are settings a user would type, and the retired engine's own output | not data |
+| `tests/legacy/engine1/test_mass_accounting_finding.py` | the retired engine's output and the recorded finding | model output, recorded |
+| `tests/visual/*` | screenshots and pages | not data |
+
+The only change to product code in this cycle outside the Engine 2 page is a docstring in `engine2/annotation.py` that still said the tests used synthetic fixtures. It changes no behaviour.
+
+**Build/Test.** All the Engine 2 fixtures are now written by one script, `tests/engine2/build_fixtures.py`, from inputs pinned by SHA-256, with each file registered in `tests/engine2/fixtures/PROVENANCE.json` with its class, source, licence and checksum. The counts are from the repository `bartongroup/profDGE48`, whose licence is MIT, with the article under CC BY 4.0 and the raw reads public at the European Nucleotide Archive. The reference rows are from R64 (Ensembl, with SGD descriptions) and the SGD gene association file (Gene Ontology Consortium, CC BY 4.0). The licence of each was read at its source on 2026-10-19 and is quoted in `docs/DATA.md`, which also records a residual judgement about the count table (the MIT text refers to software and documentation) for the team to confirm. The decision to commit these small real subsets, an extension of the exception ADR-0007 made for the Trivellin table, is ADR-0009.
+
+The genes were chosen for what the tests need, and the build script validates each choice against the real data and stops if a source ever stops supporting it. A test, `tests/test_fixtures_are_real.py`, fails the suite if a fixture is unregistered, if a checksum no longer matches, if a defect fixture does not name its real base file, or if a marker of the old invented data returns. It was checked by hand, on the day it was written, to fail on an added unregistered file, on a tampered checksum and on a planted old marker. That check was not kept as a test. Every Engine 2 test was ported with its name and the strength of its assertions kept, and where a test now compares the engine with a number, the number comes from an independent source: the raw-counts result is compared with a direct pydeseq2 run recorded at build time, and the knocked-out gene SNF2 must fall, which the data supply.
+
+*The product page.* The example notes on the Engine 2 page, and the note shown on the results page after an example is used, said "a synthetic test file" and "placeholders, not real biology". They now say what the example is: an example, not the project's own experiment, drawn from a published experiment, with the 200 genes a selection from roughly 7,000. A fresh cold reader found one problem of accuracy in the first rewrite, which called the precomputed example "real results from published data" when the project computed those results itself from the published read counts. That was corrected, together with the unexplained terms it found (read counts, replicates, SGD, the catalogue) and a missing disclaimer on two of the three notes. Findings about the rest of that page, which this cycle did not rewrite, are recorded as open: Engine 1, Engine 2 and Strain comparison are never defined there, and RNA-seq, contrast, reference group, DESeq2, adjusted p-value and the other column names are unexplained. The two Engine 2 reference images were regenerated and no other: the page is 55 px taller at 1280 px wide (1212 to 1267) and 81 px taller at 360 px wide (1823 to 1904), identical above y = 898 and y = 1401 respectively, because the example note under the upload buttons is longer and wraps to more lines.
+
+**Learn.**
+
+1. Two specs chose synthetic fixtures on purpose, and the product labelled them honestly, so the breach was a decision that nobody revisited. A rule that no test enforces is forgotten, which is why this cycle adds the guard test as well as the new files.
+2. Engine 2 behaves correctly on real data. The 39 layer tests passed on real genes with their logic unchanged, the raw-counts path reproduced an independently computed result exactly (the same 33 significant genes, with SNF2 shown as falling; the independent run gives it a log2 fold change of about −7.5), and no engine defect was found. That is a stronger statement than the old tests could make, because the old values had been chosen to fit.
+3. The invented fixtures were wrong about real biology. They attached CRZ1 to the identifier YAL001C (CRZ1 is YNL027W) and EFB1 to YAL003C (the real identifier is YAL003W). A reader who trusted the fixtures would have learned false things. The real catalogue entry for the unnamed gene YOL162W is a knockout that "was not consistently improved", and that real result now appears in the integration test and the example.
+4. Real data lacks several cases the old tests assumed. The real GAF has no NOT-qualified annotation of the six checked terms and no ambiguous row that carries one. The real R64 has no gene without coordinates, no real mitochondrial gene is significant, and none of the six secondary catalogue entries is significant. Each needed a fixture with one named defect. A defect fixture is only worth having if a broken engine behaves differently on it, so `tests/engine2/test_defect_fixtures_catch_faults.py` breaks the engine on purpose in three ways (an ambiguous row indexed under its first name, the NOT qualifier ignored, and every catalogue entry read as primary) and checks that each fault shows on its fixture. The same file's counterpart, `test_layers_stub.py`, checks the correct behaviour on the same fixtures.
+5. A run in a clean environment found a defect that the earlier runs could not. `make reproduce` had stopped working when the retired Engine 1 moved to `legacy/`, because its last step still named the old test path, and pytest reported a usage error for the missing file. Earlier runs used an environment that was not built by `make install`, and `make reproduce` had not been run since the move. It now runs the retired engine's check from its new location and exits cleanly.
+6. The fixtures are 200 genes, so they show that the engine is correct on real genes and say nothing about performance on a whole genome. The fixtures cannot be rebuilt without the project's local reference files, which are not yet on Zenodo, though the committed files and their checksums let anyone run the suite. The licence reading for the count table is a judgement to be confirmed with the team's advisor. Defect fixtures are allowed by the rule as written, and each is recorded.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known

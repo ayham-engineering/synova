@@ -1,45 +1,57 @@
-def _result(de_table, **provenance_overrides):
-    provenance = {
-        "input_path": "raw_counts",
-        "reference_group": "WT",
-        "test_group": "MUT",
-        "contrast_label": "MUT_vs_WT",
-        "sample_roles": {
-            "s1": "reference",
-            "s2": "reference",
-            "s3": "test",
-            "s4": "test",
-            "s5": "excluded",
-        },
-        "filters_applied_by_us": ["low_count_drop"],
-        "filters_unknown_upstream": [],
-    }
-    provenance.update(provenance_overrides)
-    return {"de_table": de_table, "provenance": provenance}
+"""Engine 2's layers (significance, gene names, loci, GO terms, catalogue), over HTTP.
+
+Every row posted here is a real DESeq2 result for a real yeast gene, and every
+reference lookup reads a real subset of R64, the SGD gene association file or
+the team's verified catalogue. Where real data lacks a case a test needs, the
+test uses a fixture that is real data with one named defect, says so, and
+the defect is recorded in tests/engine2/fixtures/PROVENANCE.json. Sources and
+licences are in that file and in tests/engine2/real_fixtures.py: counts from
+Schurch et al. (2016), doi:10.1261/rna.053959.115 (MIT repository, CC BY 4.0
+article); R64 from Ensembl; GO annotations CC BY 4.0.
+"""
+
+from tests.engine2.real_fixtures import (
+    ADE1,
+    ADH1,
+    DDR2,
+    DEFECT_CATALOGUE_SECONDARY_STATUS,
+    DEFECT_GAF_ALIAS_COLLISION,
+    DEFECT_GAF_NOT_QUALIFIER,
+    DEFECT_R64_BLANK_COORDINATES,
+    HSP12,
+    MITO_NA,
+    PDC6,
+    SHARED_MITO_ACCESSION,
+    SNF2,
+    UNNAMED,
+    UNRESOLVED,
+    accession_of,
+    catalogue_row,
+    catalogue_rows,
+    de_row,
+    gaf_rows_without_one_systematic_name,
+    genes_sharing_accession,
+    layers_payload as _result,
+    r64_row,
+    r64_rows,
+    with_identifier,
+)
 
 
 def test_gene_above_threshold_survives_and_below_it_is_dropped(client):
-    payload = _result(
-        [
-            {"Geneid": "YAL001C", "log2FoldChange": -6.58, "padj": 0.001},
-            {"Geneid": "YAL002W", "log2FoldChange": 0.2, "padj": 0.9},
-        ]
-    )
+    # SNF2 falls by log2FC -7.6 (significant); ADH1 barely moves (log2FC -0.25, padj 0.46).
+    payload = _result([de_row(SNF2), de_row(ADH1)])
 
     response = client.post("/layers", json=payload)
 
     assert response.status_code == 200
     genes = [row["Geneid"] for row in response.json()["rows"]]
-    assert genes == ["YAL001C"]
+    assert genes == [SNF2]
 
 
 def test_undefined_padj_gene_is_excluded_but_counted_separately(client):
-    payload = _result(
-        [
-            {"Geneid": "YAL001C", "log2FoldChange": 1.5, "padj": None},
-            {"Geneid": "YAL002W", "log2FoldChange": 1.5, "padj": 0.9},
-        ]
-    )
+    # Q0060 is a real DESeq2 row with log2FC -1.6 and an undefined adjusted p-value.
+    payload = _result([de_row(MITO_NA), de_row(ADH1)])
 
     response = client.post("/layers", json=payload)
 
@@ -53,7 +65,7 @@ def test_undefined_padj_gene_is_excluded_but_counted_separately(client):
 
 
 def test_threshold_and_rationale_appear_in_layer_notes(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
@@ -64,13 +76,7 @@ def test_threshold_and_rationale_appear_in_layer_notes(client):
 
 
 def test_tested_not_testable_and_passed_counts_appear_in_output(client):
-    payload = _result(
-        [
-            {"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001},
-            {"Geneid": "YAL002W", "log2FoldChange": 0.1, "padj": 0.9},
-            {"Geneid": "YAL003C", "log2FoldChange": 1.5, "padj": None},
-        ]
-    )
+    payload = _result([de_row(SNF2), de_row(ADH1), de_row(MITO_NA)])
 
     response = client.post("/layers", json=payload)
 
@@ -81,43 +87,33 @@ def test_tested_not_testable_and_passed_counts_appear_in_output(client):
 
 
 def test_rows_are_ordered_by_fold_change_magnitude_with_direction_preserved(client):
-    payload = _result(
-        [
-            {"Geneid": "YAL001C", "log2FoldChange": 1.5, "padj": 0.01},
-            {"Geneid": "YAL002W", "log2FoldChange": -6.58, "padj": 0.001},
-            {"Geneid": "YAL003C", "log2FoldChange": 3.0, "padj": 0.02},
-        ]
-    )
+    # log2FC: UNNAMED +1.26, SNF2 -7.58, PDC6 +2.89, all real and all significant.
+    payload = _result([de_row(UNNAMED), de_row(SNF2), de_row(PDC6)])
 
     response = client.post("/layers", json=payload)
 
     rows = response.json()["rows"]
-    assert [row["Geneid"] for row in rows] == ["YAL002W", "YAL003C", "YAL001C"]
+    assert [row["Geneid"] for row in rows] == [SNF2, PDC6, UNNAMED]
     by_gene = {row["Geneid"]: row for row in rows}
-    assert by_gene["YAL002W"]["direction"] == "down"
-    assert by_gene["YAL003C"]["direction"] == "up"
-    assert by_gene["YAL001C"]["direction"] == "up"
+    assert by_gene[SNF2]["direction"] == "down"
+    assert by_gene[PDC6]["direction"] == "up"
+    assert by_gene[UNNAMED]["direction"] == "up"
 
 
 def test_each_row_carries_an_explicit_rank(client):
-    payload = _result(
-        [
-            {"Geneid": "YAL001C", "log2FoldChange": 1.5, "padj": 0.01},
-            {"Geneid": "YAL002W", "log2FoldChange": -6.58, "padj": 0.001},
-        ]
-    )
+    payload = _result([de_row(UNNAMED), de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
     rows = response.json()["rows"]
     ranks = {row["Geneid"]: row["rank"] for row in rows}
-    assert ranks["YAL002W"] == 1
-    assert ranks["YAL001C"] == 2
+    assert ranks[SNF2] == 1
+    assert ranks[UNNAMED] == 2
 
 
 def test_provenance_is_returned_unchanged_including_unknown_upstream_note(client):
     payload = _result(
-        [{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}],
+        [de_row(SNF2)],
         input_path="precomputed",
         filters_applied_by_us=[],
         filters_unknown_upstream=["low_count_drop"],
@@ -129,7 +125,7 @@ def test_provenance_is_returned_unchanged_including_unknown_upstream_note(client
 
 
 def test_empty_result_when_nothing_passes_states_counts_and_threshold(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 0.2, "padj": 0.9}])
+    payload = _result([de_row(ADH1)])
 
     response = client.post("/layers", json=payload)
 
@@ -143,41 +139,47 @@ def test_empty_result_when_nothing_passes_states_counts_and_threshold(client):
 
 
 def test_refseq_accession_is_translated_to_name_and_description(client):
-    payload = _result([{"Geneid": "NM_000001.1", "log2FoldChange": 2.0, "padj": 0.001}])
+    # The real SNF2 row, keyed by SNF2's real RefSeq accession, as some pipelines write it.
+    payload = _result([with_identifier(de_row(SNF2), accession_of(SNF2))])
 
     response = client.post("/layers", json=payload)
 
     row = response.json()["rows"][0]
-    assert row["systematic_name"] == "YAL001C"
-    assert row["common_name"] == "TFC3"
-    assert row["description"] == "Test gene one description"
+    assert row["systematic_name"] == SNF2
+    assert row["common_name"] == "SNF2"
+    assert row["description"] == r64_row(SNF2)["Gene description"]
+    assert row["description"].startswith("Catalytic subunit of the SWI/SNF chromatin remodeling complex")
     assert row["resolution"] == "accession"
 
 
 def test_accession_translation_ignores_version_suffix(client):
-    payload = _result([{"Geneid": "NM_000002.9", "log2FoldChange": 2.0, "padj": 0.001}])
+    # Defect: the real accession of the unnamed gene with its version number changed (.1 to .9).
+    changed_version = accession_of(UNNAMED).rsplit(".", 1)[0] + ".9"
+    assert changed_version != accession_of(UNNAMED)
+    payload = _result([with_identifier(de_row(UNNAMED), changed_version)])
 
     response = client.post("/layers", json=payload)
 
     row = response.json()["rows"][0]
-    assert row["systematic_name"] == "YAL002W"
+    assert row["systematic_name"] == UNNAMED
     assert row["common_name"] is None
     assert row["resolution"] == "accession"
 
 
 def test_systematic_name_geneid_passes_through_with_resolution_recorded(client):
-    payload = _result([{"Geneid": "YAL003C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
     row = response.json()["rows"][0]
-    assert row["systematic_name"] == "YAL003C"
-    assert row["common_name"] == "EFB1"
+    assert row["systematic_name"] == SNF2
+    assert row["common_name"] == "SNF2"
     assert row["resolution"] == "systematic_name"
 
 
 def test_unresolved_identifier_stays_in_table_unannotated(client):
-    payload = _result([{"Geneid": "NOT_A_REAL_ID", "log2FoldChange": 2.0, "padj": 0.001}])
+    # 21S_rRNA is a real, significant row whose identifier is absent from R64.
+    payload = _result([de_row(UNRESOLVED)])
 
     response = client.post("/layers", json=payload)
 
@@ -189,38 +191,38 @@ def test_unresolved_identifier_stays_in_table_unannotated(client):
 
 
 def test_shared_mitochondrial_accession_does_not_inflate_row_count(client):
+    # Defect: the real 21S rRNA row (an mtDNA-encoded gene) keyed by the mitochondrial accession that
+    # several real genes share. No real mitochondrial gene is significant in this data.
     payload = _result(
-        [
-            {"Geneid": "NC_001224.1", "log2FoldChange": 2.0, "padj": 0.001},
-            {"Geneid": "YAL001C", "log2FoldChange": 3.0, "padj": 0.001},
-        ]
+        [with_identifier(de_row(UNRESOLVED), SHARED_MITO_ACCESSION), de_row(UNNAMED)]
     )
 
     response = client.post("/layers", json=payload)
 
     rows = response.json()["rows"]
     assert len(rows) == 2
-    mito_row = next(row for row in rows if row["Geneid"] == "NC_001224.1")
+    mito_row = next(row for row in rows if row["Geneid"] == SHARED_MITO_ACCESSION)
     assert mito_row["resolution"] == "accession"
-    assert mito_row["systematic_name"] in {"Q0045", "Q0080", "Q0250"}
+    assert mito_row["systematic_name"] in set(genes_sharing_accession(SHARED_MITO_ACCESSION))
+    assert len(genes_sharing_accession(SHARED_MITO_ACCESSION)) > 1
 
 
 def test_resolved_gene_carries_its_locus(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
     locus = response.json()["rows"][0]["locus"]
     assert locus == {
-        "chromosome": "I",
-        "start": 100,
-        "end": 200,
+        "chromosome": "XV",
+        "start": 855147,
+        "end": 860258,
         "strand": "-",
     }
 
 
 def test_forward_strand_gene_carries_a_plus_strand_locus(client):
-    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(UNNAMED)])
 
     response = client.post("/layers", json=payload)
 
@@ -228,7 +230,7 @@ def test_forward_strand_gene_carries_a_plus_strand_locus(client):
 
 
 def test_unresolved_gene_carries_no_locus(client):
-    payload = _result([{"Geneid": "NOT_A_REAL_ID", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(UNRESOLVED)])
 
     response = client.post("/layers", json=payload)
 
@@ -237,51 +239,56 @@ def test_unresolved_gene_carries_no_locus(client):
     assert row["locus"] is None
 
 
-def test_resolved_gene_without_coordinates_is_not_read_as_unresolved(client):
-    payload = _result([{"Geneid": "YAL004W", "log2FoldChange": 2.0, "padj": 0.001}])
+def test_resolved_gene_without_coordinates_is_not_read_as_unresolved(client, monkeypatch):
+    # Defect: the real R64 row for ADE1 with its chromosome, start, end and strand emptied.
+    monkeypatch.setenv("ENGINE2_R64_PATH", str(DEFECT_R64_BLANK_COORDINATES))
+    payload = _result([de_row(ADE1)])
 
     response = client.post("/layers", json=payload)
 
     row = response.json()["rows"][0]
     assert row["resolution"] == "systematic_name"
-    assert row["systematic_name"] == "YAL004W"
+    assert row["systematic_name"] == ADE1
     assert row["locus"] is None
 
 
 def test_shared_mitochondrial_accession_carries_one_locus_not_several(client):
-    payload = _result([{"Geneid": "NC_001224.1", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([with_identifier(de_row(UNRESOLVED), SHARED_MITO_ACCESSION)])
 
     response = client.post("/layers", json=payload)
 
     rows = response.json()["rows"]
     assert len(rows) == 1
+    # The first real R64 row that carries the shared accession supplies the one locus.
+    first = next(r for r in r64_rows() if r["RefSeq DNA ID"] == SHARED_MITO_ACCESSION)
+    assert first["Chromosome/scaffold name"] == "Mito"
     assert rows[0]["locus"] == {
         "chromosome": "Mito",
-        "start": 1,
-        "end": 100,
+        "start": int(first["Gene start (bp)"]),
+        "end": int(first["Gene end (bp)"]),
         "strand": "+",
     }
 
 
 def test_layer_notes_restate_the_comparison_and_what_direction_means(client):
     payload = _result(
-        [{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}],
+        [de_row(SNF2)],
         reference_group="WT",
-        test_group="MUT",
+        test_group="Snf2",
     )
 
     response = client.post("/layers", json=payload)
 
     note = response.json()["layer_notes"]["comparison_note"]
     assert note == (
-        "Test: MUT, Reference: WT — positive log2FoldChange means higher "
-        "in MUT, negative means higher in WT."
+        "Test: Snf2, Reference: WT — positive log2FoldChange means higher "
+        "in Snf2, negative means higher in WT."
     )
 
 
 def test_missing_reference_file_fails_loudly_naming_the_file(client, monkeypatch):
     monkeypatch.setenv("ENGINE2_R64_PATH", "/nonexistent/R64.csv")
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
@@ -292,7 +299,7 @@ def test_missing_reference_file_fails_loudly_naming_the_file(client, monkeypatch
 
 
 def test_de_table_row_requires_log2fc_and_geneid(client):
-    payload = _result([{"Geneid": "YAL001C"}])
+    payload = _result([{"Geneid": SNF2}])
 
     response = client.post("/layers", json=payload)
 
@@ -300,8 +307,8 @@ def test_de_table_row_requires_log2fc_and_geneid(client):
 
 
 def test_sample_role_must_be_one_of_the_three_canonical_states(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 1.0, "padj": 0.01}])
-    payload["provenance"]["sample_roles"]["s1"] = "control"
+    payload = _result([de_row(SNF2)])
+    payload["provenance"]["sample_roles"]["WT_rep01"] = "control"
 
     response = client.post("/layers", json=payload)
 
@@ -309,7 +316,8 @@ def test_sample_role_must_be_one_of_the_three_canonical_states(client):
 
 
 def test_go_match_names_the_specific_term_and_its_id(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    # PDC6 is annotated to GO:0006067, ethanol metabolic process.
+    payload = _result([de_row(PDC6)])
 
     response = client.post("/layers", json=payload)
 
@@ -320,7 +328,8 @@ def test_go_match_names_the_specific_term_and_its_id(client):
 
 
 def test_osmotic_stress_match_carries_its_caveat(client):
-    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+    # HSP12 is annotated to GO:0006970, response to osmotic stress.
+    payload = _result([de_row(HSP12)])
 
     response = client.post("/layers", json=payload)
 
@@ -332,8 +341,11 @@ def test_osmotic_stress_match_carries_its_caveat(client):
     assert "salt" in match["caveat"] and "sugar" in match["caveat"]
 
 
-def test_negating_gaf_qualifier_is_not_counted_as_a_match(client):
-    payload = _result([{"Geneid": "YAL003C", "log2FoldChange": 2.0, "padj": 0.001}])
+def test_negating_gaf_qualifier_is_not_counted_as_a_match(client, monkeypatch):
+    # Defect: HSP12's real osmotic-stress annotation with its qualifier changed to NOT. The real file has
+    # no NOT-qualified annotation of any of the six checked terms.
+    monkeypatch.setenv("ENGINE2_GAF_PATH", str(DEFECT_GAF_NOT_QUALIFIER))
+    payload = _result([de_row(HSP12)])
 
     response = client.post("/layers", json=payload)
 
@@ -342,7 +354,8 @@ def test_negating_gaf_qualifier_is_not_counted_as_a_match(client):
 
 
 def test_unmatched_gene_is_expressed_as_no_match_not_irrelevant(client):
-    payload = _result([{"Geneid": "Q0045", "log2FoldChange": 2.0, "padj": 0.001}])
+    # ADE1 is significant and has none of the six checked terms.
+    payload = _result([de_row(ADE1)])
 
     response = client.post("/layers", json=payload)
 
@@ -352,7 +365,7 @@ def test_unmatched_gene_is_expressed_as_no_match_not_irrelevant(client):
 
 
 def test_gene_with_go_match_carries_no_absence_note(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(PDC6)])
 
     response = client.post("/layers", json=payload)
 
@@ -361,9 +374,9 @@ def test_gene_with_go_match_carries_no_absence_note(client):
 
 
 def test_duplicate_evidence_for_the_same_go_term_counts_as_one_match(client):
-    # The fixture GAF carries two rows for YAL001C's GO:0006067 (two
-    # evidence codes) - the gene must not be credited with the match twice.
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    # The real GAF carries two rows for PDC6's GO:0006067 (two pieces of evidence) - the gene
+    # must not be credited with the match twice.
+    payload = _result([de_row(PDC6)])
 
     response = client.post("/layers", json=payload)
 
@@ -373,39 +386,37 @@ def test_duplicate_evidence_for_the_same_go_term_counts_as_one_match(client):
     ]
 
 
-def test_gaf_row_with_an_ambiguous_synonym_list_is_not_joined(client):
-    # The fixture GAF carries a row (S000000099) whose synonym list has two
-    # systematic-name-shaped entries, including YAL002W - a former
-    # systematic name retained as an alias. It must not be indexed under
-    # YAL002W, or that gene's real GO matches would be contaminated by an
-    # unrelated gene's annotation.
-    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+def test_gaf_row_with_an_ambiguous_synonym_list_is_not_joined(client, monkeypatch):
+    # DDR2 is YOL052C-A and its real GAF rows list a second systematic name (YOL053C-A). Defect: one of
+    # those real rows has its GO term replaced by GO:0006970, so that if the row were wrongly indexed it
+    # would credit DDR2 with a checked term. It must be skipped, because joining on the wrong name
+    # silently mismatches a gene.
+    monkeypatch.setenv("ENGINE2_GAF_PATH", str(DEFECT_GAF_ALIAS_COLLISION))
+    payload = _result([de_row(DDR2)])
 
     response = client.post("/layers", json=payload)
 
     row = response.json()["rows"][0]
-    assert len(row["go_matches"]) == 1
-    match = row["go_matches"][0]
-    assert match["go_id"] == "GO:0006970"
-    assert "salt" in match["caveat"] and "sugar" in match["caveat"]
+    assert row["go_matches"] == []
 
 
 def test_layer_notes_state_how_many_gaf_rows_were_unindexable(client):
-    # The fixture GAF carries one row (S000000099) whose synonym list is
-    # ambiguous. Skipping it is right, but a skipped row costs a gene
-    # annotations it really has, so the count is stated rather than
-    # silently absorbed into "no match among the terms checked".
-    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+    # The real GAF subset carries every real row for DDR2, whose synonym list is ambiguous. Skipping
+    # them is right, but a skipped row costs a gene annotations it really has, so the count is stated
+    # rather than silently absorbed into "no match among the terms checked".
+    expected = gaf_rows_without_one_systematic_name()
+    assert expected > 0
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
     note = response.json()["layer_notes"]["go_unindexable_note"]
-    assert note.startswith("1 GAF rows were not indexed")
+    assert note.startswith(f"{expected} GAF rows were not indexed")
     assert "unambiguous systematic name" in note
 
 
 def test_layer_notes_list_all_terms_checked_with_go_ids(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(PDC6)])
 
     response = client.post("/layers", json=payload)
 
@@ -422,7 +433,7 @@ def test_layer_notes_list_all_terms_checked_with_go_ids(client):
 
 
 def test_layer_notes_state_the_list_is_narrow_and_why(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(PDC6)])
 
     response = client.post("/layers", json=payload)
 
@@ -434,7 +445,7 @@ def test_layer_notes_state_the_list_is_narrow_and_why(client):
 
 def test_missing_gaf_file_fails_loudly_naming_the_file(client, monkeypatch):
     monkeypatch.setenv("ENGINE2_GAF_PATH", "/nonexistent/sgd.gaf")
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
@@ -445,42 +456,52 @@ def test_missing_gaf_file_fails_loudly_naming_the_file(client, monkeypatch):
 
 
 def test_catalog_hit_carries_all_its_fields_verbatim(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    # The unnamed gene's real catalogue entry: a knockout reported in Wang et al. 2022.
+    payload = _result([de_row(UNNAMED)])
 
     response = client.post("/layers", json=payload)
 
     hit = response.json()["rows"][0]["catalog_hit"]
+    entry = catalogue_row(UNNAMED)
     assert hit == {
-        "intervention": "overexpression",
-        "quantified_effect": "+9.58% ethanol conc. vs control at 43C",
-        "condition": "heat stress",
-        "source": "Test et al. 2025 Test Journal 1:1",
-        "doi": "10.1000/test.primary",
+        "intervention": entry["intervention"],
+        "quantified_effect": entry["quantified_effect"],
+        "condition": entry["stress_context"],
+        "source": entry["source_paper"],
+        "doi": entry["doi"],
         "status": "primary",
     }
+    assert hit["intervention"] == "knockout"
+    assert hit["doi"] == "10.1186/s13068-022-02109-x"
+    assert hit["source"].startswith("Wang et al. 2022")
 
 
-def test_catalog_hit_status_distinguishes_primary_from_secondary(client):
-    payload = _result([{"Geneid": "YAL002W", "log2FoldChange": 2.0, "padj": 0.001}])
+def test_catalog_hit_status_distinguishes_primary_from_secondary(client, monkeypatch):
+    payload = _result([de_row(UNNAMED)])
 
-    response = client.post("/layers", json=payload)
+    assert client.post("/layers", json=payload).json()["rows"][0]["catalog_hit"]["status"] == "primary"
 
-    hit = response.json()["rows"][0]["catalog_hit"]
+    # Defect: the unnamed gene's entry with its source type replaced by a real secondary-entry text from
+    # the same catalogue, because no gene with a secondary entry is significant in this data.
+    monkeypatch.setenv("ENGINE2_CATALOG_PATH", str(DEFECT_CATALOGUE_SECONDARY_STATUS))
+    hit = client.post("/layers", json=payload).json()["rows"][0]["catalog_hit"]
     assert hit["status"] == "secondary"
 
 
 def test_gene_absent_from_catalog_has_no_hit(client):
-    payload = _result([{"Geneid": "YAL003C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 
     row = response.json()["rows"][0]
     assert row["catalog_hit"] is None
-    assert row["catalog_note"] == "absent from the verified catalogue (2-entry list)"
+    assert row["catalog_note"] == (
+        f"absent from the verified catalogue ({len(catalogue_rows())}-entry list)"
+    )
 
 
 def test_gene_with_catalog_hit_carries_no_absence_note(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(UNNAMED)])
 
     response = client.post("/layers", json=payload)
 
@@ -489,19 +510,19 @@ def test_gene_with_catalog_hit_carries_no_absence_note(client):
 
 
 def test_layer_notes_state_catalog_size_and_inclusion_bar(client):
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(UNNAMED)])
 
     response = client.post("/layers", json=payload)
 
     notes = response.json()["layer_notes"]
-    assert notes["catalog_size"] == 2
+    assert notes["catalog_size"] == len(catalogue_rows())
     assert "published experiment" in notes["catalog_inclusion_bar"]
     assert "measured" in notes["catalog_inclusion_bar"]
 
 
 def test_missing_catalog_file_fails_loudly_naming_the_file(client, monkeypatch):
     monkeypatch.setenv("ENGINE2_CATALOG_PATH", "/nonexistent/catalog.csv")
-    payload = _result([{"Geneid": "YAL001C", "log2FoldChange": 2.0, "padj": 0.001}])
+    payload = _result([de_row(SNF2)])
 
     response = client.post("/layers", json=payload)
 

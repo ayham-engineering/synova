@@ -251,7 +251,7 @@ Bioengineering*, 21(8), 1401-1420. DOI: [10.1002/bit.260210808](https://doi.org/
 
 **Used for:** `mu_max`, `v_max`, `Ks`, `Ks_prime`, `omega`,
 `omega_prime`, `P_crit_growth`, `P_crit_production`, `Yxs` and `Yps` in
-`engine1/parameters.py`.
+`legacy/engine1/parameters.py`.
 
 **Verification:** Primary - the paper's own full text was located and
 read directly (not an abstract, not a citing review), including its
@@ -262,7 +262,7 @@ final numerical parameter summary. See
 hydrolysate) both differ from this project's own strain (not yet
 chosen) and substrate (see the [target application](CONTEXT.md)) - the
 standing strain/substrate
-mismatch stated in every run's notes (`engine1/notes.py`). The paper's
+mismatch stated in every run's notes (`legacy/engine1/notes.py`). The paper's
 actual model combines Andrews/Haldane-form substrate inhibition with
 linear ethanol inhibition, applied separately to growth and to ethanol
 production - richer than the linear-ethanol-only subset this project
@@ -272,7 +272,7 @@ before the sugar is used up. This also **supersedes** the
 Luedeking-Piret search below: the paper's own ethanol-production rate
 equation (νmax, Ks′, ω′, P_crit_production) plays the role
 `alpha`/`beta` were being sourced for, so those two parameters are
-dropped from `engine1/parameters.py` rather than kept as an open gap.
+dropped from `legacy/engine1/parameters.py` rather than kept as an open gap.
 
 ---
 
@@ -284,7 +284,7 @@ dropped from `engine1/parameters.py` rather than kept as an open gap.
 5, 503. DOI: [10.1186/s40064-016-2151-3](https://doi.org/10.1186/s40064-016-2151-3) (PMC4842200)
 
 **Used for:** Was a candidate source for `alpha`/`beta` in
-`engine1/parameters.py` - never entered as the parameter value, and
+`legacy/engine1/parameters.py` - never entered as the parameter value, and
 `alpha`/`beta` have since been dropped entirely (see the Ghose & Tyagi
 1979 entry above): Ghose-Tyagi's own combined model does not use a
 Luedeking-Piret relation for ethanol production, so no substitute for
@@ -310,7 +310,7 @@ Methodology." *International Journal of Microbiology*, 2013, 815631.
 DOI: [10.1155/2013/815631](https://doi.org/10.1155/2013/815631) (PMC3810320)
 
 **Used for:** Was checked as a candidate source for `Yxs`/`Yps` in
-`engine1/parameters.py`; superseded once Ghose & Tyagi (1979)'s own
+`legacy/engine1/parameters.py`; superseded once Ghose & Tyagi (1979)'s own
 full text was found to report both coefficients directly.
 
 **Verification:** Open access, full text read directly.
@@ -331,7 +331,7 @@ and subsequent physiological characterisation of industrial
 *Saccharomyces cerevisiae* strains during continuous growth at sub- and
 supra-optimal temperatures." bioRxiv preprint. DOI: [10.1101/2020.01.30.926709](https://doi.org/10.1101/2020.01.30.926709)
 
-**Used for:** `T_min`, `T_opt`, `T_max` in `engine1/parameters.py`.
+**Used for:** `T_min`, `T_opt`, `T_max` in `legacy/engine1/parameters.py`.
 
 **Verification:** Open access, full text read directly (Table 1).
 

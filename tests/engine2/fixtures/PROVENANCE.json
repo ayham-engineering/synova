@@ -1,0 +1,241 @@
+{
+  "built_with": "python -m tests.engine2.build_fixtures",
+  "summary": {
+    "genes_in_each_fixture": 200,
+    "genome_wide_run": {
+      "meaning": "the DESeq2 runs were made on all genes of the study before 200 were chosen; these are the genes passing padj < 0.05 and |log2FC| > 1 in those full runs, not counts within the 200",
+      "genes_tested": 7126,
+      "significant": {
+        "Snf2set1_vs_WT": 465,
+        "Snf2set2_vs_WT": 488
+      }
+    },
+    "roles": {
+      "YOR290C": "SNF2, the gene deleted in the knockout condition: falls sharply, reverse strand, an independent positive control",
+      "YGR087C": "PDC6: ethanol metabolic process (GO:0006067) with two evidence rows; rises",
+      "YOL162W": "no standard name, forward strand; a primary entry in the verified catalogue; rises",
+      "YFL014W": "HSP12: response to osmotic stress (GO:0006970)",
+      "YKL062W": "MSN4: cellular response to ethanol (GO:0071361)",
+      "YOR178C": "GAC1: response to heat (GO:0009408)",
+      "YDR342C": "HXT7: hexose transport (GO:0008645), glucose uptake",
+      "YDR343C": "HXT6: hexose transport, a close paralogue of HXT7",
+      "YDR345C": "HXT3: hexose transport",
+      "YHR092C": "HXT4: hexose transport",
+      "YFR053C": "HXK1: hexose metabolic process (GO:0019318)",
+      "YOL086C": "ADH1: not significant, so the thresholds drop it",
+      "YAR015W": "ADE1: significant, forward strand, named, no checked GO term",
+      "YOL052C-A": "DDR2: every real GAF row for it has an ambiguous synonym list",
+      "21S_rRNA": "absent from R64, significant: a real unresolved identifier",
+      "15S_rRNA": "absent from R64, significant: a real unresolved identifier",
+      "YDR134C": "absent from R64, significant: a real unresolved identifier",
+      "Q0045": "COX1 (mitochondrial): undefined adjusted p-value, |log2FC| below 1",
+      "Q0060": "AI3 (mitochondrial): undefined adjusted p-value, |log2FC| above 1",
+      "Q0085": "ATP6 (mitochondrial): undefined adjusted p-value, |log2FC| above 1",
+      "YHL020C": "OPI1: a primary catalogue entry that is not significant",
+      "YDR007W": "TRP1: a secondary catalogue entry that is not significant",
+      "YJL153C": "INO1: a secondary catalogue entry that is not significant"
+    }
+  },
+  "files": {
+    "tests/engine2/fixtures/schurch2016_counts_wt_vs_snf2_200genes.csv": {
+      "class": "real",
+      "source": "Schurch et al. 2016, RNA 22(6):839-851, doi:10.1261/rna.053959.115, with Gierlinski et al. 2015, Bioinformatics 31(22):3625-3630, doi:10.1093/bioinformatics/btv425; counts from github.com/bartongroup/profDGE48 at commit 375dc0d5, Preprocessed_data/",
+      "licence": "MIT (repository LICENCE, copyright 2016 Christian Cole, Marek Gierlinski, Pieta Schofield, Nicholas Schurch, University of Dundee); raw reads ENA PRJEB5348 under the INSDC policy of free and unrestricted access; article CC BY 4.0",
+      "rows": 200,
+      "sha256": "d1c8dd32b40ff935cd4dcde529409df48f47844c7d929fb3c1157c74220c5e37",
+      "samples": [
+        "WT_rep01",
+        "WT_rep02",
+        "WT_rep03",
+        "Snf2_rep01",
+        "Snf2_rep02",
+        "Snf2_rep03"
+      ],
+      "selection": "23 genes chosen for test roles plus a fixed-step systematic sample",
+      "expected_raw_counts_run": {
+        "procedure": "genes with fewer than 10 reads across the six samples dropped; pydeseq2 0.5.4, design ~condition, test against reference; significant = padj < 0.05 and |log2FC| > 1",
+        "genes_after_low_count_drop": 197,
+        "significant_genes": [
+          "YOR290C",
+          "YLR296W",
+          "YGR087C",
+          "YDR342C",
+          "YDR343C",
+          "15S_rRNA",
+          "YOL052C-A",
+          "YLL052C",
+          "YHR092C",
+          "YML039W",
+          "YLR157C-B",
+          "YKL062W",
+          "21S_rRNA",
+          "YFL014W",
+          "YLR058C",
+          "YFR053C",
+          "YIR027C",
+          "YHL047C",
+          "YOR178C",
+          "YEL008W",
+          "YKL163W",
+          "YCR018C",
+          "YDR134C",
+          "YOL162W",
+          "YMR008C",
+          "YDR345C",
+          "YOR108W",
+          "YOR004W",
+          "YJL200C",
+          "YAR015W",
+          "YMR042W",
+          "YOR359W",
+          "YHR128W"
+        ],
+        "snf2_log2fc": -7.514
+      }
+    },
+    "tests/engine2/fixtures/schurch2016_deseq2_snf2_vs_wt_200genes.csv": {
+      "class": "real (derived)",
+      "source": "Schurch et al. 2016, RNA 22(6):839-851, doi:10.1261/rna.053959.115, with Gierlinski et al. 2015, Bioinformatics 31(22):3625-3630, doi:10.1093/bioinformatics/btv425; counts from github.com/bartongroup/profDGE48 at commit 375dc0d5, Preprocessed_data/; computed here from the real counts",
+      "licence": "MIT (repository LICENCE, copyright 2016 Christian Cole, Marek Gierlinski, Pieta Schofield, Nicholas Schurch, University of Dundee); raw reads ENA PRJEB5348 under the INSDC policy of free and unrestricted access; article CC BY 4.0",
+      "rows": 200,
+      "sha256": "efbabc3c901b27cbffb7e7a906afd70c3cb259645faefa9f4462c7604410feba",
+      "computed_with": "pydeseq2 0.5.4, design ~condition, every gene kept (no low-count filter), contrast test against reference, run on all 7,126 genes and then restricted to the 200",
+      "reference": [
+        "WT_rep01",
+        "WT_rep02",
+        "WT_rep03"
+      ],
+      "test": [
+        "Snf2_rep01",
+        "Snf2_rep02",
+        "Snf2_rep03"
+      ]
+    },
+    "tests/engine2/fixtures/schurch2016_deseq2_two_contrasts_200genes.csv": {
+      "class": "real (derived)",
+      "source": "Schurch et al. 2016, RNA 22(6):839-851, doi:10.1261/rna.053959.115, with Gierlinski et al. 2015, Bioinformatics 31(22):3625-3630, doi:10.1093/bioinformatics/btv425; counts from github.com/bartongroup/profDGE48 at commit 375dc0d5, Preprocessed_data/; computed here from the real counts",
+      "licence": "MIT (repository LICENCE, copyright 2016 Christian Cole, Marek Gierlinski, Pieta Schofield, Nicholas Schurch, University of Dundee); raw reads ENA PRJEB5348 under the INSDC policy of free and unrestricted access; article CC BY 4.0",
+      "rows": 200,
+      "sha256": "6fe0e88d396df2b90b13313cbbfb590d152db2cb82fd6f0645b0d77ed51d41a4",
+      "computed_with": "pydeseq2 0.5.4, design ~condition, every gene kept (no low-count filter), contrast test against reference, run on all 7,126 genes and then restricted to the 200",
+      "reference": [
+        "WT_rep01",
+        "WT_rep02",
+        "WT_rep03"
+      ],
+      "contrasts": {
+        "Snf2set1_vs_WT": [
+          "Snf2_rep01",
+          "Snf2_rep02",
+          "Snf2_rep03"
+        ],
+        "Snf2set2_vs_WT": [
+          "Snf2_rep04",
+          "Snf2_rep05",
+          "Snf2_rep07"
+        ]
+      }
+    },
+    "tests/engine2/fixtures/r64_annotation_subset.csv": {
+      "class": "real (subset)",
+      "source": "R64.csv, the project's local copy of the S. cerevisiae R64 annotation from Ensembl (descriptions from SGD); sha256 3f6f65fcdb1301bf48923b4de27b00b837d66e66c26fa23ef83fb3f5755acb81",
+      "licence": "Ensembl: 'imposes no restrictions on access to, or use of, the data' (ensembl.org legal page, checked 2026-10-19), with a caveat on third-party data; descriptions are SGD's (yeastgenome.org footer: CC BY 4.0)",
+      "rows": 199,
+      "sha256": "01021585fcf90ebd07eeec69ea47f315bada44bdca519bee7c3a9cc6e9f68764",
+      "selection": "every real R64 row whose Gene stable ID is one of the 200 genes"
+    },
+    "tests/engine2/fixtures/sgd_gaf_subset.gaf": {
+      "class": "real (subset)",
+      "source": "sgd.gaf, GO Consortium annotations for S. cerevisiae distributed with SGD, generated 2026-05-21; sha256 e70470bd8a968fd2b3c0818906b30bd8966622d366407de40c36f5ebccf4d0db",
+      "licence": "Gene Ontology Consortium data and data products: CC BY 4.0 (geneontology.org citation policy, checked 2026-10-19)",
+      "rows": 19,
+      "sha256": "a9118e44683e36ddc5fec38fbb1a8a10be565c4a23fb0e6c16e6d822b8fb6462",
+      "selection": "see the header of the file"
+    },
+    "tests/engine2/fixtures/verified_catalogue_subset.csv": {
+      "class": "real (subset)",
+      "source": "the project's verified literature catalogue, 4 of its 18 rows, unchanged; sha256 02e518fa6254708e22336342bec265d098f0cb4648dc61de21a66f46bdc1a691",
+      "licence": "the team's own compilation (Apache-2.0 with this repository) of facts from the cited papers",
+      "rows": 4,
+      "sha256": "586182933c6c342da1359d8adb33575288b311dfaab67ac9911ce834351329b2",
+      "statuses": {
+        "YHL020C": "primary",
+        "YOL162W": "primary",
+        "YDR007W": "secondary",
+        "YJL153C": "secondary"
+      }
+    },
+    "tests/engine2/fixtures/defects/defect_duplicate_sample_names.csv": {
+      "class": "real with one named defect",
+      "source": "schurch2016_counts_wt_vs_snf2_200genes.csv, first 20 genes, three wild-type replicates",
+      "licence": "as schurch2016_counts_wt_vs_snf2_200genes.csv",
+      "rows": 20,
+      "sha256": "8e36cd064fa3e9a23145ba7d31d45b693635c4fc2a2d64c579cdb60d74bab39a",
+      "defect": "the third column is named WT_rep01, the same as the first (it holds the counts of WT_rep03)",
+      "based_on": "tests/engine2/fixtures/schurch2016_counts_wt_vs_snf2_200genes.csv"
+    },
+    "tests/engine2/fixtures/defects/defect_non_integer_count.csv": {
+      "class": "real with one named defect",
+      "source": "schurch2016_counts_wt_vs_snf2_200genes.csv, first 20 genes, two wild-type replicates",
+      "licence": "as schurch2016_counts_wt_vs_snf2_200genes.csv",
+      "rows": 20,
+      "sha256": "535f379bb6c01b2ad9a5f85c704112e824c9c578a17a12c6840cb8e835d4c94f",
+      "defect": "one count (15S_rRNA, WT_rep01) is written as 2.5 instead of 2",
+      "based_on": "tests/engine2/fixtures/schurch2016_counts_wt_vs_snf2_200genes.csv"
+    },
+    "tests/engine2/fixtures/defects/defect_legacy_group_hint_row.csv": {
+      "class": "real with one named defect",
+      "source": "schurch2016_counts_wt_vs_snf2_200genes.csv, first 20 genes, three replicates",
+      "licence": "as schurch2016_counts_wt_vs_snf2_200genes.csv",
+      "rows": 20,
+      "sha256": "5601704d75319c7f7b2f4694dbeb368c78aed0d4cc1564b96c9375c38b929950",
+      "defect": "a group-hint row (control, control, treatment) sits above the header, the legacy layout that Engine 2 refuses",
+      "based_on": "tests/engine2/fixtures/schurch2016_counts_wt_vs_snf2_200genes.csv"
+    },
+    "tests/engine2/fixtures/defects/defect_unrecognised_contrast_columns.csv": {
+      "class": "real with one named defect",
+      "source": "schurch2016_deseq2_snf2_vs_wt_200genes.csv, first 20 genes, one contrast",
+      "licence": "as schurch2016_deseq2_snf2_vs_wt_200genes.csv",
+      "rows": 20,
+      "sha256": "cd2cdda652535995bef337dd95bf050ec4d1a71b602259efd3ac10c2dc1ac5fb",
+      "defect": "the columns are named log2FoldChange_* and adjusted_pvalue_*, which Engine 2 does not recognise as a contrast",
+      "based_on": "tests/engine2/fixtures/schurch2016_deseq2_snf2_vs_wt_200genes.csv"
+    },
+    "tests/engine2/fixtures/defects/defect_r64_blank_coordinates.csv": {
+      "class": "real with one named defect",
+      "source": "r64_annotation_subset.csv, R64 rows for the 200 genes",
+      "licence": "as r64_annotation_subset.csv",
+      "rows": 199,
+      "sha256": "55b87a9d298bc2f0e0b12022b9c9be424b091bfe5e8c49fdc54b6014e45b7fda",
+      "defect": "the chromosome, start, end and strand of YAR015W (ADE1) are emptied; the real R64 file has no gene without coordinates",
+      "based_on": "tests/engine2/fixtures/r64_annotation_subset.csv"
+    },
+    "tests/engine2/fixtures/defects/defect_gaf_not_qualifier.gaf": {
+      "class": "real with one named defect",
+      "source": "sgd_gaf_subset.gaf, GAF subset",
+      "licence": "as sgd_gaf_subset.gaf",
+      "rows": 19,
+      "sha256": "0599f8f2a51ff2bedd153b5f4a5c0d028f21ca330a4802150a4bc10400f180c5",
+      "defect": "the qualifier of HSP12's GO:0006970 annotation is NOT; the real file has no NOT-qualified annotation of any checked term",
+      "based_on": "tests/engine2/fixtures/sgd_gaf_subset.gaf"
+    },
+    "tests/engine2/fixtures/defects/defect_gaf_alias_collision.gaf": {
+      "class": "real with one named defect",
+      "source": "sgd_gaf_subset.gaf, GAF subset",
+      "licence": "as sgd_gaf_subset.gaf",
+      "rows": 19,
+      "sha256": "072f8850454cf0592fe151f6d14bf4dc91d2f0a6bf3e78a0e68473f66078f2b8",
+      "defect": "the GO identifier of one real DDR2 row is replaced by GO:0006970, so that the row would credit DDR2 with a checked term if it were wrongly indexed (DDR2 is YOL052C-A, whose synonym list also names YOL053C-A)",
+      "based_on": "tests/engine2/fixtures/sgd_gaf_subset.gaf"
+    },
+    "tests/engine2/fixtures/defects/defect_catalogue_secondary_status.csv": {
+      "class": "real with one named defect",
+      "source": "verified_catalogue_subset.csv, catalogue subset",
+      "licence": "as verified_catalogue_subset.csv",
+      "rows": 4,
+      "sha256": "87c876607e354367bc590c2b2c23c98ea359b2502349846a7764f2f3c39c9673",
+      "defect": "the source type of YOL162W is replaced by a real secondary-entry text from the same catalogue, because no gene with a secondary entry is significant in this data",
+      "based_on": "tests/engine2/fixtures/verified_catalogue_subset.csv"
+    }
+  }
+}

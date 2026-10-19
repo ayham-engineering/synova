@@ -64,7 +64,14 @@ def test_the_stylesheet_uses_no_pattern_or_gradient() -> None:
     assert "brick" not in sheet.lower()
 
 
-def test_the_example_files_are_the_test_fixtures_byte_for_byte(client: TestClient) -> None:
-    for name in ("precomputed_ranked_genes_3x2.csv", "clean_standard_input_200x6.csv"):
-        served = client.get(f"/static/examples/{name}").content
-        assert served == (ROOT / "tests/engine2/fixtures" / name).read_bytes()
+def test_the_example_files_are_the_real_test_fixtures_byte_for_byte(client: TestClient) -> None:
+    """The two examples offered to visitors are real published data (Schurch et al. 2016,
+    doi:10.1261/rna.053959.115), the same files the Engine 2 tests use."""
+    from tests.engine2.real_fixtures import COUNTS, DE_SINGLE
+
+    for example in (DE_SINGLE, COUNTS):
+        served = client.get(f"/static/examples/{example.name}").content
+        assert served == example.read_bytes()
+    # Nothing else is offered: a leftover invented example would be served here.
+    offered = sorted(p.name for p in (ROOT / "shell/static/examples").iterdir())
+    assert offered == sorted([DE_SINGLE.name, COUNTS.name])

@@ -143,14 +143,15 @@ def test_every_selected_condition_has_its_hint_with_status_and_source(client: Te
     assert header["hint_fields"][0][3:6] == ["status", "source", "rationale"]
 
 
-def test_an_unsourced_hint_travels_with_its_label(client: TestClient, monkeypatch, tmp_path):
+def test_an_unsourced_hint_travels_with_its_label(client: TestClient, monkeypatch, real_hints_with_one_defect):
     from strain_comparison import profiles
+    from strain_comparison.profiles import HINTS_PATH
 
-    path = tmp_path / "hints.csv"
-    path.write_text(
-        "profile,condition,hint,rationale,source,status\n"
-        'lignocellulosic,HMF_6,relevant,why,"Trivellin et al. 2023, Table S1 row 11: (Palmqvist et al., 1998)",unsourced\n'
-    )
+    # The project's real hints file with one defect: the real HMF_6 row (which cites Trivellin's
+    # Table S1 reference for that chemical) is marked unsourced. The real file has only sourced hints.
+    real = next(r for r in csv.DictReader(HINTS_PATH.open(newline="", encoding="utf-8")) if r["condition"] == "HMF_6")
+    cited = real["source"].rsplit("(", 1)[1].rstrip(")")
+    path = real_hints_with_one_defect("HMF_6", status="unsourced")
     monkeypatch.setattr(profiles, "HINTS_PATH", path)
     profiles._hints.cache_clear()
     try:
@@ -161,7 +162,8 @@ def test_an_unsourced_hint_travels_with_its_label(client: TestClient, monkeypatc
         profiles._hints.cache_clear()
     row = header["hint"][0]
     assert row[3] == "unsourced"
-    assert row[-1] == "unsourced; Trivellin cites Palmqvist et al., 1998, not verified by us"
+    assert row[-1] == f"unsourced; Trivellin cites {cited}, not verified by us"
+    assert "Palmqvist et al., 1998" in cited  # the real Table S1 citation for HMF
 
 
 def test_no_profile_and_no_inputs_say_so(client: TestClient):
