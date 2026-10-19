@@ -187,8 +187,9 @@ Show your appreciation to those who have contributed to the project.
   repository and commit (MIT; licence at
   [tests/labdata/fixtures/LICENSE-Trivellin](tests/labdata/fixtures/LICENSE-Trivellin)) and follows their
   method: a smoothing spline of the log signal, as in their script and the R package growthrates. The
-  spline is our own Python code, written from R's and growthrates' published documentation. The check does
-  not yet reproduce their published values (ADR-0010).
+  spline is our own Python code, written from R's and growthrates' published documentation and R's documented
+  return values (no GPL source read). It reproduces their published µmax for the 160 growing wells of the two
+  strains within 0.07% and their 14 no-growth calls exactly (ADR-0010).
 
 ## License
 This repository is licensed under the [Apache License 2.0](LICENSE) — a permissive

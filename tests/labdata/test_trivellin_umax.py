@@ -9,30 +9,31 @@ engineering log (cycle 22, step 4) before any fit was run:
   of the published µmax;
 * every no-growth call (published µmax of exactly 0, r² below 0.985) agrees in both directions on all 174 wells
   of the two plates.
+
+Attempt 1 missed on all six wells; attempt 2 (the pre-registered diagnosis, same criteria) is what the tests below run.
+Attempt 1's recorded values are kept in `ATTEMPT_1_UMAX` and fail the same criterion as a strict expected failure.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import pandas as pd
 import pytest
 
 from labdata.umax import SplineFit, fit_umax
+from tests.labdata.curves import STRAIN_FILES, load_plate, published_umax
 
-FIXTURES = Path(__file__).parent / "fixtures"
 TOLERANCE = 0.005
-STRAIN_FILES = {"CENPK7D": "cenpk7d", "ETRED": "etred"}
+
+# µmax (1/h) that attempt 1 of the method gave for the six wells, as recorded in the engineering log, cycle 22, step 4.
+# Ours was 6.6% (CEN.PK113-7D) and 1.5% (Ethanol Red) above the published values.
+ATTEMPT_1_UMAX = {
+    ("CENPK7D", "H1"): 0.1419, ("CENPK7D", "H2"): 0.1455, ("CENPK7D", "H3"): 0.1460,
+    ("ETRED", "H1"): 0.1460, ("ETRED", "H2"): 0.1452, ("ETRED", "H3"): 0.1331,
+}
 
 
-def _published() -> pd.DataFrame:
-    return pd.read_csv(FIXTURES / "trivellin_published_umax.csv")
-
-
-def _fit_plate(code: str, **options: object) -> dict[str, SplineFit]:
-    curves = pd.read_csv(FIXTURES / f"trivellin_{STRAIN_FILES[code]}_cultivation1_gv.csv")
-    hours = curves["time"].to_numpy() / 60.0
-    return {well: fit_umax(hours, curves[well].to_numpy(), **options) for well in curves.columns[1:]}  # type: ignore[arg-type]
+def _fit_plate(code: str) -> dict[str, SplineFit]:
+    hours, plate = load_plate(code)
+    return {str(well): fit_umax(hours, plate[well].to_numpy()) for well in plate.columns}
 
 
 @pytest.fixture(scope="module")
@@ -40,9 +41,14 @@ def fits() -> dict[str, dict[str, SplineFit]]:
     return {code: _fit_plate(code) for code in STRAIN_FILES}
 
 
+def _published(strain: str, well: str) -> float:
+    table = published_umax()
+    return float(table[(table["strain"] == strain) & (table["well"] == well)]["umax_published"].iloc[0])
+
+
 def _glu20_wells() -> list[tuple[str, str]]:
-    table = _published()
-    rows = table[table["condition"] == "Glu_20"]
+    rows = published_umax()
+    rows = rows[rows["condition"] == "Glu_20"]
     return list(zip(rows["strain"].astype(str), rows["well"].astype(str)))
 
 
@@ -53,20 +59,11 @@ def test_the_listed_wells_are_the_six_20_g_per_l_glucose_wells_of_the_two_strain
     ]
 
 
-# FINDING (engineering log, cycle 22 step 4): the pre-registered run missed on all six wells. Ours is higher than the
-# published µmax by 6.6% (CEN.PK113-7D) and 1.5% (Ethanol Red). The R package growthrates 0.8.5, run offline with the
-# authors' call on the same curves, reproduces the published values to the last digit, so the data are sound and the
-# gap is in this implementation. The method is not adjusted to fit; the failure stays recorded until the cause is found.
-@pytest.mark.xfail(
-    strict=True,
-    reason="Recorded finding: the documentation-only spline differs from growthrates 0.8.5 by 1.5% to 6.6% on these wells.",
-)
 @pytest.mark.parametrize("strain,well", _glu20_wells())
 def test_umax_of_each_20_g_per_l_glucose_well_is_within_half_a_percent_of_the_published_value(
     fits: dict[str, dict[str, SplineFit]], strain: str, well: str
 ) -> None:
-    table = _published()
-    published = float(table[(table["strain"] == strain) & (table["well"] == well)]["umax_published"].iloc[0])
+    published = _published(strain, well)
     ours = fits[strain][well].reported_mu_max
 
     assert published > 0
@@ -76,10 +73,21 @@ def test_umax_of_each_20_g_per_l_glucose_well_is_within_half_a_percent_of_the_pu
     )
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="Recorded finding, attempt 1: the first version of the method was 1.5% to 6.6% above the published values.",
+)
+@pytest.mark.parametrize("strain,well", sorted(ATTEMPT_1_UMAX))
+def test_attempt_1_values_were_not_within_half_a_percent_of_the_published_value(strain: str, well: str) -> None:
+    published = _published(strain, well)
+
+    assert abs(ATTEMPT_1_UMAX[(strain, well)] - published) <= TOLERANCE * published
+
+
 def test_every_no_growth_call_agrees_with_the_published_one_on_all_174_wells(
     fits: dict[str, dict[str, SplineFit]]
 ) -> None:
-    table = _published()
+    table = published_umax()
     disagreements = []
     for strain, well, condition, value in zip(
         table["strain"].astype(str), table["well"].astype(str), table["condition"].astype(str),

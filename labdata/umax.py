@@ -5,21 +5,24 @@ growthrates' `all_splines(value ~ timeh | ..., spar = 0.7)` and set µmax to zer
 was below 0.985 (their `scripts/strain_phenotype_calc.Rmd`, MIT). That function fits a cubic
 smoothing spline to the log-transformed signal and reports the steepest slope of the fitted curve.
 
-This module is written from published documentation only: the R `smooth.spline` help page (the
-criterion, the spar to lambda relation, the knot rule in outline), the growthrates help pages and the
-authors' script. No GPL source was read or translated; ADR-0010 lists the documents. The documents
-leave three things open, and each is fixed here by a rule the engineering log pre-registered before any
-fit was run on the authors' curves:
+This module is written from published documentation only: the R `smooth.spline` help page (the criterion, the
+spar to lambda relation, the knot rule in outline), the growthrates help pages and the authors' script. No GPL
+source was read or translated; ADR-0010 lists the documents. Three things the documents leave open or state
+differently from what R returns were settled by reading R's documented return values (`fit$knot`, `ratio`,
+`lambda`, `df`, the fitted values) on the authors' curves and on evenly spaced points, never the published µmax:
 
-* How many knots. The help page says all distinct x are knots up to 49 points and fewer beyond, evenly
-  spaced in the index. The counts for 50 to 400 points are data in `data/smooth_spline_knot_counts.csv`,
-  the numbers R's documented `.nknots.smspl(n)` returns when called; no source was opened. More than 400
-  points is refused rather than guessed.
-* Where the maximum of the first derivative is taken: the exact maximum over the observed time range.
-  (`max_search="grid"` reads the growthrates `optgrid` description literally, a search over 50 equally
-  spaced times; it is a sensitivity check, not the default.)
-* What r² is: 1 − SS_res/SS_tot of the spline against the log signal at the observed times
-  (`r2_on="raw"` measures it on the raw signal instead, a sensitivity check).
+* How many knots, and where. All distinct x are knots up to 49 points, fewer beyond. The counts for 50 to 400
+  points are data in `data/smooth_spline_knot_counts.csv`, the numbers R's documented `.nknots.smspl(n)` returns
+  when called; more than 400 points is refused rather than guessed. The knots sit at the truncated (floor) values
+  of evenly spaced indices; this reproduces R's returned knots for every n from 50 to 400.
+* What r is. The help page defines r = tr(X'WX)/tr(Sigma). The `ratio` R returns is that quotient with both traces
+  taken over the basis functions from the third to the third from last, and not over all of them (which gives a
+  ratio about 1.7 times too small). The rule holds to within 0.25% for n = 60 to 300; the remaining 0.25% is not
+  explained, and lambda is that much low as a result.
+* Where the maximum of the first derivative is taken: the exact maximum over the observed time range. (`max_search="grid"`
+  reads the growthrates `optgrid` description literally, a search over 50 equally spaced times; it is a sensitivity
+  check, not the default.) r² is 1 - SS_res/SS_tot of the spline against the log signal (`r2_on="raw"` measures it on
+  the raw signal instead).
 """
 
 from __future__ import annotations
@@ -40,6 +43,13 @@ _KNOT_TABLE = Path(__file__).parent / "data" / "smooth_spline_knot_counts.csv"
 _MAX_POINTS_WITH_KNOT_TABLE = 400
 _ALL_KNOTS_UP_TO = 49
 _GRID_STEPS = 50
+# smooth.spline help page: lambda = r * 256^(3 * spar - 1).
+_LAMBDA_BASE = 256.0
+# The `ratio` smooth.spline returns is the help page's r = tr(X'WX)/tr(Sigma), but its traces run over the basis
+# functions from the third to the third from last (observed from the documented `ratio` value, n = 60 to 300);
+# summing all of them gives a ratio 1.7 times too small. See ADR-0010. A constant 0.25% gap remains unexplained.
+_RATIO_SKIP_START = 2
+_RATIO_SKIP_END = 3
 
 
 class CurveRefused(ValueError):
@@ -113,7 +123,7 @@ def _max_slope(spline: BSpline, grid: bool) -> tuple[float, float]:
     curvature = spline.derivative(2)
     candidates = list(knots)
     for left, right in zip(knots[:-1], knots[1:]):
-        a, b = float(curvature(left)), float(curvature(right - 1e-15))
+        a, b = float(curvature(left)), float(curvature(np.nextafter(right, left)))
         if a * b < 0:
             candidates.append(left + (right - left) * a / (a - b))
     points = np.array(candidates)
@@ -129,7 +139,6 @@ def fit_umax(
     *,
     max_search: Literal["exact", "grid"] = "exact",
     r2_on: Literal["log", "raw"] = "log",
-    all_knots: bool = False,
 ) -> SplineFit:
     """Fit a smoothing spline to ln(signal) and return its steepest slope, as Trivellin et al. did.
 
@@ -150,8 +159,8 @@ def fit_umax(
     span = t[-1] - t[0]
     x = (t - t[0]) / span
     n = len(x)
-    n_knots = n if all_knots else knot_count(n)
-    chosen = np.rint(np.linspace(0, n - 1, n_knots)).astype(int)
+    n_knots = knot_count(n)
+    chosen = np.floor(np.linspace(0, n - 1, n_knots)).astype(int)
     if len(np.unique(chosen)) != n_knots:
         raise CurveRefused("The evenly spaced knot positions collide on this curve.")
     interior = x[chosen[1:-1]]
@@ -161,8 +170,9 @@ def fit_umax(
     design = BSpline.design_matrix(x, knots, 3).toarray()
     sigma = _second_derivative_penalty(knots, n_basis)
     gram = design.T @ design
-    ratio = np.trace(gram) / np.trace(sigma)
-    lam = float(ratio * 256.0 ** (3.0 * spar - 1.0))
+    inner = slice(_RATIO_SKIP_START, n_basis - _RATIO_SKIP_END)
+    ratio = np.trace(gram[inner, inner]) / np.trace(sigma[inner, inner])
+    lam = float(ratio * _LAMBDA_BASE ** (3.0 * spar - 1.0))
     coefficients = np.linalg.solve(gram + lam * sigma, design.T @ z)
     spline = BSpline(knots, coefficients, 3)
 

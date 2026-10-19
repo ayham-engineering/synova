@@ -781,7 +781,7 @@ clean over 100 files.
 
 1. The published numbers can be reproduced from the published curves: growthrates 0.8.5 gives all 160 growing wells to the last digit, so the dataset and the script are sound and the µmax column of the committed Trivellin table is what their method produces.
 2. Documentation was enough to say what the method is (log signal, steepest slope of the spline, r² rule) and the no-growth rule transfers: every call matched. It was not enough to reproduce the number to 0.5%. Two details the help pages leave open, how knots are chosen when there are fewer than points and what exactly the penalty integral runs over, are the likeliest places for the difference, but they are hypotheses.
-3. Until this is resolved, Lab data must not say its µmax is computed the way Trivellin et al. computed theirs; the ADR says so.
+3. Until this is resolved, Lab data must not say its µmax is computed the way Trivellin et al. computed theirs; the ADR says so. (Superseded by attempt 2 below, which resolved it for the two reference strains.)
 4. Reading the growthrates documentation changed one plan: `all_splines` searches 50 steps by default and `fit_spline` the number of time points, so the two functions are not interchangeable.
 5. The upstream data has an error outside this ticket's scope. In the authors' processed tables, µmax2 (second cultivation) is identical in all 87 wells of CEN.PK113-7D and Ethanol Red, although their raw second-cultivation files differ (96 and 83 time points). It looks like one strain's values copied into the other's table. The committed Trivellin table excludes µmax2, so nothing here is affected; the authors could be told.
 6. The Ethanol Red curve file has a trailing space in its time column name and irregular time steps (7 to 35 minutes), and the CEN.PK113-7D record ends at about 43 h, not 48. The method handles irregular times.
@@ -797,6 +797,41 @@ The team accepted attempt 1 as a recorded failure and decided on one bounded dia
 4. If attempt 2 also fails, stop. The method ships labelled "differs from Trivellin et al.'s computation by about 1.5–7% on reference wells", and the growth ratio is stated to be affected too, because the error differs by strain (+6.6% CEN.PK113-7D, +1.5% Ethanol Red).
 
 Also done in this step, independent of the outcome: the unused `all_knots` option is removed, the constant 256 is named, the fixture loader in the tests is shared, and the upstream µmax2 duplication is recorded in docs/DATA.md as an observation about the source data (the authors are not contacted).
+
+**Build/Test, step 4, attempt 2 result (2026-10-19): the unchanged pre-registered check passes.**
+
+*Step 1, the `right − 1e-15` curvature evaluation.* Not a bug. The exact maximum agreed with a 2,000,001-point brute-force search of the same spline to a relative 1e-11 on all six wells. It now evaluates just below the interval end with `nextafter`, which changes no number.
+
+*Step 2, the comparison with R's documented outputs.* R's `smooth.spline(time, log(signal), spar = 0.7)` and growthrates' documented `fit` slot (which is a `smooth.spline` object and gives the same µmax and r² as the growthrates call) were read for the six wells: `lambda`, `ratio`, `df`, the knots in `fit$knot`, `nk` and the fitted values. No source was opened. Step by step:
+
+| Quantity | Ours, attempt 1 | R | Finding |
+|---|---|---|---|
+| Number of basis functions | 61 and 63 | 61 and 63 | equal |
+| Knot positions | rounded evenly spaced indices | truncated evenly spaced indices | **differed**; fixed. R's rule is reproduced for every n from 50 to 400 |
+| Ratio r (CEN.PK113-7D) | 6.1e-7 after the knot fix: 7.3e-7 | 1.27e-6 | **differed**; see below |
+| λ, df, fitted values | followed from r | | with R's own λ put in, our df matched to 2e-4 and our fitted log values to 2e-6, so basis, penalty and solution were right and only r was wrong |
+
+R's returned `ratio` is the help page's quotient of traces only when the traces run over the basis functions from the third to the third from last. With that rule the ratio agrees with R's at n = 60, 87, 96, 150 and 300 to within a constant 0.25%, which is unexplained and leaves our λ 0.25% low. This rule was found by trying the subsets of basis functions that could be dropped from the sum and keeping the one that matched R's returned `ratio` at five sizes. The published µmax was not looked at while this was done. It is not on the help page and is an inference from returned values.
+
+*Step 3, the unchanged check.* The criteria, wells and tolerance are those of the pre-registration.
+
+| Criterion | Attempt 1 | Attempt 2 |
+|---|---|---|
+| Six 20 g/L glucose wells within 0.5% | fail, +6.6% and +1.5% | **pass**, all six +0.024% to +0.026% |
+| 174 no-growth calls agree | pass | **pass**, 174 of 174 |
+
+Context, not pass criteria: over all 160 growing wells the median difference is +0.024% and the largest 0.061%, with none outside 0.5%; r² differs from growthrates' by at most 1e-4. Of the pre-registered sensitivities, measuring r² on the raw signal changes nothing, and the 50-point search reading of `optgrid` leaves four wells outside 0.5% (largest difference 0.9%), so R's own maximum search is not a 50-point grid. Attempt 1's values are kept in the test file as a strict expected failure, so the record of the first result stays executable.
+
+*Housekeeping done in this step.* The unused `all_knots` option was removed, the constant 256 is named, the two test files share one fixture loader, and the µmax2 duplication is recorded in docs/DATA.md as an observation about the source data.
+
+**Learn, step 4, attempt 2.**
+
+1. Attempt 1's miss was two details, not the method. The help pages state the penalised criterion and the spar to λ relation correctly. They leave the knot positions open (rounding versus truncation) and describe r in a way that R's returned `ratio` does not follow literally (the traces skip the end basis functions). Neither could be settled from the help page text; both were settled from R's documented return values.
+2. This is a limit of "documentation only": the match needed the outputs of R's functions, not just their help pages. The method now carries two R-derived rules, the knot-count table and the trace range, and says so in ADR-0010. A new R version could change them.
+3. Matching the intermediate values and not the target worked as a discipline: the published µmax was not consulted during the fix, and it then agreed to 0.06% on every growing well, which is evidence that the fit and not just the number is right.
+4. Unexplained: a constant 0.25% in r. It moves µmax by about 0.03%, well inside tolerance, but it means one detail of R's computation is still not understood.
+5. Scope of the claim: two strains, first cultivation, curves of 87 and 96 points. Other instruments, longer curves (refused above 400 points) and the second cultivation (spar 0.5) are not tested.
+6. The earlier planned wording for a failed method ("differs by 1.5 to 7%") is not needed and is not used.
 
 ---
 
