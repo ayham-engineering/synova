@@ -4,6 +4,9 @@ Run from the repository root with the project's virtual environment:
 
     python -m tests.engine2.build_fixtures --reference-dir Data --cache /path/to/cache
 
+The SGD GO annotation file (sgd.gaf) is downloaded from a pinned Gene Ontology release if it is not in --reference-dir; R64.csv and the
+verified catalogue must be in --reference-dir (see docs/DATA.md, "Obtaining Engine 2's data files").
+
 Why this exists. The Engine 2 fixtures used to be invented: genes with
 placeholder names and made-up counts, a GAF file whose own header said it was
 not the real SGD file, and a catalogue citing a placeholder paper. The
@@ -179,11 +182,48 @@ def fetch(name: str, cache: Path) -> bytes:
     return data
 
 
-def read_reference(directory: Path, key: str) -> Path:
+# The SGD GO annotation file is fetched from the Gene Ontology Consortium's archived release 2026-05-19, whose sgd.gaf.gz decompresses to
+# exactly the file the project has used (date-generated 2026-05-21; checked on 2026-10-20). Both the download and the decompressed file are
+# checked against these SHA-256 values, so a clean clone can rebuild the fixtures without any local Data/ file for it.
+GAF_URL = "http://release.geneontology.org/2026-05-19/annotations/sgd.gaf.gz"
+GAF_GZ_SHA256 = "f9c603d5fc358d7a2fa3dc6cd8d354d0723a13e1dfa92e608091d11943d4559e"
+
+# R64.csv is an export from Ensembl Fungi's BioMart and the catalogue is the team's own file: neither has a versioned address that returns the
+# same bytes, so they are read from a local folder and checked by SHA-256, and a clean clone gets them from the team's Zenodo deposit.
+ZENODO_HINT = (
+    "A clean clone obtains it from the project's Zenodo deposit ([TODO: Zenodo DOI]; see docs/DATA.md, "
+    "\"Obtaining Engine 2's data files\"), or from a team member, and passes its folder with --reference-dir."
+)
+
+
+def fetch_gaf(cache: Path) -> Path:
+    """Download the pinned Gene Ontology release's SGD annotation file, check both checksums, and return the decompressed file's path."""
+    import gzip
+
+    expected = REFERENCE_FILES["gaf"][1]
+    target = cache / "sgd.gaf"
+    if target.is_file() and sha256_file(target) == expected:
+        return target
+    cache.mkdir(parents=True, exist_ok=True)
+    request = urllib.request.Request(GAF_URL, headers={"User-Agent": "synova-fixture-build (iGEM Al-Nahrain-IRAQ 2026)"})
+    with urllib.request.urlopen(request, timeout=180) as response:  # noqa: S310 (pinned URL; the archive refuses the default Python agent)
+        data = response.read()
+    if sha256_bytes(data) != GAF_GZ_SHA256:
+        raise SystemExit(f"sgd.gaf.gz: SHA-256 {sha256_bytes(data)} does not match the pinned {GAF_GZ_SHA256}")
+    plain = gzip.decompress(data)
+    if sha256_bytes(plain) != expected:
+        raise SystemExit(f"sgd.gaf: SHA-256 {sha256_bytes(plain)} does not match the pinned {expected}")
+    target.write_bytes(plain)
+    return target
+
+
+def read_reference(directory: Path, key: str, cache: Path | None = None) -> Path:
     filename, expected = REFERENCE_FILES[key]
     path = directory / filename
     if not path.is_file():
-        raise SystemExit(f"reference file not found: {path}")
+        if key == "gaf" and cache is not None:
+            return fetch_gaf(cache)
+        raise SystemExit(f"reference file not found: {path}. {ZENODO_HINT}")
     actual = sha256_file(path)
     if actual != expected:
         raise SystemExit(f"{path.name}: SHA-256 {actual} does not match the pinned {expected}")
@@ -322,7 +362,7 @@ def main() -> None:
     warnings.filterwarnings("ignore")
 
     r64_path = read_reference(args.reference_dir, "r64")
-    gaf_path = read_reference(args.reference_dir, "gaf")
+    gaf_path = read_reference(args.reference_dir, "gaf", args.cache)
     catalogue_path = read_reference(args.reference_dir, "catalogue")
 
     excluded = {

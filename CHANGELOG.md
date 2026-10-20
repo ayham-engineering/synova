@@ -6,6 +6,17 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-20: README, fonts, Zenodo package and review leftovers (ticket 17)
+
+Added
+- `scripts/build_zenodo_package.py`: builds an upload-ready folder of Engine 2's out-of-git files that the team's Zenodo draft does not list (the SGD annotation file and the verified catalogue), outside the repository, with a manifest, checksums, a licence note per file and a plain-language README. Nothing is uploaded and no token is asked for.
+- `docs/DATA.md`, "Obtaining Engine 2's data files": each file with its size, SHA-256, source and licence, the comparison with the team's draft, and clean-clone instructions with the placeholder [TODO: Zenodo DOI].
+- A test that the README has no template text, that its font list matches the fonts shipped (Fraunces, Source Serif 4 and IBM Plex Sans, not Inter), and that the data docs match the checksums the build script pins.
+
+Changed
+- The README no longer carries the iGEM template text: description, installation, usage, contributing, authors and licence are written for this project. The font list was wrong in one place (it named Inter) and now matches the three shipped fonts in every place.
+- `tests/engine2/build_fixtures.py` fetches `sgd.gaf` from a pinned Gene Ontology release (release 2026-05-19, whose file decompresses to exactly the one used, both checksums checked) when it is not in the reference folder; rebuilding the fixtures this way reproduced the committed ones byte for byte.
+
 ### 2026-10-20: Primer and sequence check (ticket 16)
 
 Added

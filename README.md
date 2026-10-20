@@ -1,16 +1,10 @@
 # Team Al-Nahrain-IRAQ 2026 Software
 
-If your team competes in the [**Software & AI** village](https://villages.igem.org) or wants to
-apply for the [**Best Software** award](https://competition.igem.org/judging/awards/special), you **MUST** host all the
-source code of your team's software tool in this repository, `main` branch. By the **Wiki Freeze**, a
-[release](https://docs.gitlab.com/ee/user/project/releases/) will be automatically created as the judging artifact of
-this software tool. You will be able to keep working on your software after the Grand Jamboree.
-
-See the [Software Project](https://teams.igem.org/go/deliverables/software) page for the full requirements (including the
-open-source license requirement; note that **Software & AI** village teams are not eligible for the Best Software award).
-
-> If your team does not have any software tool, you can totally ignore this repository. If left unchanged, this
-repository will be automatically deleted by the end of the season.
+SYNOVA is the software tool of iGEM Team Al-Nahrain-IRAQ 2026, a team working on yeast fermentation of date-palm waste into ethanol. It helps a
+team look at an experiment from several sides without mixing the kinds of evidence: what a model predicts, what published experiments measured,
+and what the team's own lab measures. All of the tool's source code is in this repository's `main` branch, under the open-source licence below;
+the competition's requirements for software projects are on the [Software Project](https://teams.igem.org/go/deliverables/software) page, and
+`docs/IGEM_REQUIREMENTS.md` lists how this repository meets each one and which it does not yet.
 
 > **Using an AI assistant (e.g. Claude Code)?** Please read [.claude/RESPONSIBLE_AI_USE.md](.claude/RESPONSIBLE_AI_USE.md) first. You remain fully responsible for everything you commit: don't misrepresent what your tool does, never commit secrets, and review every change.
 
@@ -27,7 +21,7 @@ repository will be automatically deleted by the end of the season.
   - Chen et al. 2025, *Biotechnol Biofuels Bioprod* 18:50 — DOI: [10.1186/s13068-025-02653-2](https://doi.org/10.1186/s13068-025-02653-2)
   - Wang et al. 2022, *Biotechnol Biofuels Bioprod* 15:11 — DOI: [10.1186/s13068-022-02109-x](https://doi.org/10.1186/s13068-022-02109-x)
   - Tsegaye et al. 2024, *Front Bioeng Biotechnol* 12:1466644 — DOI: [10.3389/fbioe.2024.1466644](https://doi.org/10.3389/fbioe.2024.1466644)
-- **Inter** and **Source Serif 4** (`shell/static/fonts/`) — the two typefaces the interface is set in, both under the SIL Open Font License 1.1 and both self-hosted so the tool makes no third-party request. Variable fonts subsetted to the Latin range with `fonttools`; the licences are kept alongside them.
+- **Fraunces**, **Source Serif 4** and **IBM Plex Sans** (`shell/static/fonts/`) — the three typefaces the interface is set in (headings, body text, and labels and tables), all under the SIL Open Font License 1.1 and all self-hosted so the tool makes no third-party request. They come from the `@fontsource-variable` packages pinned in `package.json`, subsetted to the Latin range; the licences are kept alongside them (see "Front-end assets").
 - **Colab notebooks (`experiments/`)** — exploratory data analysis notebooks (`experiment_2_data_eda.ipynb`, `experiment_3_engine2.ipynb`, `experiment_4_standarizing.ipynb`), originally run in Google Colab against data in a Drive folder. Used for early EDA, DE/annotation merging, and cross-study normalization ahead of Engine 2's implementation; see [docs/DATA.md](docs/DATA.md) for the pipeline they form.
 
 All data files above are kept out of git per this repo's size/data constraints (see [CLAUDE.md](CLAUDE.md)) and are not yet archived on Zenodo, with one documented exception: the test fixtures and example files are small real subsets of the sources above, committed with the script that built them ([ADR-0009](docs/adr/0009-test-fixtures-are-small-real-subsets.md)).
@@ -78,51 +72,53 @@ All data files above are kept out of git per this repo's size/data constraints (
   Each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might
-be unfamiliar with (for example your team wiki). A list of Features or a Background subsection can also be added here.
-If there are alternatives to your project, this is a good place to list differentiating factors.
+SYNOVA has four apps behind one landing page, and every result says which kind of evidence it is: **predicted** (a model calculated it),
+**measured, published** (someone published the measurement) or **measured, your lab** (you measured it). The kinds are never combined into one number.
+
+- **Engine 1** predicts one batch fermentation (yeast, sugar, ethanol and glycerol over time) from a batch kinetics model ported from the team's
+  browser prototype, with uncertainty bands, a conditions optimizer and a strain-condition simulation. Its status is stated plainly: it has
+  **failed validation** against one independent published fermentation and failed a consistency check against the one published date-waste study.
+- **Engine 2** takes a yeast RNA-seq experiment and ranks the genes that changed, showing what is already known about each (measured evidence).
+- **Strain comparison** compares 24 yeast strains on 29 growth conditions from a published dataset (measured, published).
+- **Lab data** takes a lab's own fermentation runs, growth curves, RT-qPCR Ct values, primer lists and isolate sequences, computes results by published
+  methods and compares a run with Engine 1's simulation (measured, your lab). It never changes a prediction.
+
+Why the project exists, how it was built and what it cannot tell you are in `docs/` (start with `docs/PROJECT_EXPLAINED.md` and
+`docs/ENGINEERING_v2.md`). See "Known limitations and future work" below.
 
 ## Installation
+Needs Python 3.12.
+
 ```
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+make install
 ```
+
+This creates `venv/` and installs the pinned dependencies (`requirements-dev.txt`, which includes the runtime ones). To install only what the tool
+needs to run, use `pip install -r requirements.txt` inside a virtual environment. Engine 2 and the Lab data primer tools need reference files that
+are not in git: see "Data and large files" below and `make reference`.
 
 ## Usage
-The tool is a local web app. The **shell** (`shell/`) serves the landing page
-and mounts both engines beneath it, so one address reaches the whole tool:
+The tool is a local web app. The **shell** (`shell/`) serves the landing page and mounts the four apps beneath it, so one address reaches the whole tool:
 
 ```
-uvicorn shell.app:app --reload
+make run
 ```
 
-Then open `http://127.0.0.1:8000/` — Engine 2 is at `/engine2/`, Strain comparison at `/strain-comparison/`, Engine 1 at
-`/engine1/`. Engine 1 predicts one batch fermentation under conditions you set, labels it predicted and unvalidated, and
-refuses any input that would break the sugar mass balance or exceed the Gay-Lussac yield (see "Known limitations").
+(or `uvicorn shell.app:app --reload`). Then open `http://127.0.0.1:8000/`: Engine 1 is at `/engine1/`, Engine 2 at `/engine2/`, Strain comparison at
+`/strain-comparison/` and Lab data at `/lab-data/`.
 
-Each engine also remains runnable on its own, exactly as before (ADR-0005):
+Engine 1, Engine 2, Strain comparison and Lab data can each also run on their own (ADR-0005):
 
 ```
-uvicorn engine2.app:app --reload
 uvicorn engine1.app:app --reload
+uvicorn engine2.app:app --reload
+uvicorn labdata.app:app --reload
 ```
 
-Either way, each engine answers at its own `/health` for a status response —
-`http://127.0.0.1:8000/health` when an engine is run standalone, and
-`/engine1/health` or `/engine2/health` under the shell.
+Run on its own, Lab data has no simulation to compare a fermentation run with, and says so. Each app answers at `/health`, under the shell at
+`/engine1/health`, `/engine2/health` and so on.
 
-Run the test suite with:
-
-```
-pytest
-```
-
-Type-check `engine2/`, `shell/` and `strain_comparison/` with:
-
-```
-mypy
-```
+Run the tests and the type check with `make test` (or `pytest`, then `mypy`).
 
 ## Front-end assets
 The interface uses three bundled OFL fonts (Fraunces, Source Serif 4, IBM
@@ -169,7 +165,7 @@ synova-v7, the team's browser prototype. It is solved with scipy's Radau method 
 reproduces the prototype's reference output at all 289 time points within 1e-5 g/L
 (port fidelity: the Python copy is faithful to the original; this is not validation).
 On the date-waste consistency check (a qualitative comparison of the order of conditions with Ahmad et al. 2021, not validation) it **failed** on 2026-10-19: at 36 h it ranks 30 °C with 50% seed culture first (the paper's best is 25%), and at 72 h 22 conditions tie. The failure is kept as a strict expected failure and no value was changed. The study's abstract reports 15% v/v ethanol while its own Table 2 maximum is 11.4 mL per 100 mL. On engine validation (the pre-registered comparison with an independent published anaerobic batch of a CEN.PK-lineage yeast, van Aalst et al. 2023, whose paper supplies no model parameter) it **failed all four tests** on 2026-10-19: it made 2.4 g/L of ethanol by 13.25 h where 7.6 g/L was measured, and took 23.7 h to use up the sugar where 13.1 h was measured. The failure is kept as a strict expected failure and no value was changed; it is one comparison on one yeast in one medium. Its final ethanol yield is a cited input, not a prediction, and temperature
-changes only the speed of a batch. It shows no uncertainty range yet, and several of its
+changes only the speed of a batch. It shows seeded uncertainty bands that understate the real uncertainty (values with no published spread are held fixed), and several of its
 values are modelling choices that no source supports; the page lists each with its source or tag. Details: `docs/adr/0008-replace-engine-1-with-the-batch-kinetics-model.md`
 and `docs/ENGINEERING_v2.md`, cycles 19, 20 and 22. The yeast-GEM genotype
 side described in `docs/ARCHITECTURE.md` is not built and is outside the
@@ -194,24 +190,26 @@ Future work (not scheduled):
   into Strain comparison's measured data.
 
 ## Data and large files
-Keep this repository for **source code**. For datasets, machine-learning model weights, large media, and other heavy
-artifacts, use [Zenodo](https://teams.igem.org/go/deliverables/software/zenodo) — it gives each upload a citable DOI and
-is the recommended long-term archive for iGEM teams. Reference your Zenodo records from this README so judges and future
-teams can find them.
+Source code lives here; data files, model weights and large artefacts stay out of git (see `.gitignore`) and are meant for [Zenodo](https://teams.igem.org/go/deliverables/software/zenodo). Nothing has been uploaded yet: the deposit's address is **[TODO: Zenodo DOI]**, and no DOI should be cited as resolving until the team confirms it is published.
+
+What a clean clone needs from outside git:
+
+- **Engine 2** needs three reference files in a `Data/` folder (or at the paths in `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH`): `R64.csv`, `sgd.gaf` and `literature_gene_catalog (2).csv`. They will be in the Zenodo deposit; their sizes, SHA-256 checksums, sources and licences are listed in `docs/DATA.md` ("Obtaining Engine 2's data files"). `sgd.gaf` can also be downloaded from a pinned Gene Ontology release by `python -m tests.engine2.build_fixtures` when rebuilding the test fixtures. The tests and the example files need none of these: they use small real subsets committed with the scripts that built them.
+- **Lab data's primer and sequence tools** need the Ensembl reference: run `make reference` (about 4 MB, SHA-256 checked).
+- The Strain comparison table is committed and is rebuilt by `make reproduce`.
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started.
-Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps
-explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce
-the likelihood that the changes inadvertently break something. Having instructions for running tests is especially
-helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+This repository is a competition project and is not currently seeking outside contributions, but the code is open and issues are welcome. To work on
+it: `make install`, then `make test` (pytest and mypy; browser tests skip themselves until `venv/bin/python -m playwright install chromium`). Rules the
+code keeps, which a change must too: no data files, model weights or large artefacts in git; no invented test data (every fixture is real or real with
+one named defect, and says its source and licence); every number on a page shows its unit and where it came from; a check against the outside world
+is written down before it is run and is never edited after a result; every dependency is pinned. `docs/ENGINEERING_v2.md` is the log of what was
+designed, built, tested and learned, and `docs/adr/` records the decisions.
 
 ## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Built by iGEM Team Al-Nahrain-IRAQ 2026 (Al-Nahrain University, Iraq), with Claude Code (Anthropic) as an assistant (see the AI use disclosure above). The
+data come from published work credited under "Tools and Data Sources", "Attributions" and "Datasets"; the wet-lab contact for the team's sucrose
+medium is named in `docs/DATA.md`.
 
 ### Datasets
 - **Strain comparison** reads a derived copy of the phenotype data from Trivellin, Rugbjerg
@@ -230,10 +228,6 @@ Show your appreciation to those who have contributed to the project.
   strains within 0.07% and their 14 no-growth calls exactly (ADR-0010).
 
 ## License
-This repository is licensed under the [Apache License 2.0](LICENSE) — a permissive
-open-source license recommended for software (Creative Commons licenses are *not*
-intended for source code). You are free to use, modify, and distribute this software,
-provided you keep the license and attribution notices. If you prefer different terms
-for your own tool, you may replace this license, but it must remain an
-[OSI-approved open-source license](https://opensource.org/licenses).
-
+This repository is licensed under the [Apache License 2.0](LICENSE), an OSI-approved open-source licence: you may use, modify and distribute it,
+provided you keep the licence and attribution notices. Third-party data and code keep their own licences, listed under "Tools and Data Sources",
+"Attributions" and "Datasets" and in `docs/SOURCES.md` and `docs/DATA.md`.

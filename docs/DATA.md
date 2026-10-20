@@ -8,7 +8,7 @@ engines' design, see [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Where the data lives
 
 - Raw and intermediate data sit in `Data/`, which is git-ignored. Data files
-  stay out of git and are destined for Zenodo (not yet uploaded). The only
+  stay out of git and are destined for Zenodo (not yet uploaded; [TODO: Zenodo DOI]; see "Obtaining Engine 2's data files" below). The only
   exceptions are the Strain comparison table and its test fixture below
   (ADR-0007), and the small real test fixtures and example files described
   in "Test fixtures and example files" (ADR-0009).
@@ -17,6 +17,21 @@ engines' design, see [ARCHITECTURE.md](ARCHITECTURE.md).
 - The notebooks in `experiments/` were first run in Google Colab with data
   read from a Drive path. When running them locally, point those paths at
   `Data/`.
+
+## Obtaining Engine 2's data files
+
+Engine 2 reads three reference files that are not in git. The tests and the two example files do not need them (they use small real subsets
+committed with the scripts that built them), so this matters only for running Engine 2 on real data and for rebuilding the fixtures.
+
+| File | Bytes | SHA-256 | Source | Licence |
+|---|---|---|---|---|
+| `R64.csv` | 2,421,455 | `3f6f65fcdb1301bf48923b4de27b00b837d66e66c26fa23ef83fb3f5755acb81` | S. cerevisiae R64 annotation exported from Ensembl Fungi (descriptions are SGD's) | Ensembl states it "imposes no restrictions on access to, or use of, the data provided" |
+| `sgd.gaf` | 24,550,099 | `e70470bd8a968fd2b3c0818906b30bd8966622d366407de40c36f5ebccf4d0db` | Gene Ontology Consortium and SGD, archived release 2026-05-19, `sgd.gaf.gz` decompressed (date-generated 2026-05-21) | CC BY 4.0 |
+| `literature_gene_catalog (2).csv` | 8,703 | `02e518fa6254708e22336342bec265d098f0cb4648dc61de21a66f46bdc1a691` | the team's own verified catalogue (rows cite Chen et al. 2025, Wang et al. 2022, Tsegaye et al. 2024) | [TODO: the team chooses a licence] |
+
+Where to get them: from the team's Zenodo deposit, **[TODO: Zenodo DOI]** (not uploaded yet; no DOI is cited as resolving until the team confirms it is published). Copy them into `Data/` or point `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH` at them, and check them with `sha256sum`. `sgd.gaf` can also be downloaded without Zenodo: `python -m tests.engine2.build_fixtures` fetches it from `http://release.geneontology.org/2026-05-19/annotations/sgd.gaf.gz` (the compressed file's SHA-256 is `f9c603d5fc358d7a2fa3dc6cd8d354d0723a13e1dfa92e608091d11943d4559e`) and checks both checksums, and rebuilding the fixtures this way reproduced the committed ones byte for byte. `R64.csv` is an Ensembl BioMart export and has no versioned address that returns the same bytes.
+
+The team's existing Zenodo draft (reserved DOI 10.5281/zenodo.23453997, which is not published and is not cited as resolving) was compared by file name with what a clean clone needs: its `Metadata.zip` holds `ethanol_yield.csv` and `R64.csv` (so `R64.csv` is probably already there; its checksum could not be compared because the draft's files are not on this machine and no token was requested); `RNA_SNPs.zip`, `Gene_Expression_counts.zip` and `DESeq2_Experimental_model.zip` hold the team's RNA-seq inputs, which Engine 2 does not need from a clean clone; `sgd.gaf` and the catalogue are **missing** from the draft. An upload-ready folder with those two files, a manifest, checksums, a licence note per file and a plain-language README is built outside the repository by `python scripts/build_zenodo_package.py` (default `~/synova-zenodo-engine2/`); nothing is uploaded.
 
 ## Data layout (`Data/`)
 
@@ -174,7 +189,7 @@ The tests need several cases that the real files do not contain, which is why th
 
 ### Rebuilding, and its limits
 
-`python -m tests.engine2.build_fixtures --reference-dir Data --cache <directory>` rebuilds every file. It needs the network once, for the counts, and the three local reference files, whose SHA-256 it checks. Those local files are not yet on Zenodo, so without them the fixtures cannot be rebuilt, but the committed fixtures and their checksums let anyone run the test suite. The subsets are small by design (200 genes), so they show that the engine behaves correctly on real genes and cannot show how well it performs on a whole genome.
+`python -m tests.engine2.build_fixtures --reference-dir Data --cache <directory>` rebuilds every file. It needs the network, for the counts and, if `sgd.gaf` is not in `--reference-dir`, for that file from a pinned Gene Ontology release (both checksums are checked). `R64.csv` and the verified catalogue must be in `--reference-dir`, with their SHA-256 checked: they come from the Zenodo deposit ([TODO: Zenodo DOI], not yet uploaded) or a team member. Without those two the fixtures cannot be rebuilt from a clean clone yet, but the committed fixtures and their checksums let anyone run the test suite. The subsets are small by design (200 genes), so they show that the engine behaves correctly on real genes and cannot show how well it performs on a whole genome.
 
 ### Engine validation data (ticket 11)
 
