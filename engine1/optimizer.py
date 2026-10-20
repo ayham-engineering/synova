@@ -35,6 +35,7 @@ OBJECTIVES: tuple[Objective, ...] = ("titre", "productivity", "time_to_depletion
 SEARCH_VARS = ("temperature_C", "initial_sugar_g_L", "inoculum_g_L")
 
 # Below this relative spread over the feasible points, the model cannot tell the conditions apart.
+# 0.5% is a team choice, agreed in the design questions; it has no published source.
 FLAT_TOLERANCE = 0.005
 
 # Grid points per variable, and the most simulations one request may run. A request is limited by
