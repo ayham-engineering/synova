@@ -67,6 +67,12 @@ A lab's own record of one batch fermentation: the conditions it was held at, how
 **Calibration**
 Changing a model's numbers until its output matches data. Lab data and Engine 1 never do this: the model is only compared with data. Doing it properly would need a plan written down before anyone looks at the data, with some of the data kept back to test the result, and that is future work.
 
+**RT-qPCR**
+A way to measure how much of a gene's message (its mRNA) a sample holds: the message is copied to DNA and amplified, and the cycle at which the signal crosses a threshold (the Ct) is recorded. A lower Ct means more message. Lab data takes the raw Ct values of a lab's own experiment.
+
+**Fold change**
+How many times more (above 1) or less (below 1) of a gene's message a sample holds than a chosen calibrator sample. Lab data works it out by 2^-ΔΔCt (Livak and Schmittgen 2001), by the efficiency-corrected ratio (Pfaffl 2001) and by normalisation to several reference genes (Vandesompele et al. 2002). It is a lab measurement and never changes a prediction.
+
 **Lab measurement**
 A result computed from a lab's own uploaded data, such as its growth ratio, its RT-qPCR fold change or its fermentation time course. It is measured evidence, but measured by the user and not by Trivellin et al. or the literature, and it never changes a prediction.
 

@@ -1,0 +1,28 @@
+{% extends "_layout.html" %}
+{% from "_results_table.html" import results_table %}
+{% set steps = [] %}
+{% set panel_motion = false %}
+
+{% block title %}Engine 2 &mdash; your lab&rsquo;s fold changes beside Engine 2&rsquo;s evidence{% endblock %}
+
+{% block workspace %}
+<h2 id="lab-genes-heading">Your lab&rsquo;s RT-qPCR fold changes beside Engine 2&rsquo;s evidence</h2>
+{% if problem %}
+<section id="lab-genes-problem" role="alert">
+  <p><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>Not shown</span> {{ problem }}</p>
+</section>
+{% else %}
+<p id="lab-genes-summary" class="lead">Your lab measured {{ count }} gene{{ "" if count == 1 else "s" }} by RT-qPCR, {{ sample }} against {{ calibrator }}, {{ method }}. For each, the table shows what Engine 2&rsquo;s reference data hold about the same gene (the SGD description and the verified catalogue of genes with a published ethanol or stress-tolerance experiment) in separate columns from your lab&rsquo;s own fold change. SGD is the Saccharomyces Genome Database; &ldquo;primary&rdquo; in the catalogue means the effect was demonstrated in the cited paper itself. The genes are joined on their systematic names, mapped through the R64 annotation.</p>
+<div class="table-wrap">
+{{ results_table("lab-genes-table", columns, rows_, "No genes.") }}
+</div>
+<p id="lab-genes-note" class="num">The fold change is measured by your lab (RT-qPCR, from your own Ct values) and the other columns are Engine 2&rsquo;s reference data; they are never combined into one number. The catalogue holds {{ catalogue_size }} entries, so a gene absent from it is not shown to be unstudied.</p>
+<dl id="lab-genes-reading" class="kv reading">
+  <dt>What this means</dt>
+  <dd>You can see, gene by gene, whether the genes your lab found to change are ones the project&rsquo;s catalogue already links to an experiment on ethanol or stress tolerance.</dd>
+  <dt>What it cannot tell you</dt>
+  <dd>It cannot tell you that a changed gene improves a yield or a tolerance, because a fold change of a transcript is not a measurement of either, and it never changes a prediction in Engine 1 or a ranking in Engine 2. It does not compare your fold changes with an RNA-seq experiment: for that, upload your RNA-seq results to Engine 2 on its own page.</dd>
+</dl>
+{% endif %}
+<div class="actions"><a class="btn-ghost" href="{{ mount() }}/">Go to Engine 2</a></div>
+{% endblock %}

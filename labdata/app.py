@@ -10,17 +10,18 @@ Runnable on its own with: uvicorn labdata.app:app --reload
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
 import components
 import mountpoint
-from fastapi import FastAPI, File, Request, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
-from labdata import growth, runs
+from labdata import growth, presets, qpcr, runs
 from urllib.parse import urlencode
 from typography import typeset
 
@@ -57,6 +58,10 @@ def _context(request: Request) -> dict[str, Any]:
         "problem": None,
         "growth": None,
         "growth_problem": None,
+        "qpcr": None,
+        "qpcr_problem": None,
+        "qpcr_preset": None,
+        "qpcr_form": {"reference_genes": "", "calibrator": "", "max_replicate_sd": "", "max_ct": "", "min_control_gap": ""},
         "meta_fields": growth.META_FIELDS,
         "trivellin": [(growth.PROTOCOL_LABELS[k], v) for k, v in growth.TRIVELLIN_PROTOCOL_WORDS.items()],
     }
@@ -67,8 +72,14 @@ def _page(request: Request, context: dict[str, Any], status_code: int = 200) -> 
 
 
 @app.get("/", response_class=HTMLResponse)
-def index(request: Request) -> HTMLResponse:
-    return _page(request, _context(request))
+def index(request: Request, preset: str | None = None) -> HTMLResponse:
+    context = _context(request)
+    if preset is not None:
+        if preset not in presets.PRESET_NAMES:
+            context["qpcr_problem"] = f"There is no preset called \"{preset}\". The preset is \"team\"; or enter your own genes."
+            return _page(request, context, 400)
+        context["qpcr_preset"] = _preset_view(preset)
+    return _page(request, context)
 
 
 @app.get("/fermentation-run-template.csv")
@@ -249,4 +260,136 @@ async def growth_curves(request: Request, file: UploadFile = File(...)) -> HTMLR
         context["growth_problem"] = str(error)
         return _page(request, context, 400)
     context["growth"] = _growth_shape(run, request)
+    return _page(request, context)
+
+
+def _preset_view(name: str) -> dict[str, Any]:
+    genes = presets.preset_genes(name)
+    return {
+        "name": name,
+        "genes": [{"symbol": g, "systematic": sid, "role": role} for g, sid, role in genes],
+        "references": ", ".join(presets.reference_symbols()),
+    }
+
+
+@app.get("/qpcr-template.csv")
+def qpcr_template_download(preset: str | None = None) -> Response:
+    if preset is not None and preset not in presets.PRESET_NAMES:
+        return Response(f"There is no preset called \"{preset}\".", status_code=400, media_type="text/plain")
+    genes = presets.preset_genes(preset) if preset else ()
+    return Response(
+        qpcr.template_text(genes),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="rt-qpcr-template.csv"'},
+    )
+
+
+def _optional_number(text: str, name: str) -> float | None:
+    if not text.strip():
+        return None
+    try:
+        value = float(text)
+    except ValueError:
+        value = float("nan")
+    if not (value == value) or value <= 0 or value == float("inf"):
+        raise qpcr.QpcrError(f"The {name} must be a number above zero, but it reads \"{text}\". Enter a number, or leave the box empty to keep that check off.")
+    return value
+
+
+def _fold_text(value: float | None) -> str:
+    return "not computed" if value is None else f"{value:.3g}"
+
+
+def _qpcr_shape(run: qpcr.Run, analysis: qpcr.Analysis, request: Request) -> dict[str, Any]:
+    settings = analysis.settings
+    refs = list(settings.reference_genes)
+    folds = []
+    for f in analysis.folds:
+        folds.append({
+            "gene": f.gene, "sample": f.sample, "ddct": _fold_text(f.ddct), "pfaffl": _fold_text(f.pfaffl), "pfaffl_reason": f.pfaffl_reason,
+            "normalised": _fold_text(f.normalised), "normalised_reason": f.normalised_reason,
+        })
+    cells = [
+        {"sample": s, "gene": g, "mean": f"{c.mean:.2f}", "n": c.n, "sd": "one replicate" if c.sd is None else f"{c.sd:.2f}", "cv": "one replicate" if c.cv_percent is None else f"{c.cv_percent:.2f}%"}
+        for (s, g), c in sorted(analysis.cells.items())
+    ]
+    controls = [
+        {"gene": g, "kind": "no-RT" if k == "no_rt" else "no-template", "sample": s, "result": "; ".join("no signal" if c is None else f"Ct {c:.2f}" for c in cts)}
+        for g, k, s, cts in analysis.controls
+    ]
+    links: dict[str, str] = {}
+    if mountpoint.in_shell():
+        ids = run.systematic_ids
+        for sample in sorted({f.sample for f in analysis.folds}):
+            pairs = []
+            for f in analysis.folds:
+                if f.sample != sample or f.gene not in ids:
+                    continue
+                value, method = (f.normalised, "normalised") if f.normalised is not None else (f.ddct, "ddct")
+                if value is not None:
+                    pairs.append((f.gene, ids[f.gene], value, method))
+            if pairs and len({m for *_, m in pairs}) == 1:
+                query = [("gene", f"{sid}:{value:.6g}") for _, sid, value, _ in pairs] + [("method", pairs[0][3]), ("sample", sample), ("calibrator", settings.calibrator)]
+                links[sample] = "/engine2/lab-genes?" + urlencode(query)
+    return {
+        "reference_genes": ", ".join(refs),
+        "calibrator": settings.calibrator,
+        "folds": folds,
+        "cells": cells,
+        "controls": controls,
+        "flags": [{"kind": f.kind, "where": f.where, "message": f.message} for f in analysis.flags],
+        "off": analysis.off,
+        "assumed": analysis.assumed_efficiency,
+        "stability": [{"gene": g, "m": f"{analysis.stability[g]:.3f}", "rank": i + 1} for i, g in enumerate(analysis.stability_order)] if analysis.stability else [],
+        "stability_reason": analysis.stability_reason,
+        "v": [{"n": n, "v": f"{v:.3f}"} for n, v in analysis.v_values.items()],
+        "efficiencies": [{"gene": g, "value": f"{e:g}", "origin": "your setting (a line in your file)"} for g, e in sorted(run.efficiencies.items())]
+        + [{"gene": g, "value": "2", "origin": "assumed doubling: you gave none"} for g in sorted(analysis.assumed_efficiency)],
+        "links": links,
+        "in_shell": mountpoint.in_shell(),
+        "no_ids": not run.systematic_ids,
+        "has_folds": bool(folds),
+    }
+
+
+@app.post("/qpcr", response_class=HTMLResponse)
+async def qpcr_run(
+    request: Request,
+    file: UploadFile = File(...),
+    reference_genes: str = Form(""),
+    calibrator: str = Form(""),
+    max_replicate_sd: str = Form(""),
+    max_ct: str = Form(""),
+    min_control_gap: str = Form(""),
+) -> HTMLResponse:
+    """Fold changes from raw Ct values by the published methods, with the quality checks. Nothing changes a prediction."""
+    context = _context(request)
+    context["qpcr_form"] = {"reference_genes": reference_genes, "calibrator": calibrator, "max_replicate_sd": max_replicate_sd, "max_ct": max_ct, "min_control_gap": min_control_gap}
+    declared = request.headers.get("content-length")
+    if declared is not None and declared.isdigit() and int(declared) > 2 * MAX_UPLOAD_BYTES:
+        context["qpcr_problem"] = f"The upload is larger than {2 * MAX_UPLOAD_BYTES // 1_000_000} MB, which is more than an RT-qPCR run needs. Split the experiment into several files."
+        return _page(request, context, 413)
+    raw = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(raw) > MAX_UPLOAD_BYTES:
+        context["qpcr_problem"] = f"The file is larger than {MAX_UPLOAD_BYTES // 1_000_000} MB, which is more than an RT-qPCR run needs. Split the experiment into several files."
+        return _page(request, context, 400)
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        context["qpcr_problem"] = "The file is not plain text in UTF-8. Save it as CSV (UTF-8) from your spreadsheet program and upload it again."
+        return _page(request, context, 400)
+    try:
+        run = qpcr.parse(text)
+        settings = qpcr.Settings(
+            tuple(g.strip() for g in re.split(r"[,;\s]+", reference_genes) if g.strip()),
+            calibrator.strip(),
+            _optional_number(max_replicate_sd, "limit on replicate spread"),
+            _optional_number(max_ct, "limit on the Ct"),
+            _optional_number(min_control_gap, "limit on the gap to a control"),
+        )
+        analysis = qpcr.analyse(run, settings)
+    except qpcr.QpcrError as error:
+        context["qpcr_problem"] = str(error)
+        return _page(request, context, 400)
+    context["qpcr"] = _qpcr_shape(run, analysis, request)
     return _page(request, context)

@@ -190,6 +190,10 @@ A growth plate is a CSV: `# key: value` lines for `strain`, `reference_strain`, 
 
 The held-out µmax check uses LBCM1001's first-cultivation plate of Trivellin et al. (2023): `tests/labdata/fixtures/trivellin_lbcm1001_cultivation1_gv.csv` (the raw green values) and `trivellin_heldout_published_umax.csv` (the authors' published µmax of each well), built from the same pinned commit and licence as the other Trivellin fixtures by `python -m tests.labdata.build_fixtures`, with SHA-256 checks on the two upstream files added.
 
+### Lab data: the RT-qPCR template (ticket 15)
+
+A CSV with optional `# efficiency_GENE: 1.95` lines (the amplification factor per cycle, above 1 and at most 2.5; 2 is a doubling) and `# systematic_id_GENE: YLR044C` lines (an R64 systematic name, used to join to Engine 2), then a table with the columns `sample_type` (`sample`, `no_rt` or `no_template`, the two controls MIQE asks for), `sample`, `gene`, `replicate`, `ct` (empty or `undetermined` for a control that gave no signal). At most 20,000 rows. The reference genes, the calibrator and the quality limits are entered on the page, not in the file. `labdata/qpcr.py` defines it; the preset genes (this team's panel and ALG9, TAF10 and UBC6) are in `labdata/presets.py`, ported from the prototype's gene list. Uploaded files are read in memory and not stored. The tests use the crossing points printed in Table 2 of Pfaffl (2001), which are facts of a published paper, labelled in the test file with the one named defect (E. coli genes carry yeast systematic names only to exercise the join).
+
 ## Analysis pipeline (`experiments/`)
 
 The notebooks form a sequential pipeline; later ones assume outputs/conclusions from earlier ones:

@@ -6,10 +6,11 @@ Runnable with: uvicorn engine2.app:app --reload
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from engine2 import lab_genes as lab_genes_module
 from engine2.annotation import ReferenceDataError
 from engine2.layers import analyze
 from engine2.precomputed import (
@@ -29,6 +30,7 @@ from engine2.raw_counts import (
 )
 import mountpoint
 from engine2.rendering import (
+    render_lab_genes_html,
     render_checklist_html,
     render_confirm_reference_html,
     render_contrasts_html,
@@ -73,6 +75,20 @@ def index() -> str:
     """Engine 2's entry page, so that the shell's navigation reaches this
     engine at its own address rather than an empty one."""
     return render_index_html()
+
+
+@app.get("/lab-genes", response_class=HTMLResponse)
+def lab_genes(request: Request) -> HTMLResponse:
+    """Your lab's RT-qPCR fold changes, handed over by Lab data in the address, beside Engine 2's reference data for the same genes."""
+    try:
+        parsed = lab_genes_module.parse(list(request.query_params.multi_items()))
+    except lab_genes_module.LabGenesError as exc:
+        return HTMLResponse(render_lab_genes_html(None, None, 0, str(exc)), status_code=400)
+    try:
+        rows, size = lab_genes_module.rows(parsed)
+    except ReferenceDataError as exc:
+        return HTMLResponse(render_rejection_html(500, str(exc)), status_code=500)
+    return HTMLResponse(render_lab_genes_html(parsed, rows, size, None))
 
 
 @app.post("/uploads", status_code=201)

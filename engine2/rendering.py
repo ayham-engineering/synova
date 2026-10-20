@@ -304,3 +304,31 @@ def render_result_html(result: NormalizedResult, analysis: AnalysisResult) -> st
         layer_notes=analysis.layer_notes,
         fold=fold_change_figure(analysis.rows),
     )
+
+
+LAB_GENES_COLUMNS = [
+    {"key": "systematic", "label": "Systematic name"},
+    {"key": "name", "label": "Gene"},
+    {"key": "description", "label": "What SGD says (Engine 2)"},
+    {"key": "catalogue", "label": "Verified catalogue (Engine 2)"},
+    {"key": "fold", "label": "Fold change, measured by your lab (no unit)"},
+]
+
+
+def render_lab_genes_html(request: object | None, rows: list[dict[str, str]] | None, catalogue_size: int, problem: str | None) -> str:
+    """Your lab's RT-qPCR fold changes beside Engine 2's evidence, or the reason they cannot be shown."""
+    template = templates.get_template("lab_genes.html")
+    from engine2.lab_genes import METHODS, LabGenesRequest
+
+    shown = request if isinstance(request, LabGenesRequest) else None
+    return template.render(
+        evidence_type=EVIDENCE_TYPE,
+        problem=problem,
+        count=len(shown.genes) if shown else 0,
+        sample=shown.sample if shown else "",
+        calibrator=shown.calibrator if shown else "",
+        method=METHODS[shown.method] if shown else "",
+        columns=LAB_GENES_COLUMNS,
+        rows_=[{"cells": r} for r in (rows or [])],
+        catalogue_size=catalogue_size,
+    )

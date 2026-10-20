@@ -6,6 +6,14 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-20: RT-qPCR from raw Ct (ticket 15)
+
+Added
+- Lab data: "Work out fold changes from RT-qPCR". A lab uploads raw Ct values per sample, gene and technical replicate (with no-RT and no-template controls and optional efficiencies and systematic names) from a documented template, names its reference genes and calibrator, and gets fold changes by 2^-ΔΔCt (Livak and Schmittgen 2001), the efficiency-corrected ratio (Pfaffl 2001) and the geometric-mean normalisation (Vandesompele et al. 2002), each from its paper's formula (`labdata/qpcr.py`). Genes are user-defined; this team's panel and the reference genes ALG9, TAF10 and UBC6 (Teste et al. 2009) are an optional preset (`labdata/presets.py`).
+- Uncertainty only where a cited paper gives a method: the replicate Ct spread as a share of the mean (Pfaffl Table 1) and the reference genes' M and V (Vandesompele); no uncertainty for a fold change. Quality flags (replicate spread, high Ct, control gap) stay off until the lab sets a limit; a missing reference gene and a control that amplifies are always flagged in full sentences.
+- Engine 2: a comparison page, `/engine2/lab-genes`, that shows the lab's fold changes beside Engine 2's reference data for the same genes (SGD description, verified catalogue), joined on the systematic name through R64, in separate columns (`engine2/lab_genes.py`).
+- Tests: the Pfaffl ratio against 10 of the 12 ratios printed in his Table 3 (within 0.1%); the other two printed ratios do not follow his own formula (0.34% and 0.5% off) and are recorded as a strict expected failure, a finding about the paper. Livak and Schmittgen's worked example could not be read in full text and is not reconstructed.
+
 ### 2026-10-20: Growth curves, growth ratio and the lab row (ticket 14)
 
 Added

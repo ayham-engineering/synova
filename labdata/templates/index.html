@@ -205,4 +205,144 @@
 </section>
 
 
+
+<section id="qpcr" class="band" aria-labelledby="qpcr-heading">
+  <div class="band-head"><h2 id="qpcr-heading" class="band-title">Work out fold changes from RT-qPCR</h2></div>
+  <p id="qpcr-summary" class="lead">In an {{ term("RT-qPCR", "RT-qPCR") }} experiment the cycle at which each reaction&rsquo;s signal crosses a threshold (its Ct) says how much of a gene&rsquo;s message the sample held: a lower Ct means more. You upload the Ct of every reaction, name the reference genes (genes that should not change between your samples) and the calibrator (the sample the others are compared with), and this page works out each gene&rsquo;s {{ term("Fold change", "fold change") }} by three published methods, with quality checks. The results are your lab&rsquo;s own measurements and never change a prediction.</p>
+  <ol class="plain-list">
+    <li>Download the template: <a id="qpcr-template-link" href="{{ mount() }}/qpcr-template.csv">a blank one</a>, or <a id="qpcr-preset-link" href="{{ mount() }}/?preset=team#qpcr">start from this team&rsquo;s panel</a>.</li>
+    <li>Fill in the table: one line per reaction (sample type, sample, gene, replicate number, Ct), including the no-RT and no-template controls for each gene. Optional lines at the top give each primer pair&rsquo;s measured efficiency and each gene&rsquo;s systematic name.</li>
+    <li>Enter the reference genes and the calibrator below, and upload the file.</li>
+  </ol>
+  {% if qpcr_preset %}
+  <div id="qpcr-preset" class="aside-note">
+    <p>This team&rsquo;s panel is offered as a starting point, not a limit: you can enter any genes. The reference genes ALG9, TAF10 and UBC6 were validated for yeast by Teste et al. (2009). <a id="qpcr-preset-template-link" href="{{ mount() }}/qpcr-template.csv?preset={{ qpcr_preset.name }}">Download the template with these genes&rsquo; systematic names filled in</a>.</p>
+    {% set preset_rows = [] %}
+    {% for g in qpcr_preset.genes %}{% set _ = preset_rows.append({"cells": {"symbol": g.symbol, "systematic": g.systematic, "role": g.role}}) %}{% endfor %}
+    {{ results_table("qpcr-preset-table", [{"key": "symbol", "label": "Gene"}, {"key": "systematic", "label": "Systematic name (R64)"}, {"key": "role", "label": "Role in the panel"}], preset_rows, "") }}
+  </div>
+  {% endif %}
+  <p class="aside-note">Efficiency is how much the product multiplies each cycle: 100% means every copy is copied again each cycle, so the amount doubles, which is written 2. ΔCt is a gene&rsquo;s Ct minus the reference gene&rsquo;s Ct in the same sample, and ΔΔCt is that difference in your sample minus the same difference in the calibrator; a fold change by 2<sup>&minus;ΔΔCt</sup> (Livak and Schmittgen 2001) takes every cycle to double the product, that is, it assumes 100% efficiency. The efficiency-corrected ratio (Pfaffl 2001) uses the efficiencies you give for the gene and for the first reference gene (the 2<sup>&minus;ΔΔCt</sup> method and this one use a single reference gene, the first you list, because each paper describes one), and is not computed without them. Normalising to several reference genes (Vandesompele et al. 2002) divides the gene&rsquo;s relative quantity (how much message there is compared with the calibrator, worked out from the Ct and the efficiency) by the geometric mean of the reference genes&rsquo; relative quantities (multiply them together and take the root, which treats ratios fairly); for any gene without a measured efficiency it assumes a doubling, and the page lists those genes. A fold change is a ratio of messages in your sample and your calibrator, not an absolute amount. With one reference gene and an efficiency given for both genes, the normalised fold change and the efficiency-corrected ratio are the same calculation, so they match; both differ from 2<sup>&minus;ΔΔCt</sup> only through the efficiencies. A no-RT control is a reaction with no reverse transcriptase (the enzyme that copies RNA into DNA): a signal there means DNA, not RNA, was amplified. A no-template control has water in place of your sample: a signal there means a reagent is contaminated. A systematic name, such as YHL020C, is a gene&rsquo;s standard name on the yeast genome.</p>
+
+  <form id="qpcr-form" method="post" action="qpcr#qpcr-result" enctype="multipart/form-data" novalidate>
+    <div id="qpcr-file-field" class="condition">
+      <label class="field" for="qpcr-file"><span class="var-name">Your Ct values</span> <span class="var-unit">a CSV file made from the template</span>
+        <input type="file" id="qpcr-file" name="file" accept=".csv,text/csv,text/plain">
+      </label>
+      <p class="tag-line">{{ tags(["data"]) }}</p>
+    </div>
+    <div class="condition-grid">
+      <div id="qpcr-ref-field" class="condition">
+        <label class="field" for="reference_genes"><span class="var-name">Reference genes</span> <span class="var-unit">names as in the gene column, separated by commas</span>
+          <input type="text" id="reference_genes" name="reference_genes" value="{% if qpcr_preset and not qpcr_form.reference_genes %}{{ qpcr_preset.references }}{% else %}{{ qpcr_form.reference_genes }}{% endif %}">
+        </label>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+      </div>
+      <div id="qpcr-cal-field" class="condition">
+        <label class="field" for="calibrator"><span class="var-name">Calibrator sample</span> <span class="var-unit">the sample name every other sample is compared with</span>
+          <input type="text" id="calibrator" name="calibrator" value="{{ qpcr_form.calibrator }}">
+        </label>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+      </div>
+    </div>
+    <p class="aside-note">The three quality checks below stay off until you give a limit, because no cited source gives one; leave a box empty to keep that check off. A reference gene missing from a sample, and a control that gave any Ct at all, are always flagged.</p>
+    <div class="condition-grid">
+      {% for key, label, unit in (("max_replicate_sd", "Largest accepted spread between replicates", "cycles (standard deviation)"), ("max_ct", "Highest accepted Ct", "cycles"), ("min_control_gap", "Smallest accepted gap between a control and the samples", "cycles")) %}
+      <div id="qpcr-{{ key }}-field" class="condition">
+        <label class="field" for="{{ key }}"><span class="var-name">{{ label }}</span> <span class="var-unit">{{ unit }}, optional</span>
+          <input type="number" step="any" id="{{ key }}" name="{{ key }}" value="{{ qpcr_form[key] }}">
+        </label>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% if qpcr_problem %}
+    <div id="qpcr-error" class="field-error" role="alert">
+      <p>{{ status_label({"kind": "flagged", "label": "Refused"}) }} Your file was not analysed, and nothing was changed to make it fit.</p>
+      <p class="refusal-reason">{{ qpcr_problem|typeset }}</p>
+    </div>
+    {% endif %}
+    <div class="form-foot"><button class="btn" type="submit">Work out the fold changes</button></div>
+  </form>
+
+  {% if qpcr %}
+  <section id="qpcr-result" class="twin" data-reveal aria-labelledby="qpcr-result-heading">
+    <h3 id="qpcr-result-heading">Your fold changes against {{ qpcr.calibrator }}</h3>
+    <p id="qpcr-result-summary" class="lead">Reference genes: {{ qpcr.reference_genes }}. Each fold change is a sample compared with the calibrator {{ qpcr.calibrator }}; a value above 1 means more message than in the calibrator and below 1 means less. They are your lab&rsquo;s own measurements.</p>
+    {% if qpcr.assumed %}<p id="qpcr-assumed" class="aside-note">No efficiency was given for {{ qpcr.assumed|join(", ") }}, so a doubling each cycle (100% efficiency) was assumed for them in the normalised fold change, as 2<sup>&minus;ΔΔCt</sup> does (Livak and Schmittgen 2001).</p>{% endif %}
+    {% if qpcr.efficiencies %}
+    {% set eff_rows = [] %}
+    {% for e in qpcr.efficiencies %}{% set _ = eff_rows.append({"cells": {"gene": e.gene, "value": e.value, "origin": e.origin}}) %}{% endfor %}
+    {{ results_table("qpcr-efficiencies", [{"key": "gene", "label": "Gene"}, {"key": "value", "label": "Efficiency used (cycles multiply by this each time; 2 = 100%)"}, {"key": "origin", "label": "Where it comes from"}], eff_rows, "") }}
+    {% endif %}
+    {% set fold_rows = [] %}
+    {% for f in qpcr.folds %}
+    {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+    {% set _ = fold_rows.append({"cells": {"gene": f.gene, "sample": f.sample, "norm": f.normalised ~ (" (" ~ f.normalised_reason ~ ")" if f.normalised_reason else ""), "ddct": f.ddct, "pfaffl": f.pfaffl ~ (" (" ~ f.pfaffl_reason ~ ")" if f.pfaffl_reason else ""), "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("qpcr-folds", [
+      {"key": "gene", "label": "Gene"}, {"key": "sample", "label": "Sample"},
+      {"key": "norm", "label": "Normalised to the reference genes' geometric mean (Vandesompele et al. 2002), fold change"},
+      {"key": "ddct", "label": "2^-ΔΔCt against the first reference gene (Livak and Schmittgen 2001), fold change"},
+      {"key": "pfaffl", "label": "Efficiency-corrected ratio (Pfaffl 2001), fold change"},
+      {"key": "tags", "label": "Where it comes from"},
+    ], fold_rows, "No gene other than the reference genes has a Ct in both a sample and the calibrator.") }}
+    <p id="qpcr-uncertainty" class="aside-note">No uncertainty is shown for a fold change, because none of the cited papers we could read gives a method for it. What the papers do give is shown below: the spread of replicate Ct values as a percentage of their mean (Pfaffl 2001, Table 1) and, for the reference genes, the stability measures M and V of Vandesompele et al. (2002): M is how steadily a reference gene keeps its ratio to the other reference genes across your samples (lower is steadier), and V says whether adding one more reference gene would change the normalisation much.</p>
+
+    <h4>Replicate Ct values</h4>
+    {% set cell_rows = [] %}
+    {% for c in qpcr.cells %}
+    {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+    {% set _ = cell_rows.append({"cells": {"sample": c.sample, "gene": c.gene, "mean": c.mean, "n": c.n, "sd": c.sd, "cv": c.cv, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("qpcr-cells", [
+      {"key": "sample", "label": "Sample"}, {"key": "gene", "label": "Gene"}, {"key": "mean", "label": "Mean Ct (cycles)"},
+      {"key": "n", "label": "Replicates"}, {"key": "sd", "label": "Standard deviation (cycles)"}, {"key": "cv", "label": "Spread as a share of the mean Ct"}, {"key": "tags", "label": "Where it comes from"},
+    ], cell_rows, "") }}
+
+    <h4>Controls</h4>
+    {% set control_rows = [] %}
+    {% for c in qpcr.controls %}
+    {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+    {% set _ = control_rows.append({"cells": {"gene": c.gene, "kind": c.kind, "sample": c.sample, "result": c.result, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("qpcr-controls", [
+      {"key": "gene", "label": "Gene"}, {"key": "kind", "label": "Control"}, {"key": "sample", "label": "Sample it belongs to"}, {"key": "result", "label": "Result"}, {"key": "tags", "label": "Where it comes from"},
+    ], control_rows, "No controls were given.") }}
+
+    <h4>Checks</h4>
+    {% if qpcr.flags %}
+    <ul id="qpcr-flags" class="plain-list">{% for f in qpcr.flags %}<li>{{ status_label({"kind": "flagged", "label": "Check"}) }} <strong>{{ f.where }}.</strong> {{ f.message }}</li>{% endfor %}</ul>
+    {% else %}<p id="qpcr-flags">No check flagged anything. Checks that are off are listed below.</p>{% endif %}
+    {% if qpcr.off %}<ul id="qpcr-off" class="plain-list">{% for o in qpcr.off %}<li>{{ o }}</li>{% endfor %}</ul>{% endif %}
+
+    <h4>Stability of the reference genes</h4>
+    {% if qpcr.stability %}
+    {% set st_rows = [] %}
+    {% for s in qpcr.stability %}{% set _ = st_rows.append({"cells": {"gene": s.gene, "m": s.m, "rank": s.rank}}) %}{% endfor %}
+    {{ results_table("qpcr-stability", [{"key": "gene", "label": "Reference gene"}, {"key": "m", "label": "M (a lower value is more stable; no unit)"}, {"key": "rank", "label": "Order, most stable first"}], st_rows, "") }}
+    <p class="aside-note">M is the average, over the other reference genes, of the standard deviation across samples of the log of the ratio of the two genes (Vandesompele et al. 2002); the last two genes in the order cannot be told apart, because only their ratio is measured.</p>
+    {% endif %}
+    {% if qpcr.v %}<ul id="qpcr-v" class="plain-list">{% for v in qpcr.v %}<li>V({{ v.n }}/{{ v.n + 1 }}) = {{ v.v }} (no unit)</li>{% endfor %}</ul>{% endif %}
+    {% if qpcr.stability_reason %}<p id="qpcr-stability-note" class="aside-note">{{ qpcr.stability_reason }}</p>{% endif %}
+
+    <h4>Where these fold changes can go</h4>
+    {% if not qpcr.in_shell %}
+    <p>This app is running on its own, so it cannot hand the fold changes to Engine 2. Start the full tool with <code>uvicorn shell.app:app --reload</code> to use the links that appear here.</p>
+    {% elif qpcr.links %}
+    {% for sample, link in qpcr.links.items() %}<p><a class="qpcr-engine2-link" href="{{ link }}">Show {{ sample }} against {{ qpcr.calibrator }} beside Engine 2&rsquo;s evidence</a>. Engine 2 is this tool&rsquo;s search of an RNA-seq experiment for candidate genes; it joins your genes on their systematic names and shows what it holds about each in separate columns from your fold change.</p>{% endfor %}
+    {% elif qpcr.no_ids %}
+    <p>The fold changes cannot be joined to Engine 2, because the file gives no systematic names. Add a line such as <code># systematic_id_ADH1: YOL086C</code> for each gene (the team&rsquo;s panel template has them) and upload again.</p>
+    {% else %}<p>No gene with a systematic name has a fold change to hand over.</p>{% endif %}
+    <p id="qpcr-no-prediction" class="aside-note">These are measurements of messages in your samples. They never change a prediction in Engine 1, and a change in a gene&rsquo;s message is not a measurement of a yield.</p>
+    <dl id="qpcr-reading" class="kv reading">
+      <dt>What this means</dt>
+      <dd>For each gene, how much more or less of its message your sample held than the calibrator, after correcting for the reference genes. Where the three methods agree you can be more confident that the difference does not come from the method.</dd>
+      <dt>What it cannot tell you</dt>
+      <dd>It cannot tell you that a gene&rsquo;s protein, or the yeast&rsquo;s yield or tolerance, changed by the same amount; it does not say how sure each fold change is, because no cited method gives that; and it cannot make a poor reference gene good: if the reference genes themselves change between your samples, every fold change inherits that.</dd>
+    </dl>
+  </section>
+  {% endif %}
+</section>
+
 {% endblock %}
