@@ -17,9 +17,9 @@ the team lead is writing.
 | 5 | Runs | done | `make run` serves the shell at http://127.0.0.1:8000 (`PORT=…` to change) |
 | 6 | Tests pass | done | `make test` runs pytest, then mypy. Browser tests skip themselves until `venv/bin/python -m playwright install chromium` is run |
 | 7 | Results reproducible | done | `make reproduce` rebuilds [strains/data/trivellin_phenotypes.csv](../strains/data/trivellin_phenotypes.csv) from the pinned upstream commit (needs network), fails if the file differs from the committed one, checks its SHA-256, then runs the retired Engine 1's date-waste check (`tests/legacy`), which reports its known, expected failure (2 xfailed; [ENGINEERING_v2.md](ENGINEERING_v2.md) cycle 19) |
-| 8 | Repo size under 50 MB | done | `.git` is about 37 MB after `git gc` (`du -sh .git`; the project's own stop line is 40 MB). Largest files are visual-test reference images, now lossless WebP; see below |
+| 8 | Repo size under 50 MB | done | `.git` is about 41 MB (`du -sb .git`; the project's own stop line is 47,000,000 bytes). Since the ui-redesign there are six visual-test reference images, lossless WebP, 0.56 MB in all; older references remain in history; see below |
 | 9 | No data, weights or large artefacts in git | done | [.gitignore](../.gitignore). Documented exceptions: the 308 KB Trivellin table and its test fixture ([ADR-0007](adr/0007-commit-derived-trivellin-table.md)), and the small real test fixtures and example files for Engine 2, about 200 KB in all (175 KB of fixture data, its provenance record, and a 12 KB copy of two files as the visitor examples), each registered with its source, licence and checksum ([ADR-0009](adr/0009-test-fixtures-are-small-real-subsets.md)) |
-| 10 | No compiled binaries committed | done | Tracked files by type: `.py .md .html .csv .png .txt .woff2 .json .js .ipynb .ini`. No `.so .dll .exe .whl .pyc .pkl .zip` or other executables. PNGs are visual-test references; woff2 are the self-hosted fonts |
+| 10 | No compiled binaries committed | done | Tracked files by type: `.py .md .html .csv .png .txt .woff2 .json .js .ipynb .ini`. No `.so .dll .exe .whl .pyc .pkl .zip` or other executables. WebP images are the six visual-test references; woff2 are the self-hosted fonts |
 | 11 | No secrets or `.env` | done | Nothing tracked matches; keep it that way |
 | 12 | Source on the team's iGEM GitLab main branch | done | `origin` is `gitlab.igem.org/2026/software/al-nahrain-iraq/synova.git` |
 | 13 | AI use disclosed (model, data source, evaluation, limitations) | pending — Ayham | A disclosure paragraph exists in [README.md](../README.md) (top, and "Tools and Data Sources"). It names the four Claude models found in the commit trailers with their date ranges, says that model versions changed during the project, and says that fourteen commits carry no trailer (seven of the project's own early commits and seven iGEM template and setup commits), so no model is named for them. Ayham to review the wording |
@@ -69,12 +69,8 @@ These four are the only rule failures the project holds for unsourced numbers in
 
 ## Repo size
 
-- `.git`: about 17 MB; pack 14.8 MB.
-- Over 1 MB at HEAD: `tests/visual/references/engine1-ranking-1280.png` (1.56 MB) and
-  `engine1-ranking-360.png` (1.49 MB). The other reference images are 0.2 to 0.4 MB.
-- History: older versions of the reference images account for about 15 MB uncompressed;
-  the largest old blobs are 1.7 MB and 1.5 MB, both from the same two files.
-- Neither is essential at that size. Option, no history rewrite: lossless
-  recompression of the two images (`oxipng -o4`), typically a third smaller; or have the
-  ranking screenshots show fewer rows. History stays as it is unless Ayham asks
-  for a rewrite. At 17 MB there is no need.
+- `.git`: 41,519,036 bytes after the ui-redesign reference swap (2026-10-20); the final figure is in
+  `docs/ENGINEERING_v2.md` (UI redesign entry).
+- At HEAD: six visual-test references, lossless WebP, 560,110 bytes in all; the largest is 136 KB.
+- History: the 34 earlier references (about 4 MB at their last versions) and their older versions stay in
+  history; no history rewrite has been made.

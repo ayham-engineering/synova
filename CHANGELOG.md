@@ -4,6 +4,23 @@ All notable changes to this project are recorded here, newest first. The format 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project has no numbered releases yet,
 so entries are grouped by date under "Unreleased" until one is made.
 
+
+## Unreleased: ui-redesign branch (2026-10-20)
+
+- Visual layer redesigned on the team wiki's palette: parchment and navy by day, night navy and cream by night
+  (from the system setting), with the wiki's high-contrast overrides. All colours in one `:root` block.
+- The shell header sits on the project band; the Engine 1 notice on the claim band. Sections open on heavy ink
+  frame rules and tables are framed like printed tables. Flagged, refused and not-verified items are ink on a
+  highlighter fill with a triangle mark.
+- Checkboxes and radios are 24 px; glossary buttons are at least 24 px tall; chips that are glossary buttons keep
+  their own type.
+- Visual tests: 6 pixel references in place of 34; every page is checked at 360 and 1280 px in both themes for
+  overflow, clipped text, 24 px targets, visible focus (3:1) and AA text contrast. The retired Engine 1 page is
+  checked the same way in place of its pixel references.
+- Tests changed on purpose: the palette contrast test reads both themes and the high-contrast variants; the
+  standalone-app tests expect the new light ground.
+- No wording, honesty statement or test-relied id changed.
+
 ## [Unreleased]
 
 ### 2026-10-20: Whole-site wording audit (ticket 18)

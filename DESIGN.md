@@ -8,9 +8,13 @@ Rationale and history are in
 [docs/specs/spec-shared-frontend-layer-one.md](docs/specs/spec-shared-frontend-layer-one.md)
 and [docs/specs/spec-ui-redesign.md](docs/specs/spec-ui-redesign.md).
 
-The identity is **a dark lapis instrument panel**: a deep blue ground, cream
-text, gold for what is predicted and pale blue for what is measured. A single
-gold rule is the only decoration.
+The identity is **the team wiki's two-theme palette set as a printed
+reference work** (ui-redesign, 2026-10-20): parchment and navy ink by day,
+night navy and cream by night, chosen by the reader's system setting. Two
+bands carry it. The **project band** holds the shell header. The **claim band**
+holds what a tool says about how far it can be trusted (the Engine 1 notice).
+Heavy ink **frame rules** open each section and close each table. A
+**highlighter** fill marks whatever is flagged, refused or not verified.
 
 ## 1. Non-negotiables
 
@@ -25,9 +29,11 @@ A change that breaks any of these is rejected, however good it looks.
    the collapsed row. Motion never applies to these panels beyond a fade of the
    Engine 1 notice on arrival.
 2. **Status = text + colour + shape, never colour alone** (WCAG 1.4.1). Use the
-   `status_label` macro. Gold marks *predicted* (and *positive / in-catalogue*
-   inside a table), pale blue marks *measured*, ember marks *flagged /
-   refused / stalled*. Every mark has a word beside it.
+   `status_label` macro. The accent (rust by day, gold by night) and a
+   diamond mark *predicted* (and *positive / in-catalogue* inside a table);
+   the support blue and a square mark *measured*; ink words on the highlighter
+   with a triangle mark *flagged / refused / stalled*. Every mark has a word
+   beside it.
 3. **Evidence labels and citations stay beside their numbers.** They sit in
    the same row or cell, or directly under the value. Never move them to a
    footnote, tooltip, hover or another section. Every figure carries its
@@ -42,96 +48,109 @@ A change that breaks any of these is rejected, however good it looks.
    as a finding.
 6. **All existing HTTP tests keep passing.** Assertions use element IDs and
    content, so keep both stable.
-7. **Brand palette and typography come from the wiki and the approved
-   prototype, and are used exactly as given (section 2).** Never re-tune a
-   colour. Raise problems with the wiki team.
+7. **Brand palette and typography come from the team wiki and are used
+   exactly as given (section 2).** The palette, both themes and the
+   high-contrast overrides were supplied by the team on 2026-10-20. Never
+   re-tune a colour. Raise problems with the wiki team.
 
 ## 2. Tokens
 
 The source of truth is the single `:root` block in `shell/static/styles.css`.
-It is the only place a colour value may be written; components read semantic
-aliases and never a raw value. Tints are tokens, not ad-hoc `rgba()` values.
+It is the only place a colour value may be written. Both themes live in it as
+`light-dark(day, night)` pairs (`color-scheme: light dark`), and the
+high-contrast values are declared there too and only pointed at by a
+`prefers-contrast: more` block. Components read semantic aliases, never a
+palette token.
 
-| Role | Token | Value |
-|---|---|---|
-| Ground | `--page-background` (`--color-lapis-deep`) | #0F2E5C |
-| Panels, table headers, inputs | `--dense-surface` (`--color-panel`) | #0B2448 |
-| Text | `--page-text` (`--color-cream`) | #F2E6C9 |
-| Secondary text (86%) | `--page-text-secondary` | #D2CCBA |
-| Muted text (72%) | `--text-muted` | #B2B2AA |
-| Links, predicted evidence, primary action | `--color-gold` | #D4A845 |
-| Gold hover | `--color-gold-bright` | #E9C66B |
-| Measured evidence, Engine 2 and Strain action | `--color-mist` | #9DB8E3 |
-| Measured hover | `--color-mist-bright` | #BCD0EE |
-| Flagged, refused, stalled (text) | `--color-ember-light` | #F0A35E |
-| Flagged (rule, border) | `--color-ember` | #E08A3C |
+| Wiki token | Day | Night | Role |
+|---|---|---|---|
+| `--ground` | #f5e1b6 parchment | #061730 night navy | page |
+| `--ground-2` | #eac78c | #142d53 | wells: panels, asides, key, footer |
+| `--ink` | #07183a navy | #efe6cc cream | text, frame rules, primary button |
+| `--ink-2` | #37496a | #bbb095 | secondary text, control borders |
+| `--rule-soft` | navy at 18% | cream at 18% | hairlines |
+| `--accent` / `--accent-text` | #af2e0f / #9c2405 rust | #f0b13f gold | predicted evidence, links, focus ring |
+| `--accent-band` | #f4b93c gold | #ab331c red | the highlighter (flagged), selection |
+| `--support` | #2550a4 blue | #70b0f1 light blue | measured evidence and its actions |
+| `--band-project` | #174194 blue, text #f5e1b6 | #f0b13f gold, text #061730 | shell header |
+| `--band-claim` | #8d1d05 red, text #f5e1b6, emphasis #f4b93c | #11458c blue, text #efe6cc, emphasis #f0b13f | Engine 1 notice |
+| `--clay`, `--clay-sheen` | #a8744b, #c58f60 | #b88a64, #f0b13f | illustration only; declared, unused |
 
-Hairlines, chip fills and cell borders are cream, gold or pale-blue tints
-declared in the same block (`--rule`, `--rule-strong`, `--fill-predicted`,
-`--fill-measured`, `--fill-flagged`). A heatmap ramp has five discrete steps
-(`--ramp-0` to `--ramp-4`) with a text colour chosen per step so that every
-printed value holds 4.5:1. The mid-lightness steps that fail contrast in
-both cream and lapis ink are skipped.
+High contrast (`prefers-contrast: more`): ink #020b1f by day and #fffbea by
+night, accent text #7a1c04 and #ffc95c, hairlines at 55%. The orbit-scene
+tokens of the wiki are not declared: no page here carries that scene.
+
+Every text and surface pairing holds 4.5:1 in all four variants (day, night,
+and each in high contrast), checked at the source by
+`tests/shell/test_shell.py` and in the rendered page by
+`tests/visual/geometry.py`. The heatmap ramp has five steps from the ground to
+the project blue (day) or the gold (night); steps 0 to 2 take ink and steps 3
+and 4 take the ground colour, every step at 4.77:1 or more.
 
 **Type.** Three OFL families, bundled locally as subsetted woff2 (no CDN):
-
-- **Fraunces**: headings and the display numerals on cards.
-- **Source Serif 4**: body text and captions.
-- **IBM Plex Sans**: labels, navigation, buttons, table headers and every
-  number in a table or chart.
-
-None of the three has the glyphs for the shape marks ◆ ■ ▲ ● or the arrow →,
-and the fallback would be a system font. Those marks are drawn with CSS or
-inline SVG, never typed as characters.
+Fraunces for headings, Source Serif 4 for body and captions, IBM Plex Sans for
+labels, navigation, buttons, tables and every number in a table or chart. None
+has glyphs for ◆ ■ ▲ ● or →, so those marks are drawn with CSS or inline SVG.
+A fixed scale of about 1.2: 13, 15, 18, 22, 28, 36 and 46 px (`--step--1` to
+`--step-5`); h1 is 46 px (36 px on a phone), a section title 28 px (24 px).
 
 **Typography rules** (Butterick's *Practical Typography*, binding):
 
-- Body 18 px on a 1.45 line height (allowed range 17–20 px, 120–145%). Prose
-  measure 60ch, lead measure 45ch (allowed 45–90 characters).
-- Kerning on (`font-kerning: normal`, `kern` and `liga`), optical sizing on.
-- Curly quotes and apostrophes, real en and em dashes, the ellipsis character,
-  one space between sentences. The `typeset` template filter applies these to
-  engine text at render time; the engine data is never altered.
-- Bold or italic sparingly, never both together. No underline except links.
-- All caps only for labels under one line, with 5–12% letterspacing (`.caps`
-  is 9%). No fake small caps.
-- Paragraph spacing, never first-line indents. Centred text sparingly.
-- Tabular, lining figures in tables and charts. A non-breaking space between a
-  number and its unit (30 °C, 72 h, 5 g/L); a percent sign stays tight (30%).
-- Fonts that have a design reason (Fraunces display) are not used below 22 px.
+- Body 18 px on a 1.45 line height. Prose measure 60ch, lead measure 45ch.
+- Kerning, ligatures and optical sizing on.
+- Curly quotes and apostrophes, real dashes, the ellipsis character. The
+  `typeset` template filter applies these to engine text at render time.
+- Bold or italic sparingly, never both together. No underline except links
+  and the dotted underline of a glossary term.
+- All caps only for labels under one line, letterspaced 8%.
+- Tabular, lining figures in tables and charts; old-style figures in prose. A
+  non-breaking space between a number and its unit; a percent sign stays tight.
 
-**Space.** A 4 px base step (0.25 rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3 rem.
-Content is held to a 1200 px column with a `clamp(16px, 4vw, 56px)` gutter.
+**Space.** A 4 px base step: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4.5 rem. Content
+is held to a 1200 px column with a `clamp(16px, 4vw, 56px)` gutter.
 
-**Surfaces follow density.** Ground for the page, panel for anything the reader
-works with (forms, notices, tables, cards). Panels separate by hairline, not
-by shadow. No gradients, glass or imagery. **A single gold rule under the
-landing header is the only decoration**; there is no pattern, brick or motif.
+**Surfaces and rules.** Ground for the page; a well (`--ground-2`) for what
+the reader works with or reads aside (panels, the key, choices, the strain
+form, the footer). A section opens on a 3 px ink frame rule with its title
+under it; a table sits between two 3 px ink rules with a 1.5 px rule under its
+header and hairlines between rows (a printed table). Square corners. No
+gradients, glass, imagery or texture. The only colour fields are the two
+bands, the highlighter and the heatmap.
 
 ## 3. Components
 
-- **Shell chrome:** the SYNOVA wordmark with the team line, a navigation
-  naming the three apps, and a footer. The current app is marked with
-  `aria-current="page"` and an underline in the app's evidence colour.
-- **Evidence label:** a text chip with a shape mark (gold diamond =
-  predicted, pale-blue square = measured). It sits above each page's heading,
-  on each landing card and on every figure.
-- **Engine 1 notice:** a permanent gold-bordered panel on every Engine 1 page,
-  visible without scrolling at 1280×800. It is not a toast or banner, has no
-  close control, and only fades in.
-- **Disclosure panel:** a panel with a caps heading, always expanded.
+- **Shell chrome:** the project band holds the SYNOVA wordmark, the team line
+  and the navigation naming the apps; the current app has `aria-current="page"`
+  and a 4 px rule in the band's own text colour. The footer is a well under a
+  frame rule. The landing page has a highlighter rule under the header.
+- **Evidence label:** a text chip with a 1.5 px border in its evidence colour,
+  a tint of it behind, and a shape mark (diamond = predicted, square =
+  measured). It sits above each page's heading, on each landing column and on
+  every figure. As a glossary button it keeps a 44 px target and its own type.
+- **Engine 1 notice:** the claim band, a permanent panel on every Engine 1
+  page, visible without scrolling at 1280×800, under a 3 px rule in the band's
+  emphasis colour. It is not a toast or banner, has no close control, and only
+  fades in.
+- **Landing apps:** an index of four ruled columns under a frame rule, not
+  floating cards.
+- **Disclosure panel:** a well with a caps heading, always expanded.
 - **Figure:** a numbered figure with a text alternative (`<title>` and
   `<desc>`), axis labels with units, a caption that restates the evidence
-  type, and a data twin (the table stays). Series differ by line style, marker
-  shape and direct label as well as colour.
-- **Heatmap:** each cell prints its value; colour only repeats it. A stalled
-  or no-growth cell says so in words.
-- **Results table:** the shared macro only. It scrolls horizontally inside its
-  own wrapper and never scrolls the page. Numbers align by tabular figures.
-- **Status label:** the `status_label` macro only.
+  type, and a data twin. Series differ by line style, marker shape and direct
+  label as well as colour.
+- **Heatmap:** each cell prints its value; colour only repeats it. A stalled or
+  no-growth cell says so in words, and a no-growth cell is on the highlighter.
+- **Results table:** the shared macro only, framed as above. It scrolls
+  horizontally inside its own wrapper and never scrolls the page.
+- **Status label:** the `status_label` macro only. A flagged label is ink on
+  the highlighter with a triangle.
+- **Glossary term:** the word stays in its sentence with a dotted underline
+  and a small ring; its button is at least 24 px tall.
 - **Forms:** labels above controls; cited bounds as visible text beside the
-  input (never a placeholder); a refusal appears beside the field in words,
-  with the variable and permitted range. Controls are at least 44 px tall.
+  input (never a placeholder); a refusal appears beside the field in words.
+  Text controls are at least 44 px tall; checkboxes and radios are 24 px
+  inside 44 px labels. A refused field takes a 2 px ink border and the
+  predicted tint.
 
 ## 4. Motion
 
@@ -161,8 +180,22 @@ Motion explains; it does not decorate.
 
 ## 5. Accessibility floor
 
-Visible focus ring (2 px gold, offset). Keyboard reachable throughout. AA
-contrast is checked at the source and in a browser test for status labels.
-Targets are 44 px. Text resizes to 200% without loss of content. Phone width
-(360 px) works with no horizontal page scroll. Charts have text alternatives
-and data twins. Colour is never the only encoding.
+Visible focus ring (2 px, offset 3 px) in the accent, and in each band's own
+text or emphasis colour on the bands; a browser test tabs through every page
+in both themes and requires 3:1 for the ring. Keyboard reachable throughout.
+Every control is at least 24×24 px (WCAG 2.5.8) and text controls and chips
+44 px; a link inside a sentence is exempt, as the rule allows. AA contrast for
+all text, checked at the source and in the rendered page in both themes. Text
+resizes to 200% without loss of content. 360 px works with no horizontal page
+scroll and no clipped text. Charts have text alternatives and data twins.
+Colour is never the only encoding. The theme follows the system setting; there
+is no toggle.
+
+## 6. Visual tests
+
+Six pixel references remain, all lossless WebP in light theme: the landing
+page at 1280 and 360 px, the opening of Engine 1 at both widths, Engine 2 and
+Strain comparison at 1280 px (`tests/visual/test_visual.py`). Everything else
+is checked by geometry and accessibility assertions on every page, at 360 and
+1280 px, in both themes (`tests/visual/geometry.py`): no sideways overflow, no
+clipped text, 24 px targets, visible focus at 3:1 and AA text contrast.

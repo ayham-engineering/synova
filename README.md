@@ -129,9 +129,13 @@ needs no Node and no network. Motion uses the browser's own Web Animations
 API; there is no animation library.
 
 ## Visual tests
-A real browser drives the shell and compares each page with approved
-reference images at 1280 and 360 px. They are optional: without the browser
-they skip, saying why, and the core suite runs everywhere.
+A real browser drives the shell. Every page is checked at 360 and 1280 px, in
+the light and the dark theme, for sideways overflow, clipped text, controls
+under 24×24 px, a visible focus ring on every tab stop and AA text contrast.
+Six pages or sections are also compared with approved reference images (the
+landing page, the opening of Engine 1, Engine 2 and Strain comparison). These
+tests are optional: without the browser they skip, saying why, and the core
+suite runs everywhere.
 
 ```
 venv/bin/python -m playwright install chromium
