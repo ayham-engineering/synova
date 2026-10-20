@@ -186,7 +186,7 @@ A lab's run is a CSV: first the conditions and methods as `# key: value` lines (
 
 ### Lab data: the growth curve template and the held-out plate (ticket 14)
 
-A growth plate is a CSV: `# key: value` lines for `strain`, `reference_strain`, `medium`, `plate_format`, `temperature_c`, `instrument`, `signal_type` and `blank_correction`, then a table with `time_h` (hours) and one column per well, named `lab_N` for the strain, `reference_N` for the reference strain grown beside it and optionally `blank_N`, with a reading in every cell (at most 96 wells and 1000 readings). `labdata/growth.py` defines and validates it. Uploaded files are read in memory and not stored.
+A growth plate is a CSV: `# key: value` lines for `strain`, `reference_strain`, `medium`, `plate_format`, `temperature_c`, `instrument`, `signal_type`, `blank_correction` and `growth_rate_method`, then a table with `time_h` (hours) and one column per well, named `lab_N` for the strain, `reference_N` for the reference strain grown beside it and optionally `blank_N`, with a reading in every cell (at most 96 wells and 1000 readings). `labdata/growth.py` defines and validates it. Uploaded files are read in memory and not stored.
 
 The held-out µmax check uses LBCM1001's first-cultivation plate of Trivellin et al. (2023): `tests/labdata/fixtures/trivellin_lbcm1001_cultivation1_gv.csv` (the raw green values) and `trivellin_heldout_published_umax.csv` (the authors' published µmax of each well), built from the same pinned commit and licence as the other Trivellin fixtures by `python -m tests.labdata.build_fixtures`, with SHA-256 checks on the two upstream files added.
 

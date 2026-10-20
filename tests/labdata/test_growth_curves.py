@@ -25,7 +25,7 @@ HOURS = (CURVES["time"] / 60.0).tolist()
 
 PROTOCOL_MATCHING_TRIVELLIN = {
     "strain": "LBCM1001", "reference_strain": "CEN.PK113-7D", "medium": "Delft medium with 20 g/L glucose and furfural",
-    "plate_format": "96", "temperature_c": "30", "instrument": "Growth Profiler 960", "signal_type": "green value", "blank_correction": "none",
+    "plate_format": "96", "temperature_c": "30", "instrument": "Growth Profiler 960", "signal_type": "green value", "blank_correction": "none", "growth_rate_method": "smoothing spline",
 }
 
 
@@ -107,9 +107,9 @@ def test_a_blank_that_makes_the_signal_zero_or_negative_is_reported_per_well_and
 
 
 def test_the_ratio_feeds_engine_1_only_when_the_reference_is_cenpk113_7d() -> None:
-    for name in ("CEN.PK113-7D", "cenpk7d", "CENPK113-7D", " CEN.PK 113-7D "):
+    for name in ("CEN.PK113-7D", "cenpk113-7d", "CENPK113-7D", " CEN.PK 113-7D "):
         assert growth.reference_is_cenpk({"reference_strain": name})
-    for name in ("S288C", "Ethanol Red", "CEN.PK113-5D", ""):
+    for name in ("S288C", "Ethanol Red", "CEN.PK113-5D", "CEN.PK7D", "CENPK7D", ""):
         assert not growth.reference_is_cenpk({"reference_strain": name})
 
 
@@ -117,9 +117,15 @@ def test_a_protocol_that_matches_trivellins_has_no_differences_and_each_differen
     assert growth.protocol_differences(PROTOCOL_MATCHING_TRIVELLIN) == []
     different = {**PROTOCOL_MATCHING_TRIVELLIN, "medium": "YPD", "plate_format": "384", "temperature_c": "37", "instrument": "Tecan Spark", "signal_type": "OD600", "blank_correction": "subtracted"}
     differences = growth.protocol_differences(different)
-    assert len(differences) == 6
+    assert len(differences) == 6  # the growth-rate method is not among them: it still says spline
     assert any(d.startswith("medium:") and "YPD" in d and "Delft" in d for d in differences)
     assert any(d.startswith("blank correction:") for d in differences)
+
+
+def test_blank_wells_with_a_declared_prior_subtraction_are_refused_so_the_blank_is_never_removed_twice() -> None:
+    text = _template("Furf_1", blank="AcAcid_6", meta={**PROTOCOL_MATCHING_TRIVELLIN, "blank_correction": "subtracted"})
+    with pytest.raises(growth.GrowthTemplateError, match="removed twice|remove the blank columns"):
+        growth.parse(text)
 
 
 def test_the_blank_template_documents_every_line() -> None:

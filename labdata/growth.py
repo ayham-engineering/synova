@@ -33,10 +33,11 @@ TRIVELLIN_PROTOCOL = {
     "instrument": "growth profiler",
     "signal_type": "green value",
     "blank_correction": "none",
+    "growth_rate_method": "spline",
 }
 PROTOCOL_LABELS = {
     "medium": "medium", "plate_format": "plate format", "temperature_c": "temperature", "instrument": "instrument",
-    "signal_type": "signal type", "blank_correction": "blank correction",
+    "signal_type": "signal type", "blank_correction": "blank correction", "growth_rate_method": "growth-rate method",
 }
 TRIVELLIN_PROTOCOL_WORDS = {
     "medium": "chemically defined Delft medium",
@@ -45,8 +46,9 @@ TRIVELLIN_PROTOCOL_WORDS = {
     "instrument": "an Enzyscreen Growth Profiler 960",
     "signal_type": "the green value",
     "blank_correction": "no blank subtraction",
+    "growth_rate_method": "a smoothing spline on the logarithm of the signal",
 }
-REFERENCE_NAMES = {"cenpk1137d", "cenpk7d"}
+REFERENCE_NAMES = {"cenpk1137d"}  # CEN.PK113-7D in any punctuation or case, and nothing else
 
 META_FIELDS = (
     ("strain", "The strain you are measuring", "text"),
@@ -56,7 +58,8 @@ META_FIELDS = (
     ("temperature_c", "The temperature setting", "°C"),
     ("instrument", "The instrument that read the plate (for example Growth Profiler 960)", "text"),
     ("signal_type", "What the instrument reports (for example green value, or optical density at 600 nm)", "text"),
-    ("blank_correction", "Whether you subtracted an empty-medium reading: none, or subtracted", "text"),
+    ("blank_correction", "Whether you already subtracted an empty-medium reading from the readings in this file: none, or subtracted", "text"),
+    ("growth_rate_method", "How you work out growth rates yourself, for the record (for example smoothing spline, or the slope of log optical density); this page always uses the Trivellin et al. method", "text"),
 )
 MAX_POINTS = 1000
 MAX_WELLS = 96
@@ -168,6 +171,8 @@ def parse(text: str) -> GrowthRun:
         if not match:
             raise GrowthTemplateError(f"The column \"{name}\" is not in the template. Name each well column lab_1, lab_2 and so on, reference_1 and so on, or blank_1; or remove it.")
         groups[match.group(1)].append(name)
+    if groups["blank"] and _norm(meta["blank_correction"]) not in ("none", "no", "nosubtraction", "noblank"):
+        raise GrowthTemplateError("You supplied blank wells but wrote that a blank was already subtracted from the readings. Subtracting it again would remove it twice: put the readings before subtraction in the file and write none for blank_correction, or remove the blank columns.")
     if len(groups["lab"]) < 1 or len(groups["reference"]) < 1:
         raise GrowthTemplateError("The table needs at least one lab_N column and one reference_N column, because a growth ratio is the strain's rate divided by the reference's.")
     if len(header) - 1 > MAX_WELLS:
@@ -246,6 +251,8 @@ def protocol_differences(meta: dict[str, str]) -> list[str]:
         elif key in ("plate_format", "temperature_c"):
             numbers = re.findall(r"\d+(?:\.\d+)?", recorded)
             same = bool(numbers) and float(numbers[0]) == float(expected)
+        elif key == "growth_rate_method":
+            same = "spline" in _norm(recorded)
         elif key == "blank_correction":
             same = _norm(recorded) in ("none", "no", "nosubtraction", "noblank")
         else:

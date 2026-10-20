@@ -60,6 +60,16 @@ def test_umax_of_each_20_g_per_l_glucose_well_is_within_half_a_percent_of_the_pu
     assert abs(ours - published) <= TOLERANCE * published, f"{well}: ours {ours:.6f}, published {published:.6f}, difference {100 * (ours - published) / published:+.3f}%"
 
 
+def test_every_growing_well_is_within_five_hundredths_of_a_percent_of_its_published_value(fits: dict[str, SplineFit]) -> None:
+    """A regression guard written after the result, not part of the pre-registered criterion (which is 0.5% on three wells): the
+    largest difference over the 67 growing wells was 0.040% when this check was first run, so 0.05% fails only if the method moves."""
+    published = dict(zip(PUBLISHED["well"], PUBLISHED["umax_published"]))
+    growing = [w for w, u in published.items() if u > 0]
+    assert len(growing) == 67
+    worst = max(abs(fits[w].reported_mu_max - published[w]) / published[w] for w in growing)
+    assert worst <= 0.0005, f"worst difference {100 * worst:.3f}%"
+
+
 def test_every_no_growth_call_on_the_plate_matches_in_both_directions(fits: dict[str, SplineFit]) -> None:
     published = dict(zip(PUBLISHED["well"], PUBLISHED["umax_published"]))
     wrong = [w for w, f in fits.items() if (f.reported_mu_max == 0) != (published[w] == 0)]
