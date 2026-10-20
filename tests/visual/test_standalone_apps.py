@@ -61,7 +61,7 @@ def test_engine_1_on_its_own_loads_its_page_styled_and_without_failed_requests(
         failed: list[str] = []
         page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
         page.goto(engine1_alone + "/")
-        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 46, 92)"
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(245, 225, 182)"
         assert page.is_visible("#engine1-notice") and page.locator("form#batch-form").count() == 1
         assert not failed, failed
     finally:
@@ -78,7 +78,7 @@ def test_the_retired_engine_on_its_own_runs_the_default_grid_to_a_ranking(
         page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
         page.goto(retired_engine1_alone + "/")
         # Styled by its own stylesheet, not the browser default.
-        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 46, 92)"
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(245, 225, 182)"
         page.click("button[type=submit]")
         # The default grid is the whole cited range: 9 x 5 x 9 conditions.
         page.wait_for_selector("#condition-ranking tbody tr td", timeout=240_000)
@@ -96,7 +96,7 @@ def test_strain_comparison_on_its_own_loads_the_heatmap(browser: Any, strain_alo
         failed: list[str] = []
         page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
         page.goto(strain_alone + "/")
-        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 46, 92)"
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(245, 225, 182)"
         assert page.locator("#hm-panel-Yp .hc").count() == 24 * 29
         assert page.is_visible("#hm-panel-Yp")
         page.check("#hm-tab-lag", force=True)

@@ -313,32 +313,67 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (lighter + 0.05) / (darker + 0.05)
 
 
+def palette_themes(sheet: str) -> dict[str, dict[str, str]]:
+    """The palette as each reader receives it: light and dark (the two halves of
+    every light-dark() pair in the :root block) and each again with the
+    prefers-contrast: more overrides applied. Values are #rrggbb strings;
+    translucent tints are left out, since they are never a text colour."""
+    root = re.search(r":root\s*\{(.*?)\}", sheet, re.DOTALL)
+    assert root is not None, "no :root palette block"
+    declared = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", root.group(1)))
+    contrast = re.search(r"@media\s*\(prefers-contrast:\s*more\)\s*\{\s*:root\s*\{(.*?)\}", sheet, re.DOTALL)
+    overrides = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", contrast.group(1))) if contrast else {}
+
+    def resolve(tokens: dict[str, str], side: int) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for name in tokens:
+            value, seen = tokens[name].strip(), 0
+            while (m := re.fullmatch(r"var\(\s*(--[\w-]+)\s*\)", value)) and seen < 10:
+                value, seen = tokens.get(m.group(1), value).strip(), seen + 1
+            pair = re.fullmatch(r"light-dark\(\s*(#[0-9a-fA-F]{6})\s*,\s*(#[0-9a-fA-F]{6})\s*\)", value)
+            if pair:
+                out[name] = pair.group(side + 1)
+            elif re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+                out[name] = value
+        return out
+
+    return {
+        "light": resolve(declared, 0),
+        "dark": resolve(declared, 1),
+        "light, high contrast": resolve({**declared, **overrides}, 0),
+        "dark, high contrast": resolve({**declared, **overrides}, 1),
+    }
+
+
 def test_every_text_and_surface_pairing_meets_wcag_aa(client: TestClient) -> None:
-    """The palette's contrast was verified by the wiki team at source; what
-    is checked here is our own pairing of those colours into roles, which
-    is the part this repo decides and could get wrong.
-
-    `--status-flagged` is absent below because the status treatment is not
-    built yet: ochre-deep on the muted note surface reaches only 4.23:1, so
-    a caveat label inside a note panel needs a colour the wiki's block does
-    not currently carry. That is a question for the wiki team when the
-    status treatment lands, not a value to darken here.
-    """
-    text_roles = ["--page-text", "--page-text-secondary", "--heading-text", "--link-text"]
-    surface_roles = ["--page-background", "--dense-surface", "--note-surface"]
-
+    """The wiki team chose the palette; what is checked here is our own pairing
+    of its colours into roles, in both themes and in both high-contrast
+    variants, which is the part this repo decides and could get wrong. Rewritten
+    for the ui-redesign: the palette now holds two themes in light-dark() pairs,
+    which the earlier one-theme parser could not read."""
+    text_roles = ["--page-text", "--page-text-secondary", "--heading-text", "--link-text",
+                  "--evidence-predicted", "--evidence-measured"]
+    surface_roles = ["--page-background", "--well"]
+    on_their_band = [
+        ("--band-project-text", "--band-project"),
+        ("--band-claim-text", "--band-claim"),
+        ("--band-claim-emphasis", "--band-claim"),
+        ("--flag-text", "--flag-surface"),
+        ("--action-text", "--action-surface"),
+        ("--action-text", "--action-surface-hover"),
+        ("--action-text", "--measured-action-surface"),
+        ("--ramp-ink-light", "--ramp-0"), ("--ramp-ink-light", "--ramp-1"), ("--ramp-ink-light", "--ramp-2"),
+        ("--ramp-ink-dark", "--ramp-3"), ("--ramp-ink-dark", "--ramp-4"),
+    ]
     for href, sheet in served_stylesheets(client).items():
-        resolved = dict(
-            re.findall(r"(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})",
-                       with_custom_properties_resolved(sheet))
-        )
-        for text_role in text_roles:
-            for surface_role in surface_roles:
-                assert text_role in resolved, f"{href} declares no {text_role}"
-                assert surface_role in resolved, f"{href} declares no {surface_role}"
-                ratio = contrast_ratio(resolved[text_role], resolved[surface_role])
+        for theme, colours in palette_themes(sheet).items():
+            pairs = [(t, s) for t in text_roles for s in surface_roles] + on_their_band
+            for text_role, surface_role in pairs:
+                assert text_role in colours, f"{href} ({theme}) declares no {text_role}"
+                assert surface_role in colours, f"{href} ({theme}) declares no {surface_role}"
+                ratio = contrast_ratio(colours[text_role], colours[surface_role])
                 assert ratio >= 4.5, (
-                    f"{href}: {text_role} on {surface_role} is {ratio:.2f}:1, below WCAG AA"
+                    f"{href} ({theme}): {text_role} on {surface_role} is {ratio:.2f}:1, below WCAG AA"
                 )
 
 
