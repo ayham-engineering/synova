@@ -4,7 +4,7 @@ Nothing here is typed in by hand: the Strain comparison counts are read
 from the committed table, so they cannot drift from what the app actually
 does (DESIGN.md section 1, point 4). The Engine 1 card used to carry a
 sparkline of the engine's own output; it was removed when that engine was
-retired and is not restored: the card states what the model is and that it is unvalidated, and shows no number of its own.
+retired and is not restored: the card states what the model is and that it failed its pre-registered validation, and shows no number of its own.
 """
 
 from __future__ import annotations

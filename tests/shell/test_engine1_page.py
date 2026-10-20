@@ -128,7 +128,7 @@ def test_the_opening_says_what_engine_1_predicts_and_that_it_failed_validation(c
 
     assert page.status_code == 200
     assert "predicts how yeast in one batch" in text
-    assert "failed its one comparison with a real fermentation, so every line it draws is a prediction" in text
+    assert "failed its pre-registered validation, its one comparison with a real fermentation, so every line it draws is a prediction" in text
     assert 'id="batch-form"' in page.text and "result-summary" not in page.text
 
 

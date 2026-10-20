@@ -29,8 +29,8 @@ PFAFFL_TABLE_3 = [
     ("PyrB low 16%", 2.16, -4.277, -0.050, 0.03844),
     ("PyrB low 24%", 2.16, -4.277, -0.077, 0.03914),
 ]
-# The paper's printed R at 4.0 ng of Gst differs from its own formula applied to its own printed ΔCP (0.34% for TyrA, 0.5% for PyrB),
-# while the other values agree within 0.1%: recorded as a finding about the paper, not tuned away.
+# We could not reproduce the printed R at 4.0 ng of Gst from the formula and our reading of Table 2's ΔCP (ours 62.316 vs 62.102, 0.34%;
+# ours 0.040504 vs 0.04031, 0.48%), while the other values agree within 0.1%: recorded in docs/SOURCES.md, not tuned away.
 PFAFFL_TABLE_3_INCONSISTENT = [
     ("TyrA low 20%", 2.09, +5.487, -0.127, 62.102),
     ("PyrB low 20%", 2.16, -4.277, -0.127, 0.04031),
@@ -42,7 +42,7 @@ def test_the_efficiency_corrected_ratio_reproduces_the_ratio_printed_in_the_pape
     assert qpcr.pfaffl_ratio(e_target, 1.99, d_target, d_ref) == pytest.approx(printed, rel=1e-3)
 
 
-@pytest.mark.xfail(strict=True, reason="Finding about the paper: its printed R at 4.0 ng of the reference gene is 0.34% to 0.5% from its own formula.")
+@pytest.mark.xfail(strict=True, reason="We could not reproduce two printed ratios of Pfaffl 2001 Table 3 (4.0 ng of Gst): 0.34% (TyrA) and 0.48% (PyrB) off; see docs/SOURCES.md.")
 @pytest.mark.parametrize("name,e_target,d_target,d_ref,printed", PFAFFL_TABLE_3_INCONSISTENT)
 def test_two_printed_ratios_of_the_paper_do_not_follow_its_own_formula(name, e_target, d_target, d_ref, printed) -> None:
     assert qpcr.pfaffl_ratio(e_target, 1.99, d_target, d_ref) == pytest.approx(printed, rel=1e-3)

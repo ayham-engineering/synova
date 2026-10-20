@@ -154,6 +154,7 @@ def engine_validation() -> dict[str, Any]:
         "carry_over": f"{i['carry_over_ethanol_g_per_l']:.2f}",
         "model_ethanol": f"{o['ethanol_made_g_per_l']:.1f}",
         "measured_ethanol": f"{m['ethanol_made_g_per_l']:.1f}",
+        "ethanol_share": f"{100 * o['ethanol_made_g_per_l'] / m['ethanol_made_g_per_l']:.0f}",
         "model_depletion": f"{o['depletion_time_h']:.0f}",
         "measured_depletion": f"{m['depletion_time_h']:.0f}",
     }
