@@ -1,6 +1,6 @@
 # Small, real, licensed, checksummed fixtures and app constants are committed; large datasets and model weights are not
 
-Status: proposed, 2026-10-20.
+Status: accepted, 2026-10-20.
 
 CLAUDE.md said data files never go into git, but the tool cannot be tested or run from a clean clone without some data: the
 Engine 2 test fixtures (subsets of Schurch et al. 2016 and SGD), the Trivellin phenotype table that Strain comparison reads
