@@ -19,8 +19,8 @@ app. Every formula is the cited paper's own, and each is tested against what the
   its Table 3 rankings are not reproduced; the definitions are tested on constructed cases whose answer follows from the definition.
 
 Uncertainty is reported only where a cited paper gives a method. Pfaffl's Table 1 reports the variation of the crossing point as a
-coefficient of variation of the replicates ("based on the CP variation from the CP mean value"), so that is reported per sample and
-gene; Vandesompele's M and V are reported for the reference genes. No paper read gives an error formula for a fold change itself, so none
+coefficient of variation (its note: "The calculation of test precision and test variability is based on the CP variation from the CP mean value."),
+so that is reported per sample and gene; Vandesompele's M and V are reported for the reference genes. No paper read gives an error formula for a fold change itself, so none
 is shown.
 
 Quality flags use only a threshold a lab enters itself (no cited source gives one), and stay off, with a statement, until it does. A

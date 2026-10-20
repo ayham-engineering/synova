@@ -216,7 +216,7 @@
   </ol>
   {% if qpcr_preset %}
   <div id="qpcr-preset" class="aside-note">
-    <p>This team&rsquo;s panel is offered as a starting point, not a limit: you can enter any genes. The reference genes ALG9, TAF10 and UBC6 were validated for yeast by Teste et al. (2009). <a id="qpcr-preset-template-link" href="{{ mount() }}/qpcr-template.csv?preset={{ qpcr_preset.name }}">Download the template with these genes&rsquo; systematic names filled in</a>.</p>
+    <p>This team&rsquo;s panel is offered as a starting point, not a limit: you can enter any genes. The reference genes ALG9, TAF10 and UBC6 are among the genes that Teste et al. (2009) report as stable in yeast. <a id="qpcr-preset-template-link" href="{{ mount() }}/qpcr-template.csv?preset={{ qpcr_preset.name }}">Download the template with these genes&rsquo; systematic names filled in</a>.</p>
     {% set preset_rows = [] %}
     {% for g in qpcr_preset.genes %}{% set _ = preset_rows.append({"cells": {"symbol": g.symbol, "systematic": g.systematic, "role": g.role}}) %}{% endfor %}
     {{ results_table("qpcr-preset-table", [{"key": "symbol", "label": "Gene"}, {"key": "systematic", "label": "Systematic name (R64)"}, {"key": "role", "label": "Role in the panel"}], preset_rows, "") }}

@@ -54,7 +54,7 @@ def test_the_page_offers_a_blank_template_and_the_teams_panel_as_a_preset_not_a_
     assert preset.status_code == 200 and 'id="qpcr-preset-table"' in preset.text
     for gene, systematic in (("PDC1", "YLR044C"), ("ADH1", "YOL086C"), ("ALG9", "YNL219C"), ("TAF10", "YDR167W"), ("UBC6", "YER100W")):
         assert gene in text and systematic in text
-    assert "a starting point, not a limit" in text and "Teste et al. (2009)" in text
+    assert "a starting point, not a limit" in text and "Teste et al. (2009) report as stable" in text
     assert 'value="ALG9, TAF10, UBC6"' in preset.text
     template = client.get("/lab-data/qpcr-template.csv?preset=team")
     assert "# systematic_id_PDC1: YLR044C" in template.text and "# systematic_id_UBC6: YER100W" in template.text
@@ -135,6 +135,15 @@ def test_engine_2_refuses_an_address_it_cannot_read_and_says_what_to_do(client: 
 def test_an_unresolved_gene_is_stated_as_unresolved_and_not_guessed(client: TestClient) -> None:
     text = _text(client.get("/engine2/lab-genes?gene=YAL999C:2&method=ddct&sample=a&calibrator=b").text)
     assert "did not resolve to a gene in the R64 annotation" in text and "not checked: the name did not resolve" in text
+
+
+def test_the_engine_2_join_page_changes_nothing_in_engine_2(client: TestClient) -> None:
+    def stable(html: str) -> str:
+        return re.sub(r"explain-\d+", "explain-N", html)
+
+    before = stable(client.get("/engine2/").text)
+    client.get("/engine2/lab-genes?gene=YHL020C:2.5&method=ddct&sample=a&calibrator=b")
+    assert stable(client.get("/engine2/").text) == before
 
 
 def test_uploading_rt_qpcr_changes_nothing_in_engine_1(client: TestClient) -> None:
