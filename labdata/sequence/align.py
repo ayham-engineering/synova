@@ -1,4 +1,4 @@
-"""Banded pairwise alignment of two nucleotide sequences (Gotoh, affine gaps). Ported from synova-v7 (see labdata/sequence/__init__.py).
+"""Banded pairwise alignment of two nucleotide sequences (Gotoh, affine gaps). Ported from synova-v7, the team's browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026, Apache-2.0 (see labdata/sequence/__init__.py).
 
 An isolate allele and the reference allele of the same gene are nearly identical, so the best path stays near the main diagonal and a band
 around it is enough. When the best path touches the band's edge the result is band-limited and the band is widened rather than trusted.

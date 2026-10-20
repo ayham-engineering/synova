@@ -1,4 +1,4 @@
-"""Translation, variant calling and protein consequence. Ported from synova-v7 (see labdata/sequence/__init__.py)."""
+"""Translation, variant calling and protein consequence. Ported from synova-v7, the team's browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026, Apache-2.0 (see labdata/sequence/__init__.py)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Whether a primer binds its target gene, and where a mismatch sits. Ported from synova-v7 (see labdata/sequence/__init__.py).
+"""Whether a primer binds its target gene, and where a mismatch sits. Ported from synova-v7, the team's browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026, Apache-2.0 (see labdata/sequence/__init__.py).
 
 A primer anneals along its whole length, but a mismatch in the last few bases of its 3' end is the one that stops the polymerase extending,
 so those are reported separately. The reverse primer anneals to the opposite strand, so its 3' end sits at the lowest reference coordinate

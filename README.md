@@ -68,6 +68,13 @@ All data files above are kept out of git per this repo's size/data constraints (
   grid, and a short ranking in place of a single answer. The module's header credits iGEM Team
   Al-Nahrain-IRAQ 2026 and keeps the Apache-2.0 notice. The same step also gave the Monte Carlo
   draws the solver tolerances the prototype used for its uncertainty runs (`engine1/simulate.py`).
+  The primer-and-sequence step (ticket 16) ported the prototype's sequence tools to `labdata/sequence/`:
+  FASTA reading, banded affine-gap alignment, variant calling, protein consequence, primer checking with 3′-end
+  mismatches reported separately, and word-based gene finding in an assembly, together with the prototype's
+  regression tests and the team's primer list (`tests/labdata/fixtures/team_qpcr_primers.csv`). Each module's header
+  says it was ported from synova-v7, the team's browser prototype, credits iGEM Team Al-Nahrain-IRAQ 2026 and keeps
+  the Apache-2.0 notice. New code, not ported: the off-target scan, the Ensembl reference loader and the handling of
+  related genes in an assembly. The RT-qPCR step (ticket 15) and the growth-curve step (ticket 14) ported nothing.
   Each later step lists what it ported here and in `CHANGELOG.md`.
 
 ## Description

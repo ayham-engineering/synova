@@ -1,4 +1,4 @@
-"""Locating genes inside a whole-genome assembly, and trimming a window down to the gene. Ported from synova-v7 (see __init__.py).
+"""Locating genes inside a whole-genome assembly, and trimming a window down to the gene. Ported from synova-v7, the team's browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026, Apache-2.0 (see labdata/sequence/__init__.py).
 
 Method: index every 16-base word of each reference coding sequence, in both orientations, then read each contig once and let the matching
 words vote for the offset that would line the gene up with the contig. A real gene produces hundreds of words agreeing on one offset; a

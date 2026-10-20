@@ -8,7 +8,7 @@ tests/labdata/fixtures/ensembl_r64_cds_subset.fa (Ensembl "imposes no restrictio
 folder's PROVENANCE.json); the primers are the team's own list (tests/labdata/fixtures/team_qpcr_primers.csv). The prototype's toy gene and
 its invented flanking sequence are replaced: a "mutant" here is a real gene with ONE named defect planted in it by the test (a single base,
 codon or block changed, as each test says), and a flank is the real coding sequence of an unrelated gene (MKT1 and TFC1), so nothing in these
-tests is invented sequence apart from the planted change itself.
+tests is invented gene sequence; the only invented strings are the planted change itself and a few labelled negative controls and parser inputs (a primer of one repeated base, short FASTA texts, a protein sentence).
 """
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """The isolate check: compare an isolate's sequences with the reference genes, and say what the differences mean for the protein and for
-the primers. Ported from synova-v7 (see labdata/sequence/__init__.py).
+the primers. Ported from synova-v7, the team's browser prototype, by iGEM Team Al-Nahrain-IRAQ 2026, Apache-2.0 (see labdata/sequence/__init__.py).
 
 The rule this module is written to: a sequence difference never changes a predicted number. It produces evidence and warnings only.
 """
