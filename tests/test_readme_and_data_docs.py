@@ -56,7 +56,8 @@ def test_the_data_docs_list_each_engine_2_reference_file_with_the_checksum_the_b
         name, sha = REFERENCE_FILES[key]
         assert name in section and sha in section, name
     assert GAF_GZ_SHA256 in section and GAF_URL in section
-    assert "[TODO: Zenodo DOI]" in section and "[TODO: Zenodo DOI]" in README
+    assert "[TODO" not in section and "[TODO" not in README
+    assert "published on 2026-10-18 as version 1" in section and "published on 2026-10-18 as version 1" in README
 
 
 def test_no_zenodo_doi_is_cited_as_resolving() -> None:

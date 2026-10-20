@@ -1,7 +1,7 @@
 """Build the upload-ready folder of Engine 2's out-of-git data files, outside the repository.
 
 Nothing is uploaded and no token is asked for: the folder is prepared for a team member to review and upload by hand to the team's Zenodo
-deposit. It holds the files a clean clone needs and that the team's existing draft does not yet list by name, a manifest with sizes and
+deposit. It holds the files a clean clone needs and that version 1 of the team's Zenodo record does not list by name, a manifest with sizes and
 SHA-256 checksums, a licence note per file, and a README written for a reader with high-school biology.
 
 Run from the repository root: `python scripts/build_zenodo_package.py [DESTINATION]` (default ~/synova-zenodo-engine2).
@@ -33,7 +33,7 @@ FILES = (
         "name": "literature_gene_catalog (2).csv",
         "sha256": "02e518fa6254708e22336342bec265d098f0cb4648dc61de21a66f46bdc1a691",
         "source": "The team's own hand-built literature catalogue of genes with a published ethanol or stress-tolerance experiment, drawn from Chen et al. 2025, Wang et al. 2022 and Tsegaye et al. 2024",
-        "licence": "[TODO: licence to be chosen by the team; the entries quote published papers, each cited in its own row]",
+        "licence": "not yet chosen by the team; the entries quote published papers, each cited in its own row",
         "use": "Engine 2 layer 4: the literature catalogue",
         "in_draft": "not listed",
     },
@@ -45,7 +45,7 @@ CHECK_AGAINST_DRAFT = (
         "source": "S. cerevisiae R64 gene annotation exported from Ensembl Fungi (descriptions are SGD's)",
         "licence": "Ensembl: \"imposes no restrictions on access to, or use of, the data provided\" (ensembl.org/info/about/legal/disclaimer.html, read 2026-10-20)",
         "use": "Engine 2 layer 1: translating gene identifiers into systematic names, names and descriptions",
-        "in_draft": "listed by name inside Metadata.zip; its checksum could not be compared, because the draft's files are not on this machine",
+        "in_draft": "inside Metadata.zip of version 1 of the team's Zenodo record, with this SHA-256 (checked 2026-10-20)",
     },
 )
 
@@ -98,7 +98,7 @@ where it came from, its licence and what Engine 2 uses it for. `SHA256SUMS` can 
 
 ## What is not here
 
-`R64.csv`, the gene annotation, is listed in the manifest but not included, because the team's earlier Zenodo draft already holds a file of
+`R64.csv`, the gene annotation, is listed in the manifest but not included, because version 1 of the team's Zenodo record already holds a file of
 that name inside `Metadata.zip`. Compare its checksum with the one in the manifest before relying on it; if they differ, add this project's
 copy to the deposit.
 
@@ -106,7 +106,7 @@ copy to the deposit.
 
 Copy the files into a folder called `Data/` in a clean clone of the code repository, or point the environment variables
 `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH` at them, and see `docs/DATA.md`, \\"Obtaining Engine 2's data files\\".
-The deposit's address is [TODO: Zenodo DOI]; do not cite it as resolving until the team confirms that it is published.
+The team's Zenodo record was published on 2026-10-18 as version 1; a corrected newer version with the missing files is being prepared.
 
 ## What these files cannot tell you
 

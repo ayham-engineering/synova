@@ -24,7 +24,7 @@ the competition's requirements for software projects are on the [Software Projec
 - **Fraunces**, **Source Serif 4** and **IBM Plex Sans** (`shell/static/fonts/`) — the three typefaces the interface is set in (headings, body text, and labels and tables), all under the SIL Open Font License 1.1 and all self-hosted so the tool makes no third-party request. They come from the `@fontsource-variable` packages pinned in `package.json`, subsetted to the Latin range; the licences are kept alongside them (see "Front-end assets").
 - **Colab notebooks (`experiments/`)** — exploratory data analysis notebooks (`experiment_2_data_eda.ipynb`, `experiment_3_engine2.ipynb`, `experiment_4_standarizing.ipynb`), originally run in Google Colab against data in a Drive folder. Used for early EDA, DE/annotation merging, and cross-study normalization ahead of Engine 2's implementation; see [docs/DATA.md](docs/DATA.md) for the pipeline they form.
 
-All data files above are kept out of git per this repo's size/data constraints (see [CLAUDE.md](CLAUDE.md)) and are not yet archived on Zenodo, with one documented exception: the test fixtures and example files are small real subsets of the sources above, committed with the script that built them ([ADR-0009](docs/adr/0009-test-fixtures-are-small-real-subsets.md)).
+All data files above are kept out of git per this repo's size/data constraints (see [CLAUDE.md](CLAUDE.md)) and are archived on Zenodo only in part (see "Data and large files" below), with one documented exception: the test fixtures and example files are small real subsets of the sources above, committed with the script that built them ([ADR-0009](docs/adr/0009-test-fixtures-are-small-real-subsets.md)).
 
 ## Attributions
 - **synova-v7, the team's browser prototype** (Apache-2.0) is the source of the
@@ -194,11 +194,11 @@ Future work (not scheduled):
   into Strain comparison's measured data.
 
 ## Data and large files
-Source code lives here; data files, model weights and large artefacts stay out of git (see `.gitignore`) and are meant for [Zenodo](https://teams.igem.org/go/deliverables/software/zenodo). Nothing has been uploaded yet: the deposit's address is **[TODO: Zenodo DOI]**, and no DOI should be cited as resolving until the team confirms it is published.
+Source code lives here; data files, model weights and large artefacts stay out of git (see `.gitignore`) and are meant for [Zenodo](https://teams.igem.org/go/deliverables/software/zenodo). The team's Zenodo record was published on 2026-10-18 as version 1; a corrected newer version with the missing files is being prepared. Until then the literature catalogue and `R64.csv` must come from a team member, and Engine 2's test fixtures cannot be rebuilt from a clean clone yet.
 
 What a clean clone needs from outside git:
 
-- **Engine 2** needs three reference files in a `Data/` folder (or at the paths in `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH`): `R64.csv`, `sgd.gaf` and `literature_gene_catalog (2).csv`. They will be in the Zenodo deposit; their sizes, SHA-256 checksums, sources and licences are listed in `docs/DATA.md` ("Obtaining Engine 2's data files"). `sgd.gaf` can also be downloaded from a pinned Gene Ontology release by `python -m tests.engine2.build_fixtures` when rebuilding the test fixtures. The tests and the example files need none of these: they use small real subsets committed with the scripts that built them.
+- **Engine 2** needs three reference files in a `Data/` folder (or at the paths in `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH`): `R64.csv`, `sgd.gaf` and `literature_gene_catalog (2).csv`. They are not all in the Zenodo record yet (see above); their sizes, SHA-256 checksums, sources and licences are listed in `docs/DATA.md` ("Obtaining Engine 2's data files"). `sgd.gaf` can also be downloaded from a pinned Gene Ontology release by `python -m tests.engine2.build_fixtures` when rebuilding the test fixtures. The tests and the example files need none of these: they use small real subsets committed with the scripts that built them.
 - **Lab data's primer and sequence tools** need the Ensembl reference: run `make reference` (about 4 MB, SHA-256 checked).
 - The Strain comparison table is committed and is rebuilt by `make reproduce`.
 

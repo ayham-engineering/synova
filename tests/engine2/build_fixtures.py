@@ -191,8 +191,8 @@ GAF_GZ_SHA256 = "f9c603d5fc358d7a2fa3dc6cd8d354d0723a13e1dfa92e608091d11943d4559
 # R64.csv is an export from Ensembl Fungi's BioMart and the catalogue is the team's own file: neither has a versioned address that returns the
 # same bytes, so they are read from a local folder and checked by SHA-256, and a clean clone gets them from the team's Zenodo deposit.
 ZENODO_HINT = (
-    "A clean clone obtains it from the project's Zenodo deposit ([TODO: Zenodo DOI]; see docs/DATA.md, "
-    "\"Obtaining Engine 2's data files\"), or from a team member, and passes its folder with --reference-dir."
+    "A clean clone obtains it from a team member until the corrected Zenodo version is published (see docs/DATA.md, "
+    "\"Obtaining Engine 2's data files\"), and passes its folder with --reference-dir."
 )
 
 
