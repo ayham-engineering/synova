@@ -3,9 +3,9 @@
 The shell no longer serves the retired engine, but its code and tests are kept
 (legacy/). These are the visual and motion checks that belonged to its form,
 ranking and time-course page. They serve the retired app through a stand-in
-mount (tests/legacy/mounting.py) that behaves like the shell's, so the
-approved reference images taken inside the real shell still apply. A failure
-here means the retired page changed, which nobody should be doing.
+mount (tests/legacy/mounting.py) that behaves like the shell's. Its layout is
+checked by geometry and accessibility assertions (tests/visual/geometry.py), not
+by pixel references.
 
 These tests check the retired page's presentation only. They say nothing
 about the replacement engine.
@@ -23,7 +23,7 @@ import pytest
 import uvicorn
 
 from tests.legacy.mounting import legacy_engine1_mounted_like_the_shell
-from tests.visual.images import check_against_reference
+from tests.visual import geometry
 
 SMALL_GRID = {
     "temperature_c_low": "25",
@@ -77,26 +77,25 @@ def open_retired_page(page: Any, server: str, fills: dict[str, str] | None) -> N
         page.wait_for_load_state()
 
 
-def screenshot_retired_page(
-    browser: Any, server: str, width: int, fills: dict[str, str] | None
-) -> bytes:
-    context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce")
-    try:
-        page = context.new_page()
-        open_retired_page(page, server, fills)
-        page.evaluate("document.fonts.ready")
-        return page.screenshot(full_page=True)
-    finally:
-        context.close()
-
-
+@pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("width", WIDTHS)
 @pytest.mark.parametrize("name", RETIRED_PAGES)
-def test_the_retired_page_still_matches_the_reference_taken_inside_the_shell(
-    browser: Any, retired_server: str, update_references: bool, name: str, width: int
+def test_the_retired_page_lays_out_without_overflow_clipping_or_small_targets(
+    browser: Any, retired_server: str, name: str, width: int, scheme: str
 ) -> None:
-    actual = screenshot_retired_page(browser, retired_server, width, RETIRED_PAGES[name])
-    check_against_reference(name, width, actual, update_references)
+    """The retired page in the shell's current stylesheet. Its pixel references were dropped in the ui-redesign
+    (2026-10-20); the geometry and accessibility checks below take their place."""
+    context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce", color_scheme=scheme)
+    try:
+        page = context.new_page()
+        open_retired_page(page, retired_server, RETIRED_PAGES[name])
+        found = geometry.overflow(page)
+        assert found["page"] <= 0 and not found["out"], found
+        assert not geometry.clipped(page)
+        assert not geometry.small_targets(page)
+        assert not geometry.low_contrast_text(page)
+    finally:
+        context.close()
 
 
 @pytest.mark.parametrize("name", RETIRED_PAGES)

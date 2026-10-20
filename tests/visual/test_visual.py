@@ -1,8 +1,10 @@
-"""Visual regression and motion behaviour, in a real browser.
+"""Visual regression, layout geometry, accessibility and motion behaviour, in a real browser.
 
-The shell's landing, error and each app's entry page are compared with
-approved reference images at 1280 and 360 px. A failure writes the actual
-and diff images beside the reference.
+Six pixel references remain (ui-redesign, 2026-10-20): the landing page at 1280 and 360 px, the opening of
+Engine 1 (its notice on the claim band) at both widths, Engine 2 and Strain comparison at 1280 px. They hold the
+look. Everything else is checked by geometry and accessibility assertions (tests/visual/geometry.py) on every page,
+at 360 and 1280 px, in the light and the dark theme: no sideways overflow, no clipped text, 24 px targets,
+visible focus and AA text contrast. A failure of a pixel check writes the actual and diff images beside the reference.
 """
 
 from __future__ import annotations
@@ -11,73 +13,95 @@ from typing import Any
 
 import pytest
 
+from tests.visual import geometry
 from tests.visual.images import check_against_reference
 
+# The pages every geometry check runs on.
 PAGES = {
     "landing": "/",
     "error": "/no-such-address",
+    "engine1": "/engine1/",
     "engine2": "/engine2/",
     "strain-comparison": "/strain-comparison/",
     "lab-data": "/lab-data/",
+    "lab-genes": "/engine2/lab-genes",
 }
 
-# Engine 1's page is very tall, and a whole-page reference of it weighs megabytes in git for every change. It is compared
-# by defined sections instead: name, CSS selector, and the most height (px) of the section to compare, or None for all.
-ENGINE1_SECTIONS = [
-    ("hero", ".hero-split", None),
-    ("form", "section[aria-labelledby='form-heading']", None),
-    ("optimizer", "#optimizer", 1500),
-    ("choices", "#modelling-choices", 1500),
-    ("values", "#values-used", 1500),
-    ("validation", "#engine-validation", None),
-    ("datewaste", "#date-waste-check", None),
-    ("limits", "#cannot-tell", None),
-    ("strain", "#strain-condition", None),
+# The six pixel references: name, path, the section to capture (None for the whole page), width.
+PIXEL_REFERENCES = [
+    ("landing", "/", None, 1280),
+    ("landing", "/", None, 360),
+    ("engine1-hero", "/engine1/", ".hero-split", 1280),
+    ("engine1-hero", "/engine1/", ".hero-split", 360),
+    ("engine2", "/engine2/", None, 1280),
+    ("strain-comparison", "/strain-comparison/", None, 1280),
 ]
 
 WIDTHS = [1280, 360]
+SCHEMES = ["light", "dark"]
 
-def screenshot(browser: Any, url: str, width: int, reduced_motion: str = "reduce") -> bytes:
-    context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion=reduced_motion)
+
+def screenshot(browser: Any, url: str, width: int, selector: str | None) -> bytes:
+    context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce", color_scheme="light")
     try:
         page = context.new_page()
         page.goto(url)
         page.evaluate("document.fonts.ready")
-        return page.screenshot(full_page=True)
-    finally:
-        context.close()
-
-
-def section_screenshot(browser: Any, url: str, width: int, selector: str, max_height: int | None) -> bytes:
-    context = browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce")
-    try:
-        page = context.new_page()
-        page.goto(url)
-        page.evaluate("document.fonts.ready")
+        if selector is None:
+            return page.screenshot(full_page=True)
         box = page.locator(selector).first.bounding_box()
         assert box is not None, f"{selector} is not on the page"
-        clip = {"x": 0, "y": box["y"], "width": width, "height": min(box["height"], max_height) if max_height else box["height"]}
-        return page.screenshot(full_page=True, clip=clip)
+        return page.screenshot(full_page=True, clip={"x": 0, "y": box["y"], "width": width, "height": box["height"]})
     finally:
         context.close()
 
 
-@pytest.mark.parametrize("width", WIDTHS)
-@pytest.mark.parametrize("section,selector,max_height", ENGINE1_SECTIONS)
-def test_engine1_sections_match_their_approved_references(
-    browser: Any, live_server: str, update_references: bool, section: str, selector: str, max_height: int | None, width: int
-) -> None:
-    actual_bytes = section_screenshot(browser, live_server + "/engine1/", width, selector, max_height)
-    check_against_reference(f"engine1-{section}", width, actual_bytes, update_references)
-
-
-@pytest.mark.parametrize("width", WIDTHS)
-@pytest.mark.parametrize("name", PAGES)
+@pytest.mark.parametrize("name,path,selector,width", PIXEL_REFERENCES, ids=[f"{n}-{w}" for n, _, _, w in PIXEL_REFERENCES])
 def test_page_matches_its_approved_reference(
-    browser: Any, live_server: str, update_references: bool, name: str, width: int
+    browser: Any, live_server: str, update_references: bool, name: str, path: str, selector: str | None, width: int
 ) -> None:
-    actual_bytes = screenshot(browser, live_server + PAGES[name], width)
-    check_against_reference(name, width, actual_bytes, update_references)
+    check_against_reference(name, width, screenshot(browser, live_server + path, width, selector), update_references)
+
+
+@pytest.fixture
+def themed_page(browser: Any, live_server: str, request: pytest.FixtureRequest) -> Any:
+    name, width, scheme = request.param
+    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce", color_scheme=scheme)
+    page = context.new_page()
+    page.goto(live_server + PAGES[name])
+    page.evaluate("document.fonts.ready")
+    yield page
+    context.close()
+
+
+THEMED = [(name, width, scheme) for name in PAGES for width in WIDTHS for scheme in SCHEMES]
+THEMED_IDS = [f"{n}-{w}-{s}" for n, w, s in THEMED]
+
+
+@pytest.mark.parametrize("themed_page", THEMED, ids=THEMED_IDS, indirect=True)
+def test_nothing_overflows_the_page_sideways(themed_page: Any) -> None:
+    found = geometry.overflow(themed_page)
+    assert found["page"] <= 0 and not found["out"], found
+
+
+@pytest.mark.parametrize("themed_page", THEMED, ids=THEMED_IDS, indirect=True)
+def test_no_text_is_clipped_by_its_own_box(themed_page: Any) -> None:
+    assert not geometry.clipped(themed_page)
+
+
+@pytest.mark.parametrize("themed_page", THEMED, ids=THEMED_IDS, indirect=True)
+def test_every_control_is_at_least_24px_square(themed_page: Any) -> None:
+    assert not geometry.small_targets(themed_page)
+
+
+@pytest.mark.parametrize("themed_page", THEMED, ids=THEMED_IDS, indirect=True)
+def test_every_tab_stop_shows_a_focus_outline_that_holds_3_to_1(themed_page: Any) -> None:
+    assert not geometry.unfocused_stops(themed_page)
+
+
+@pytest.mark.parametrize("themed_page", THEMED, ids=THEMED_IDS, indirect=True)
+def test_all_text_holds_aa_contrast_on_its_background(themed_page: Any) -> None:
+    assert not geometry.low_contrast_text(themed_page)
 
 
 @pytest.mark.parametrize("width", [360, 480, 1280])

@@ -4,11 +4,9 @@ A pixel differs when any channel moves by more than CHANNEL_TOLERANCE; the
 page fails when more than MAX_DIFFERING_FRACTION of pixels differ. A failure
 writes the actual and diff images beside the reference.
 
-References are kept small, because every regeneration stays in git history. New
-and regenerated references are lossless WebP (the same pixels as a PNG, about a
-fifth of the size); older PNG references are still read and are replaced by a
-WebP only when they are regenerated. Pages with a very tall body are compared by
-defined sections (see test_visual.py) and not by their whole height.
+References are kept small, because every regeneration stays in git history. Since the ui-redesign
+(2026-10-20) there are six, all lossless WebP; the rest of the layout is checked by geometry and accessibility
+assertions (geometry.py), which do not need images.
 """
 
 from __future__ import annotations
