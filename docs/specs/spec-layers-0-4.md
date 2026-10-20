@@ -6,13 +6,13 @@ Engine 2's input stage works: a user can upload a file, state the interpretive d
 
 That is not an answer to the question Engine 2 exists to answer: *which genes are worth investigating?* To get from here to there today, a researcher goes back to a notebook — joining `R64.csv` by hand (and hitting the mitochondrial-accession collision that silently duplicates rows), grepping `sgd.gaf`, eyeballing the literature catalogue. The layers are fully designed in ARCHITECTURE.md and were deliberately stubbed out of the input-stage ticket. Nothing consumes the seam that ticket built.
 
-There is a second, quieter problem. The evidence Engine 2 attaches to a gene comes in three kinds that must never be blurred: a number measured in the user's own data, a topical GO-term match, and a published, quantified effect from the verified catalogue. Done by hand in a notebook, those collapse into "genes I found interesting". The layers exist to keep them labelled and separate.
+There is a second, quieter problem. The evidence Engine 2 attaches to a gene comes in three kinds that must never be blurred: a number measured in the user's own data, a topical GO-term match, and a published, quantified effect from the literature catalogue. Done by hand in a notebook, those collapse into "genes I found interesting". The layers exist to keep them labelled and separate.
 
 ## Solution
 
 The five layers become real, as a single analysis pipeline behind one endpoint, consuming exactly the seam the input stage already produces.
 
-A normalized DE table and provenance record go in. What comes out is a ranked, annotated, catalogue-flagged gene table: significant genes only (padj < 0.05 and |log2FoldChange| > 1, the threshold stated in the output rather than buried in code), translated from accessions to systematic names, common names and functional descriptions, ordered strongest-responder first, each flagged with whichever of the project's six chosen GO terms it matches, and each flagged if it appears in the verified catalogue with its quoted effect size and citation.
+A normalized DE table and provenance record go in. What comes out is a ranked, annotated, catalogue-flagged gene table: significant genes only (padj < 0.05 and |log2FoldChange| > 1, the threshold stated in the output rather than buried in code), translated from accessions to systematic names, common names and functional descriptions, ordered strongest-responder first, each flagged with whichever of the project's six chosen GO terms it matches, and each flagged if it appears in the literature catalogue with its quoted effect size and citation.
 
 Every layer states its own limits alongside its results. A gene with no GO match is reported as *not matched among the terms checked*, never as irrelevant. A gene not in the catalogue is reported as *not in an 18-entry hand-built list*, never as unstudied. An osmotic-stress match carries the caveat that the term does not distinguish salt from high-sugar stress. A gene whose padj was undefined is reported as not testable, never as not significant. The three evidence kinds stay in three separate columns and are never merged into a score.
 
@@ -41,10 +41,10 @@ Every layer states its own limits alongside its results. A gene with no GO match
 21. As a researcher, I want an unmatched gene reported as "no match among the terms checked" rather than as irrelevant, so that I do not discard a real candidate on the strength of an absence.
 22. As a researcher, I want a match on "response to osmotic stress" to carry its caveat wherever it is shown, so that I do not read a salt-stress annotation as evidence about high-sugar fermentation.
 23. As a researcher, I want to know that pretreatment-inhibitor and pentose-metabolism terms were deliberately excluded, so that I understand the term list was curated for a high-sugar fermentation of glucose and fructose (after sucrose hydrolysis; see the [target application](../CONTEXT.md)) rather than copied from a lignocellulosic paper.
-24. As a researcher, I want each gene cross-referenced against the verified catalogue, so that I can see which of my responders already have a published, measured effect.
+24. As a researcher, I want each gene cross-referenced against the literature catalogue, so that I can see which of my responders already have a published, measured effect.
 25. As a researcher, I want a catalogue hit to show the exact intervention, the quantified effect and the condition it was measured under, so that I am reading a real experimental result and not a vague association.
 26. As a researcher, I want the source paper and DOI shown on every catalogue hit, so that I can check the claim against the original tables myself.
-27. As a researcher, I want a catalogue entry's primary or secondary status shown, so that I can tell a directly verified result from one still pending verification.
+27. As a researcher, I want a catalogue entry's primary or secondary status shown, so that I can tell a result taken from the paper that ran the experiment from one still needing primary verification.
 28. As a researcher, I want the catalogue's size and inclusion bar stated in the output, so that absence from an 18-entry list is not read as absence from the literature.
 29. As a researcher, I want measured evidence, GO-term evidence and catalogue evidence kept in separate, separately labelled fields, so that they are never silently merged into one confidence number.
 30. As a researcher, I want the provenance record carried through the pipeline unchanged, so that a candidate table can still be traced back to which samples and which reference group produced it.
@@ -93,12 +93,12 @@ Every layer states its own limits alongside its results. A gene with no GO match
 - **Wiring the annotated table into the two browser golden paths.** The raw-counts and pre-computed flows continue to end on the existing bare result page; replacing that rendering is a follow-up.
 - **Export** — CSV or otherwise — persistence, and any accumulation of results across requests.
 - **Enrichment statistics of any kind**, including GO enrichment. Layer 3 is per-gene term matching, deliberately, not an enrichment analysis.
-- **Growing the verified catalogue.** The 18 entries are consumed as they are; adding to them is curation work under a fixed inclusion bar, not an engineering change.
+- **Growing the literature catalogue.** The 18 entries are consumed as they are; adding to them is curation work under a fixed inclusion bar, not an engineering change.
 - **Legacy file ingestion, raw FASTQ input, deployment, multi-user operation, authentication**, and **anything in Engine 1**, including yeast-GEM.
 
 ## Further Notes
 
-- Required reading: `docs/ARCHITECTURE.md`, "The five layers", which specifies all five including the exact GO term table and the reasoning behind its narrowness; `docs/CONTEXT.md` for vocabulary (**normalized DE table**, **provenance record**, **verified catalogue**); ADR-0002 for why the seam exists and why the low-count drop is not Layer 0's job. `docs/specs/spec-input-stage.md` is the ticket this one continues, and its "Out of Scope" section is where these layers were deferred from.
+- Required reading: `docs/ARCHITECTURE.md`, "The five layers", which specifies all five including the exact GO term table and the reasoning behind its narrowness; `docs/CONTEXT.md` for vocabulary (**normalized DE table**, **provenance record**, **literature catalogue**); ADR-0002 for why the seam exists and why the low-count drop is not Layer 0's job. `docs/specs/spec-input-stage.md` is the ticket this one continues, and its "Out of Scope" section is where these layers were deferred from.
 - The mitochondrial shared-accession collision is a real, documented bug this project has already hit — `docs/DATA.md` warns about it on `R64.csv`, and `experiments/experiment_3_engine2.ipynb` performs exactly this join. That notebook is useful prior art for what the layers do, but it is exploratory code and not a shape to copy.
 - Repo constraints apply: data files never enter git, dependency changes update the pinned lockfile, repo stays under 50MB. The local-only reference files are a data dependency an implementer must have in place; they are not obtainable from the repository.
 - The strongest temptation in this feature is a composite "candidate score" that fuses fold change, GO match and catalogue presence into one ranked number. It would look impressive and would destroy the one property that makes Engine 2 defensible — that every claim traces to a measurement or a citation, separately labelled. Three columns, not one number.

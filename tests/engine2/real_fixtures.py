@@ -12,7 +12,7 @@ Archive, project PRJEB5348; the count table is from the repository
 bartongroup/profDGE48 (MIT licence, University of Dundee authors); the
 reference rows are from R64 (Ensembl, with SGD descriptions), the SGD gene
 association file (Gene Ontology Consortium, CC BY 4.0) and the team's own
-verified catalogue.
+literature catalogue.
 
 The oracles below deliberately repeat the engine's simple rules (the
 significance filter, the "-2.30 (down)" format) in a few lines of pandas-free
@@ -65,7 +65,7 @@ CONTRASTS = ["Snf2set1_vs_WT", "Snf2set2_vs_WT"]
 # a test needs; the comment says which.
 SNF2 = "YOR290C"  # the gene deleted in the snf2 condition: falls sharply (log2FC about -7.6); reverse strand
 PDC6 = "YGR087C"  # GO:0006067 ethanol metabolic process, annotated twice (two evidence rows); rises
-UNNAMED = "YOL162W"  # no standard name; forward strand; a primary entry in the verified catalogue; rises
+UNNAMED = "YOL162W"  # no standard name; forward strand; a primary entry in the literature catalogue; rises
 HSP12 = "YFL014W"  # GO:0006970 response to osmotic stress (the term that carries a caveat)
 ADH1 = "YOL086C"  # real, tested, and not significant: the thresholds drop it
 ADE1 = "YAR015W"  # significant, named, forward strand, none of the six checked GO terms

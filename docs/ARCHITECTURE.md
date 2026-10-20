@@ -123,13 +123,15 @@ shown. A gene *not* matching is not claimed to be irrelevant - only that
 no match was found among the terms checked. This distinction is stated
 in the tool's output.
 
-### Layer 4 - Verified catalogue
-A small (currently 18-gene), hand-built catalogue of genes with
-published, experimentally measured ethanol or stress-tolerance effects.
-Each entry records the exact intervention, quantified effect, condition,
-and source, verified against the original paper's tables (not its
-abstract). Entries are marked primary (verified directly) or secondary
-(reported by a review citing another paper, pending direct verification).
+### Layer 4 - Literature catalogue
+A small (currently 18-gene), hand-built literature catalogue of genes
+with published, experimentally measured ethanol or stress-tolerance
+effects. Each entry records the exact intervention, quantified effect,
+condition, and source. Twelve rows are marked primary (taken from the
+paper that ran the experiment) and six are marked secondary (reported by
+a review citing another paper); the secondary rows carry the note
+NEEDS PRIMARY VERIFICATION in the file and are not checked against the
+primary paper.
 This is Engine 2's highest-confidence layer and the intended long-term
 growth area of the project: the inclusion bar (a published experiment
 manipulating the gene with a measured, cited outcome) stays fixed as the
@@ -155,7 +157,7 @@ shows - to avoid being a redundant copy, it always foregrounds Engine
 2's own layers first:
 
 1. Whether the gene matches the project's chosen GO terms (Layer 3)
-2. Whether the gene is in the verified catalogue, with its exact quoted
+2. Whether the gene is in the literature catalogue, with its exact quoted
    effect size and citation (Layer 4)
 3. SGD's raw annotation, shown last, as supporting context
 
@@ -191,7 +193,7 @@ shows - to avoid being a redundant copy, it always foregrounds Engine
 
 ## Lab data
 
-Lab data is a fourth mounted app (`labdata/`, ADR-0011) for a lab's own measurements. Its first part compares a fermentation run with a simulation of the same conditions (`labdata/runs.py`: a documented CSV template with `# key: value` lines for conditions and methods and a table of measurements, full-sentence validation errors, and the error at each time point). It imports no engine: the shell attaches `engine1.bridge.simulate_course` to the app at mount time, so the only path from Lab data to Engine 1 is that one named function. The page labels the lab's numbers "Measured, your lab" and the simulation "Predicted"; nothing is fitted. Its RT-qPCR part (`labdata/qpcr.py`) computes fold changes from raw Ct values by three published methods; the shell-served link `/engine2/lab-genes` (`engine2/lab_genes.py`) shows those fold changes beside Engine 2's own reference data (SGD description, verified catalogue) for the same genes, joined on the systematic name through R64 and kept in separate columns. Engine 2 reads the fold changes from the address and imports nothing from Lab data.
+Lab data is a fourth mounted app (`labdata/`, ADR-0011) for a lab's own measurements. Its first part compares a fermentation run with a simulation of the same conditions (`labdata/runs.py`: a documented CSV template with `# key: value` lines for conditions and methods and a table of measurements, full-sentence validation errors, and the error at each time point). It imports no engine: the shell attaches `engine1.bridge.simulate_course` to the app at mount time, so the only path from Lab data to Engine 1 is that one named function. The page labels the lab's numbers "Measured, your lab" and the simulation "Predicted"; nothing is fitted. Its RT-qPCR part (`labdata/qpcr.py`) computes fold changes from raw Ct values by three published methods; the shell-served link `/engine2/lab-genes` (`engine2/lab_genes.py`) shows those fold changes beside Engine 2's own reference data (SGD description, literature catalogue) for the same genes, joined on the systematic name through R64 and kept in separate columns. Engine 2 reads the fold changes from the address and imports nothing from Lab data.
 
 Lab data's primer and sequence check (`labdata/sequence/`) is ported from the prototype: FASTA reading, banded affine-gap alignment, variant calling, translation and protein consequence, primer binding with 3′-end mismatches reported apart, and gene finding in an assembly by 16-base word votes. New here are the off-target scan (every coding sequence of the reference compared with a primer at once, in both orientations, against a base-by-base oracle in the tests) and the paralogue rule for assemblies. The reference is one pinned Ensembl release verified by SHA-256 (`make reference`); sequence results never change a prediction.
 

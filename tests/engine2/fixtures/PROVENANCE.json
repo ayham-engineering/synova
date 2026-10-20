@@ -13,7 +13,7 @@
     "roles": {
       "YOR290C": "SNF2, the gene deleted in the knockout condition: falls sharply, reverse strand, an independent positive control",
       "YGR087C": "PDC6: ethanol metabolic process (GO:0006067) with two evidence rows; rises",
-      "YOL162W": "no standard name, forward strand; a primary entry in the verified catalogue; rises",
+      "YOL162W": "no standard name, forward strand; a primary entry in the literature catalogue; rises",
       "YFL014W": "HSP12: response to osmotic stress (GO:0006970)",
       "YKL062W": "MSN4: cellular response to ethanol (GO:0071361)",
       "YOR178C": "GAC1: response to heat (GO:0009408)",
@@ -154,7 +154,7 @@
     },
     "tests/engine2/fixtures/verified_catalogue_subset.csv": {
       "class": "real (subset)",
-      "source": "the project's verified literature catalogue, 4 of its 18 rows, unchanged; sha256 02e518fa6254708e22336342bec265d098f0cb4648dc61de21a66f46bdc1a691",
+      "source": "the project's literature catalogue, 4 of its 18 rows, unchanged; sha256 02e518fa6254708e22336342bec265d098f0cb4648dc61de21a66f46bdc1a691",
       "licence": "the team's own compilation (Apache-2.0 with this repository) of facts from the cited papers",
       "rows": 4,
       "sha256": "586182933c6c342da1359d8adb33575288b311dfaab67ac9911ce834351329b2",

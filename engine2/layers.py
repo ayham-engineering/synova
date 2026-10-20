@@ -1,5 +1,5 @@
 """Layers 0-4: significance filtering, identifier translation, fold-change
-ranking, GO-term matching and verified-catalogue cross-reference.
+ranking, GO-term matching and literature-catalogue cross-reference.
 
 Consumes the `NormalizedResult` seam the input stage produces and returns
 the annotated gene table plus run-level layer notes plus the unchanged
@@ -195,7 +195,7 @@ def _match_go_terms(rows: list[RankedGeneRow]) -> tuple[list[RankedGeneRow], str
 def _cross_reference_catalog(
     rows: list[RankedGeneRow],
 ) -> tuple[list[RankedGeneRow], int]:
-    """Layer 4: attach a verified-catalogue hit, joined on the systematic
+    """Layer 4: attach a literature-catalogue hit, joined on the systematic
     name Layer 1 resolved, when the gene is one of the catalogue's small,
     hand-built set of entries.
 
@@ -218,7 +218,7 @@ def _cross_reference_catalog(
 
         entry = catalog.by_systematic_name.get(row.systematic_name)
         if entry is None:
-            row.catalog_note = f"absent from the verified catalogue ({catalog_size}-entry list)"
+            row.catalog_note = f"absent from the literature catalogue ({catalog_size}-entry list)"
             continue
 
         row.catalog_hit = CatalogHit(

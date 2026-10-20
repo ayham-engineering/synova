@@ -3,7 +3,7 @@
 Written for this repository by iGEM Team Al-Nahrain-IRAQ 2026 (licensed under Apache-2.0). The fold changes arrive in the address (an
 explicit, labelled transfer from the Lab data app, ADR-0011; this module imports no other app) as `gene=<systematic name>:<fold>`. Each
 gene is joined to Engine 2's own reference data on its systematic name, mapped through R64, and shown in separate columns: what SGD says
-about the gene and what the verified catalogue holds, which are Engine 2's, and the lab's fold change, which is measured by the lab.
+about the gene and what the literature catalogue holds, which are Engine 2's, and the lab's fold change, which is measured by the lab.
 Nothing is combined into one number, nothing here changes a ranking or a prediction, and a gene with no entry is stated, not guessed.
 """
 
@@ -80,7 +80,7 @@ def rows(request: LabGenesRequest) -> tuple[list[dict[str, str]], int]:
             "description": (annotation.description or "no description") if annotation else "not checked: the name did not resolve",
             "catalogue": (
                 f"{entry.intervention}: {entry.quantified_effect} ({entry.source}, doi:{entry.doi}; {entry.status.value})"
-                if entry else f"absent from the verified catalogue ({len(catalogue.by_systematic_name)}-entry list); that does not mean the gene is unstudied"
+                if entry else f"absent from the literature catalogue ({len(catalogue.by_systematic_name)}-entry list); that does not mean the gene is unstudied"
             ),
             "fold": f"{gene.fold:.3g}",
         })

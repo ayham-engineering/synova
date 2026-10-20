@@ -27,10 +27,14 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 - Glossary entries and on-page explanations for the landing page, Engine 2 and Strain comparison (code key, baker's yeast, batch kinetics model, RT-qPCR, primers, padj direction). Three visual references regenerated.
 
+### 2026-10-20: the catalogue is called the literature catalogue
+
+- Engine 2's Layer 4 catalogue is no longer called "verified". Docs, page text (result page heading, results-table column, the "absent from the literature catalogue" notes), docstrings, tests and the fixture build script say "literature catalogue" and state that 12 of its 18 rows are primary (Chen 2025, Wang 2022) and 6 are secondary (Tsegaye 2024 review), marked NEEDS PRIMARY VERIFICATION. The note "Not independently verified" on secondary entries is kept. No filename, checksum or test intent changed; no visual reference regenerated.
+
 ### 2026-10-20: README, fonts, Zenodo package and review leftovers (ticket 17)
 
 Added
-- `scripts/build_zenodo_package.py`: builds an upload-ready folder of Engine 2's out-of-git files that the team's Zenodo draft does not list (the SGD annotation file and the verified catalogue), outside the repository, with a manifest, checksums, a licence note per file and a plain-language README. Nothing is uploaded and no token is asked for.
+- `scripts/build_zenodo_package.py`: builds an upload-ready folder of Engine 2's out-of-git files that the team's Zenodo draft does not list (the SGD annotation file and the literature catalogue), outside the repository, with a manifest, checksums, a licence note per file and a plain-language README. Nothing is uploaded and no token is asked for.
 - `docs/DATA.md`, "Obtaining Engine 2's data files": each file with its size, SHA-256, source and licence, the comparison with the team's draft, and clean-clone instructions with the placeholder [TODO: Zenodo DOI].
 - A test that the README has no template text, that its font list matches the fonts shipped (Fraunces, Source Serif 4 and IBM Plex Sans, not Inter), and that the data docs match the checksums the build script pins.
 
@@ -52,7 +56,7 @@ Added
 Added
 - Lab data: "Work out fold changes from RT-qPCR". A lab uploads raw Ct values per sample, gene and technical replicate (with no-RT and no-template controls and optional efficiencies and systematic names) from a documented template, names its reference genes and calibrator, and gets fold changes by 2^-ΔΔCt (Livak and Schmittgen 2001), the efficiency-corrected ratio (Pfaffl 2001) and the geometric-mean normalisation (Vandesompele et al. 2002), each from its paper's formula (`labdata/qpcr.py`). Genes are user-defined; this team's panel and the reference genes ALG9, TAF10 and UBC6 (Teste et al. 2009) are an optional preset (`labdata/presets.py`).
 - Uncertainty only where a cited paper gives a method: the replicate Ct spread as a share of the mean (Pfaffl Table 1) and the reference genes' M and V (Vandesompele); no uncertainty for a fold change. Quality flags (replicate spread, high Ct, control gap) stay off until the lab sets a limit; a missing reference gene and a control that amplifies are always flagged in full sentences.
-- Engine 2: a comparison page, `/engine2/lab-genes`, that shows the lab's fold changes beside Engine 2's reference data for the same genes (SGD description, verified catalogue), joined on the systematic name through R64, in separate columns (`engine2/lab_genes.py`).
+- Engine 2: a comparison page, `/engine2/lab-genes`, that shows the lab's fold changes beside Engine 2's reference data for the same genes (SGD description, literature catalogue), joined on the systematic name through R64, in separate columns (`engine2/lab_genes.py`).
 - Tests: the Pfaffl ratio against 10 of the 12 ratios printed in his Table 3 (within 0.1%); we could not reproduce the other two (TyrA and PyrB at 4.0 ng of reference gene, 0.34% and 0.48% off; arithmetic in `docs/SOURCES.md`), kept as a strict expected failure. Livak and Schmittgen's worked example could not be read in full text and is not reconstructed.
 
 ### 2026-10-20: Growth curves, growth ratio and the lab row (ticket 14)
@@ -204,7 +208,7 @@ Changed
 - Every Engine 2 test fixture is now real data, or real data with one named defect. The invented fixtures
   (placeholder genes, made-up counts, a GAF file and a catalogue that said they were not real) are replaced by
   200 genes of real read counts from Schurch et al. (2016), real DESeq2 results computed from them, and real rows
-  of R64, the SGD gene association file and the team's verified catalogue. See
+  of R64, the SGD gene association file and the team's literature catalogue. See
   `docs/adr/0009-test-fixtures-are-small-real-subsets.md` and cycle 23 of the engineering log.
 - The two example files offered on the Engine 2 page are copies of the real files, and the page now says what they
   are (an example drawn from a published experiment, not the project's own, with the results computed here).

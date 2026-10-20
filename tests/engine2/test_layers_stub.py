@@ -2,7 +2,7 @@
 
 Every row posted here is a real DESeq2 result for a real yeast gene, and every
 reference lookup reads a real subset of R64, the SGD gene association file or
-the team's verified catalogue. Where real data lacks a case a test needs, the
+the team's literature catalogue. Where real data lacks a case a test needs, the
 test uses a fixture that is real data with one named defect, says so, and
 the defect is recorded in tests/engine2/fixtures/PROVENANCE.json. Sources and
 licences are in that file and in tests/engine2/real_fixtures.py: counts from
@@ -496,7 +496,7 @@ def test_gene_absent_from_catalog_has_no_hit(client):
     row = response.json()["rows"][0]
     assert row["catalog_hit"] is None
     assert row["catalog_note"] == (
-        f"absent from the verified catalogue ({len(catalogue_rows())}-entry list)"
+        f"absent from the literature catalogue ({len(catalogue_rows())}-entry list)"
     )
 
 

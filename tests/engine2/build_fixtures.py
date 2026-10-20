@@ -5,7 +5,7 @@ Run from the repository root with the project's virtual environment:
     python -m tests.engine2.build_fixtures --reference-dir Data --cache /path/to/cache
 
 The SGD GO annotation file (sgd.gaf) is downloaded from a pinned Gene Ontology release if it is not in --reference-dir; R64.csv and the
-verified catalogue must be in --reference-dir (see docs/DATA.md, "Obtaining Engine 2's data files").
+literature catalogue must be in --reference-dir (see docs/DATA.md, "Obtaining Engine 2's data files").
 
 Why this exists. The Engine 2 fixtures used to be invented: genes with
 placeholder names and made-up counts, a GAF file whose own header said it was
@@ -133,7 +133,7 @@ ROLE_GENES = {
     "YOR290C": "SNF2, the gene deleted in the knockout condition: falls sharply, reverse strand, "
     "an independent positive control",
     "YGR087C": "PDC6: ethanol metabolic process (GO:0006067) with two evidence rows; rises",
-    "YOL162W": "no standard name, forward strand; a primary entry in the verified catalogue; rises",
+    "YOL162W": "no standard name, forward strand; a primary entry in the literature catalogue; rises",
     "YFL014W": "HSP12: response to osmotic stress (GO:0006970)",
     "YKL062W": "MSN4: cellular response to ethanol (GO:0071361)",
     "YOR178C": "GAC1: response to heat (GO:0009408)",
@@ -515,7 +515,7 @@ def main() -> None:
            "Gene Ontology Consortium data and data products: CC BY 4.0 (geneontology.org citation policy, "
            "checked 2026-10-19)", len(keep_gaf), selection="see the header of the file")
 
-    # the project's own verified catalogue: four real rows
+    # the project's own literature catalogue: four real rows
     with catalogue_path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         assert reader.fieldnames is not None
@@ -525,7 +525,7 @@ def main() -> None:
     catalogue_file = FIXTURES / "verified_catalogue_subset.csv"
     write_csv(catalogue_file, catalogue_header, [[r[c] for c in catalogue_header] for r in catalogue_rows])
     catalogue_licence = "the team's own compilation (Apache-2.0 with this repository) of facts from the cited papers"
-    record(catalogue_file, REAL_SUBSET, "the project's verified literature catalogue, 4 of its 18 rows, "
+    record(catalogue_file, REAL_SUBSET, "the project's literature catalogue, 4 of its 18 rows, "
            f"unchanged; sha256 {REFERENCE_FILES['catalogue'][1]}", catalogue_licence, len(catalogue_rows),
            statuses={r["systematic_name"]: r["source_type"].split(" ")[0] for r in catalogue_rows})
 

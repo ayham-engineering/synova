@@ -208,8 +208,8 @@ def test_ranked_gene_table_renders_each_layers_evidence(client):
     assert row_for(html, UNNAMED)["common_name"] == ""  # a real gene with no standard name
 
     # The presence of a catalogue hit renders with its status label.
-    assert row_for(html, UNNAMED)["status"] == "Verified catalogue hit (primary)"
-    assert row_for(html, SNF2)["status"] != "Verified catalogue hit (primary)"
+    assert row_for(html, UNNAMED)["status"] == "Literature catalogue hit (primary)"
+    assert row_for(html, SNF2)["status"] != "Literature catalogue hit (primary)"
 
     # Expanding a gene's row (the catalogue detail disclosure) reveals the
     # full entry: intervention, quantified effect, condition, source, DOI.
@@ -243,8 +243,8 @@ def test_a_secondary_catalogue_entry_is_labelled_as_not_independently_verified(c
     response = _confirm(client, SINGLE_CONTRAST, RANKED_GENES_FIXTURE)
 
     html = response.text
-    assert "Verified catalogue hit (secondary)" in html
-    assert "Verified catalogue hit (primary)" not in html
+    assert "Literature catalogue hit (secondary)" in html
+    assert "Literature catalogue hit (primary)" not in html
     # A secondary entry's lower confidence is a text label, not only colour.
     assert "Not independently verified" in html
 

@@ -1,6 +1,6 @@
 """Layers 1, 3 and 4: translating gene identifiers via the R64 genome
 annotation, loading SGD's GO annotation file (GAF) for term matching,
-and loading the hand-built verified catalogue for literature
+and loading the hand-built literature catalogue for literature
 cross-reference.
 
 Reference data lives outside git under the gitignored `Data/` directory
@@ -277,7 +277,7 @@ def catalog_path() -> str:
 
 @dataclass(frozen=True)
 class CatalogEntry:
-    """One verified-catalogue row, carried through verbatim - the
+    """One literature-catalogue row, carried through verbatim - the
     quantified effect is quoted, never paraphrased or recomputed."""
 
     intervention: str
@@ -301,7 +301,7 @@ def _parse_status(source_type: str) -> CatalogStatus:
 
 @lru_cache(maxsize=None)
 def load_catalog(path: str | None = None) -> CatalogTable:
-    """Load and cache the hand-built verified catalogue, indexed by
+    """Load and cache the hand-built literature catalogue, indexed by
     systematic name.
 
     `source_type` carries a longer note alongside the primary/secondary
@@ -336,7 +336,7 @@ def load_catalog(path: str | None = None) -> CatalogTable:
     except OSError as exc:
         raise ReferenceDataError(
             f"reference file could not be read: '{resolved_path}' - the "
-            f"verified literature catalogue is expected there. This file "
+            f"literature catalogue is expected there. This file "
             f"is local-only (never committed to git); set "
             f"{CATALOG_PATH_ENV} to its location."
         ) from exc

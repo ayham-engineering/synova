@@ -32,7 +32,7 @@ A gene whose activity changed in the user's experiment and so may be worth inves
 What is already recorded about a gene in a reference database: its standard name, a description, where it sits on the genome, and the Gene Ontology terms that label what it does.
 
 **Catalogue match**
-A gene that appears in the project's verified catalogue of genes with a published ethanol or stress-tolerance experiment. A match shows that a paper reported an effect for that gene; a gene with no match is not shown to be unstudied, because the catalogue is small.
+A gene that appears in the project's literature catalogue of 18 genes with a published ethanol or stress-tolerance experiment. A match shows that a paper reported an effect for that gene; a gene with no match is not shown to be unstudied, because the catalogue is small.
 
 **Phenotype table**
 The table published by Trivellin et al. (2023) with one row per culture well: the strain, the growth condition and the measured traits (growth rate, yield and others). Strain comparison reads it.
@@ -181,8 +181,8 @@ The run-level companion to the normalized DE table: input path taken, reference 
 **Upload id**
 Server-generated key for the in-memory state bridging the upload flow (upload/parse → confirmation → run). No disk persistence — Engine 2's input stage is a single-user local tool. *Known gap:* cross-experiment convergence needs several completed runs held at once, which this single-run state model does not provide. Resolving that is future work, not part of the input stage.
 
-**Verified catalogue**
-Engine 2's Layer 4: a hand-built list of genes that clear a fixed inclusion bar — a published experiment that manipulated the gene and reported a measured, cited ethanol or stress-tolerance outcome, verified against the source paper's tables rather than its abstract. Entries are marked primary (verified directly) or secondary (reported by a review citing another paper, pending direct verification). The bar stays fixed as the catalogue grows. Distinct from a GO-term match (Layer 3), which indicates topical relevance, not a measured effect size.
+**Literature catalogue**
+Engine 2's Layer 4: a hand-built literature catalogue of 18 genes that clear a fixed inclusion bar — a published experiment that manipulated the gene and reported a measured, cited ethanol or stress-tolerance outcome. Twelve rows are marked primary (from the paper that ran the experiment: Chen 2025 and Wang 2022). Six rows are marked secondary (reported by a review, Tsegaye 2024, citing another paper) and carry the note NEEDS PRIMARY VERIFICATION in the file; they have not been checked against the primary paper. The bar stays fixed as the catalogue grows. Distinct from a GO-term match (Layer 3), which indicates topical relevance, not a measured effect size.
 
 **Shell**
 The single application a user actually visits: it owns the landing page, the shared visual language and the navigation naming both engines, and mounts Engine 1 and Engine 2 beneath it. The engines remain separate applications that do not import each other or the shell — the shell composes them, it does not merge them (ADR-0005). It is the one place the measured-versus-predicted distinction is taught before a user reaches either engine's results.

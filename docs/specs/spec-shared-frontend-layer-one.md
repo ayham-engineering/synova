@@ -2,7 +2,7 @@
 
 Both engines work through HTTP seams and neither has a usable face. Engine 2 renders a handful of small unstyled forms and a bare table of gene IDs, fold changes and adjusted p-values — the *input* to the layers, not their product. The ranked, translated, GO-matched, catalogue-annotated table the layers actually produce, which is the reason Engine 2 exists, renders to nothing at all. Engine 1 renders nothing whatsoever; it accepts a grid specification as JSON and returns JSON, and its own spec declared a browser interface out of scope.
 
-So the project's two most careful pieces of work are, in practice, invisible to anyone unwilling to drive an HTTP client by hand. A judge, a teammate outside the software side, or an advisor cannot see the verified catalogue's quoted effect sizes, cannot see that Engine 1 refuses out-of-bounds requests on principle rather than answering them with a warning, and cannot see the measured-versus-predicted distinction the whole architecture rests on — because nothing in the tool ever shows it to them.
+So the project's two most careful pieces of work are, in practice, invisible to anyone unwilling to drive an HTTP client by hand. A judge, a teammate outside the software side, or an advisor cannot see the literature catalogue's quoted effect sizes, cannot see that Engine 1 refuses out-of-bounds requests on principle rather than answering them with a warning, and cannot see the measured-versus-predicted distinction the whole architecture rests on — because nothing in the tool ever shows it to them.
 
 There is a second, sharper risk. The visual treatment this project wants — a genome map, animated result reveals, a simulation feel — is open-ended work with no natural stopping point, and it is exactly the kind of work that consumes all remaining time and leaves nothing shippable behind. A polished half-built interface is worth less than a plain complete one.
 
@@ -69,7 +69,7 @@ Layer one has **zero motion**. No transitions, no animations, no transforms, no 
 32. As a team member, I want matched GO term names visible in the collapsed row, so that the broad-annotation layer's evidence does not require opening anything.
 33. As a team member, I want a GO term's caveat shown wherever that term is the basis of a match, so that the osmotic-stress ambiguity travels with every match relying on it.
 34. As a team member, I want a gene with no GO match shown as having no match among the terms checked, so that it is never read as a claim the gene is irrelevant.
-35. As a team member, I want the presence of a verified-catalogue hit visible in the collapsed row, so that the highest-confidence evidence is never hidden behind a disclosure.
+35. As a team member, I want the presence of a literature-catalogue hit visible in the collapsed row, so that the highest-confidence evidence is never hidden behind a disclosure.
 36. As a team member, I want a catalogue hit's intervention, quantified effect, stress condition, source paper and DOI available on expansion, so that a claim can be traced to its paper from within the interface.
 37. As a team member, I want a secondary catalogue entry marked as not independently verified, in words, so that its lower confidence is as visible as the number it carries.
 38. As a team member, I want the layer notes shown with the result — significance thresholds, the stated rationale, the GO terms checked, the catalogue's size and its inclusion bar — so that the rule that produced the table sits beside the table.
@@ -131,11 +131,11 @@ Layer one has **zero motion**. No transitions, no animations, no transforms, no 
 
 - **Surface assignment follows data density**: cream for the page shell, lapis-pale for the surface under the gene table and any dense grid, the muted surface token for notes and provenance panels, the subtle border token for hairlines.
 
-- **Status is always a text label plus a colour, never a colour alone.** Colour as the sole carrier of meaning fails WCAG 1.4.1 regardless of each colour's own contrast ratio, and a stalled fermentation and an unverified catalogue entry are precisely the flags a reader must not miss. The label is one field in the shared component, not a separate pattern.
+- **Status is always a text label plus a colour, never a colour alone.** Colour as the sole carrier of meaning fails WCAG 1.4.1 regardless of each colour's own contrast ratio, and a stalled fermentation and a catalogue entry that still needs primary verification are precisely the flags a reader must not miss. The label is one field in the shared component, not a separate pattern.
 
 - **One results-table component serves both engines, every result page, and every error and rejection state.** Columns, status rendering, the empty state and narrow-screen behaviour are defined once.
 
-- **Progressive disclosure uses the browser's native disclosure element** — no scripting, no animation, keyboard-accessible and correct without CSS. A gene's collapsed row always shows the matched GO term names and the *presence* of a catalogue hit; only the full quoted effect, condition, source and DOI sit behind the disclosure. The verified catalogue is the strongest evidence in the project and must not require a click to discover.
+- **Progressive disclosure uses the browser's native disclosure element** — no scripting, no animation, keyboard-accessible and correct without CSS. A gene's collapsed row always shows the matched GO term names and the *presence* of a catalogue hit; only the full quoted effect, condition, source and DOI sit behind the disclosure. The literature catalogue is the strongest evidence in the project and must not require a click to discover.
 
 - **Genomic coordinates are plumbed from the reference annotation through into the ranked-gene row as a locus, in layer one.** The annotation data already carries chromosome, start, end and strand, and the loader currently discards them. Doing this now yields a locus column useful in the plain table on its own, and it means the later genome map is purely presentational rather than a visual feature reaching back into a backend schema. An unresolved gene carries no locus.
 

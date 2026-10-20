@@ -4,7 +4,7 @@ Data. The uploaded Ct values are Pfaffl's (2001, Nucleic Acids Research 29(9):e4
 the control, which the paper prints, with his Table 3 efficiencies (TyrA 2.09, Gst 1.99). One named defect: those are E. coli genes, so
 for the join to Engine 2 TyrA is labelled with the real yeast systematic name YHL020C (OPI1) and Gst with YLR437C (DIF1), only so that the
 join has genes to find; the page's output for them is not a statement about yeast. The Engine 2 side is its own real fixtures (R64 annotation
-subset, verified-catalogue subset; see tests/engine2/fixtures/PROVENANCE.json).
+subset, literature-catalogue subset; see tests/engine2/fixtures/PROVENANCE.json).
 """
 
 from __future__ import annotations
@@ -113,11 +113,11 @@ def test_the_fold_changes_join_engine_2_on_the_systematic_name_in_separate_colum
     joined = client.get(address)
     text = _text(joined.text)
     assert joined.status_code == 200 and 'id="lab-genes-table"' in joined.text
-    for header in ("Systematic name", "What SGD says (Engine 2)", "Verified catalogue (Engine 2)", "Fold change, measured by your lab (no unit)"):
+    for header in ("Systematic name", "What SGD says (Engine 2)", "Literature catalogue (Engine 2)", "Fold change, measured by your lab (no unit)"):
         assert header in text
     assert "YHL020C" in text and "OPI1" in text and "overexpression" in text, "the real catalogue entry for OPI1 is shown"
     direct = _text(client.get("/engine2/lab-genes?gene=YLR437C:0.4&method=ddct&sample=M9&calibrator=control").text)
-    assert "YLR437C" in direct and "absent from the verified catalogue" in direct
+    assert "YLR437C" in direct and "absent from the literature catalogue" in direct
     assert "never combined into one number" in text and "never changes a prediction in Engine 1 or a ranking in Engine 2" in text
 
 

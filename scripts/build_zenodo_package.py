@@ -32,9 +32,9 @@ FILES = (
     {
         "name": "literature_gene_catalog (2).csv",
         "sha256": "02e518fa6254708e22336342bec265d098f0cb4648dc61de21a66f46bdc1a691",
-        "source": "The team's own hand-built verified catalogue of genes with a published ethanol or stress-tolerance experiment, drawn from Chen et al. 2025, Wang et al. 2022 and Tsegaye et al. 2024",
+        "source": "The team's own hand-built literature catalogue of genes with a published ethanol or stress-tolerance experiment, drawn from Chen et al. 2025, Wang et al. 2022 and Tsegaye et al. 2024",
         "licence": "[TODO: licence to be chosen by the team; the entries quote published papers, each cited in its own row]",
-        "use": "Engine 2 layer 4: the verified catalogue",
+        "use": "Engine 2 layer 4: the literature catalogue",
         "in_draft": "not listed",
     },
 )

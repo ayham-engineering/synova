@@ -76,7 +76,7 @@ earlier one, they just accumulate.
   carries one of these tags, it's flagged with which tag matched. If a
   gene doesn't match any tag, that only means "not tagged with these six
   things in this file" — it does **not** mean the gene is irrelevant.
-- **Layer 4 — The verified catalogue.** This is a small, hand-built list
+- **Layer 4 — The literature catalogue.** This is a small, hand-built list
   (currently 18 genes) of genes that someone has *actually tested in a
   lab* and published a measured effect for — "we edited this gene and
   ethanol production went up by X%." If one of the genes surviving

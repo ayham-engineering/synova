@@ -12,7 +12,7 @@
   <p><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>Not shown</span> {{ problem }}</p>
 </section>
 {% else %}
-<p id="lab-genes-summary" class="lead">Your lab measured {{ count }} gene{{ "" if count == 1 else "s" }} by RT-qPCR, {{ sample }} against {{ calibrator }}, {{ method }}. For each, the table shows what Engine 2&rsquo;s reference data hold about the same gene (the SGD description and the verified catalogue of genes with a published ethanol or stress-tolerance experiment) in separate columns from your lab&rsquo;s own fold change. SGD is the Saccharomyces Genome Database; &ldquo;primary&rdquo; in the catalogue means the effect was demonstrated in the cited paper itself. The genes are joined on their systematic names, mapped through the R64 annotation.</p>
+<p id="lab-genes-summary" class="lead">Your lab measured {{ count }} gene{{ "" if count == 1 else "s" }} by RT-qPCR, {{ sample }} against {{ calibrator }}, {{ method }}. For each, the table shows what Engine 2&rsquo;s reference data hold about the same gene (the SGD description and the literature catalogue of genes with a published ethanol or stress-tolerance experiment) in separate columns from your lab&rsquo;s own fold change. SGD is the Saccharomyces Genome Database; &ldquo;primary&rdquo; in the catalogue means the effect was demonstrated in the cited paper itself. The genes are joined on their systematic names, mapped through the R64 annotation.</p>
 <div class="table-wrap">
 {{ results_table("lab-genes-table", columns, rows_, "No genes.") }}
 </div>

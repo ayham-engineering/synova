@@ -180,7 +180,7 @@ code{font-family:inherit;font-weight:500;color:#F2E6C9;background:rgba(242,230,2
 
       <div style="margin-top: 40px; overflow-x: auto; border: 1px solid rgba(242,230,201,.16)">
         <table class="genes">
-          <thead><tr><th>Rank</th><th>Gene ID</th><th>log₂ FC</th><th>Common</th><th>Locus</th><th>GO term matches</th><th>Verified catalogue</th></tr></thead>
+          <thead><tr><th>Rank</th><th>Gene ID</th><th>log₂ FC</th><th>Common</th><th>Locus</th><th>GO term matches</th><th>Literature catalogue</th></tr></thead>
           <tbody>
             <sc-for list="{{genes}}" as="g" hint-placeholder-count="5">
               <tr><td class="num">{{g.rank}}</td><td style="font-weight: 600">{{g.id}}</td><td class="num" style="white-space: nowrap">{{g.fcTxt}}</td><td>{{g.common}}</td><td class="num" style="white-space: nowrap">{{g.locus}}</td><td style="min-width: 200px">{{g.go}}</td><td style="min-width: 280px">{{g.cat}}</td></tr>
@@ -266,8 +266,8 @@ class Component extends DCLogic {
       { id: 'YAL002W', v: -3.0, common: '(none)', locus: 'I:300–400 (+)', go: 'Response to osmotic stress — covers salt and high-sugar stress; not evidence specific to high-sugar fermentation.', cat: 'Catalogue hit (secondary): knockout, +16.67% ethanol vs control, heat stress. Not independently verified — reported by a review citing another paper.' },
       { id: 'YAL001C', v: 2.0, common: 'TFC3', locus: 'I:100–200 (−)', go: 'Ethanol metabolic process', cat: 'Catalogue hit (primary): overexpression, +9.58% ethanol vs control at 43 °C, heat stress.' },
       { id: 'NOT_A_REAL_ID', v: 1.8, common: 'unresolved', locus: '—', go: 'Not checked — identifier not resolved to a systematic name', cat: 'Not checked — identifier not resolved', un: true },
-      { id: 'YAL003C', v: 1.5, common: 'EFB1', locus: 'I:500–600 (−)', go: 'No match among the terms checked', cat: 'Absent from the verified catalogue (2-entry list)' },
-      { id: 'YAL004W', v: 1.2, common: '(none)', locus: '(none)', go: 'No match among the terms checked', cat: 'Absent from the verified catalogue (2-entry list)' }
+      { id: 'YAL003C', v: 1.5, common: 'EFB1', locus: 'I:500–600 (−)', go: 'No match among the terms checked', cat: 'Absent from the literature catalogue (2-entry list)' },
+      { id: 'YAL004W', v: 1.2, common: '(none)', locus: '(none)', go: 'No match among the terms checked', cat: 'Absent from the literature catalogue (2-entry list)' }
     ];
     function sgn(v) { return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2) + (v < 0 ? ' (down)' : ' (up)'); }
     var fc = data.map(function (d, i) {

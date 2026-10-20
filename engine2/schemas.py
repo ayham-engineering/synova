@@ -100,16 +100,16 @@ class Locus(BaseModel):
 
 
 class CatalogStatus(str, Enum):
-    """Whether a catalogue entry's effect was verified directly against
-    the paper's own tables, or is reported by a review pending that
-    direct verification."""
+    """Whether a catalogue entry comes from the paper that ran the
+    experiment, or is reported by a review citing another paper and
+    marked as needing primary verification."""
 
     PRIMARY = "primary"
     SECONDARY = "secondary"
 
 
 class CatalogHit(BaseModel):
-    """A gene's match against the hand-built verified catalogue.
+    """A gene's match against the hand-built literature catalogue.
 
     Fields are carried through verbatim from the catalogue - the
     quantified effect is quoted, never paraphrased or recomputed.

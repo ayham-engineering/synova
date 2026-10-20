@@ -56,7 +56,7 @@ UNRESOLVED_LABEL = "unresolved"
 # Table columns for the ranked gene table, in display order. "status" is a
 # reserved column key the shared table component
 # (templates/_results_table.html) renders as a text label plus a colour,
-# never a colour alone - used here for the verified-catalogue hit, the
+# never a colour alone - used here for the literature-catalogue hit, the
 # strongest evidence in the project, so its presence is visible without
 # opening anything.
 RANKED_GENE_COLUMNS = [
@@ -69,7 +69,7 @@ RANKED_GENE_COLUMNS = [
     {"key": "description", "label": "Description"},
     {"key": "locus", "label": "Locus"},
     {"key": "go_matches", "label": "GO term matches"},
-    {"key": "status", "label": "Verified catalogue"},
+    {"key": "status", "label": "Literature catalogue"},
     {"key": "catalog_detail", "label": "Catalogue detail"},
 ]
 
@@ -124,7 +124,7 @@ def _catalog_status_cell(row: RankedGeneRow) -> dict | None:
         return None
     status = row.catalog_hit.status
     return {
-        "label": f"Verified catalogue hit ({status.value})",
+        "label": f"Literature catalogue hit ({status.value})",
         "kind": _STATUS_KIND_BY_CATALOG_STATUS[status],
     }
 
@@ -141,7 +141,7 @@ _catalog_detail_macro = templates.env.get_template(
 
 
 def _catalog_detail_cell(row: RankedGeneRow) -> Markup | str:
-    """The full verified-catalogue entry, behind the browser's native
+    """The full literature-catalogue entry, behind the browser's native
     disclosure element - no scripting, no animation, keyboard-operable
     and correct with stylesheets disabled. A secondary entry's lower
     confidence is stated in words here, not left to the collapsed row's
@@ -312,7 +312,7 @@ LAB_GENES_COLUMNS = [
     {"key": "systematic", "label": "Systematic name"},
     {"key": "name", "label": "Gene"},
     {"key": "description", "label": "What SGD says (Engine 2)"},
-    {"key": "catalogue", "label": "Verified catalogue (Engine 2)"},
+    {"key": "catalogue", "label": "Literature catalogue (Engine 2)"},
     {"key": "fold", "label": "Fold change, measured by your lab (no unit)"},
 ]
 

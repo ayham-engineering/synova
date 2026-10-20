@@ -21,7 +21,7 @@ Bioproducts*, 18:50. DOI: [10.1186/s13068-025-02653-2](https://doi.org/10.1186/s
 
 **Used for:** Primary-source entries in the literature gene catalogue
 (`Data/literature_gene_catalog (2).csv`) for CRZ1, DAL80, GIS1, TOS8,
-YAP1, MIG1, OPI1, UGA3 - Layer 4's verified-catalogue cross-reference.
+YAP1, MIG1, OPI1, UGA3 - Layer 4's literature-catalogue cross-reference.
 
 **Verification:** Unverified. This repo does not record which table or
 figure of the paper each of these eight entries was read from, and a
