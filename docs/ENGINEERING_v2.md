@@ -1200,6 +1200,16 @@ The genes were chosen for what the tests need, and the build script validates ea
 
 ---
 
+## Cycle 22, step 18: whole-site audit
+
+*Build.* The glossary gained entries for the terms the landing page and Engine 2 use (SYNOVA, RNA-seq, contrast, sample role, candidate gene, phenotype table and others). The landing page, Engine 2 lead and Strain comparison now explain their words on the page: a code key for the conditions, strains and traits; baker's yeast named; the batch kinetics model, RT-qPCR and primers explained; padj read in the right direction.
+
+*Test.* A fresh reader given only the page text listed what was still unclear; the items above were fixed and the three changed pages' visual references were regenerated once. Full suite: 926 passed, 1 skipped (network), 13 strict xfails. mypy: no issues in 156 files. `make reproduce` passes. A browser sweep at 1280 and 360 px found no horizontal overflow, no unlabelled input, one heading level 1 per page and no skipped heading levels.
+
+*Learn.* Not resolved: the Engine 2 example note's gene counts have no source (marked for the team), the Strain comparison trait units are not given in the data file we hold, and the four unsourced Engine 1 values stay flagged. The whole-branch /code-review was not run; each ticket was reviewed on its own. `.git` is 37 MB.
+
+---
+
 ## Summary of this phase
 
 Engine 2's methodology is now standardized, validated against known

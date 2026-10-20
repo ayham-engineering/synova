@@ -6,6 +6,10 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-20: Whole-site wording audit (ticket 18)
+
+- Glossary entries and on-page explanations for the landing page, Engine 2 and Strain comparison (code key, baker's yeast, batch kinetics model, RT-qPCR, primers, padj direction). Three visual references regenerated.
+
 ### 2026-10-20: README, fonts, Zenodo package and review leftovers (ticket 17)
 
 Added

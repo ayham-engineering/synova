@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_components.html" import term %}
 
 {% block title %}SYNOVA &mdash; Al-Nahrain-IRAQ 2026{% endblock %}
 
@@ -9,15 +10,15 @@
 {% block content %}
 <section class="hero">
   <div class="hero-main">
-    <p data-rise class="caps eyebrow">Dry-lab software &middot; <em>Saccharomyces cerevisiae</em> fermentation</p>
-    <h1><span class="w"><span data-word>Every</span></span> <span class="w"><span data-word>number</span></span> <span class="w"><span data-word>says</span></span> <span class="w"><span data-word>where</span></span> <span class="w"><span data-word>it</span></span> <span class="w"><span data-word>came</span></span> <span class="w"><span data-word>from.</span></span></h1>
-    <p id="page-lead" data-rise class="lead">Three tools for studying ethanol fermentation by yeast. Each one states what kind of evidence it gives &mdash; measured in a laboratory, or predicted by a model &mdash; and where that evidence stops.</p>
+    <p data-rise class="caps eyebrow">{{ term("SYNOVA", "SYNOVA") }} &middot; baker&rsquo;s yeast (<em>Saccharomyces cerevisiae</em>) fermentation</p>
+    <h1><span class="w"><span data-word>Know</span></span> <span class="w"><span data-word>what</span></span> <span class="w"><span data-word>kind</span></span> <span class="w"><span data-word>of</span></span> <span class="w"><span data-word>evidence</span></span> <span class="w"><span data-word>you</span></span> <span class="w"><span data-word>are</span></span> <span class="w"><span data-word>reading.</span></span></h1>
+    <p id="page-lead" data-rise class="lead">The team behind this site wants to turn date-palm waste into ethanol with yeast, and has to choose which yeast and which conditions to try. These four tools, which run on a computer and need no laboratory ({{ term("Dry-lab software", "dry-lab software") }}), help it look at that choice from several sides. Each result says what kind of evidence it is, where its numbers came from, and what it cannot tell you.</p>
   </div>
   <aside class="key" aria-label="Evidence key">
     <p class="caps">How to read this site</p>
     <div class="key-row key-measured">
       <span class="mark" aria-hidden="true"></span>
-      <p><span class="term">Measured evidence.</span> Values read from experiments and their published tables.</p>
+      <p><span class="term">Measured evidence.</span> Values read from experiments: published ones, or your own lab&rsquo;s.</p>
     </div>
     <div class="key-row key-predicted">
       <span class="mark" aria-hidden="true"></span>
@@ -28,20 +29,20 @@
 </section>
 
 <section aria-labelledby="tools">
-  <h2 id="tools" class="caps section-label">The three instruments</h2>
+  <h2 id="tools" class="caps section-label">The four tools</h2>
   <div class="cards">
 
     <article id="engine1-card" data-card class="card">
       <span id="engine1-evidence-label" class="evidence-label evidence-predicted">Predicted evidence</span>
       <h3>Engine&nbsp;1<span class="sub">Fermentation conditions</span></h3>
-      <p id="engine1-summary">Engine&nbsp;1 predicts how a batch of yeast would turn sugar into ethanol under conditions you choose. Its batch kinetics model failed its one comparison with a real fermentation, so every result is a prediction and none should be trusted for how fast a batch finishes. The earlier version was retired because it failed a check against published work and did not account for all its sugar.</p>
+      <p id="engine1-summary">Engine&nbsp;1 predicts how a batch of yeast would turn sugar into ethanol under conditions you choose. Its {{ term("Batch kinetics model", "batch kinetics model") }} (a calculation of how amounts change hour by hour) failed its one comparison with a real fermentation, a published batch measured by another laboratory, in which it ran far slower than the real yeast, so every result is a prediction and none should be trusted for how fast a batch finishes. The earlier version was retired because it failed a check against published work and did not account for all the sugar it used up.</p>
       <a class="cta" href="/engine1/">Predict a batch <svg class="arrow" viewBox="0 0 18 12" aria-hidden="true" focusable="false"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
     </article>
 
     <article id="engine2-card" data-card class="card card-measured">
       <span id="engine2-evidence-label" class="evidence-label evidence-measured">Measured evidence</span>
       <h3>Engine&nbsp;2<span class="sub">Candidate genes</span></h3>
-      <p id="engine2-summary">Takes your RNA-seq counts or DESeq2 results, asks you to confirm which group is the reference, and ranks the changed genes with their annotations and catalogue matches.</p>
+      <p id="engine2-summary">Takes your {{ term("RNA-seq", "RNA-seq") }} read counts or your {{ term("DESeq2 results", "DESeq2 results") }} (how much each gene&rsquo;s activity changed between two groups of samples), asks you to confirm which group is the {{ term("Reference group", "reference group") }}, and ranks the genes whose activity changed most, as {{ term("Candidate gene", "candidate genes") }}, with their {{ term("Annotation", "annotations") }} and any {{ term("Catalogue match", "catalogue match") }}.</p>
       <ol class="steps-mini">
         <li data-step>1&nbsp;Upload</li>
         <li data-step>2&nbsp;Assign</li>
@@ -54,7 +55,8 @@
     <article id="strain-comparison-card" data-card class="card card-measured">
       <span class="evidence-label evidence-measured">Measured evidence</span>
       <h3>Strain comparison<span class="sub">Growth under stress</span></h3>
-      <p id="strain-comparison-summary">Compares {{ counts.strains }} yeast strains across {{ counts.conditions }} conditions of inhibitor and sugar stress, using the phenotype table published by Trivellin et&nbsp;al. (2023).</p>
+      <p id="strain-comparison-summary">Compares {{ counts.strains }} yeast strains across {{ counts.conditions }} conditions of inhibitor and sugar stress (a chemical that slows yeast, or a different sugar), using the phenotype table published by Trivellin et&nbsp;al. (2023).</p>
+      <p id="strain-comparison-rows" class="aside-note">The {{ term("Phenotype table", "phenotype table") }} has {{ counts.rows }} rows, one per culture well: {{ counts.strains }} strains by {{ counts.conditions }} conditions by up to 3 repeat cultures, less the wells the authors&rsquo; own preprocessing removed.</p>
       <dl class="stats num">
         <div><dt>Strains</dt><dd>{{ counts.strains }}</dd></div>
         <div><dt>Conditions</dt><dd>{{ counts.conditions }}</dd></div>
@@ -62,21 +64,29 @@
       </dl>
       <a class="cta" href="/strain-comparison/">Open strain comparison <svg class="arrow" viewBox="0 0 18 12" aria-hidden="true" focusable="false"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
     </article>
+
+    <article id="lab-data-card" data-card class="card card-measured">
+      <span id="lab-data-evidence-label" class="evidence-label evidence-measured">Measured, your lab</span>
+      <h3>Lab data<span class="sub">Your own measurements</span></h3>
+      <p id="lab-data-summary">Takes a lab&rsquo;s own fermentation runs, growth curves, {{ term("RT-qPCR", "RT-qPCR") }} values, primer lists (short pieces of DNA that start the copying of a gene) and the sequences of an isolate (a yeast strain you sequenced), works out results by published methods and compares a fermentation run with Engine&nbsp;1&rsquo;s simulation. Your numbers are labelled as yours and never change a prediction.</p>
+      <a class="cta" href="/lab-data/">Open Lab data <svg class="arrow" viewBox="0 0 18 12" aria-hidden="true" focusable="false"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a>
+    </article>
   </div>
 </section>
 
 <section data-reveal aria-labelledby="lanes" class="lanes-section">
   <div id="page-prose" class="copy">
-    <h2 id="lanes">Two lanes that never merge</h2>
-    <p>A measured value and a predicted value can look alike on a screen. Here they stay in separate places, each with its label and citation beside it, so no page adds, averages or ranks across the two.</p>
+    <h2 id="lanes">Measured and predicted stay apart</h2>
+    <p>A measured value and a predicted value can look alike on a screen. Here they stay in separate places, each with its label and citation beside it, so no page adds, averages or ranks across the two. Each tool&rsquo;s page ends with a section on what it cannot tell you, and each result has a short &ldquo;what this means&rdquo; and &ldquo;what it cannot tell you&rdquo; beside it.</p>
   </div>
-  <div class="lanes" role="img" aria-label="Diagram: Engine 2 and Strain comparison sit in the measured lane; Engine 1 sits in the predicted lane; the lanes do not join.">
+  <div class="lanes" role="img" aria-label="Diagram: Engine 2, Strain comparison and Lab data sit in the measured lane; Engine 1 sits in the predicted lane; the lanes do not join.">
     <div data-lane class="lane lane-measured">
       <span class="caps">Measured</span>
       <span class="member">Engine&nbsp;2</span>
       <span class="member">Strain comparison</span>
+      <span class="member">Lab data</span>
     </div>
-    <div class="lane-gap" aria-hidden="true"><span class="caps">no shared number</span></div>
+    <div class="lane-gap" aria-hidden="true"><span class="caps">no number mixes the two</span></div>
     <div data-lane class="lane lane-predicted">
       <span class="caps">Predicted</span>
       <span class="member">Engine&nbsp;1</span>

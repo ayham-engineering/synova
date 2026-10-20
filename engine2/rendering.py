@@ -18,6 +18,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 from markupsafe import Markup
 
+import components
 from typography import typeset
 
 from engine2.figures import fold_change_figure
@@ -47,6 +48,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # from the engine's own response... rather than hard-coded in a
 # template").
 templates.env.undefined = StrictUndefined
+components.install(templates)
 templates.env.filters["typeset"] = typeset
 
 UNRESOLVED_LABEL = "unresolved"

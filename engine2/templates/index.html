@@ -20,6 +20,7 @@
 
 {% block workspace %}
 <h2>What are you bringing?</h2>
+<p id="engine2-example-note" class="aside-note">The example files offered below are real published data and not this team&rsquo;s own experiment: they are labelled as such when you choose one.</p>
 <form id="upload-form" data-engine2-upload novalidate>
   <fieldset>
     <legend class="sr-only">Input path</legend>
@@ -28,13 +29,13 @@
         <input type="radio" name="path" value="precomputed" data-endpoint="/uploads/precomputed" data-example="schurch2016_deseq2_snf2_vs_wt_200genes.csv" data-hint="DESeq2 results, CSV, one row per gene" data-example-note="schurch2016_deseq2_snf2_vs_wt_200genes.csv &mdash; an example, not the project&rsquo;s own experiment. DESeq2 results computed here from read counts published by Schurch et al. (2016): yeast with the SNF2 gene deleted against normal yeast, for 200 of the study&rsquo;s roughly 7,000 genes" data-default>
         <span class="caps path">Path A</span>
         <span class="path-name">DESeq2 results</span>
-        <span class="path-about">A wide CSV: <code>Geneid</code>, then <code>log2FC_X_vs_Y</code> and <code>padj_X_vs_Y</code> pairs. You pick a contrast and confirm its reference group.</span>
+        <span class="path-about">A wide CSV (a table in a text file) with a gene identifier column, <code>Geneid</code>, then for each comparison between two groups a <code>log2FC_X_vs_Y</code> column (how much a gene&rsquo;s activity changed, as a log2 fold change: 1 means twice as active) and a <code>padj_X_vs_Y</code> column (the adjusted p-value, how sure the comparison is that the change is not chance; smaller is surer). You pick a {{ term("Contrast", "contrast") }} (one comparison) and confirm its reference group.</span>
       </label>
       <label class="choice">
         <input type="radio" name="path" value="raw-counts" data-endpoint="/uploads/raw-counts" data-example="schurch2016_counts_wt_vs_snf2_200genes.csv" data-hint="Integer counts, CSV, one column per sample" data-example-note="schurch2016_counts_wt_vs_snf2_200genes.csv &mdash; an example, not the project&rsquo;s own experiment. Read counts (how many sequencing reads matched each gene, a measure of how active it is) published by Schurch et al. (2016) for 200 of the study&rsquo;s roughly 7,000 genes: three repeat samples of normal (wild-type) yeast, WT_rep01&ndash;03, and three with the SNF2 gene deleted, Snf2_rep01&ndash;03">
         <span class="caps path">Path B</span>
         <span class="path-name">Raw counts</span>
-        <span class="path-about"><code>Geneid</code> plus one integer column per sample. You assign each sample a role; DESeq2 runs here.</span>
+        <span class="path-about"><code>Geneid</code> plus one column of whole-number read counts for each sample. You give each sample a {{ term("Sample role", "role") }} (reference group, test group or excluded); the statistical tool DESeq2 then runs here to compare the groups.</span>
       </label>
     </div>
   </fieldset>
@@ -54,7 +55,7 @@
     <span class="note" data-example-note-text>schurch2016_deseq2_snf2_vs_wt_200genes.csv &mdash; an example, not the project&rsquo;s own experiment. DESeq2 results computed here from read counts published by Schurch et al. (2016): yeast with the SNF2 gene deleted against normal yeast, for 200 of the study&rsquo;s roughly 7,000 genes</span>
   </div>
   <noscript><p class="refusals">This step needs JavaScript to send your file. The same upload can be made by posting a file to <code>uploads/raw-counts</code> or <code>uploads/precomputed</code>.</p></noscript>
-  <p class="refusals">Refused with a reason, never silently fixed: non-integer counts, duplicate sample IDs, a file with no matching contrast columns, or a legacy group-hint file.</p>
+  <p class="refusals">Refused with a reason, never silently fixed: counts that are not whole numbers, two samples with the same name, a file with no columns for a comparison, or a file in an older format that only hints at which samples form a group.</p>
 </form>
 {% endblock %}
 

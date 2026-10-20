@@ -72,9 +72,10 @@ def test_landing_page_names_both_engines_with_a_sentence_each(client: TestClient
     assert "Engine 1" in body
     assert "Engine 2" in body
     for engine_id in ("engine1-summary", "engine2-summary"):
-        summary = re.search(rf'id="{engine_id}"[^>]*>(.*?)<', body, re.DOTALL)
+        summary = re.search(rf'id="{engine_id}"[^>]*>(.*?)</p>', body, re.DOTALL)
         assert summary is not None, f"no summary sentence for {engine_id}"
-        assert len(summary.group(1).split()) >= 8, f"{engine_id} summary is not a sentence"
+        words = re.sub(r"<[^>]+>", " ", summary.group(1)).split()  # a term inside the sentence is markup inside the paragraph
+        assert len(words) >= 8, f"{engine_id} summary is not a sentence"
 
 
 def test_landing_page_states_measured_versus_predicted(client: TestClient) -> None:

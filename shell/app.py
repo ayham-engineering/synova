@@ -26,6 +26,7 @@ from engine2.app import app as engine2_app
 from labdata.app import app as labdata_app
 from shell.landing import strain_counts
 from strain_comparison.app import app as strain_comparison_app
+import components
 from typography import typeset
 
 HERE = Path(__file__).resolve().parent
@@ -40,6 +41,7 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 # than render an empty string (DESIGN.md section 1).
 templates.env.undefined = StrictUndefined
 templates.env.filters["typeset"] = typeset
+components.install(templates)
 # The shell's own pages are always the shell: nothing is mounted under them.
 templates.env.globals.update(mount=lambda: "", in_shell=lambda: True)
 

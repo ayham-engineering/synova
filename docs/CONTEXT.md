@@ -4,11 +4,44 @@ Glossary for the SYNOVA project's domain vocabulary. Implementation details belo
 
 ## Terms
 
+**SYNOVA**
+The name of this project's software, built by iGEM Team Al-Nahrain-IRAQ 2026. It is software only (the team's lab work is separate): it helps a team look at yeast fermentation of date-palm waste into ethanol from several sides without mixing kinds of evidence.
+
+**Dry-lab software**
+Software and analysis done on a computer, as opposed to wet-lab work done with cultures and instruments in a laboratory.
+
+**RNA-seq**
+A way to measure how active every gene in a sample is, by sequencing the messages (RNA) the cells are making and counting how many sequencing reads match each gene. The count for a gene, its read count, is higher when the gene is more active.
+
+**DESeq2 results**
+The output of a statistical tool, DESeq2, that compares RNA-seq counts between two groups of samples and reports, for each gene, how much its activity changed (the log2 fold change) and how sure the comparison is that the change is not chance (the adjusted p-value, padj, where a smaller number means the comparison is surer). Engine 2 can read such a table, or run the tool itself on raw counts.
+
+**Reference group**
+The group of samples that every other group is compared with, for example normal (wild-type) yeast when the other group has a gene deleted. A fold change means more or less than in the reference group, so which group is the reference decides which way a change points; Engine 2 asks the user to confirm it and never guesses.
+
+**Contrast**
+One comparison between two groups of samples, such as the gene-deleted yeast against normal yeast. A table of DESeq2 results can hold several contrasts side by side; Engine 2 asks which one to use.
+
+**Sample role**
+What each sample in a raw-counts file is for in the comparison: part of the reference group, part of the test group, or excluded.
+
+**Candidate gene**
+A gene whose activity changed in the user's experiment and so may be worth investigating, shown with what is already known about it. A candidate gene is a lead and not a result: the tool does not say that changing the gene would improve a yield or a tolerance.
+
+**Annotation**
+What is already recorded about a gene in a reference database: its standard name, a description, where it sits on the genome, and the Gene Ontology terms that label what it does.
+
+**Catalogue match**
+A gene that appears in the project's verified catalogue of genes with a published ethanol or stress-tolerance experiment. A match shows that a paper reported an effect for that gene; a gene with no match is not shown to be unstudied, because the catalogue is small.
+
+**Phenotype table**
+The table published by Trivellin et al. (2023) with one row per culture well: the strain, the growth condition and the measured traits (growth rate, yield and others). Strain comparison reads it.
+
 **Engine 2**
 The measured-evidence gene-candidate-discovery tool. Every claim it makes traces to a number in the user's own uploaded data or a cited external source — never a model's inference. Produces a candidate gene list with supporting evidence, never a yield or tolerance prediction. See ARCHITECTURE.md.
 
 **Engine 1**
-The predicted-evidence counterpart to Engine 2: the **Batch kinetics model** on the conditions side, being rebuilt and currently unvalidated (see **Engine validation**), with no prediction shown on its page while the rebuild is in progress. A yeast-GEM genome-scale simulation on the genotype side was once planned; it is not built and is outside the rebuild, because a gene-to-yield prediction would break the project's rule against merging measured and predicted evidence into one claim (ADR-0008). Kept strictly separate from Engine 2 so measured and predicted evidence are never blurred into one number.
+The predicted-evidence counterpart to Engine 2: the **Batch kinetics model** on the conditions side, which predicts one batch fermentation and has failed its one validation comparison (see **Engine validation**). A yeast-GEM genome-scale simulation on the genotype side was once planned; it is not built and is outside the rebuild, because a gene-to-yield prediction would break the project's rule against merging measured and predicted evidence into one claim (ADR-0008). Kept strictly separate from Engine 2 so measured and predicted evidence are never blurred into one number.
 
 **Batch kinetics model**
 A model of how fast things happen in a batch fermentation: it describes how the amounts of yeast, sugar, ethanol and glycerol in one batch change hour by hour under chosen conditions. Growth slows when the sugar is very plentiful and when the ethanol the batch has made builds up. The ethanol made from each gram of sugar is a number taken from a paper, so for any batch that finishes the amount of ethanol follows from the sugar supplied, and conditions such as temperature change only how fast the batch finishes. It refuses any set of model values that would make more product than the sugar can supply. Some of its values are taken from a published source and cited individually, with the conditions they were measured under; the rest are modelling choices or assumptions, each marked as such, and none is fitted to this project's own measurements (not adjusted to match this project's own data).
