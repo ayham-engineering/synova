@@ -76,18 +76,20 @@ def test_the_mismatch_limit_has_no_default_and_a_bad_input_is_refused_in_a_sente
     empty = _post(client, _primers("ADH1"), limit="")
     assert empty.status_code == 400 and "there is no built-in value" in _text(empty.text)
     assert _post(client, _primers("ADH1"), limit="9").status_code == 400
-    bad = _post(client, "ADH1,ACGT,ACGTACGTACGTACGT")
+    bad = _post(client, "ADH1,ACGT,ACGTACGTACGTACGT")  # a synthetic negative control: too short to be a primer
     assert bad.status_code == 400 and "must be 10 to 60 letters" in _text(bad.text)
-    two = _post(client, "ADH1,TGATGGCCGGTCACTGGGTT")
+    two = _post(client, "ADH1," + PRIMER_ROWS[3]["forward"])
     assert two.status_code == 400 and "needs three" in _text(two.text)
-    unknown = _post(client, "NOPE1,TGATGGCCGGTCACTGGGTT,ACCTTCACCACCGTCAATACCCA")
+    unknown = _post(client, f"NOPE1,{PRIMER_ROWS[3]['forward']},{PRIMER_ROWS[3]['reverse']}")  # a gene name that does not exist, on purpose
     assert unknown.status_code == 400 and 'NOPE1' in _text(unknown.text) and 'is not in the Ensembl reference' in _text(unknown.text)
     assert _post(client, "").status_code == 400
 
 
 def test_any_gene_and_any_primer_list_can_be_used_not_only_the_teams(client: TestClient) -> None:
-    pair = "PDC5,TTCAAGGACTACTTCCCTGA,GGTCTTGTCCTTCATCAACG"  # an arbitrary pair, not the team's: only the gene is real
-    response = _post(client, pair, genes="PDC5, YLR134W")
+    """The team's own PDC1 pair, deliberately entered against its paralogue PDC5 (one named defect: the pair was not designed for PDC5), asks
+    whether it would also work there; the gene list names PDC5 once by its common name and once by its systematic name."""
+    row = next(p for p in PRIMER_ROWS if p["gene"] == "PDC1")
+    response = _post(client, f"PDC5,{row['forward']},{row['reverse']}\n", genes="PDC5, YLR134W")
     assert response.status_code == 200 and "PDC5 (YLR134W)" in _text(response.text)
 
 
@@ -114,7 +116,8 @@ def test_a_primer_site_changed_at_its_3_prime_end_in_the_isolate_raises_the_prim
 def test_a_paralogue_seen_through_its_relative_is_not_reported_as_a_second_gene(client: TestClient) -> None:
     flank = _cds("MKT1")[:600]
     contig = f">chr isolate assembly\n{flank}{_cds('ADH1')}{flank}\n"
-    response = _post(client, _primers("ADH1") + "ADH2,TGATGGCCGGTCACTGGGTT,ACCTTCACCACCGTCAATACCCA\n", genes="ADH1, ADH2", fasta=contig)
+    adh1 = next(p for p in PRIMER_ROWS if p["gene"] == "ADH1")  # ADH1's real pair, entered again against ADH2 (one named defect)
+    response = _post(client, _primers("ADH1") + f"ADH2,{adh1['forward']},{adh1['reverse']}\n", genes="ADH1, ADH2", fasta=contig)
     text = _text(response.text)
     assert response.status_code == 200 and 'id="isolate-ADH1"' in response.text
     assert 'id="isolate-ADH2"' not in response.text and "was not reported as a second gene" in text
