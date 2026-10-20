@@ -38,6 +38,23 @@
     "trivellin_published_umax.csv": {
       "sha256": "dd424a167dad25915456053fc6c1da8420eff3a4626d0ffa5e2e5eafa2976cf1",
       "content": "The µmax the authors' processed table gives each well of the two strains; 0 marks a well they called no growth (fit r² below 0.985)."
+    },
+    "ensembl_r64_cds_subset.fa": {
+      "sha256": "f5dd36bbcf336c877b69ca89a0e91075075c23697c6b6f1ba59ee2201ac8367c",
+      "full_file_sha256": "159651a0141d5302c0541c33651fce5c067a47731eabc0955911a6fedd5d296d",
+      "class": "real (37 Ensembl coding-sequence records copied unmodified: this team's panel, its reference genes, and the HXT, PDC, ADH and ALD paralogues)",
+      "source": "Ensembl Genomes Fungi release 63, Saccharomyces_cerevisiae.R64-1-1.cds.all.fa.gz (https://ftp.ensemblgenomes.ebi.ac.uk/pub/fungi/release-63/fasta/saccharomyces_cerevisiae/cds/), assembly R64-1-1, full-file SHA-256 above",
+      "licence": "Ensembl: \"imposes no restrictions on access to, or use of, the data provided\" (https://www.ensembl.org/info/about/legal/disclaimer.html, read 2026-10-20); the page does not state a redistribution or attribution term, so Ensembl is credited here and in the README",
+      "built_with": "python -m tests.labdata.build_sequence_fixtures",
+      "content": "Records for the genes listed in tests/labdata/build_sequence_fixtures.py; the script stops if any listed gene is absent from the Ensembl file."
+    },
+    "team_qpcr_primers.csv": {
+      "sha256": "f0f00ade5248825d29b80855b27e6d66eba15fefdaacd7bf211b097db969d581",
+      "class": "real (this team's own RT-qPCR primer list: published pairs with their papers, and pairs the team designed and has not tested)",
+      "source": "synova-v7, the team's browser prototype, data/config/sequence_reference.json, primers (compiled 2026-10-06); sha256 of that file 736143dcc06286af73c98ec2e5549b222a9b5dbcd2e7f82a5c837b9fd9be724e",
+      "licence": "Apache-2.0 (iGEM Team Al-Nahrain-IRAQ 2026); the primer sequences of published pairs are facts from the cited papers",
+      "built_with": "python -m tests.labdata.build_primer_fixture",
+      "content": "12 pairs: gene, forward, reverse, status, source, doi, note."
     }
   }
 }

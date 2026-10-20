@@ -9,6 +9,7 @@ the run is given `--update-visual-references`.
 from __future__ import annotations
 
 import socket
+from pathlib import Path
 import threading
 import time
 from collections.abc import Iterator
@@ -41,6 +42,8 @@ def live_server() -> Iterator[str]:
     patch = pytest.MonkeyPatch()
     for variable, path in ENGINE2_REFERENCE_DATA_PATHS.items():
         patch.setenv(variable, path)
+    # Lab data's page names the Ensembl reference it found; the committed subset keeps that line the same on every machine.
+    patch.setenv("LABDATA_REFERENCE_PATH", str(Path(__file__).resolve().parents[1] / "labdata" / "fixtures" / "ensembl_r64_cds_subset.fa"))
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]

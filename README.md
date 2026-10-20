@@ -175,6 +175,8 @@ Lab data (`/lab-data/`): a fourth app for a lab's own measurements, kept apart f
 
 RT-qPCR: Lab data also works out fold changes from a lab's raw Ct values (a documented CSV template with `# efficiency_GENE` and `# systematic_id_GENE` lines and a table of `sample_type, sample, gene, replicate, ct`, where sample_type is `sample`, `no_rt` or `no_template`), by 2^-ΔΔCt (Livak and Schmittgen 2001), the efficiency-corrected ratio (Pfaffl 2001) and normalisation to several reference genes (Vandesompele et al. 2002). Uncertainty is shown only where a cited paper gives a method; quality limits are the lab's own settings and stay off until set. The fold changes can be shown beside Engine 2's reference data for the same genes at `/engine2/lab-genes`, joined on the systematic name. They never change a prediction.
 
+Primers and sequences: Lab data checks any primer list against the Ensembl reference and an isolate's sequences against the reference genes (`labdata/sequence/`, ported from synova-v7, the team's browser prototype). Install the reference once with `make reference` (about 4 MB from Ensembl Genomes Fungi release 63, SHA-256 checked, kept out of git); `make reference-check` verifies the checksum again over the network. Reference sequences are Ensembl records: Ensembl "imposes no restrictions on access to, or use of, the data provided" (ensembl.org/info/about/legal/disclaimer.html) and is credited here. Sequence results never change a prediction.
+
 Future work (not scheduled):
 - **Calibration on wet-lab time-course data**: fit the same equations to
   a strain's own sugar, ethanol and biomass time-courses.

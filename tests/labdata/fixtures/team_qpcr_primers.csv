@@ -1,0 +1,13 @@
+gene,forward,reverse,status,source,doi,note
+GPD1,GGTTGGAAACATGTGGCTCT,GGCAGGTTCTTCATTGGGTA,published,Goncerzewicz A et al. (2017) Acta Biochim Pol,10.18388/abp.2016_1404,
+GPD2,GTTCCACAGACCWTACTTCC,CCATCCCATACCTTCTACG,published_check,Pérez-Torrado R et al. (2016) Front Microbiol 7:435,10.3389/fmicb.2016.00435,"The forward primer carries a degenerate base W (A or T), because it was designed to work across several Saccharomyces species."
+SSK1,GCGCCCGTGATTATTGTAGC,GGCTTGCATACATCCCCACT,designed_here,,,"No published pair for this gene was found, so this one was designed for this project and has not been tested."
+ADH1,TGATGGCCGGTCACTGGGTT,ACCTTCACCACCGTCAATACCCA,published_check,Lei Y et al. (2024) Commun Biol,10.1038/s42003-024-07103-7,"Its melting temperature is about 6 °C above the other pairs, so it may need its own annealing step."
+PDC1,CCAGGTGACTTCAACTTGTC,AATTCACCGACACCGAAGGT,published_check,"RSC Advances 6 (2016), supplementary Table S1",10.1039/c6ra25188a,Specificity against the related isozyme PDC5 has not been confirmed.
+HXT1,TGTTTTCCAGGCTGTCGGTT,CAGACCATACCGACAGCACC,designed_here,,,"No suitable published pair for this gene was found, so this one was designed for this project."
+HXT7,GGGCTGTTTGGTCTTCATGTTC,TTGGCACCTCTTCTGGATGG,designed_here,,,"HXT6 and HXT7 are nearly identical, so this signal should be reported as HXT6+HXT7 unless specificity is proven."
+ALD6,TAAGAGATGCTGCTGCCTATG,TGACCACAGACACCGATTG,published,Lei Y et al. (2024) Commun Biol,10.1038/s42003-024-07103-7,
+ALG9,CACGGATAGTGGCTTTGGTGAACAATTAC,TATGATTATCTGGCAGCAGGAAAGAACTTGGG,published,"Teste MA, Duquenne M, François JM, Parrou JL (2009) BMC Mol Biol 10:99",10.1186/1471-2199-10-99,One of the two most stable reference genes in that study.
+TAF10,ATATTCCAGGATCAGGTCTTCCGTAGC,GTAGTCTTCTCATTCTGTTGATGTTGTTGTTG,published,"Teste MA, Duquenne M, François JM, Parrou JL (2009) BMC Mol Biol 10:99",10.1186/1471-2199-10-99,Among the most stable reference genes in that study.
+UBC6,GATACTTGGAATCCTGGCTGGTCTGTCTC,AAAGGGTCTTCTGTTTCATCACCTGTATTTGC,published,"Teste MA, Duquenne M, François JM, Parrou JL (2009) BMC Mol Biol 10:99",10.1186/1471-2199-10-99,"Published amplification efficiency 84%, below the usual 90-110% window."
+TFC1,GCTGGCACTCATATCTTATCGTTTCACAATGG,GAACCTGCTGTCAATACCGCCTGGAG,published,"Teste MA, Duquenne M, François JM, Parrou JL (2009) BMC Mol Biol 10:99",10.1186/1471-2199-10-99,Optional fourth reference gene from the same study.

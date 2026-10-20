@@ -6,6 +6,15 @@ so entries are grouped by date under "Unreleased" until one is made.
 
 ## [Unreleased]
 
+### 2026-10-20: Primer and sequence check (ticket 16)
+
+Added
+- Lab data: "Check primers and isolate sequences". A lab supplies any gene list, any primer list and, optionally, its isolate's sequences (genes, genes with flanking DNA, or an assembly). Each primer is checked against its own gene and against every coding sequence of the pinned Ensembl reference (off-target sites, with the number of mismatches the lab chooses and no built-in value), with mismatches within five bases of the 3′ end reported separately. An isolate is aligned to the reference, its variants and their protein consequence listed, and the primers checked against its alleles. Sequence results never change a prediction.
+- The alignment, variant calling, protein consequence, primer checking and gene finding ported from synova-v7, the team's browser prototype (`labdata/sequence/`, iGEM Team Al-Nahrain-IRAQ 2026, Apache-2.0), with its prototype's regression tests, including one for each bug its changelog records as fixed before handover (early stop lost to a longer frame; truncation inside a whole-gene contig; lost stop codon read as benign; a partial read read as a shortened gene; the 3′-end arithmetic in both orientations). New: the off-target scan against the whole reference and the handling of paralogues in an assembly (a related gene seen through its relative is not reported as a second gene).
+- `make reference` downloads the pinned Ensembl Genomes Fungi release 63 coding sequences (about 4 MB) into `Data/reference/` and stops unless the SHA-256 matches; without it the page says the reference is not installed and how to install it. `make reference-check` runs the network-marked test that checks the full file's checksum.
+- A committed real subset (37 Ensembl records: this team's panel and reference genes and the HXT, PDC, ADH and ALD paralogues) and the team's own primer list as fixtures, with the scripts that build them.
+- Finding: the HXT7 forward primer has a perfect site in HXT6 as well, as the team's own note on that pair warned.
+
 ### 2026-10-20: RT-qPCR from raw Ct (ticket 15)
 
 Added

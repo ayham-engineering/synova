@@ -22,6 +22,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
 from labdata import growth, presets, qpcr, runs
+from labdata.sequence import check as seq_check
+from labdata.sequence import offtarget, reference as seq_reference
+from labdata.sequence.fasta import IUPAC
+from functools import lru_cache
 from urllib.parse import urlencode
 from typography import typeset
 
@@ -58,6 +62,10 @@ def _context(request: Request) -> dict[str, Any]:
         "problem": None,
         "growth": None,
         "growth_problem": None,
+        "seq": None,
+        "seq_problem": None,
+        "seq_form": {"genes": "", "primers": "", "max_mismatches": ""},
+        "reference_status": _reference_status(),
         "qpcr": None,
         "qpcr_problem": None,
         "qpcr_preset": None,
@@ -392,4 +400,201 @@ async def qpcr_run(
         context["qpcr_problem"] = str(error)
         return _page(request, context, 400)
     context["qpcr"] = _qpcr_shape(run, analysis, request)
+    return _page(request, context)
+
+
+# ------------------------------------------------------------------ primers and sequences
+
+PRIMER_MIN, PRIMER_MAX = 10, 60  # software limits on what the scan accepts, not biological claims
+MAX_MISMATCHES_ALLOWED = 6
+MAX_PRIMERS = 60
+
+
+@lru_cache(maxsize=2)
+def _load_reference_cached(path: str, mtime: float) -> tuple[seq_reference.CdsRecord, ...]:
+    return tuple(seq_reference.load_reference(Path(path)))
+
+
+@lru_cache(maxsize=2)
+def _corpus(path: str, mtime: float) -> offtarget.Corpus:
+    return offtarget.Corpus(list(_load_reference_cached(path, mtime)))
+
+
+def _reference() -> tuple[str, float]:
+    path = seq_reference.reference_path()
+    if not path.is_file():
+        raise seq_reference.ReferenceMissing(f"The Ensembl reference sequences are not installed (looked for {path}). {seq_reference.INSTALL_HINT}")
+    return str(path), path.stat().st_mtime
+
+
+def _reference_status() -> dict[str, Any]:
+    try:
+        path, mtime = _reference()
+        records = _load_reference_cached(path, mtime)
+    except seq_reference.ReferenceMissing as error:
+        return {"installed": False, "message": str(error)}
+    except seq_reference.ReferenceCorrupt as error:
+        return {"installed": False, "message": str(error)}
+    return {"installed": True, "count": len(records), "release": seq_reference.RELEASE, "assembly": seq_reference.ASSEMBLY, "sha": seq_reference.SHA256[:12], "path": path}
+
+
+def _resolve_gene(name: str, records: tuple[seq_reference.CdsRecord, ...]) -> seq_reference.CdsRecord:
+    wanted = name.strip().upper()
+    for r in records:
+        if r.systematic.upper() == wanted or (r.symbol and r.symbol.upper() == wanted):
+            return r
+    raise qpcr.QpcrError(f"The gene \"{name}\" is not in the Ensembl reference. Check its spelling; use its common name (for example ADH1) or its systematic name (for example YOL086C).")
+
+
+def _parse_primers(text: str) -> list[tuple[str, str, str]]:
+    rows = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip() or line.strip().startswith("#"):
+            continue
+        parts = [p.strip() for p in re.split(r"[,\t;]", line)]
+        if number == 1 and parts[0].lower() == "gene":
+            continue
+        if len(parts) != 3:
+            raise qpcr.QpcrError(f"Primer line {number} has {len(parts)} parts but needs three: gene, forward primer, reverse primer, separated by commas. Fix it, or delete the line.")
+        gene, forward, reverse = parts[0], parts[1].upper().replace("U", "T"), parts[2].upper().replace("U", "T")
+        for label, seq in (("forward", forward), ("reverse", reverse)):
+            if not PRIMER_MIN <= len(seq) <= PRIMER_MAX or any(c not in IUPAC for c in seq):
+                raise qpcr.QpcrError(f"The {label} primer on line {number} ({gene}) must be {PRIMER_MIN} to {PRIMER_MAX} letters from A, C, G, T or the standard ambiguity codes (W, R and so on), but it reads \"{seq[:70]}\". Correct it.")
+        rows.append((gene, forward, reverse))
+    if len(rows) > MAX_PRIMERS:
+        raise qpcr.QpcrError(f"There are more than {MAX_PRIMERS} primer pairs. Split them into several checks.")
+    return rows
+
+
+def _verdict_words(verdict: str) -> str:
+    return {
+        "ok": "binds with no mismatch",
+        "mismatch_3prime": "binds, with a mismatch near its 3′ end that may stop extension",
+        "mismatch": "binds, with a mismatch away from its 3′ end",
+        "site_disrupted": "its binding site is missing in the isolate",
+        "site_not_in_region": "its site is not in the coding sequence",
+        "site_ambiguous": "it binds more than one place in the gene",
+    }.get(verdict, verdict)
+
+
+WARNING_WORDS = {
+    "likely_loss_of_function": "The protein is likely not functional: the change adds an early stop, shifts the reading frame (the way the letters are grouped in threes), or removes the start or the stop codon.",
+    "protein_changed": "The protein sequence differs from the reference.",
+    "primer_3prime_mismatch": "A primer has a mismatch within five bases of its 3′ end, or its site is missing, so it may not work on this isolate.",
+    "primer_mismatch": "A primer has a mismatch away from its 3′ end; it will probably still work.",
+    "primer_site_missing": "A primer site is not found in the coding sequence, or is found twice.",
+    "low_identity": "The isolate sequence is under 90% identical to the reference gene over the part supplied; check it is the right gene.",
+    "band_limited": "The alignment could not be widened enough to be sure of the best match.",
+    "length_differs": "The isolate gene has a different length from the reference.",
+    "partial_sequence": "Only part of the gene was supplied, so no protein claim is made.",
+    "orf_not_found": "A stretch of your assembly matched the gene, but no reading frame could be read from it.",
+}
+
+
+def _seq_shape(
+    records: tuple[seq_reference.CdsRecord, ...], genes: list[seq_reference.CdsRecord], primer_rows: list[tuple[str, str, str]],
+    max_mismatches: int, corpus: offtarget.Corpus, isolate_text: str | None,
+) -> dict[str, Any]:
+    primers_out = []
+    for gene_name, forward, reverse in primer_rows:
+        target = _resolve_gene(gene_name, records)
+        for direction, primer in (("forward", forward), ("reverse", reverse)):
+            scan = corpus.scan(primer, max_mismatches)
+            expected = "same" if direction == "forward" else "opposite"
+            on_target = [h for h in scan.hits if h.systematic == target.systematic and h.orientation == expected]
+            other = [h for h in scan.hits if not (h.systematic == target.systematic and h.orientation == expected)]
+            best = on_target[0] if on_target else None
+            primers_out.append({
+                "gene": target.name, "systematic": target.systematic, "direction": direction, "primer": primer,
+                "target": (
+                    "no site within the mismatch limit" if best is None
+                    else ("binds with no mismatch" if best.mismatches == 0 else f"binds with {best.mismatches} mismatch{'es' if best.mismatches != 1 else ''}")
+                    + (f", of which {sum(1 for d in best.from_three_prime if d <= 5)} within five bases of the 3′ end" if best.mismatches and best.critical_3prime else "")
+                    + f", starting at base {best.site_start} of the coding sequence"
+                ),
+                "target_ok": best is not None and best.mismatches == 0,
+                "off_target_count": len(other),
+                "off_target_critical": sum(1 for h in other if h.critical_3prime),
+                "hits": [
+                    {"gene": h.symbol or h.systematic, "systematic": h.systematic, "where": f"base {h.site_start}, {'same' if h.orientation == 'same' else 'opposite'} strand reading",
+                     "mismatches": h.mismatches, "three": ", ".join(str(d) for d in h.from_three_prime) or "none", "critical": h.critical_3prime}
+                    for h in other[:10]
+                ],
+                "truncated": scan.truncated,
+            })
+    isolate = None
+    if isolate_text is not None:
+        ref_genes = [seq_check.ReferenceGene(g.symbol or g.systematic, g.systematic, g.cds, g.intronless) for g in genes]
+        ref_primers = []
+        for gene_name, forward, reverse in primer_rows:
+            t = _resolve_gene(gene_name, records)
+            ref_primers.append(seq_check.ReferencePrimer(t.symbol or t.systematic, forward, reverse))
+        result = seq_check.check_isolate(isolate_text, ref_genes, ref_primers)
+        reports = []
+        for r in sorted(result.reports, key=lambda x: x.gene):
+            reports.append({
+                "gene": r.gene, "systematic": r.systematic, "matched_by": {"header": "its name in the FASTA header", "sequence_similarity": "its sequence", "assembly_search": "a search of your assembly"}[r.matched_by],
+                "record": r.source_record, "identity": f"{100 * r.identity:.1f}%", "coverage": f"{100 * r.coverage:.0f}%",
+                "variants": [{"kind": v.kind, "pos": v.ref_pos, "ref": v.ref or "—", "alt": v.alt or "—"} for v in r.variants],
+                "consequence": None if r.consequence is None else {
+                    "kind": r.consequence.kind.replace("_", " "),
+                    "changes": ", ".join(f"{c.from_}{c.pos}{c.to}" for c in r.consequence.changes) or "none listed",
+                    "mw": f"{r.consequence.molecular_weight_da / 1000:.1f} kDa",
+                },
+                "primers": [{"direction": c.direction, "words": _verdict_words(c.verdict), "mismatches": ", ".join(f"base {m.primer_pos} ({m.from_three_prime} from the 3′ end)" for m in c.mismatches) or "none"} for c in r.primers],
+                "warnings": [WARNING_WORDS.get(w, w) for w in r.warnings],
+            })
+        isolate = {
+            "reports": reports,
+            "missing": result.missing,
+            "unmatched": [{"id": i, "length": n, "reason": "not a nucleotide sequence" if why == "not_nucleotide" else "no gene of your list was found in it"} for i, n, why in result.unmatched],
+            "ghosts": [{"gene": g, "better": b} for g, b in result.paralogue_ghosts],
+            "assembly": result.used_assembly_search,
+        }
+    return {"primers": primers_out, "max_mismatches": max_mismatches, "isolate": isolate, "genes": [g.name for g in genes]}
+
+
+@app.post("/sequences", response_class=HTMLResponse)
+async def sequences(
+    request: Request,
+    genes: str = Form(""),
+    primers: str = Form(""),
+    max_mismatches: str = Form(""),
+    file: UploadFile | None = File(None),
+) -> HTMLResponse:
+    """Check primers against their target and against every coding sequence in the reference, and, if a FASTA is given, an isolate's genes."""
+    context = _context(request)
+    context["seq_form"] = {"genes": genes, "primers": primers, "max_mismatches": max_mismatches}
+    try:
+        path, mtime = _reference()
+        records = _load_reference_cached(path, mtime)
+        corpus = _corpus(path, mtime)
+    except (seq_reference.ReferenceMissing, seq_reference.ReferenceCorrupt) as error:
+        context["seq_problem"] = str(error)
+        return _page(request, context)
+    isolate_text: str | None = None
+    try:
+        primer_rows = _parse_primers(primers)
+        try:
+            limit = int(max_mismatches)
+        except ValueError:
+            limit = -1
+        if not 0 <= limit <= MAX_MISMATCHES_ALLOWED:
+            raise qpcr.QpcrError(f"The most mismatches to look for must be a whole number from 0 to {MAX_MISMATCHES_ALLOWED}, but it reads \"{max_mismatches}\". Enter a number such as 3; there is no built-in value, because the right limit depends on your reaction.")
+        names = [g.strip() for g in re.split(r"[,;\s]+", genes) if g.strip()] or [p[0] for p in primer_rows]
+        if not names:
+            raise qpcr.QpcrError("Give at least one gene (in the gene list or in the primer list). Enter a common name such as ADH1 or a systematic name such as YOL086C.")
+        gene_records = [_resolve_gene(n, records) for n in names]
+        if file is not None and file.filename:
+            raw = await file.read(MAX_UPLOAD_BYTES * 20 + 1)
+            if len(raw) > MAX_UPLOAD_BYTES * 20:
+                raise qpcr.QpcrError(f"The isolate file is larger than {MAX_UPLOAD_BYTES * 20 // 1_000_000} MB. Split the assembly, or upload only the genes you need.")
+            try:
+                isolate_text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                raise qpcr.QpcrError("The isolate file is not plain text in UTF-8. Save it as FASTA (UTF-8) and upload it again.") from None
+        context["seq"] = _seq_shape(records, gene_records, primer_rows, limit, corpus, isolate_text)
+    except qpcr.QpcrError as error:
+        context["seq_problem"] = str(error)
+        return _page(request, context, 400)
     return _page(request, context)

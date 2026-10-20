@@ -73,6 +73,12 @@ A way to measure how much of a gene's message (its mRNA) a sample holds: the mes
 **Fold change**
 How many times more (above 1) or less (below 1) of a gene's message a sample holds than a chosen calibrator sample. Lab data works it out by 2^-ΔΔCt (Livak and Schmittgen 2001), by the efficiency-corrected ratio (Pfaffl 2001) and by normalisation to several reference genes (Vandesompele et al. 2002). It is a lab measurement and never changes a prediction.
 
+**PCR**
+Polymerase chain reaction: a lab method that copies a chosen piece of DNA many times, started by two short pieces of DNA called primers. RT-qPCR is the version that first copies RNA into DNA and watches the copying as it happens.
+
+**Off-target site**
+A place in the genome other than a primer's own gene where the primer could also bind and start copying, which can give a false RT-qPCR or PCR signal. Lab data scans every coding sequence of the Ensembl reference for such sites, allowing the number of mismatches the user chooses; non-coding DNA is not searched.
+
 **Lab measurement**
 A result computed from a lab's own uploaded data, such as its growth ratio, its RT-qPCR fold change or its fermentation time course. It is measured evidence, but measured by the user and not by Trivellin et al. or the literature, and it never changes a prediction.
 

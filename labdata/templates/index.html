@@ -345,4 +345,111 @@
   {% endif %}
 </section>
 
+
+<section id="sequences" class="band" aria-labelledby="sequences-heading">
+  <div class="band-head"><h2 id="sequences-heading" class="band-title">Check primers and isolate sequences</h2></div>
+  <p id="sequences-summary" class="lead">A primer is a short piece of DNA that starts the copying of one gene in a {{ term("PCR", "PCR") }} (a lab method that copies a chosen piece of DNA many times). This page checks whether each of your primers binds its own gene, where else in the yeast genome it could bind (an {{ term("Off-target site", "off-target site") }}, where it could start copying the wrong gene and give a false signal of the wrong gene&rsquo;s message), and which mismatches (letters that do not pair) sit near the primer&rsquo;s 3&prime; end. A primer is read from its 5&prime; end to its 3&prime; end, and the 3&prime; end is the end the copying starts from, so a mismatch there is the likeliest to stop it. If you give the sequences of your own yeast isolate (a strain you sequenced), it also lines them up with the reference (the published yeast genome sequence they are compared with), lists the differences and says what each does to the protein. These are checks on sequences and never change a prediction.</p>
+  <div id="reference-status" class="aside-note">
+    {% if reference_status.installed %}
+    <p>Reference installed: the coding sequences of <em>Saccharomyces cerevisiae</em> (assembly {{ reference_status.assembly }}), {{ reference_status.count }} genes, from {{ reference_status.release }}, checked against the pinned SHA-256 beginning {{ reference_status.sha }}. The SHA-256 is a fingerprint of the file that shows it is exactly the intended release. Only coding sequence (the part of a gene that is read to make a protein) is searched, so binding in a promoter (where a gene is switched on), an untranslated region (the parts of a gene&rsquo;s message that are not read) or between genes is not seen. The count above is the number of genes in the installed reference; a full install holds about 6,600.</p>
+    {% else %}
+    <p id="reference-missing">{{ status_label({"kind": "flagged", "label": "Reference not installed"}) }} {{ reference_status.message }}</p>
+    {% endif %}
+  </div>
+  <p class="aside-note">The gene list is optional: if you leave it empty, the genes named in your primer list are used. Any gene of the reference can be named, by its common name (such as ADH1) or its systematic name (such as YOL086C). A primer with a mismatch among its last five bases from the 3&prime; end is flagged as likely to stop copying; five bases is the choice of synova-v7, the browser tool this team built first, and not a figure from a paper. A primer is marked Clean when it binds its own gene with no mismatch and no other site is found within your limit, and Check otherwise, whether or not the other site is near the 3&prime; end. &ldquo;Base 503&rdquo; counts from the first base of the gene&rsquo;s coding sequence. &ldquo;Same strand reading&rdquo; means the primer reads like the gene&rsquo;s own sequence (as a forward primer does) and &ldquo;opposite&rdquo; that its reverse complement does (as a reverse primer does). The most mismatches to look for has no built-in value, because the right limit depends on your reaction: a larger number finds more weak sites.</p>
+  <form id="sequence-form" method="post" action="sequences#sequence-result" enctype="multipart/form-data" novalidate>
+    <div class="condition-grid">
+      <div id="seq-genes-field" class="condition">
+        <label class="field" for="genes"><span class="var-name">Genes</span> <span class="var-unit">names separated by commas, optional</span>
+          <textarea id="genes" name="genes" rows="2">{{ seq_form.genes }}</textarea>
+        </label>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+      </div>
+      <div id="seq-primers-field" class="condition">
+        <label class="field" for="primers"><span class="var-name">Primer pairs</span> <span class="var-unit">one per line: gene, forward primer, reverse primer</span>
+          <textarea id="primers" name="primers" rows="5">{{ seq_form.primers }}</textarea>
+        </label>
+        <p class="tag-line">{{ tags(["data"]) }}</p>
+      </div>
+      <div id="seq-mm-field" class="condition">
+        <label class="field" for="max_mismatches"><span class="var-name">Most mismatches to look for</span> <span class="var-unit">a whole number from 0 to 6</span>
+          <input type="number" step="1" id="max_mismatches" name="max_mismatches" value="{{ seq_form.max_mismatches }}">
+        </label>
+        <p class="tag-line">{{ tags(["setting"]) }}</p>
+      </div>
+      <div id="seq-file-field" class="condition">
+        <label class="field" for="isolate-file"><span class="var-name">Your isolate&rsquo;s sequences</span> <span class="var-unit">a FASTA file (a plain text file of named sequences) of genes or of an assembly (a genome put together from sequencing reads), optional</span>
+          <input type="file" id="isolate-file" name="file" accept=".fa,.fasta,.fna,.txt,text/plain">
+        </label>
+        <p class="tag-line">{{ tags(["data"]) }}</p>
+      </div>
+    </div>
+    {% if seq_problem %}
+    <div id="seq-error" class="field-error" role="alert">
+      <p>{{ status_label({"kind": "flagged", "label": "Not checked"}) }} Your input was not checked, and nothing was changed to make it fit.</p>
+      <p class="refusal-reason">{{ seq_problem|typeset }}</p>
+    </div>
+    {% endif %}
+    <div class="form-foot"><button class="btn" type="submit">Check these primers and sequences</button></div>
+  </form>
+
+  {% if seq %}
+  <section id="sequence-result" class="twin" data-reveal aria-labelledby="sequence-result-heading">
+    <h3 id="sequence-result-heading">What the checks found</h3>
+    <p class="lead">{{ seq.primers|length }} primers were compared with {{ reference_status.count }} coding sequences, allowing up to {{ seq.max_mismatches }} mismatches. These are your lab&rsquo;s own primers and sequences, checked against the Ensembl reference.</p>
+    {% set primer_rows = [] %}
+    {% for p in seq.primers %}
+    {% set tag_cell %}{{ tags(["data"]) }}{% endset %}
+    {% set verdict_cell %}{{ status_label({"kind": "positive" if p.target_ok and p.off_target_count == 0 else "flagged", "label": "Clean" if p.target_ok and p.off_target_count == 0 else "Check"}) }}{% endset %}
+    {% set _ = primer_rows.append({"cells": {"gene": p.gene ~ " (" ~ p.systematic ~ ")", "direction": p.direction, "primer": p.primer, "target": p.target, "off": p.off_target_count ~ (" (" ~ p.off_target_critical ~ " with a mismatch near the 3′ end)" if p.off_target_critical else ""), "verdict": verdict_cell, "tags": tag_cell}}) %}
+    {% endfor %}
+    {{ results_table("sequence-primers", [
+      {"key": "gene", "label": "Gene"}, {"key": "direction", "label": "Primer"}, {"key": "primer", "label": "Sequence, 5′ to 3′"},
+      {"key": "target", "label": "On its own gene"}, {"key": "off", "label": "Other sites found"}, {"key": "verdict", "label": "Result"}, {"key": "tags", "label": "Where it comes from"},
+    ], primer_rows, "No primers.") }}
+    {% for p in seq.primers if p.hits %}
+    <h4>Other sites for the {{ p.direction }} primer of {{ p.gene }}</h4>
+    {% set hit_rows = [] %}
+    {% for h in p.hits %}{% set _ = hit_rows.append({"cells": {"gene": h.gene ~ " (" ~ h.systematic ~ ")", "where": h.where, "mm": h.mismatches, "three": h.three, "crit": "Yes" if h.critical else "No"}}) %}{% endfor %}
+    {{ results_table("sequence-hits-" ~ loop.index, [
+      {"key": "gene", "label": "Gene"}, {"key": "where", "label": "Where"}, {"key": "mm", "label": "Mismatches"},
+      {"key": "three", "label": "Distance of each mismatch from the 3′ end (1 is the last base)"}, {"key": "crit", "label": "A mismatch within five bases of the 3′ end?"},
+    ], hit_rows, "") }}
+    {% if p.truncated %}<p class="aside-note">More sites were found than are listed; lower the number of mismatches to see the closest ones.</p>{% endif %}
+    {% endfor %}
+
+    {% if seq.isolate %}
+    <section id="isolate-section" class="twin" aria-labelledby="isolate-heading">
+    <h3 id="isolate-heading">Your isolate against the reference</h3>
+    {% if seq.isolate.reports %}
+    {% for r in seq.isolate.reports %}
+    <section id="isolate-{{ r.gene }}" class="twin" aria-labelledby="isolate-{{ r.gene }}-heading">
+      <h4 id="isolate-{{ r.gene }}-heading">{{ r.gene }} ({{ r.systematic }})</h4>
+      <p>Found by {{ r.matched_by }} (record {{ r.record }}). It matches the reference at {{ r.identity }} over the part supplied, which covers {{ r.coverage }} of the gene.{% if r.consequence %} Protein: {{ r.consequence.kind }}; amino-acid changes (listed only when the protein keeps its length) {{ r.consequence.changes }}; mass of the protein your sequence would make {{ r.consequence.mw }} (a shortened protein weighs less).{% endif %}</p>
+      {% if r.variants %}
+      {% set var_rows = [] %}
+      {% for v in r.variants %}{% set _ = var_rows.append({"cells": {"kind": v.kind, "pos": v.pos, "ref": v.ref, "alt": v.alt}}) %}{% endfor %}
+      {{ results_table("isolate-variants-" ~ r.gene, [{"key": "kind", "label": "Kind"}, {"key": "pos", "label": "Position in the reference coding sequence (base)"}, {"key": "ref", "label": "Reference bases"}, {"key": "alt", "label": "Your isolate's bases"}], var_rows, "") }}
+      {% else %}<p>No differences from the reference in the part supplied.</p>{% endif %}
+      {% for pr in r.primers %}<p>The {{ pr.direction }} primer for {{ r.gene }} {{ pr.words }}. Mismatches: {{ pr.mismatches }}.</p>{% endfor %}
+      {% for w in r.warnings %}<p>{{ status_label({"kind": "flagged", "label": "Check"}) }} {{ w }}</p>{% endfor %}
+    </section>
+    {% endfor %}
+    {% else %}<p>No gene of your list was found in the sequences you supplied.</p>{% endif %}
+    {% if seq.isolate.missing %}<p id="isolate-missing" class="aside-note">Genes of your list that no sequence in your isolate file matched: {{ seq.isolate.missing|join(", ") }}.</p>{% endif %}
+    {% for u in seq.isolate.unmatched %}<p class="aside-note">The record {{ u.id }} ({{ u.length }} bases) was set aside: {{ u.reason }}.</p>{% endfor %}
+    {% for g in seq.isolate.ghosts %}<p class="aside-note">{{ g.gene }} was not reported as a second gene: the stretch of your assembly that resembled it matched {{ g.better }} better, and the two are related genes.</p>{% endfor %}
+    </section>
+    {% endif %}
+    <p id="sequence-no-prediction" class="aside-note">These checks describe sequences. They never change a prediction in Engine 1 (this tool&rsquo;s fermentation model), and a sequence difference is not a measurement of how the yeast behaves.</p>
+    <dl id="sequence-reading" class="kv reading">
+      <dt>What this means</dt>
+      <dd>A primer marked clean binds only its own gene within the limit you set. A site elsewhere, especially one with a mismatch only far from the 3&prime; end, is a place the primer could also start copying, which can give a false signal. For an isolate, a gene whose protein is marked likely not functional, or whose primer site differs, is worth a second look before you rely on it.</dd>
+      <dt>What it cannot tell you</dt>
+      <dd>It cannot tell you that a primer works in your reaction, that it will not bind outside the coding sequences, or how an amino-acid change affects the enzyme. A search with more mismatches allowed finds more weak sites, and no number of mismatches separates a real problem from a harmless one; the five-base rule above is only a flag. The reference is one strain&rsquo;s genome; your yeast may differ from it in ways that have nothing to do with your primers.</dd>
+    </dl>
+  </section>
+  {% endif %}
+</section>
+
 {% endblock %}
