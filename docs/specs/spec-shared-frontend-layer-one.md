@@ -1,3 +1,5 @@
+> **Historical note (2026-10-21).** This spec records the layer-one design. Since then the shell ships Fraunces, Source Serif 4 and IBM Plex Sans (not Inter) and a two-theme palette in one `:root` block; [DESIGN.md](../../DESIGN.md) is the current visual contract.
+
 ## Problem Statement
 
 Both engines work through HTTP seams and neither has a usable face. Engine 2 renders a handful of small unstyled forms and a bare table of gene IDs, fold changes and adjusted p-values — the *input* to the layers, not their product. The ranked, translated, GO-matched, catalogue-annotated table the layers actually produce, which is the reason Engine 2 exists, renders to nothing at all. Engine 1 renders nothing whatsoever; it accepts a grid specification as JSON and returns JSON, and its own spec declared a browser interface out of scope.

@@ -6,14 +6,16 @@ has lost track of what's been built since Claude Code started writing
 code. It assumes that background and nothing more. Every term is defined
 the first time it's used.
 
-> **Update (2026-10-19).** This document describes the project as of
-> 2026-10-08. Engine 1's Ghose-Tyagi engine was retired on 2026-10-19 and
-> its page now shows no prediction while a replacement is built
+> **Update (2026-10-21).** This document was first written on 2026-10-08.
+> Engine 1's Ghose-Tyagi engine was retired on 2026-10-19 and replaced by a
+> batch kinetics model ported from the team's browser prototype
 > ([ADR-0008](adr/0008-replace-engine-1-with-the-batch-kinetics-model.md),
-> engineering log cycle 22). Section 4, section 5 and the "Ahmad 2021
-> correction" below describe the retired engine, and the "validation
-> target" they discuss is now called the date-waste consistency check (see
-> [CONTEXT.md](CONTEXT.md)). The rest of the document is unchanged.
+> engineering log cycle 22). Section 4 and section 5 now describe the
+> replacement; the "Ahmad 2021 correction" in section 6 is kept as history,
+> and the "validation target" it discusses is now called the date-waste
+> consistency check (see [CONTEXT.md](CONTEXT.md)). Engine 2 is
+> described as it was built and has since gained the Lab data app and the
+> literature catalogue naming (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 
 ---
 
@@ -38,10 +40,10 @@ a measurement.
   always labeled as a prediction so nobody mistakes it for something
   that was actually observed.
 
-Right now (2026-10-08), **Engine 2 is largely built and working. Engine 1
-is built and runs, but it fails its one validation check**, so its
-rankings can't yet be used to choose fermentation conditions. More in
-Section 5.
+Right now (2026-10-21), **Engine 2 is built and working. Engine 1 has
+been rebuilt and runs, but it failed both of its checks against published
+fermentations**, so its output can't be used to choose fermentation
+conditions. More in Section 5.
 
 ---
 
@@ -134,84 +136,83 @@ from a review article that *itself* cites other papers, rather than
 being read directly from those other papers — see Section 6 for why that
 distinction matters.
 
-## 4. Engine 1, in plain terms: what would it actually compute?
+## 4. Engine 1, in plain terms: what does it actually compute?
 
-Engine 1's "conditions side" (there's also a separate, not-yet-started
-"genotype side" using a different kind of model — out of scope here) is
-meant to answer a different question than Engine 2: not "which gene
-should we investigate," but "what fermentation setup — what temperature,
-how much sugar, how much starter yeast — should we run?"
+Engine 1's "conditions side" (there's also a separate, never-built
+"genotype side" using a different kind of model) answers a different
+question than Engine 2: not "which gene should we investigate," but "what
+does a model say would happen in one batch fermentation at this
+temperature, sugar amount and starter-yeast amount?"
 
-It's built around a **mechanistic model**: a set of equations describing
-how a fermentation actually behaves over time, based on real, accepted
-biology, rather than a curve fitted blindly to data with no explanation
-for its shape. Specifically:
+It is a **mechanistic model**: a set of equations describing how yeast,
+sugar, ethanol and glycerol change hour by hour in a closed batch. It is
+the **batch kinetics model** from the team's browser prototype, ported to
+Python and checked to give the same numbers as the original (that check
+shows the copy is faithful; it does not show the model is right). The
+page shows the whole time course, not one final number, because a
+fermentation that **stalls** can only be seen by following the timeline.
 
-- Yeast growth speeds up as sugar is available and slows both as sugar
-  runs low *and* at high sugar concentration (too much sugar is itself
-  inhibiting, not just too little) — and slows further as ethanol builds
-  up, up to a "critical" ethanol level where growth stops entirely.
-- Ethanol production follows the same shape as growth (limited by too
-  little or too much sugar, inhibited by ethanol up to its own critical
-  level), but with its own separately-fitted numbers, since the yeast
-  doesn't necessarily slow down producing ethanol at exactly the same
-  point it slows down growing.
-- Both of these together are called the **Ghose-Tyagi model**, named
-  after the two scientists who published it in 1979 on a real, measured
-  fermentation - every number in it was read directly from that paper,
-  not estimated.
-- How fast the yeast can grow at all also depends on temperature, via
-  three reference points: the temperature below which it can't grow at
-  all, its favorite temperature, and the temperature above which it
-  can't grow at all (called **cardinal temperatures**).
+Two things are deliberate:
 
-The model is deliberately a *simulation over time*, not a single
-formula that spits out one final number, because the failure mode that
-actually matters — a fermentation that **stalls** (grinds to a halt
-before all the sugar is used, wasting the batch) — can only show up if
-you track the whole timeline, not just the ending.
+- **Final ethanol is a cited input, not a prediction.** For any batch that
+  finishes, the amount of ethanol follows from the sugar supplied and a
+  published yield; temperature changes only how fast the batch finishes.
+  The pages say so wherever a time course is shown.
+- **Uncertainty is shown, and it is understated.** The page draws a 5th to
+  95th percentile band from seeded random draws, and can compare two
+  batches on the same draws. Values with no published spread are held
+  fixed, so the band is narrower than the real uncertainty.
 
-An **optimizer** runs this simulation across a grid of different
-temperatures, sugar amounts, and starter-yeast amounts, and reports
-which combinations rank highest — as a *ranking*, deliberately never
-as one single "guaranteed" ethanol number, because the underlying
-measurements all come from different yeast strains than the one this
-project will actually use, so an exact number would be more confident
-than the evidence supports.
+On top of the simulation there is an **optimizer** that runs it across a
+grid of temperatures, sugar amounts and starter amounts and ranks them,
+and says "the model cannot tell these apart" when the answer is flat. A
+**strain-condition simulation** can scale the growth rate by a
+measured growth ratio for one of 24 strains in 17 of the 29 conditions of
+Trivellin et al. 2023; the other 12 conditions are shown disabled with
+their reasons.
 
-## 5. Where Engine 1 stands (2026-10-08)
+## 5. Where Engine 1 stands (2026-10-21)
 
-**Built:** every number the equations need was found in the published
-literature and recorded with its source in `engine1/parameters.py`
-(details in `docs/research/engine1-kinetic-parameters-sourcing.md`). The
-simulation and the optimizer that sweeps conditions are built and run in
-the browser at `/engine1/`.
+**Built:** the batch kinetics model, uncertainty bands, the optimizer, the
+strain-condition simulation and the two comparisons below, all on the
+Engine 1 page at `/engine1/`. Every parameter is recorded with its source,
+how much of the source was read and its conditions; values the prototype
+called assumptions are either sourced or shown as visible modelling
+choices.
 
-**But it fails its validation check.** Checked against a published
-date-waste fermentation (Section 6), the model's best condition is the
-coldest temperature searched, not the published 30 °C. The reason is
-structural: in this model temperature only changes how fast the yeast
-grows, and every gram of yeast grown uses sugar that could have become
-ethanol. So the model always prefers the coldest temperature at which the
-fermentation still finishes, whatever the exact numbers. Changing each
-number by 20% doesn't fix it. The Engine 1 page says this before any run:
-its rankings are not usable for choosing a temperature or how much
-starter yeast to use.
+**It failed both comparisons, and nothing was changed to make it pass.**
 
-**A rebuild was attempted and stopped.** We looked for a published study
-whose model makes ethanol production (or yeast death) depend on
-temperature, and checked the best one found (Coleman et al. 2007, on wine)
-by re-running its own experiments from its printed numbers. Several
-printed numbers don't reproduce the paper's own figures, and two that the
-model needs can't be recovered from the paper. We've written to the
-authors. The full record is in `docs/ENGINEERING_v2.md`, cycle 20.
+- *Engine validation.* Checked against an independent published anaerobic
+  batch (van Aalst et al. 2023, a CEN.PK-lineage yeast on 20 g/L glucose,
+  whose paper supplies no model parameter), with the pass limits fixed
+  before the run, the model failed all four tests. By 13.25 h it made
+  2.4 g/L of ethanol against 7.6 g/L measured, and it used up the sugar
+  after 23.7 h against 13.1 h measured.
+- *Date-waste consistency check.* A qualitative comparison with Ahmad et
+  al. 2021 (not validation). At 36 h the model ranks 30 °C with 50% seed
+  culture first where the paper's best is 25%; at 72 h 22 conditions tie.
 
-**Some inputs have no source.** Three conversions are modelling choices
-with no published value behind them (how much yeast a given inoculum
-percentage means, how sugar per 100 g becomes g/L, and using the middle
-of each cited temperature range). The page labels each one.
+Both are kept as strict expected failures in the tests. The Engine 1 page
+says "failed validation" before any run.
 
-**Not built:** the genotype side (yeast-GEM).
+**Some inputs are modelling choices** with no published value behind them.
+The page labels each one and shows how much it changes a prediction.
+
+**The earlier engine** (Ghose and Tyagi 1979) was retired on 2026-10-19
+because temperature acted on growth only, so it always preferred the
+coldest workable temperature, and because it did not account for all the
+sugar it consumed. Its code is kept in `legacy/engine1/`.
+
+**Not built:** the genotype side (yeast-GEM), which is outside the rebuild
+because a gene-to-yield prediction would merge a modelled flux with
+measured evidence.
+
+**Lab data** (`/lab-data/`) is a separate app for a lab's own
+measurements: it compares a fermentation run with Engine 1's simulation
+without fitting anything, works out growth rates and growth ratios from
+plate curves, computes RT-qPCR fold changes from raw Ct values, and checks
+primers and isolate sequences against the reference. It never changes a
+prediction.
 
 ## 6. The two citation corrections — what actually happened, in plain terms
 
@@ -300,14 +301,16 @@ for anything in the project.
 
 Engine 2 (built and working) turns a gene-expression dataset into a
 ranked, evidence-backed shortlist of genes worth investigating, with its
-strongest evidence — the 18-gene catalogue, including ENA5 — being genes
-someone has actually tested in a lab and published a real number for.
-Engine 1 (built, but failing its validation check) ranks fermentation
-conditions (temperature, sugar, starter amount) using published
-fermentation equations with every number cited; because temperature in
-its model only affects growth, it always prefers the coldest workable
-temperature, so its rankings can't yet be used to choose conditions. Two separate citation mistakes
-— ENA5's abstract-vs-results mismatch, and Ahmad 2021's borrowed pH/sugar
-figures — were both caught by the same discipline: never trust a
-paper's summary of a number, always check its own data directly. That
-discipline is now tracked project-wide in `docs/SOURCES.md`.
+strongest evidence — the literature catalogue (12 primary rows and 6
+secondary rows marked as needing primary verification), including ENA5 —
+being genes someone has actually tested in a lab and published a real
+number for. Engine 1 (rebuilt, and failed validation) simulates a batch
+fermentation with a batch kinetics model whose final ethanol is a cited
+input, and ranks conditions with an optimizer; it failed both its
+comparison with an independent published batch and its date-waste
+consistency check, so its output is predicted evidence only. Lab data
+holds a lab's own measurements apart from both engines. Two separate
+citation mistakes — ENA5's abstract-vs-results mismatch, and Ahmad 2021's
+borrowed pH/sugar figures — were both caught by the same discipline: never
+trust a paper's summary of a number, always check its own data directly.
+That discipline is tracked project-wide in `docs/SOURCES.md`.

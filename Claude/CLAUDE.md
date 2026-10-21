@@ -51,8 +51,8 @@ When reporting information to me, be extremely concise and sacrifice grammar for
 - Every dependency change must update the pinned lockfile
   (requirements.txt / package-lock.json). Never leave deps unpinned.
 - Repo size must stay under 50MB. Data files, model weights, and large
-  artifacts NEVER go into git — they go to Zenodo (not yet uploaded;
-  currently kept locally, see Data/ in .gitignore).
+  artifacts NEVER go into git — they go to Zenodo (the team's deposit is https://doi.org/10.5281/zenodo.23533297;
+  the literature catalogue is not in it yet; local copies sit in Data/, see .gitignore).
 - Any AI model use (trained, fine-tuned, or API-based) must be disclosed
   in the README: which model, training/fine-tuning data source,
   evaluation method, known limitations. State plainly, don't oversell.

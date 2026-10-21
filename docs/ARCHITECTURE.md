@@ -205,8 +205,8 @@ has two sides: a **conditions side** (this section) and a planned
 **genotype side** (yeast-GEM, below; not built). They are never combined
 into one number - see ADR-0004.
 
-**Status (2026-10-19): the conditions side has been rebuilt as a single-batch
-predictor, and its page is unvalidated.** The Ghose-Tyagi engine that stood here failed its
+**Status (2026-10-21): the conditions side has been rebuilt as a single-batch
+predictor, and it has failed validation.** The Ghose-Tyagi engine that stood here failed its
 check against the only published date-waste study (ENGINEERING_v2.md
 cycles 19-20) and does not account for all the sugar it consumes (cycle
 22). It was retired: its code and tests are kept in `legacy/engine1/`, and
@@ -216,12 +216,23 @@ model**, ported from synova-v7, the team's browser prototype
 `engine1/` now serves one page that runs a predicted batch (temperature, sugar,
 inoculum and run length in; yeast, sugar, ethanol and glycerol over time out) and
 explains why the earlier engine was retired. The page also draws seeded 5th to 95th percentile
-uncertainty bands around the prediction and compares two batches on the same
-draws (below, "Uncertainty bands"). The rest of the planned engine
-(the validation comparison) is not built. The conditions optimizer is (below, "Conditions optimizer").
-The subsections below, down to "Shape", describe the retired design and
-are kept as the record of what was built and why it was retired. They are
-replaced, one section at a time, as the new engine is built.
+uncertainty bands around the prediction, compares two batches on the same
+draws (below, "Uncertainty bands"), searches conditions with the optimizer
+(below, "Conditions optimizer"), and simulates one Trivellin et al. 2023 strain
+under 17 of their 29 conditions by scaling the maximum growth rate with that
+strain's measured growth ratio (the other 12 are shown disabled with their
+reasons; the output never enters Strain comparison).
+
+Two pre-registered comparisons are on the page, and both **failed** on
+2026-10-19 and are kept as strict expected failures, with no value changed:
+the engine validation against an independent anaerobic batch (van Aalst et al.
+2023; all four tests failed, ethanol by 13.25 h 2.4 g/L against 7.6 g/L
+measured) and the qualitative date-waste consistency check against Ahmad et
+al. 2021 (not validation). Port fidelity to the prototype (289 time points
+within 1e-5 g/L) is a separate check and is not validation. Engine 1's output
+is therefore predicted evidence only. The subsections below, down to "Shape",
+describe the retired design and are kept as the record of what was built and
+why it was retired.
 
 ### The retired Ghose-Tyagi model (legacy)
 
