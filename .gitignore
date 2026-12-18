@@ -17,3 +17,7 @@ node_modules/
 .scratch/
 /NOTES.md
 .claude/scheduled_tasks.lock
+.agents/
+.claude/skills/
+skills-lock.json
+spike/
