@@ -21,6 +21,7 @@ from markupsafe import Markup
 import components
 from typography import typeset
 
+from engine2.annotation import reference_data_status
 from engine2.figures import fold_change_figure
 from engine2.schemas import (
     EVIDENCE_TYPE,
@@ -50,6 +51,13 @@ templates = Jinja2Templates(directory=[str(HERE / "templates"), str(REPO_ROOT / 
 templates.env.undefined = StrictUndefined
 components.install(templates)
 templates.env.filters["typeset"] = typeset
+
+# The reference-data notice is read at render time, not passed in by each
+# render_* function: whether Engine 2 is reading the installed full files or
+# the bundled subsets is decided per request by the same resolution the
+# loaders use (engine2.annotation), so the notice cannot disagree with the
+# data the page is built from, and every page gets it from the shared layout.
+templates.env.globals["reference_data_notice"] = lambda: reference_data_status().notice
 
 UNRESOLVED_LABEL = "unresolved"
 

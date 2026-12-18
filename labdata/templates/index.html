@@ -393,6 +393,19 @@
     <div class="form-foot"><button class="btn" type="submit">Check these primers and sequences</button></div>
   </form>
 
+  {% if seq_unavailable %}
+  <section id="sequence-unavailable" class="twin" aria-labelledby="sequence-unavailable-heading">
+    <h3 id="sequence-unavailable-heading">What was read, and what could not be checked</h3>
+    <p class="lead">{{ seq_unavailable.primers_read }} primers were read from your list. None of them could be checked, because the reference (the published yeast genome sequence they are compared with) could not be read. {{ seq_unavailable.message }}</p>
+    <p class="aside-note">These checks need the reference and were not done: whether each primer binds its own gene, where else in the yeast genome it could bind, and the comparison of your isolate&rsquo;s sequences with the reference genes. Nothing was guessed in their place. Your list itself was read and is shown below exactly as you gave it, so you can correct it now and run the checks once the reference is installed.</p>
+    <ul id="sequence-unavailable-list">
+      {% for pair in seq_unavailable.pairs %}
+      <li><span class="var-name">{{ pair.gene }}</span> &mdash; forward {{ pair.forward }} ({{ pair.forward|length }} bases), reverse {{ pair.reverse }} ({{ pair.reverse|length }} bases)</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if seq %}
   <section id="sequence-result" class="twin" data-reveal aria-labelledby="sequence-result-heading">
     <h3 id="sequence-result-heading">What the checks found</h3>

@@ -64,6 +64,7 @@ def _context(request: Request) -> dict[str, Any]:
         "growth_problem": None,
         "seq": None,
         "seq_problem": None,
+        "seq_unavailable": None,
         "seq_form": {"genes": "", "primers": "", "max_mismatches": ""},
         "reference_status": _reference_status(),
         "qpcr": None,
@@ -565,13 +566,20 @@ async def sequences(
     """Check primers against their target and against every coding sequence in the reference, and, if a FASTA is given, an isolate's genes."""
     context = _context(request)
     context["seq_form"] = {"genes": genes, "primers": primers, "max_mismatches": max_mismatches}
+    reference_problem: str | None = None
+    records: tuple[seq_reference.CdsRecord, ...] = ()
+    corpus: offtarget.Corpus | None = None
     try:
         path, mtime = _reference()
         records = _load_reference_cached(path, mtime)
         corpus = _corpus(path, mtime)
     except (seq_reference.ReferenceMissing, seq_reference.ReferenceCorrupt) as error:
-        context["seq_problem"] = str(error)
-        return _page(request, context)
+        # Without the reference genome nothing can be compared with it, but the
+        # primer list and the mismatch limit can still be read, so a mistake in
+        # them is still reported rather than hidden behind the missing file.
+        # `seq_unavailable` then says which checks were not done and carries the
+        # loader's own message, which names `make reference`.
+        reference_problem = str(error)
     isolate_text: str | None = None
     try:
         primer_rows = _parse_primers(primers)
@@ -581,9 +589,19 @@ async def sequences(
             limit = -1
         if not 0 <= limit <= MAX_MISMATCHES_ALLOWED:
             raise qpcr.QpcrError(f"The most mismatches to look for must be a whole number from 0 to {MAX_MISMATCHES_ALLOWED}, but it reads \"{max_mismatches}\". Enter a number such as 3; there is no built-in value, because the right limit depends on your reaction.")
+        if reference_problem is not None:
+            if not primer_rows:
+                raise qpcr.QpcrError("Give at least one primer pair, one per line: gene, forward primer, reverse primer.")
+            context["seq_unavailable"] = {
+                "primers_read": 2 * len(primer_rows),
+                "pairs": [{"gene": gene, "forward": forward, "reverse": reverse} for gene, forward, reverse in primer_rows],
+                "message": reference_problem,
+            }
+            return _page(request, context)
         names = [g.strip() for g in re.split(r"[,;\s]+", genes) if g.strip()] or [p[0] for p in primer_rows]
         if not names:
             raise qpcr.QpcrError("Give at least one gene (in the gene list or in the primer list). Enter a common name such as ADH1 or a systematic name such as YOL086C.")
+        assert corpus is not None  # set above whenever the reference is available
         gene_records = [_resolve_gene(n, records) for n in names]
         if file is not None and file.filename:
             raw = await file.read(MAX_UPLOAD_BYTES * 20 + 1)

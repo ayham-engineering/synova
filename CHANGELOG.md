@@ -5,6 +5,38 @@ All notable changes to this project are recorded here, newest first. The format 
 so entries are grouped by date under "Unreleased" until one is made.
 
 
+## Unreleased
+
+### 2026-12-10: a fresh clone runs all four apps with no extra step
+
+- **Engine 2 no longer faults when a reference file is not installed.** Confirming the reference group used to return
+  HTTP 500 with "reference file not found: 'Data/R64.csv'" on a fresh clone. Each of the three reference paths is now
+  resolved separately: the environment variable (`ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH`, `ENGINE2_CATALOG_PATH`) if it
+  is set, else the file under `Data/` if it is there, else a bundled subset. An environment variable wins even when it
+  names a file that is not there, so a wrong setting still fails loudly.
+- The bundled subsets are `engine2/data/fallback/r64_annotation_subset.csv`, `sgd_gaf_subset.gaf` and
+  `verified_catalogue_subset.csv`: byte-for-byte copies of the test fixtures of the same names, so that nothing at
+  runtime imports from `tests/`. A test fails if the two copies differ. Their bytes, rows, SHA-256, source and licence
+  are recorded in `docs/DATA.md`.
+- Every Engine 2 page now carries, while a subset is in use, a notice saying that the full annotation is not
+  installed, which files are missing, that only the genes of the bundled subset get names, GO terms and
+  catalogue entries while every other gene is shown as unresolved, that the page's counts are the subsets' own, and
+  how to install the full files (the team's Zenodo record and `docs/DATA.md`). It never calls a subset the full
+  annotation. The example file now reaches the ranked-genes page on a fresh clone, and a user's own upload works
+  too: a gene outside the subset is labelled unresolved, not dropped.
+- **Lab data's primer and isolate-sequence tool degrades instead of doing nothing.** Without the Ensembl reference
+  (installed by `make reference`) the page already said so; it now also reads and checks the primer list and the
+  mismatch limit, reports a mistake in them, lists the primers it read, and names the three checks it could not do.
+  There is no subset fallback for the genome: these tools compare sequences with the genome itself, so a partial
+  genome would give wrong answers rather than fewer answers.
+- Checked for any other file missing from a fresh clone and found none: Engine 1 (`engine1/data/*.json`), Strain
+  comparison (`strains/data/trivellin_phenotypes.csv`, `strain_comparison/*.csv`) and Lab data's fermentation-run,
+  growth-curve and RT-qPCR tools (`labdata/data/smooth_spline_knot_counts.csv`) read only committed files.
+  `tests/test_fresh_clone_no_missing_file_faults.py` runs every page and every tool of all four apps with no `Data/`
+  folder and no installed reference, and fails on any 5xx.
+- README ("Installation", "Usage", "Data and large files") and `docs/DATA.md` describe the fallback and what the full
+  files add.
+
 ## Unreleased: ui-redesign branch (2026-10-20)
 
 - Visual layer redesigned on the team wiki's palette: parchment and navy by day, night navy and cream by night

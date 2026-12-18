@@ -3,11 +3,19 @@ annotation, loading SGD's GO annotation file (GAF) for term matching,
 and loading the hand-built literature catalogue for literature
 cross-reference.
 
-Reference data lives outside git under the gitignored `Data/` directory
-(docs/DATA.md). Their location is configurable via `ENGINE2_R64_PATH`,
-`ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH` so tests can point at
-real subsets of the same files instead. Each file is parsed once per path and cached
-for the process - the GAF is ~139k lines. See docs/specs/spec-layers-0-4.md.
+The three full reference files live outside git under the gitignored
+`Data/` directory (docs/DATA.md). Each one's path is resolved on its own, in
+this order: `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` or `ENGINE2_CATALOG_PATH`
+if set (so a test, or an install elsewhere, can point at another copy), else
+the file under `Data/` if it is there, else the small real subset bundled in
+`data/fallback/`, so that a fresh clone with no `Data/` folder runs rather
+than faulting. An environment variable wins even when it names a file that is
+not there, so a wrong setting still fails loudly instead of being quietly
+replaced by a subset. `reference_data_status` reports which of the three are
+subsets and carries the notice the pages show while any of them is; the
+subsets are never presented as the full annotation. Each file is parsed once
+per path and cached for the process - the full GAF is ~139k lines. See
+docs/specs/spec-layers-0-4.md.
 """
 
 from __future__ import annotations
@@ -17,8 +25,21 @@ import os
 import re
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 
 from engine2.schemas import CatalogStatus, Locus, ResolutionKind, Strand
+
+# The bundled annotation subsets, used only when a full file is not installed.
+# They are byte-for-byte copies of the test fixtures in
+# tests/engine2/fixtures/ (a test checks that), kept here so nothing at
+# runtime imports from tests/. They are small real subsets of the same
+# sources as the full files, recorded with their SHA-256, source and licence
+# in docs/DATA.md; the fixtures' own provenance is in
+# tests/engine2/fixtures/PROVENANCE.json.
+FALLBACK_DIR = Path(__file__).resolve().parent / "data" / "fallback"
+FALLBACK_R64_PATH = FALLBACK_DIR / "r64_annotation_subset.csv"
+FALLBACK_GAF_PATH = FALLBACK_DIR / "sgd_gaf_subset.gaf"
+FALLBACK_CATALOG_PATH = FALLBACK_DIR / "verified_catalogue_subset.csv"
 
 R64_PATH_ENV = "ENGINE2_R64_PATH"
 DEFAULT_R64_PATH = "Data/R64.csv"
@@ -33,8 +54,25 @@ class ReferenceDataError(RuntimeError):
     """
 
 
+def _resolve_path(env_variable: str, installed_path: str, fallback_path: Path) -> str:
+    """Where a reference file is read from: the environment variable if it is
+    set, else the installed file under `Data/`, else the bundled subset.
+
+    An explicit environment variable always wins, even when it names a file
+    that is not there, so a wrong setting fails loudly instead of being
+    quietly replaced by the subset. An installed `Data/` file wins over the
+    subset. Only a clone with neither reaches the fallback.
+    """
+    override = os.environ.get(env_variable)
+    if override:
+        return override
+    if os.path.isfile(installed_path):
+        return installed_path
+    return str(fallback_path)
+
+
 def r64_path() -> str:
-    return os.environ.get(R64_PATH_ENV, DEFAULT_R64_PATH)
+    return _resolve_path(R64_PATH_ENV, DEFAULT_R64_PATH, FALLBACK_R64_PATH)
 
 
 def _strip_version(identifier: str) -> str:
@@ -157,7 +195,7 @@ DEFAULT_GAF_PATH = "Data/sgd.gaf"
 
 
 def gaf_path() -> str:
-    return os.environ.get(GAF_PATH_ENV, DEFAULT_GAF_PATH)
+    return _resolve_path(GAF_PATH_ENV, DEFAULT_GAF_PATH, FALLBACK_GAF_PATH)
 
 
 @dataclass(frozen=True)
@@ -272,7 +310,7 @@ DEFAULT_CATALOG_PATH = "Data/literature_gene_catalog (2).csv"
 
 
 def catalog_path() -> str:
-    return os.environ.get(CATALOG_PATH_ENV, DEFAULT_CATALOG_PATH)
+    return _resolve_path(CATALOG_PATH_ENV, DEFAULT_CATALOG_PATH, FALLBACK_CATALOG_PATH)
 
 
 @dataclass(frozen=True)
@@ -342,3 +380,70 @@ def load_catalog(path: str | None = None) -> CatalogTable:
         ) from exc
 
     return CatalogTable(by_systematic_name=by_systematic_name)
+
+
+ZENODO_DOI = "https://doi.org/10.5281/zenodo.23533297"
+
+
+@dataclass(frozen=True)
+class ReferenceDataStatus:
+    """Which reference files Engine 2 is reading, and the notice to show when
+    any of them is a bundled subset rather than the installed full file.
+
+    `notice` is `None` when every full file is installed, so a page can show
+    it or not without asking a second question. The wording never calls the
+    subset the full annotation: it says what the subset covers and what it
+    leaves unresolved.
+    """
+
+    using_fallback: bool
+    missing: tuple[str, ...]
+    notice: str | None
+
+
+def reference_data_status() -> ReferenceDataStatus:
+    """What Engine 2 will read for this request, resolved the same way the
+    loaders resolve it, so the notice cannot disagree with the data."""
+    installed_names = {
+        DEFAULT_R64_PATH: "R64.csv",
+        DEFAULT_GAF_PATH: "sgd.gaf",
+        DEFAULT_CATALOG_PATH: "literature_gene_catalog (2).csv",
+    }
+    resolved = {
+        DEFAULT_R64_PATH: r64_path(),
+        DEFAULT_GAF_PATH: gaf_path(),
+        DEFAULT_CATALOG_PATH: catalog_path(),
+    }
+    missing = tuple(
+        installed_names[default]
+        for default, path in resolved.items()
+        if path.startswith(str(FALLBACK_DIR))
+    )
+
+    if not missing:
+        return ReferenceDataStatus(using_fallback=False, missing=(), notice=None)
+
+    return ReferenceDataStatus(
+        using_fallback=True,
+        missing=missing,
+        notice=(
+            "The full annotation is not installed. These reference files are "
+            f"missing: {', '.join(missing)}. Engine 2 is reading the small "
+            "annotation subsets bundled with the tool instead, which are the "
+            "same subsets as the example file's. Only the genes in that "
+            "bundled subset get a name, a description, GO terms and "
+            "literature-catalogue entries; every other gene is listed in the "
+            "results and shown as unresolved, and no gene is dropped. This is "
+            "not the full annotation, and the counts on this page (the "
+            "catalogue's size, the GO rows not indexed) are the subsets' and "
+            "not the full files'. To install the full files: R64.csv and "
+            f"sgd.gaf are in the team's Zenodo record, {ZENODO_DOI}, and the "
+            "literature catalogue has to come from a team member, because the "
+            "team has not chosen its licence. Put them in a Data/ folder at "
+            "the top of the repository, or set ENGINE2_R64_PATH, "
+            "ENGINE2_GAF_PATH and ENGINE2_CATALOG_PATH to where they are, and "
+            "reload the page. Each file's name, size, SHA-256, source and "
+            "licence are listed in docs/DATA.md under \"Obtaining Engine 2's "
+            "data files\"."
+        ),
+    )

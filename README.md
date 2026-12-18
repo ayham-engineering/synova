@@ -94,8 +94,10 @@ make install
 ```
 
 This creates `venv/` and installs the pinned dependencies (`requirements-dev.txt`, which includes the runtime ones). To install only what the tool
-needs to run, use `pip install -r requirements.txt` inside a virtual environment. Engine 2 and the Lab data primer tools need reference files that
-are not in git: see "Data and large files" below and `make reference`.
+needs to run, use `pip install -r requirements.txt` inside a virtual environment. Nothing else has to be installed: `make install && make run` runs
+all four apps from a fresh clone. Two parts work on less data until you install reference files that are not in git - Engine 2 on bundled
+annotation subsets, and Lab data's primer and isolate-sequence tools with their genome checks switched off. Each says so on its own page; see
+"Usage" and "Data and large files" below.
 
 ## Usage
 The tool is a local web app. The **shell** (`shell/`) serves the landing page and mounts the four apps beneath it, so one address reaches the whole tool:
@@ -117,6 +119,25 @@ uvicorn labdata.app:app --reload
 
 Run on its own, Lab data has no simulation to compare a fermentation run with, and says so. Each app answers at `/health`, under the shell at
 `/engine1/health`, `/engine2/health` and so on.
+
+### On a fresh clone, before you install any reference file
+
+No missing local file stops the tool or faults a page. Engine 1, Strain comparison, and Lab data's fermentation-run, growth-curve and RT-qPCR
+tools read only files that are committed, so they are complete from the start. Two parts are not:
+
+- **Engine 2** reads its three reference files (`R64.csv`, `sgd.gaf` and the literature catalogue) if they are installed, and otherwise falls
+  back to small real subsets of the same sources committed under `engine2/data/fallback/`. The example file then runs the whole way to the
+  ranked-genes page, but only the genes in those subsets get a name, a description, GO terms and literature-catalogue entries. Every other gene
+  - including every gene of your own experiment that is outside the subsets - is still ranked and still shown, marked `unresolved`, and never
+  dropped. The catalogue size and the GAF row counts shown on the page are the subsets' and not the full files'. Every Engine 2 page says, while
+  a subset is in use, that the full annotation is not installed and how to install it. The subsets are never presented as the full annotation.
+  Installing the full files (see "Data and large files" below) changes nothing else: an `ENGINE2_*_PATH` setting and a file in `Data/` both keep
+  priority over the bundled subset, for each of the three files separately.
+- **Lab data's primer and isolate-sequence tools** need the Ensembl reference genome, which `make reference` downloads. Without it the page says
+  the reference is not installed, names `make reference`, and lists the checks it could not do: whether each primer binds its own gene, where
+  else in the genome it could bind, and the comparison of an isolate's sequences with the reference genes. There is no subset fallback here,
+  because these tools compare sequences with the genome itself, so a partial genome would give wrong answers rather than fewer answers. Your
+  primer list and mismatch limit are still read and checked, so a mistake in them is still reported.
 
 Run the tests and the type check with `make test` (or `pytest`, then `mypy`).
 
@@ -200,8 +221,8 @@ Source code lives here; data files, model weights and large artefacts stay out o
 
 What a clean clone needs from outside git:
 
-- **Engine 2** needs three reference files in a `Data/` folder (or at the paths in `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH`): `R64.csv`, `sgd.gaf` and `literature_gene_catalog (2).csv`. `R64.csv` and `sgd.gaf` are in the Zenodo record and the literature catalogue is not (see above); their sizes, SHA-256 checksums, sources and licences are listed in `docs/DATA.md` ("Obtaining Engine 2's data files"). `sgd.gaf` can also be downloaded from a pinned Gene Ontology release by `python -m tests.engine2.build_fixtures` when rebuilding the test fixtures. The tests and the example files need none of these: they use small real subsets committed with the scripts that built them.
-- **Lab data's primer and sequence tools** need the Ensembl reference: run `make reference` (about 4 MB, SHA-256 checked).
+- **Engine 2** uses three reference files in a `Data/` folder (or at the paths in `ENGINE2_R64_PATH`, `ENGINE2_GAF_PATH` and `ENGINE2_CATALOG_PATH`): `R64.csv`, `sgd.gaf` and `literature_gene_catalog (2).csv`. `R64.csv` and `sgd.gaf` are in the Zenodo record and the literature catalogue is not (see above); their sizes, SHA-256 checksums, sources and licences are listed in `docs/DATA.md` ("Obtaining Engine 2's data files"). `sgd.gaf` can also be downloaded from a pinned Gene Ontology release by `python -m tests.engine2.build_fixtures` when rebuilding the test fixtures. The tests and the example files need none of these: they use small real subsets committed with the scripts that built them, and Engine 2 falls back to three of those subsets (`engine2/data/fallback/`) when a full file is not installed, saying so on every page (see "On a fresh clone" above and `docs/DATA.md`).
+- **Lab data's primer and sequence tools** need the Ensembl reference: run `make reference` (about 4 MB, SHA-256 checked). Without it the tools' genome checks are switched off and the page says so; nothing errors.
 - The Strain comparison table is committed and is rebuilt by `make reproduce`.
 
 ## Contributing
