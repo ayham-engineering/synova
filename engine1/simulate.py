@@ -23,7 +23,6 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.integrate import solve_ivp
 
 from engine1.environment import CardinalTemps, apply_temperature
 from engine1.kinetics import batch_rhs, specific_rates
@@ -95,6 +94,9 @@ def simulate_batch(
     Raises Refusal if the parameters break the mass balance or the Gay-Lussac
     limit, or if the starting amounts or run length cannot describe a batch.
     """
+    # Imported here so the app does not load scipy (about 40 MB) until a batch is run.
+    from scipy.integrate import solve_ivp
+
     validate_params(params)
     _check_batch_inputs(S0, X0, t_end)
     t_eval = np.linspace(0.0, t_end, n_points)

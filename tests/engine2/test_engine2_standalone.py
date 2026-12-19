@@ -21,7 +21,7 @@ EXAMPLES = (DE_SINGLE, COUNTS)
 def test_the_standalone_engine_serves_everything_its_own_pages_load():
     client = TestClient(app)
     page = client.get("/").text
-    loaded = re.findall(r'(?:href|src)="(/static/[^"]+)"', page)
+    loaded = re.findall(r'(?:href|src)="(/static/[^"?]+)(?:\?[^"]*)?"', page)
     assert "/static/styles.css" in loaded and "/static/engine2.js" in loaded
     for path in loaded:
         assert client.get(path).status_code == 200, path

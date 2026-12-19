@@ -139,6 +139,17 @@ tools read only files that are committed, so they are complete from the start. T
   because these tools compare sequences with the genome itself, so a partial genome would give wrong answers rather than fewer answers. Your
   primer list and mismatch limit are still read and checked, so a mistake in them is still reported.
 
+### The stored examples, and the hosted copy
+
+Presentation mode opens Engine 1 and Engine 2 on fixed examples that always give the same result, so their results are stored instead of being
+worked out on every visit: `engine1/example_run.json` and `engine2/data/example_result.json`. `scripts/build_example_cache.py` writes both, by
+calling the engines' own code, and a test (`tests/shell/test_example_cache.py`) fails if a stored file differs from a fresh computation. Run the
+script again after anything that changes the examples' numbers. Engine 2's stored example is used only while Engine 2 reads the bundled reference
+subsets; with the full files installed it is worked out as before. A run of your own is never stored.
+
+`pydeseq2` and `scipy` are imported inside the routes that use them, so the app starts without them. On the hosted copy (Render sets
+`RENDER=true`) the Engine 1 and Engine 2 pages add a notice that the copy is limited and point back to the run instructions above.
+
 Run the tests and the type check with `make test` (or `pytest`, then `mypy`).
 
 ## Front-end assets

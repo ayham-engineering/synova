@@ -1,4 +1,5 @@
 {% extends "_layout.html" %}
+{% from "_components.html" import hosted_notice %}
 
 {% block title %}Engine 2 &mdash; candidate genes{% endblock %}
 
@@ -53,6 +54,7 @@
     <button class="btn-ghost" type="button" data-example-button>Use the example file</button>
     <span class="note" data-example-note-text>An example, not the project&rsquo;s own experiment: published DESeq2 results for yeast with the SNF2 gene deleted against normal yeast, 200 genes.</span>
   </div>
+  {{ hosted_notice("analysing a file of raw counts") }}
   <noscript><p class="refusals">This step needs JavaScript to send your file. The same upload can be made by posting a file to <code>uploads/raw-counts</code> or <code>uploads/precomputed</code>.</p></noscript>
 </form>
 {% endblock %}

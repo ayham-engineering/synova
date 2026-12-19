@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set nav_current = "engine1" %}
 {% from "_results_table.html" import results_table, status_label %}
-{% from "_components.html" import evidence_label, provenance_tag, term, about %}
+{% from "_components.html" import evidence_label, provenance_tag, term, about, hosted_notice %}
 
 {% block title %}Engine 1 &mdash; predicted batch fermentation{% endblock %}
 
@@ -131,6 +131,7 @@
     <div class="form-foot">
       <button class="btn" type="submit">Predict the batch</button>
     </div>
+    {{ hosted_notice("a run of your own") }}
   </form>
   {% if not result %}
   <p id="engine1-validation-note" class="validation-note">This model failed its one test against a real fermentation, so treat results as rough.</p>

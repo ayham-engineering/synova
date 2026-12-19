@@ -13,6 +13,7 @@ This module imports nothing from any app or from the shell, so ADR-0005 holds.
 
 from __future__ import annotations
 
+import os
 from contextvars import ContextVar
 from typing import Any
 
@@ -68,7 +69,12 @@ def presenting() -> bool:
     return _present.get()
 
 
+def hosted() -> bool:
+    """True on the free hosted copy. Render sets RENDER=true in every service it runs; nothing sets it on a computer running the tool locally."""
+    return os.environ.get("RENDER") == "true"
+
+
 def install(app: Any, templates: Any) -> None:
-    """Make `mount()`, `in_shell()` and `presenting()` available to an app's templates."""
+    """Make `mount()`, `in_shell()`, `presenting()` and `hosted()` available to an app's templates."""
     app.add_middleware(MountMiddleware)
-    templates.env.globals.update(mount=mount, in_shell=in_shell, presenting=presenting)
+    templates.env.globals.update(mount=mount, in_shell=in_shell, presenting=presenting, hosted=hosted)

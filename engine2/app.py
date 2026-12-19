@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from engine2 import example_cache
 from engine2 import lab_genes as lab_genes_module
 from engine2.annotation import ReferenceDataError
 from engine2.layers import analyze
@@ -80,19 +81,14 @@ def index() -> Response:
     return HTMLResponse(render_index_html())
 
 
-EXAMPLE_FILE = Path(__file__).resolve().parent.parent / "shell" / "static" / "examples" / "schurch2016_deseq2_snf2_vs_wt_200genes.csv"
-
-
 def _example_result() -> HTMLResponse:
     """The built-in DESeq2 example taken through the same steps as the upload flow: read the file, take its one
     contrast, confirm the reference group the column name gives, rank. The page says it is example data."""
-    table = parse_wide_multicontrast_input(EXAMPLE_FILE.read_bytes())
-    contrasts = enumerate_contrasts(table)
-    validate_contrasts_found(contrasts)
-    contrast = contrasts[0]
-    result = extract_contrast(table, contrast, implied_reference_group(contrast))
+    stored = example_cache.load()  # the result never changes, so it is stored (engine2/example_cache.py)
+    if stored is not None:
+        return HTMLResponse(render_result_html(*stored, example=True))
     try:
-        analysis = analyze(result)
+        result, analysis = example_cache.compute()
     except ReferenceDataError as exc:
         return HTMLResponse(render_rejection_html(500, str(exc)), status_code=500)
     return HTMLResponse(render_result_html(result, analysis, example=True))

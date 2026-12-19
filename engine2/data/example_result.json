@@ -1,0 +1,2695 @@
+{
+ "analysis": {
+  "layer_notes": {
+   "catalog_inclusion_bar": "a published experiment manipulating the gene with a measured, cited outcome",
+   "catalog_size": 4,
+   "comparison_note": "Test: Snf2, Reference: WT \u2014 positive log2FoldChange means higher in Snf2, negative means higher in WT.",
+   "go_scope_note": "This list is deliberately narrow and curated for a high-sugar fermentation of glucose and fructose (after sucrose hydrolysis) - the team's current process is a sucrose medium; date-waste fermentation is the target application, not a tested condition - not copied from a lignocellulosic paper: terms for pretreatment-inhibitor tolerance and pentose/xylose metabolism are excluded, since neither process needs a pretreatment step or supplies pentose sugars. This is per-gene term matching against a fixed set of terms, not a genome-wide GO enrichment analysis.",
+   "go_terms_checked": [
+    {
+     "caveat": null,
+     "go_id": "GO:0006067",
+     "name": "Ethanol metabolic process"
+    },
+    {
+     "caveat": null,
+     "go_id": "GO:0071361",
+     "name": "Cellular response to ethanol"
+    },
+    {
+     "caveat": null,
+     "go_id": "GO:0009408",
+     "name": "Response to heat"
+    },
+    {
+     "caveat": null,
+     "go_id": "GO:0008645",
+     "name": "Hexose transport"
+    },
+    {
+     "caveat": null,
+     "go_id": "GO:0019318",
+     "name": "Hexose metabolic process"
+    },
+    {
+     "caveat": "This term covers both salt and high-sugar (osmotic) stress and does not distinguish them - a match here must not be read as evidence specific to high-sugar fermentation.",
+     "go_id": "GO:0006970",
+     "name": "Response to osmotic stress"
+    }
+   ],
+   "go_unindexable_note": "8 GAF rows were not indexed because their synonym list carried no unambiguous systematic name; any gene they annotate is matched here against fewer annotations than SGD records for it.",
+   "log2fc_threshold": 1.0,
+   "not_testable_count": 4,
+   "padj_threshold": 0.05,
+   "passed_count": 35,
+   "rationale": "padj < 0.05 and |log2FoldChange| > 1: padj < 0.05 caps the expected share of false positives among calls at 5%, the field's conventional false-discovery-rate cutoff; |log2FoldChange| > 1 additionally requires at least a two-fold change, since a statistically detectable but tiny shift in expression is unlikely to produce a phenotype worth building on. The two together separate a real, sizeable responder from noise or a technically significant but negligible change.",
+   "tested_count": 196
+  },
+  "provenance": {
+   "contrast_label": "Snf2_vs_WT",
+   "filters_applied_by_us": [],
+   "filters_unknown_upstream": [
+    "low_count_drop"
+   ],
+   "input_path": "precomputed",
+   "reference_group": "WT",
+   "sample_roles": {},
+   "test_group": "Snf2"
+  },
+  "rows": [
+   {
+    "Geneid": "YOR290C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "SNF2",
+    "description": "Catalytic subunit of the SWI/SNF chromatin remodeling complex; involved in transcriptional regulation; contains DNA-stimulated ATPase activity; functions interdependently in transcriptional activation with Snf5p and Snf6p [Source:SGD;Acc:S000005816]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XV",
+     "end": 860258,
+     "start": 855147,
+     "strand": "-"
+    },
+    "log2FoldChange": -7.57778,
+    "padj": 4.64792e-128,
+    "rank": 1,
+    "resolution": "systematic_name",
+    "systematic_name": "YOR290C",
+    "testable": true
+   },
+   {
+    "Geneid": "YGR087C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "PDC6",
+    "description": "Minor isoform of pyruvate decarboxylase; decarboxylates pyruvate to acetaldehyde, involved in amino acid catabolism; transcription is glucose- and ethanol-dependent, and is strongly induced during sulfur limitation [Source:SGD;Acc:S000003319]",
+    "direction": "up",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0006067",
+      "name": "Ethanol metabolic process"
+     }
+    ],
+    "locus": {
+     "chromosome": "VII",
+     "end": 652981,
+     "start": 651290,
+     "strand": "-"
+    },
+    "log2FoldChange": 2.8896,
+    "padj": 9.789170000000001e-24,
+    "rank": 2,
+    "resolution": "systematic_name",
+    "systematic_name": "YGR087C",
+    "testable": true
+   },
+   {
+    "Geneid": "YDR342C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "HXT7",
+    "description": "High-affinity glucose transporter; member of the major facilitator superfamily, nearly identical to Hxt6p, expressed at high basal levels relative to other HXTs, expression repressed by high glucose levels; HXT7 has a paralog, HXT4, that arose from the whole genome duplication [Source:SGD;Acc:S000002750]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0008645",
+      "name": "Hexose transport"
+     }
+    ],
+    "locus": {
+     "chromosome": "IV",
+     "end": 1155928,
+     "start": 1154216,
+     "strand": "-"
+    },
+    "log2FoldChange": -2.84541,
+    "padj": 2.4470199999999998e-27,
+    "rank": 3,
+    "resolution": "systematic_name",
+    "systematic_name": "YDR342C",
+    "testable": true
+   },
+   {
+    "Geneid": "YDR343C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "HXT6",
+    "description": "High-affinity glucose transporter; member of the major facilitator superfamily, nearly identical to Hxt7p, expressed at high basal levels relative to other HXTs, repression of expression by high glucose requires SNF3; HXT6 has a paralog, HXT1, that arose from the whole genome duplication [Source:SGD;Acc:S000002751]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0008645",
+      "name": "Hexose transport"
+     }
+    ],
+    "locus": {
+     "chromosome": "IV",
+     "end": 1161320,
+     "start": 1159608,
+     "strand": "-"
+    },
+    "log2FoldChange": -2.65375,
+    "padj": 2.79974e-25,
+    "rank": 4,
+    "resolution": "systematic_name",
+    "systematic_name": "YDR343C",
+    "testable": true
+   },
+   {
+    "Geneid": "15S_rRNA",
+    "catalog_hit": null,
+    "catalog_note": "not checked - gene identifier not resolved to a systematic name",
+    "common_name": null,
+    "description": null,
+    "direction": "down",
+    "go_match_note": "not checked - gene identifier not resolved to a systematic name",
+    "go_matches": [],
+    "locus": null,
+    "log2FoldChange": -2.63576,
+    "padj": 0.0121002,
+    "rank": 5,
+    "resolution": "unresolved",
+    "systematic_name": null,
+    "testable": true
+   },
+   {
+    "Geneid": "YOL052C-A",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "DDR2",
+    "description": "Multi-stress response protein; expression is activated by a variety of xenobiotic agents and environmental or physiological stresses; DDR2 has a paralog, HOR7, that arose from the whole genome duplication [Source:SGD;Acc:S000005413]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XV",
+     "end": 231755,
+     "start": 231570,
+     "strand": "-"
+    },
+    "log2FoldChange": -2.44872,
+    "padj": 4.55496e-15,
+    "rank": 6,
+    "resolution": "systematic_name",
+    "systematic_name": "YOL052C-A",
+    "testable": true
+   },
+   {
+    "Geneid": "YLL052C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "AQY2",
+    "description": "Water channel that mediates water transport across cell membranes; only expressed in proliferating cells; controlled by osmotic signals; may be involved in freeze tolerance; disrupted by a stop codon in many S. cerevisiae strains [Source:SGD;Acc:S000003975]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XII",
+     "end": 36361,
+     "start": 35912,
+     "strand": "-"
+    },
+    "log2FoldChange": -2.43211,
+    "padj": 8.27819e-19,
+    "rank": 7,
+    "resolution": "systematic_name",
+    "systematic_name": "YLL052C",
+    "testable": true
+   },
+   {
+    "Geneid": "YHR092C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "HXT4",
+    "description": "High-affinity glucose transporter; member of the major facilitator superfamily, expression is induced by low levels of glucose and repressed by high levels of glucose; HXT4 has a paralog, HXT7, that arose from the whole genome duplication [Source:SGD;Acc:S000001134]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0008645",
+      "name": "Hexose transport"
+     }
+    ],
+    "locus": {
+     "chromosome": "VIII",
+     "end": 288811,
+     "start": 287081,
+     "strand": "-"
+    },
+    "log2FoldChange": -2.40586,
+    "padj": 9.9065e-31,
+    "rank": 8,
+    "resolution": "systematic_name",
+    "systematic_name": "YHR092C",
+    "testable": true
+   },
+   {
+    "Geneid": "YML039W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": null,
+    "description": "Retrotransposon TYA Gag and TYB Pol genes; transcribed/translated as one unit; polyprotein is processed to make a nucleocapsid-like protein (Gag), reverse transcriptase (RT), protease (PR), and integrase (IN); similar to retroviral genes [Source:SGD;Acc:S000004503]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XIII",
+     "end": 201896,
+     "start": 196628,
+     "strand": "+"
+    },
+    "log2FoldChange": -2.34437,
+    "padj": 5.67612e-59,
+    "rank": 9,
+    "resolution": "systematic_name",
+    "systematic_name": "YML039W",
+    "testable": true
+   },
+   {
+    "Geneid": "YLR157C-B",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": null,
+    "description": "Retrotransposon TYA Gag and TYB Pol genes; transcribed/translated as one unit; polyprotein is processed to make a nucleocapsid-like protein (Gag), reverse transcriptase (RT), protease (PR), and integrase (IN); similar to retroviral genes [Source:SGD;Acc:S000007374]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XII",
+     "end": 481601,
+     "start": 476333,
+     "strand": "-"
+    },
+    "log2FoldChange": -2.29106,
+    "padj": 6.0721e-62,
+    "rank": 10,
+    "resolution": "systematic_name",
+    "systematic_name": "YLR157C-B",
+    "testable": true
+   },
+   {
+    "Geneid": "YKL062W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "MSN4",
+    "description": "Stress-responsive transcriptional activator; activated in stochastic pulses of nuclear localization in response to various stress conditions; binds DNA at stress response elements of responsive genes, inducing gene expression; involved in diauxic shift [Source:SGD;Acc:S000001545]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0071361",
+      "name": "Cellular response to ethanol"
+     }
+    ],
+    "locus": {
+     "chromosome": "XI",
+     "end": 325120,
+     "start": 323228,
+     "strand": "+"
+    },
+    "log2FoldChange": -2.21501,
+    "padj": 7.165820000000001e-40,
+    "rank": 11,
+    "resolution": "systematic_name",
+    "systematic_name": "YKL062W",
+    "testable": true
+   },
+   {
+    "Geneid": "21S_rRNA",
+    "catalog_hit": null,
+    "catalog_note": "not checked - gene identifier not resolved to a systematic name",
+    "common_name": null,
+    "description": null,
+    "direction": "down",
+    "go_match_note": "not checked - gene identifier not resolved to a systematic name",
+    "go_matches": [],
+    "locus": null,
+    "log2FoldChange": -2.06048,
+    "padj": 4.80617e-05,
+    "rank": 12,
+    "resolution": "unresolved",
+    "systematic_name": null,
+    "testable": true
+   },
+   {
+    "Geneid": "YFL014W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "HSP12",
+    "description": "Plasma membrane protein involved in maintaining membrane organization; involved in maintaining organization during stress conditions; induced by heat shock, oxidative stress, osmostress, stationary phase, glucose depletion, oleate and alcohol; protein abundance increased in response to DNA replication stress and dietary restriction; regulated by the HOG and Ras-Pka pathways; required for dietary restriction-induced lifespan extension [Source:SGD;Acc:S000001880]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": "This term covers both salt and high-sugar (osmotic) stress and does not distinguish them - a match here must not be read as evidence specific to high-sugar fermentation.",
+      "go_id": "GO:0006970",
+      "name": "Response to osmotic stress"
+     }
+    ],
+    "locus": {
+     "chromosome": "VI",
+     "end": 107585,
+     "start": 107256,
+     "strand": "+"
+    },
+    "log2FoldChange": -2.02524,
+    "padj": 9.24523e-07,
+    "rank": 13,
+    "resolution": "systematic_name",
+    "systematic_name": "YFL014W",
+    "testable": true
+   },
+   {
+    "Geneid": "YLR058C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "SHM2",
+    "description": "Cytosolic serine hydroxymethyltransferase; converts serine to glycine plus 5,10 methylenetetrahydrofolate; major isoform involved in generating precursors for purine, pyrimidine, amino acid, and lipid biosynthesis [Source:SGD;Acc:S000004048]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XII",
+     "end": 259401,
+     "start": 257992,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.98534,
+    "padj": 0.00358044,
+    "rank": 14,
+    "resolution": "systematic_name",
+    "systematic_name": "YLR058C",
+    "testable": true
+   },
+   {
+    "Geneid": "YFR053C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "HXK1",
+    "description": "Hexokinase isoenzyme 1; a cytosolic protein that catalyzes phosphorylation of glucose during glucose metabolism; expression is highest during growth on non-glucose carbon sources; glucose-induced repression involves hexokinase Hxk2p; HXK1 has a paralog, HXK2, that arose from the whole genome duplication [Source:SGD;Acc:S000001949]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0019318",
+      "name": "Hexose metabolic process"
+     }
+    ],
+    "locus": {
+     "chromosome": "VI",
+     "end": 255049,
+     "start": 253592,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.8928,
+    "padj": 0.00135234,
+    "rank": 15,
+    "resolution": "systematic_name",
+    "systematic_name": "YFR053C",
+    "testable": true
+   },
+   {
+    "Geneid": "YHL047C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "ARN2",
+    "description": "Transporter; member of the ARN family of transporters that specifically recognize siderophore-iron chelates; responsible for uptake of iron bound to the siderophore triacetylfusarinine C [Source:SGD;Acc:S000001039]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "VIII",
+     "end": 10213,
+     "start": 8351,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.73705,
+    "padj": 1.14351e-31,
+    "rank": 16,
+    "resolution": "systematic_name",
+    "systematic_name": "YHL047C",
+    "testable": true
+   },
+   {
+    "Geneid": "YOR178C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "GAC1",
+    "description": "Regulatory subunit for Glc7p type-1 protein phosphatase (PP1); tethers Glc7p to Gsy2p glycogen synthase, binds Hsf1p heat shock transcription factor, required for induction of some HSF-regulated genes under heat shock; GAC1 has a paralog, PIG1, that arose from the whole genome duplication [Source:SGD;Acc:S000005704]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0009408",
+      "name": "Response to heat"
+     }
+    ],
+    "locus": {
+     "chromosome": "XV",
+     "end": 670241,
+     "start": 667860,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.65709,
+    "padj": 1.25441e-26,
+    "rank": 17,
+    "resolution": "systematic_name",
+    "systematic_name": "YOR178C",
+    "testable": true
+   },
+   {
+    "Geneid": "YIR027C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "DAL1",
+    "description": "Allantoinase; converts allantoin to allantoate in the first step of allantoin degradation; expression sensitive to nitrogen catabolite repression [Source:SGD;Acc:S000001466]",
+    "direction": "up",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "IX",
+     "end": 407642,
+     "start": 406260,
+     "strand": "-"
+    },
+    "log2FoldChange": 1.65115,
+    "padj": 3.96472e-08,
+    "rank": 18,
+    "resolution": "systematic_name",
+    "systematic_name": "YIR027C",
+    "testable": true
+   },
+   {
+    "Geneid": "YKL163W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "PIR3",
+    "description": "O-glycosylated covalently-bound cell wall protein; required for cell wall stability; expression is cell cycle regulated, peaking in M/G1 and also subject to regulation by the cell integrity pathway; coding sequence contains length polymorphisms in different strains; PIR3 has a paralog, HSP150, that arose from the whole genome duplication [Source:SGD;Acc:S000001646]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XI",
+     "end": 145378,
+     "start": 144401,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.53166,
+    "padj": 1.1521e-10,
+    "rank": 19,
+    "resolution": "systematic_name",
+    "systematic_name": "YKL163W",
+    "testable": true
+   },
+   {
+    "Geneid": "YCR018C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "SRD1",
+    "description": "Protein involved in the processing of pre-rRNA to mature rRNA; contains a C2/C2 zinc finger motif; srd1 mutation suppresses defects caused by the rrp1-1 mutation [Source:SGD;Acc:S000000611]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "III",
+     "end": 148903,
+     "start": 148238,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.50016,
+    "padj": 6.5035e-10,
+    "rank": 20,
+    "resolution": "systematic_name",
+    "systematic_name": "YCR018C",
+    "testable": true
+   },
+   {
+    "Geneid": "YDR134C",
+    "catalog_hit": null,
+    "catalog_note": "not checked - gene identifier not resolved to a systematic name",
+    "common_name": null,
+    "description": null,
+    "direction": "down",
+    "go_match_note": "not checked - gene identifier not resolved to a systematic name",
+    "go_matches": [],
+    "locus": null,
+    "log2FoldChange": -1.48696,
+    "padj": 4.49749e-10,
+    "rank": 21,
+    "resolution": "unresolved",
+    "systematic_name": null,
+    "testable": true
+   },
+   {
+    "Geneid": "YEL008W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": null,
+    "description": "Putative protein of unknown function; conserved among S. cerevisiae strains; YEL008W is not an essential gene; predicted to be involved in metabolism [Source:SGD;Acc:S000000734]",
+    "direction": "up",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "V",
+     "end": 140892,
+     "start": 140512,
+     "strand": "+"
+    },
+    "log2FoldChange": 1.42939,
+    "padj": 0.0138659,
+    "rank": 22,
+    "resolution": "systematic_name",
+    "systematic_name": "YEL008W",
+    "testable": true
+   },
+   {
+    "Geneid": "YMR008C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "PLB1",
+    "description": "Phospholipase B (lysophospholipase) involved in lipid metabolism; required for efficient acyl chain remodeling of newly synthesized phosphatidylethanolamine-derived phosphatidylcholine; required for deacylation of phosphatidylcholine and phosphatidylethanolamine but not phosphatidylinositol; PLB1 has a paralog, PLB3, that arose from the whole genome duplication [Source:SGD;Acc:S000004610]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XIII",
+     "end": 282584,
+     "start": 280590,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.32816,
+    "padj": 0.0398157,
+    "rank": 23,
+    "resolution": "systematic_name",
+    "systematic_name": "YMR008C",
+    "testable": true
+   },
+   {
+    "Geneid": "YDR345C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "HXT3",
+    "description": "Low affinity glucose transporter of the major facilitator superfamily; expression is induced in low or high glucose conditions; HXT3 has a paralog, HXT5, that arose from the whole genome duplication [Source:SGD;Acc:S000002753]",
+    "direction": "down",
+    "go_match_note": null,
+    "go_matches": [
+     {
+      "caveat": null,
+      "go_id": "GO:0008645",
+      "name": "Hexose transport"
+     }
+    ],
+    "locus": {
+     "chromosome": "IV",
+     "end": 1164660,
+     "start": 1162957,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.26623,
+    "padj": 9.693070000000001e-29,
+    "rank": 24,
+    "resolution": "systematic_name",
+    "systematic_name": "YDR345C",
+    "testable": true
+   },
+   {
+    "Geneid": "YOL162W",
+    "catalog_hit": {
+     "condition": "high ethanol / high temp / high glucose / high salt (multiple stress)",
+     "doi": "10.1186/s13068-022-02109-x",
+     "intervention": "knockout",
+     "quantified_effect": "not consistently improved (e.g. 56.39% of KF-7 ethanol at 44C)",
+     "source": "Wang et al. 2022 Biotechnol Biofuels Bioprod 15:11",
+     "status": "primary"
+    },
+    "catalog_note": null,
+    "common_name": null,
+    "description": "Putative protein of unknown function; member of the Dal5p subfamily of the major facilitator family [Source:SGD;Acc:S000005522]",
+    "direction": "up",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XV",
+     "end": 10766,
+     "start": 10119,
+     "strand": "+"
+    },
+    "log2FoldChange": 1.25926,
+    "padj": 0.000393823,
+    "rank": 25,
+    "resolution": "systematic_name",
+    "systematic_name": "YOL162W",
+    "testable": true
+   },
+   {
+    "Geneid": "YOR108W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "LEU9",
+    "description": "Alpha-isopropylmalate synthase II (2-isopropylmalate synthase); catalyzes the first step in the leucine biosynthesis pathway; the minor isozyme, responsible for the residual alpha-IPMS activity detected in a leu4 null mutant; LEU9 has a paralog, LEU4, that arose from the whole genome duplication [Source:SGD;Acc:S000005634]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XV",
+     "end": 524841,
+     "start": 523027,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.25786,
+    "padj": 2.54647e-12,
+    "rank": 26,
+    "resolution": "systematic_name",
+    "systematic_name": "YOR108W",
+    "testable": true
+   },
+   {
+    "Geneid": "YOR004W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "UTP23",
+    "description": "Component of the small subunit processome; involved in 40S ribosomal subunit biogenesis; interacts with snR30 and is required for dissociation of snR30 from large pre-ribosomal particles; has homology to PINc domain protein Fcf1p, although the PINc domain of Utp23p is not required for function; essential protein [Source:SGD;Acc:S000005530]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XV",
+     "end": 334356,
+     "start": 333592,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.22748,
+    "padj": 9.76806e-06,
+    "rank": 27,
+    "resolution": "systematic_name",
+    "systematic_name": "YOR004W",
+    "testable": true
+   },
+   {
+    "Geneid": "YAR015W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "ADE1",
+    "description": "N-succinyl-5-aminoimidazole-4-carboxamide ribotide synthetase; required for 'de novo' purine nucleotide biosynthesis; red pigment accumulates in mutant cells deprived of adenine; protein abundance increases in response to DNA replication stress [Source:SGD;Acc:S000000070]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "I",
+     "end": 170295,
+     "start": 169375,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.22434,
+    "padj": 0.000129133,
+    "rank": 28,
+    "resolution": "systematic_name",
+    "systematic_name": "YAR015W",
+    "testable": true
+   },
+   {
+    "Geneid": "YJL200C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "ACO2",
+    "description": "Putative mitochondrial aconitase isozyme; similarity to Aco1p, an aconitase required for the TCA cycle; expression induced during growth on glucose, by amino acid starvation via Gcn4p, and repressed on ethanol [Source:SGD;Acc:S000003736]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "X",
+     "end": 58813,
+     "start": 56444,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.22048,
+    "padj": 4.04521e-11,
+    "rank": 29,
+    "resolution": "systematic_name",
+    "systematic_name": "YJL200C",
+    "testable": true
+   },
+   {
+    "Geneid": "YOR359W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "VTS1",
+    "description": "Flap-structured DNA-binding and RNA-binding protein; stimulates deadenylation-dependent mRNA degradation mediated by the CCR4-NOT deadenylase complex; member of the Smaug (Smg) family of post-transcriptional regulators which bind RNA through a conserved sterile alpha motif (SAM) domain that interacts with Smg recognition element (SREs) containing transcripts; stimulates Dna2p endonuclease activity [Source:SGD;Acc:S000005886]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XV",
+     "end": 1012760,
+     "start": 1011189,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.1209,
+    "padj": 0.00349145,
+    "rank": 30,
+    "resolution": "systematic_name",
+    "systematic_name": "YOR359W",
+    "testable": true
+   },
+   {
+    "Geneid": "YHR128W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "FUR1",
+    "description": "Uracil phosphoribosyltransferase; synthesizes UMP from uracil; involved in the pyrimidine salvage pathway [Source:SGD;Acc:S000001170]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "VIII",
+     "end": 362765,
+     "start": 362115,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.11288,
+    "padj": 8.98539e-14,
+    "rank": 31,
+    "resolution": "systematic_name",
+    "systematic_name": "YHR128W",
+    "testable": true
+   },
+   {
+    "Geneid": "YPR112C",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "MRD1",
+    "description": "Essential conserved small ribosomal subunit (40s) synthesis factor; component of the 90S preribosome; required for production of 18S rRNA and small ribosomal subunit; contains five consensus RNA-binding domains and binds to the pre-rRNA at two sites within the 18S region [Source:SGD;Acc:S000006316]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XVI",
+     "end": 751919,
+     "start": 749256,
+     "strand": "-"
+    },
+    "log2FoldChange": -1.04278,
+    "padj": 0.00146432,
+    "rank": 32,
+    "resolution": "systematic_name",
+    "systematic_name": "YPR112C",
+    "testable": true
+   },
+   {
+    "Geneid": "YMR042W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "ARG80",
+    "description": "Transcription factor involved in regulating arginine-responsive genes; acts with Arg81p and Arg82p [Source:SGD;Acc:S000004645]",
+    "direction": "up",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "XIII",
+     "end": 353136,
+     "start": 352603,
+     "strand": "+"
+    },
+    "log2FoldChange": 1.03166,
+    "padj": 2.98093e-10,
+    "rank": 33,
+    "resolution": "systematic_name",
+    "systematic_name": "YMR042W",
+    "testable": true
+   },
+   {
+    "Geneid": "YJR048W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "CYC1",
+    "description": "Cytochrome c, isoform 1; also known as iso-1-cytochrome c; electron carrier of mitochondrial intermembrane space that transfers electrons from ubiquinone-cytochrome c oxidoreductase to cytochrome c oxidase during cellular respiration; CYC1 has a paralog, CYC7, that arose from the whole genome duplication; human homolog CYC1 can complement yeast null mutant; mutations in human CYC1 cause insulin-responsive hyperglycemia [Source:SGD;Acc:S000003809]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "X",
+     "end": 526664,
+     "start": 526335,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.01938,
+    "padj": 7.46359e-07,
+    "rank": 34,
+    "resolution": "systematic_name",
+    "systematic_name": "YJR048W",
+    "testable": true
+   },
+   {
+    "Geneid": "YDL060W",
+    "catalog_hit": null,
+    "catalog_note": "absent from the literature catalogue (4-entry list)",
+    "common_name": "TSR1",
+    "description": "Protein required for processing of 20S pre-rRNA in the cytoplasm; associates with pre-40S ribosomal particles; inhibits the premature association of 60S subunits with assembling 40S subunits in the cytoplasm; similar to Bms1p; relocalizes from nucleus to cytoplasm upon DNA replication stress [Source:SGD;Acc:S000002218]",
+    "direction": "down",
+    "go_match_note": "no match among the terms checked",
+    "go_matches": [],
+    "locus": {
+     "chromosome": "IV",
+     "end": 343985,
+     "start": 341619,
+     "strand": "+"
+    },
+    "log2FoldChange": -1.00463,
+    "padj": 0.000242214,
+    "rank": 35,
+    "resolution": "systematic_name",
+    "systematic_name": "YDL060W",
+    "testable": true
+   }
+  ]
+ },
+ "reference_files_sha256": "4a5f62f01747236f0e206fdb590d9ec9e22b8d9745b6315fa6ba1c85700bb50a",
+ "result": {
+  "de_table": [
+   {
+    "Geneid": "15S_rRNA",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.63576,
+    "padj": 0.0121002,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "21S_rRNA",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.06048,
+    "padj": 4.80617e-05,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "HRA1",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.372834,
+    "padj": 0.851702,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "Q0045",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.307882,
+    "padj": null,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "Q0060",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.62446,
+    "padj": null,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "Q0085",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.4557,
+    "padj": null,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YAL019W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.428722,
+    "padj": 0.134411,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YAL048C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.190422,
+    "padj": 0.633386,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YAR015W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.22434,
+    "padj": 0.000129133,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YAR029W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0953442,
+    "padj": 0.905497,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBL014C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0546925,
+    "padj": 0.885122,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBL048W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.547827,
+    "padj": 0.40985,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBL083C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 1.01612,
+    "padj": 0.564229,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR002C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.381421,
+    "padj": 0.0716384,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR037C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.151728,
+    "padj": 0.583511,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR072C-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.861596,
+    "padj": 0.600192,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR107C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0228924,
+    "padj": 0.939873,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR140C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.050915,
+    "padj": 0.83277,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR176W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.157598,
+    "padj": 0.579413,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR206W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0164058,
+    "padj": 0.98254,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR240C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.477824,
+    "padj": 0.146113,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YBR276C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0521094,
+    "padj": 0.848531,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YCL008C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0837426,
+    "padj": 0.852098,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YCL049C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.540402,
+    "padj": 0.0024739,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YCR018C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.50016,
+    "padj": 6.5035e-10,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YCR050C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.41646,
+    "padj": 0.801104,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YCR093W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.354529,
+    "padj": 0.0291844,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDL021W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.636576,
+    "padj": 0.0256368,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDL060W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.00463,
+    "padj": 0.000242214,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDL095W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.157753,
+    "padj": 0.502324,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDL130W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.324228,
+    "padj": 0.0121169,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDL165W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0781374,
+    "padj": 0.786399,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDL202W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.264633,
+    "padj": 0.153801,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDL238C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.405696,
+    "padj": 0.241607,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR007W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0210627,
+    "padj": 0.944009,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR024W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.723228,
+    "padj": 0.359866,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR058C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.687699,
+    "padj": 0.00306634,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR093W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0146349,
+    "padj": 0.968181,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR127W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.230018,
+    "padj": 0.437172,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR134C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.48696,
+    "padj": 4.49749e-10,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR165W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.907389,
+    "padj": 0.00016027,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR196C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0915668,
+    "padj": 0.675072,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR232W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.394793,
+    "padj": 0.0165545,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR265W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.105324,
+    "padj": 0.679969,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR305C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.137438,
+    "padj": 0.575871,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR337W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0751,
+    "padj": 0.785682,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR342C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.84541,
+    "padj": 2.4470199999999998e-27,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR343C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.65375,
+    "padj": 2.79974e-25,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR345C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.26623,
+    "padj": 9.693070000000001e-29,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR374W-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.631447,
+    "padj": 0.0354405,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR408C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.358826,
+    "padj": 0.24971,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR447C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.4494,
+    "padj": 0.00378701,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR484W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.144715,
+    "padj": 0.602092,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YDR519W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.161245,
+    "padj": 0.439722,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YEL008W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 1.42939,
+    "padj": 0.0138659,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YEL043W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0780794,
+    "padj": 0.782943,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YEL075W-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0597384,
+    "padj": 0.95761,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YER030W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.444252,
+    "padj": 0.0311679,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YER060W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.17909,
+    "padj": 0.423294,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YER088C-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0153366,
+    "padj": 0.980799,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YER122C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.3123,
+    "padj": 0.0252856,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YER153C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0361467,
+    "padj": 0.951165,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YER185W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.104667,
+    "padj": 0.853766,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YFL014W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.02524,
+    "padj": 9.24523e-07,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YFL027C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0737192,
+    "padj": 0.773521,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YFL061W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.357086,
+    "padj": 0.372777,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YFR028C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0269903,
+    "padj": 0.91359,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YFR053C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.8928,
+    "padj": 0.00135234,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL003C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.26731,
+    "padj": 0.109771,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL037C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.372037,
+    "padj": 0.100111,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL074C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.351542,
+    "padj": 0.671232,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL111W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.332276,
+    "padj": 0.216356,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL147C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.494937,
+    "padj": 0.0126739,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL184C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.023427,
+    "padj": 0.989808,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL220W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.173504,
+    "padj": 0.424298,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGL256W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.373549,
+    "padj": 0.0125838,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR028W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.255981,
+    "padj": 0.24088,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR062C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0651472,
+    "padj": 0.808392,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR087C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 2.8896,
+    "padj": 9.789170000000001e-24,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR100W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.221948,
+    "padj": 0.215584,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR135W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.105446,
+    "padj": 0.62219,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR168C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.273587,
+    "padj": 0.329731,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR202C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.353559,
+    "padj": 0.0504296,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR238C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0484319,
+    "padj": 0.853766,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YGR275W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0618905,
+    "padj": 0.783744,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHL014C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.200164,
+    "padj": 0.570508,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHL020C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.822328,
+    "padj": 4.06108e-07,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHL047C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.73705,
+    "padj": 1.14351e-31,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHR028W-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 1.79975,
+    "padj": 0.422703,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHR061C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.598565,
+    "padj": 0.00227469,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHR091C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.147305,
+    "padj": 0.525612,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHR092C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.40586,
+    "padj": 9.9065e-31,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHR128W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.11288,
+    "padj": 8.98539e-14,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHR160C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.113636,
+    "padj": 0.786765,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YHR194W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.345332,
+    "padj": 0.0444508,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YIL002W-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.206594,
+    "padj": 0.390834,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YIL034C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0464152,
+    "padj": 0.871915,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YIL068C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0555459,
+    "padj": 0.846818,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YIL102C-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.179703,
+    "padj": 0.678555,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YIL136W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.353373,
+    "padj": 0.315551,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YIL171W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.899209,
+    "padj": 0.0485054,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YIR027C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 1.65115,
+    "padj": 3.96472e-08,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJL020C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.342887,
+    "padj": 0.314898,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJL057C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0349246,
+    "padj": 0.902873,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJL092W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0397432,
+    "padj": 0.869854,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJL127C-B",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.21254,
+    "padj": 0.440072,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJL153C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.652634,
+    "padj": 0.0303813,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJL161W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0240434,
+    "padj": 0.956294,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJL200C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.22048,
+    "padj": 4.04521e-11,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJR009C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0499944,
+    "padj": 0.880576,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJR048W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.01938,
+    "padj": 7.46359e-07,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJR085C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.353538,
+    "padj": 0.0777867,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJR119C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.296105,
+    "padj": 0.464689,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YJR153W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.386053,
+    "padj": 0.232275,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKL025C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.188712,
+    "padj": 0.320158,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKL059C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0419261,
+    "padj": 0.870706,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKL062W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.21501,
+    "padj": 7.165820000000001e-40,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKL094W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0775387,
+    "padj": 0.725578,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKL127W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0346219,
+    "padj": 0.886184,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKL163W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.53166,
+    "padj": 1.1521e-10,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKL198C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.21984,
+    "padj": 0.438704,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKR012C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.407866,
+    "padj": 0.581712,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKR051W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.180843,
+    "padj": 0.438219,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YKR087C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.284431,
+    "padj": 0.196772,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLL015W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0533072,
+    "padj": 0.801104,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLL052C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.43211,
+    "padj": 8.27819e-19,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR023C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0501382,
+    "padj": 0.815418,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR058C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.98534,
+    "padj": 0.00358044,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR094C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0659698,
+    "padj": 0.812763,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR128W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.135647,
+    "padj": 0.671855,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR157C-B",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.29106,
+    "padj": 6.0721e-62,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR191W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.28892,
+    "padj": 0.149849,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR227C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.170461,
+    "padj": 0.495967,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR262C-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0281114,
+    "padj": 0.914765,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR296W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 3.09504,
+    "padj": 0.0567721,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR334C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.30367,
+    "padj": null,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR367W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0805104,
+    "padj": 0.697837,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR403W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.362884,
+    "padj": 0.10202,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YLR437C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.00233569,
+    "padj": 0.993915,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YML006C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.247865,
+    "padj": 0.266802,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YML039W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.34437,
+    "padj": 5.67612e-59,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YML074C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.00934519,
+    "padj": 0.982256,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YML107C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.153981,
+    "padj": 0.533844,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR008C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.32816,
+    "padj": 0.0398157,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR042W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 1.03166,
+    "padj": 2.98093e-10,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR077C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.187972,
+    "padj": 0.506303,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR111C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.432127,
+    "padj": 0.0176076,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR143W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.311656,
+    "padj": 0.0512441,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR175W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.489288,
+    "padj": 0.402434,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR206W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.482151,
+    "padj": 0.182319,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR241W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.10368,
+    "padj": 0.658908,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR274C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.320695,
+    "padj": 0.376235,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YMR307W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.504363,
+    "padj": 0.000642045,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL017C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.458806,
+    "padj": 0.752419,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL052W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.118204,
+    "padj": 0.646536,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL088W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.342747,
+    "padj": 0.112853,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL124W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.206836,
+    "padj": 0.424742,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL157W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0306994,
+    "padj": 0.877453,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL193W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.489528,
+    "padj": 0.00162898,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL230C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.202398,
+    "padj": 0.491654,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL266W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0624485,
+    "padj": 0.95891,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNL302C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.443813,
+    "padj": 0.0205366,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNR001C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.00100869,
+    "padj": 0.996881,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNR035C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.157079,
+    "padj": 0.421848,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YNR072W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.433945,
+    "padj": 0.246728,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOL028C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.110943,
+    "padj": 0.707001,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOL052C-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -2.44872,
+    "padj": 4.55496e-15,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOL064C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.036689,
+    "padj": 0.914727,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOL086C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.253195,
+    "padj": 0.457169,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOL099C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.834226,
+    "padj": 0.535467,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOL134C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.69611,
+    "padj": 0.19283,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOL162W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 1.25926,
+    "padj": 0.000393823,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR004W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.22748,
+    "padj": 9.76806e-06,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR035C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0244969,
+    "padj": 0.921135,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR072W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.131488,
+    "padj": 0.899226,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR108W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.25786,
+    "padj": 2.54647e-12,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR143C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.261152,
+    "padj": 0.52834,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR178C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.65709,
+    "padj": 1.25441e-26,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR180C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0246671,
+    "padj": 0.951165,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR215C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.399475,
+    "padj": 0.0453751,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR252W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.552616,
+    "padj": 0.0544188,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR288C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.477265,
+    "padj": 0.0195996,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR290C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -7.57778,
+    "padj": 4.64792e-128,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR321W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.171093,
+    "padj": 0.480428,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YOR359W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.1209,
+    "padj": 0.00349145,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL001W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0911771,
+    "padj": 0.770173,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL037C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.190037,
+    "padj": 0.424135,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL072W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.329819,
+    "padj": 0.232534,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL108W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0461003,
+    "padj": 0.906256,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL145C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.296803,
+    "padj": 0.0674238,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL180W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.32382,
+    "padj": 0.195639,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL214C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.102653,
+    "padj": 0.593245,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPL249C-A",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.233479,
+    "padj": 0.545691,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPR001W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.450807,
+    "padj": 0.0801622,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPR034W",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.0260989,
+    "padj": 0.908344,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPR073C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.276029,
+    "padj": 0.110505,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPR112C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -1.04278,
+    "padj": 0.00146432,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPR146C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.336016,
+    "padj": 0.235663,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "YPR179C",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": 0.238362,
+    "padj": 0.423294,
+    "pvalue": null,
+    "stat": null
+   },
+   {
+    "Geneid": "snR19",
+    "baseMean": null,
+    "lfcSE": null,
+    "log2FoldChange": -0.0402699,
+    "padj": 0.951165,
+    "pvalue": null,
+    "stat": null
+   }
+  ],
+  "evidence_type": "measured",
+  "provenance": {
+   "contrast_label": "Snf2_vs_WT",
+   "filters_applied_by_us": [],
+   "filters_unknown_upstream": [
+    "low_count_drop"
+   ],
+   "input_path": "precomputed",
+   "reference_group": "WT",
+   "sample_roles": {},
+   "test_group": "Snf2"
+  }
+ }
+}

@@ -1774,3 +1774,7 @@ html.present .team-line { font-size: 24px; }
 @media (max-width: 40rem) { #present-link { display: none; } }
 html.present :is(p, li, dd, figcaption), .tool-rows .tool-row { max-width: none; }
 html.present .lead { max-width: 62ch; }
+
+.hosted-notice { margin: var(--space-4) 0 0; padding: 12px 16px; background: var(--flag-surface); color: var(--flag-text); }
+.hosted-notice a { color: inherit; }
+html.present .hosted-notice { display: none; }

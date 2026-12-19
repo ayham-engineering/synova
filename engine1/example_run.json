@@ -1,0 +1,1747 @@
+{
+ "parameters": [
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae CEN.PK113-7D, wild type"
+    ],
+    [
+     "Air",
+     "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold"
+    ],
+    [
+     "How it was grown",
+     "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank"
+    ],
+    [
+     "Medium",
+     "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose"
+    ],
+    [
+     "Acidity (pH)",
+     "4 (held with 14% ammonia solution)"
+    ],
+    [
+     "Temperature",
+     "30 \u00b0C"
+    ]
+   ],
+   "doi": "10.1186/1475-2859-9-36",
+   "key": "mu_max",
+   "label": "Maximum growth rate (\u00b5max)",
+   "location": "Table 3, row \u03bcmax, column WT (0.35 \u00b1 0.02 h\u207b\u00b9); repeated in the Results section 'Impact of reduced GPDH activity on fermentation kinetic parameters'",
+   "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it.",
+   "note": "Maximum specific growth rate of the wild type in the paper's growth phase (about 20 h). The published spread is a standard deviation as the paper prints it (\u00b1 0.02).",
+   "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+   "spread": "\u00b1 0.02 1/h, a standard deviation as the paper prints it",
+   "tag": "paper",
+   "unit": "1/h",
+   "value": "0.35",
+   "verification_how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+   "verification_label": "Full text read",
+   "verification_level": "full_text",
+   "warning_label": "Aerated fed-batch"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Commercial active dry yeast Saf-Levure (Lesaffre); the strain is not named"
+    ],
+    [
+     "Air",
+     "Microaeration (1 volume of air per volume of medium per minute) for the first 2 hours, then no air"
+    ],
+    [
+     "How it was grown",
+     "Batch, 2 L stirred tank with 1 L of medium, 250 rpm"
+    ],
+    [
+     "Medium",
+     "Rich medium: 25 g/L glucose, 20 g/L peptone and 10 g/L yeast extract, with a mixture of glycerol, acetic acid and succinic acid added at 0 to 60 g/L"
+    ],
+    [
+     "Acidity (pH)",
+     "4.5 (held with 0.1 M NaOH)"
+    ],
+    [
+     "Temperature",
+     "30 \u00b0C"
+    ]
+   ],
+   "doi": "10.1021/acsomega.0c04025",
+   "key": "Ks",
+   "label": "Sugar level for half-speed growth (Ks)",
+   "location": "Results and Discussion, 'Effect of Byproducts on Alcoholic Fermentation' (Ks 'ranged between 11.4 to 11.7 g/L'); Figure 5",
+   "mismatch": "Measured for a commercial dry yeast of unnamed strain in a rich medium that also held added by-products, starting with two hours of air. Rich medium and by-products can change how a yeast uses sugar, so the value may not match plain sugar medium. It describes the culture as a whole, not one protein that carries sugar into the cell. It also comes from a yeast and medium not known to be the same as those behind the sugar-inhibition level (Ki,S), so the two together may describe no single yeast.",
+   "note": "The sugar level at which growth runs at half its top speed (the paper calls it the half-velocity constant of its Monod model). The paper reports it as a range, 11.4 to 11.7 g/L, across the by-product concentrations it tested, and does not say which concentration gives which end. The model uses 11.4, the lower end.",
+   "source": "Zentou H et al. (2021) ACS Omega 6:4137-4146",
+   "spread": "11.4 to 11.7 g/L, the range the paper reports",
+   "tag": "paper",
+   "unit": "g/L",
+   "value": "11.4",
+   "verification_how": "Read in the full text on PubMed Central (PMC7906595) on 2026-10-19.",
+   "verification_label": "Full text read",
+   "verification_level": "full_text",
+   "warning_label": "Check the conditions"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae; the strain is not stated in the abstract"
+    ],
+    [
+     "Air",
+     "Not stated in the abstract"
+    ],
+    [
+     "How it was grown",
+     "Batch (the title says ethanol batch fermentation)"
+    ],
+    [
+     "Medium",
+     "Not stated in the abstract"
+    ],
+    [
+     "Acidity (pH)",
+     "Not stated in the abstract"
+    ],
+    [
+     "Temperature",
+     "Not stated in the abstract"
+    ]
+   ],
+   "doi": "10.1002/bit.260400213",
+   "key": "Ki_S",
+   "label": "Sugar level at which sugar starts to slow growth (Ki,S)",
+   "location": "Abstract: 'Substrate inhibition was found to occur when substrate concentration is above 150 g/L'",
+   "mismatch": "The paper reports a sugar level above which sugar began to slow the yeast, not a fitted constant. Setting the model's constant equal to it is the team's choice. Strain, air, medium, pH and temperature are not in the part we could read. It also comes from a yeast and medium not known to be the same as those behind the half-speed sugar level (Ks), so the two together may describe no single yeast.",
+   "note": "ASSUMPTION. The abstract gives a sugar level above which sugar began to slow the yeast (150 g/L), not the constant this model needs. Using that level as the constant is the team's choice. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found no paper whose reachable text gives a fitted value of this constant for the yeast behind the other values.",
+   "source": "Thatipamala R, Rohani S, Hill GA (1992) Biotechnol Bioeng 40:289-297",
+   "spread": "None published",
+   "tag": "choice",
+   "unit": "g/L",
+   "value": "150",
+   "verification_how": "The abstract on PubMed (PMID 18601115) was read on 2026-10-19; the full text is behind a paywall and was not reached.",
+   "verification_label": "Abstract only",
+   "verification_level": "abstract_only",
+   "warning_label": "Check the conditions"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae CEN.PK113-7D, wild type"
+    ],
+    [
+     "Air",
+     "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold"
+    ],
+    [
+     "How it was grown",
+     "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank"
+    ],
+    [
+     "Medium",
+     "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose"
+    ],
+    [
+     "Acidity (pH)",
+     "4 (held with 14% ammonia solution)"
+    ],
+    [
+     "Temperature",
+     "30 \u00b0C"
+    ]
+   ],
+   "doi": "10.1186/1475-2859-9-36",
+   "key": "Pmax_x",
+   "label": "Ethanol level that stops growth (Pmax,x)",
+   "location": "Table 3, row Pcritical/\u03bc, column WT (87 \u00b1 3 g/L); Results, 'Impact of reduced GPDH activity on ethanol tolerance'",
+   "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. For comparison, another strain in an anaerobic batch was predicted to stop growing above 112 g/L ethanol (Luong 1985, abstract only). The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they may describe no single yeast.",
+   "note": "The paper's Pcritical/\u03bc, the ethanol concentration at which growth stopped.",
+   "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+   "spread": "\u00b1 3 g/L, a standard deviation as the paper prints it",
+   "tag": "paper",
+   "unit": "g/L",
+   "value": "87",
+   "verification_how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+   "verification_label": "Full text read",
+   "verification_level": "full_text",
+   "warning_label": "Aerated fed-batch"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae NRRL-Y-132 (abstract)"
+    ],
+    [
+     "Air",
+     "Not stated in the abstract for the ethanol work (the abstract mentions aerobic and anaerobic conditions only for the sugar work)"
+    ],
+    [
+     "How it was grown",
+     "Batch and continuous chemostat cultures with ethanol added to the feed (abstract)"
+    ],
+    [
+     "Medium",
+     "Not stated in the abstract (the title concerns cellulose hydrolysate)"
+    ],
+    [
+     "Acidity (pH)",
+     "Not stated in the abstract"
+    ],
+    [
+     "Temperature",
+     "Not stated in the abstract"
+    ]
+   ],
+   "doi": "10.1002/bit.260210808",
+   "key": "n_x",
+   "label": "How sharply ethanol slows growth (nx)",
+   "location": "Abstract: 'A linear kinetic pattern for growth and product formation was observed according to \u03bc = \u03bcm (1 \u2013 P/Pm)'. The abstract supports the straight-line form for one strain; it does not fit an exponent for CEN.PK113-7D",
+   "mismatch": "The straight line was reported for another yeast strain (NRRL-Y-132), not for CEN.PK113-7D, and the aeration, medium, pH and temperature are not in the abstract. Luong (1985) writes the relation with an exponent for a third strain (ATCC 4126) and the abstract gives no value, so an exponent other than 1 is possible. Read the sensitivity rows below before relying on the model's ethanol effect on growth.",
+   "note": "ASSUMPTION. n = 1 means the growth rate falls in a straight line from its full value to zero as ethanol rises to its limit. The abstract of Ghose and Tyagi (1979) reports a straight-line pattern for one other yeast strain, and Luong (1985) writes the same relation with an exponent whose value the abstract does not give. The value for the yeast behind the other values is the team's choice. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found no paper that fits it for CEN.PK113-7D.",
+   "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420",
+   "spread": "None published",
+   "tag": "choice",
+   "unit": "no unit (a plain number)",
+   "value": "1",
+   "verification_how": "The abstract was read on 2026-10-19 in a Consensus search result. A PubMed search for the paper returned nothing, and its Wiley page refused access (HTTP 403), so the full text was not reached. The team's earlier sourcing document for the retired engine (docs/research/engine1-kinetic-parameters-sourcing.md) recorded a full-text read; that was not re-checked.",
+   "verification_label": "Abstract only",
+   "verification_level": "abstract_only",
+   "warning_label": "Check the conditions"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae CEN.PK113-7D (from a summarised page, not read directly)"
+    ],
+    [
+     "Air",
+     "Anaerobic (the abstract says anaerobic; the nitrogen bubbling comes from the summarised page)"
+    ],
+    [
+     "How it was grown",
+     "Chemostats (a tank fed fresh medium at a steady rate, so growth stays slow) with glucose as the limiting sugar, at dilution rates 0.025 to 0.20 per hour for the maintenance value, and retentostats (the same tank with the cells held back so none wash out) (abstract)"
+    ],
+    [
+     "Medium",
+     "Synthetic medium with glucose as the limiting sugar, plus vitamins, ergosterol and Tween-80, growth factors yeast need without air (from a summarised page, not read directly)"
+    ],
+    [
+     "Acidity (pH)",
+     "5.0, held with 2 M potassium hydroxide (from a summarised page, not read directly)"
+    ],
+    [
+     "Temperature",
+     "30 \u00b0C (from a summarised page, not read directly)"
+    ]
+   ],
+   "doi": "10.1128/aem.00429-09",
+   "key": "m_s",
+   "label": "Sugar used just to stay alive (ms)",
+   "location": "Abstract (0.50 mmol of glucose per g of biomass per hour); the same value is given in the Results, 'Maintenance energy requirement in anaerobic chemostat cultures', as summarised by a fetch tool. Unit conversion to g by the team",
+   "mismatch": "Measured with sugar as the limiting nutrient and almost no growth, at 30 \u00b0C and pH 5, with no air. A real batch starts with a lot of sugar and ends with a lot of ethanol, and the model uses this value at every temperature. The upkeep cost may be higher under those conditions.",
+   "note": "0.50 mmol of glucose per gram of biomass per hour, converted by the team to grams (\u00d7 180.156 / 1000 = 0.0901 g/g/h).",
+   "source": "Boender LGM et al. (2009) Appl Environ Microbiol 75:5607-5614",
+   "spread": "None published",
+   "tag": "paper",
+   "unit": "g glucose per g dry yeast per hour",
+   "value": "0.0901",
+   "verification_how": "The abstract on PubMed (PMID 19592533) was read directly and gives the value, the anaerobic glucose-limited chemostat cultures and their dilution rates. The strain, medium, pH and temperature come from the PubMed Central page as summarised by a fetch tool, which was not read directly, so they are marked as such.",
+   "verification_label": "Abstract only",
+   "verification_level": "abstract_only",
+   "warning_label": "Check the conditions"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae ATCC 4126"
+    ],
+    [
+     "Air",
+     "Anaerobic"
+    ],
+    [
+     "How it was grown",
+     "Batch"
+    ],
+    [
+     "Medium",
+     "Not stated in the abstract"
+    ],
+    [
+     "Acidity (pH)",
+     "Not stated in the abstract"
+    ],
+    [
+     "Temperature",
+     "Not stated in the abstract"
+    ]
+   ],
+   "doi": "10.1002/bit.260270311",
+   "key": "Pmax_p",
+   "label": "Ethanol level that stops ethanol production (Pmax,p)",
+   "location": "Abstract: 'The ethanol-producing capability of the cells was completely inhibited at 115 g/L ethanol'",
+   "mismatch": "A different strain (ATCC 4126) from the strain behind most other values here (CEN.PK113-7D), and the medium, pH and temperature are not in the part we could read. The growth-stopping level (Pmax,x) and the production-stopping level (Pmax,p) come from different yeasts and conditions, so together they may describe no single yeast.",
+   "note": "Ethanol production completely inhibited at 115 g/L (the abstract also gives 112 g/L as the ethanol concentration above which cells are predicted not to grow, for the same strain).",
+   "source": "Luong JHT (1985) Biotechnol Bioeng 27:280-285",
+   "spread": "None published",
+   "tag": "paper",
+   "unit": "g/L",
+   "value": "115",
+   "verification_how": "The abstract on PubMed (PMID 18553670) was read on 2026-10-19; the full text is behind a paywall and was not reached.",
+   "verification_label": "Abstract only",
+   "verification_level": "abstract_only",
+   "warning_label": "Check the conditions"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae NRRL-Y-132 (abstract)"
+    ],
+    [
+     "Air",
+     "Not stated in the abstract for the ethanol work (the abstract mentions aerobic and anaerobic conditions only for the sugar work)"
+    ],
+    [
+     "How it was grown",
+     "Batch and continuous chemostat cultures with ethanol added to the feed (abstract)"
+    ],
+    [
+     "Medium",
+     "Not stated in the abstract (the title concerns cellulose hydrolysate)"
+    ],
+    [
+     "Acidity (pH)",
+     "Not stated in the abstract"
+    ],
+    [
+     "Temperature",
+     "Not stated in the abstract"
+    ]
+   ],
+   "doi": "10.1002/bit.260210808",
+   "key": "n_p",
+   "label": "How sharply ethanol slows the sugar used for upkeep (np)",
+   "location": "Abstract: 'A linear kinetic pattern for growth and product formation was observed according to ... v = vm (1 \u2013 P/Pm\u2032)'. That is the specific rate of ethanol production, not the maintenance term np acts on here",
+   "mismatch": "The paper's straight line is for ethanol production by another strain (NRRL-Y-132). In this model np acts on the sugar used for upkeep, which no paper read for this step measured, so the value is the team's choice. Aeration, medium, pH and temperature are not in the abstract.",
+   "note": "ASSUMPTION, same basis as nx, with a difference in what it multiplies. In this model np slows the sugar the yeast use just to stay alive (the maintenance term). The abstract of Ghose and Tyagi (1979) reports a straight-line pattern for ethanol production, which is a different quantity, so it does not source this value. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found no paper that gives an exponent for the maintenance term.",
+   "source": "Ghose TK, Tyagi RD (1979) Biotechnol Bioeng 21:1401-1420",
+   "spread": "None published",
+   "tag": "choice",
+   "unit": "no unit (a plain number)",
+   "value": "1",
+   "verification_how": "The abstract was read on 2026-10-19 in a Consensus search result. A PubMed search for the paper returned nothing, and its Wiley page refused access (HTTP 403), so the full text was not reached. The team's earlier sourcing document for the retired engine (docs/research/engine1-kinetic-parameters-sourcing.md) recorded a full-text read; that was not re-checked.",
+   "verification_label": "Abstract only",
+   "verification_level": "abstract_only",
+   "warning_label": "Check the conditions"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae CEN.PK113-7D, wild type"
+    ],
+    [
+     "Air",
+     "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold"
+    ],
+    [
+     "How it was grown",
+     "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank"
+    ],
+    [
+     "Medium",
+     "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose"
+    ],
+    [
+     "Acidity (pH)",
+     "4 (held with 14% ammonia solution)"
+    ],
+    [
+     "Temperature",
+     "30 \u00b0C"
+    ]
+   ],
+   "doi": "10.1186/1475-2859-9-36",
+   "key": "Yxs",
+   "label": "Yeast made per gram of sugar (Yxs)",
+   "location": "Table 3, row Y DCW/glucose, column WT (0.093 \u00b1 0.006 g/g)",
+   "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it.",
+   "note": "Grams of dry yeast per gram of glucose, over the whole run. Published spread: standard deviation 0.006.",
+   "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+   "spread": "\u00b1 0.006 g dry yeast per g glucose, a standard deviation as the paper prints it",
+   "tag": "paper",
+   "unit": "g dry yeast per g glucose",
+   "value": "0.093",
+   "verification_how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+   "verification_label": "Full text read",
+   "verification_level": "full_text",
+   "warning_label": "Aerated fed-batch"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae CEN.PK113-7D, wild type"
+    ],
+    [
+     "Air",
+     "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold"
+    ],
+    [
+     "How it was grown",
+     "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank"
+    ],
+    [
+     "Medium",
+     "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose"
+    ],
+    [
+     "Acidity (pH)",
+     "4 (held with 14% ammonia solution)"
+    ],
+    [
+     "Temperature",
+     "30 \u00b0C"
+    ]
+   ],
+   "doi": "10.1186/1475-2859-9-36",
+   "key": "Yps",
+   "label": "Ethanol made per gram of sugar (Yps)",
+   "location": "Table 3, row Y ethanol/glucose (overall), column WT (0.43 \u00b1 0.005 g/g)",
+   "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. The paper's own growth-phase value is 0.41 and its production-phase value 0.47 g/g.",
+   "note": "The paper's overall ethanol yield on glucose, over the whole run (growth phase 0.41, production phase 0.47). The model uses the overall value.",
+   "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+   "spread": "\u00b1 0.005 g ethanol per g glucose, a standard deviation as the paper prints it",
+   "tag": "paper",
+   "unit": "g ethanol per g glucose",
+   "value": "0.43",
+   "verification_how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+   "verification_label": "Full text read",
+   "verification_level": "full_text",
+   "warning_label": "Aerated fed-batch"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Saccharomyces cerevisiae CEN.PK113-7D, wild type"
+    ],
+    [
+     "Air",
+     "Aerated: air bubbled through all the time, with the oxygen dissolved in the liquid kept above 20% of the most it can hold"
+    ],
+    [
+     "How it was grown",
+     "Fed-batch (the paper's Very High Ethanol Performance process): 100 g/L glucose at the start, topped up with a 700 g/L solution whenever it fell below 20 g/L (later to 50 g/L); 3 L in a 5 L tank"
+    ],
+    [
+     "Medium",
+     "Synthetic mineral medium (salts, vitamins, 1 g/L sodium glutamate) with glucose"
+    ],
+    [
+     "Acidity (pH)",
+     "4 (held with 14% ammonia solution)"
+    ],
+    [
+     "Temperature",
+     "30 \u00b0C"
+    ]
+   ],
+   "doi": "10.1186/1475-2859-9-36",
+   "key": "Ygs",
+   "label": "Glycerol made per gram of sugar (Ygs)",
+   "location": "Table 3, row Y glycerol/glucose, column WT (printed as 13 mg/g); Results, 'Impact of reduced GPDH activity on yields' (0.013 g/g)",
+   "mismatch": "Measured in an aerated fed-batch: the tank was fed air all the time and sugar was added in portions. This model simulates one closed batch with no air, so the value may not hold for it. It is also low next to another paper we read: Zentou et al. (2021), a batch with rich medium, gives 0.023 g of glycerol per g of glucose.",
+   "note": "Glycerol made per gram of glucose consumed, over the whole run (not the growth phase, where the paper gives 0.14 g per g of yeast). The table prints '13 \u00b1 0.01' under mg/g, a spread that cannot be in that unit, so no published spread is recorded.",
+   "source": "Pagliardini J et al. (2010) Microb Cell Fact 9:36",
+   "spread": "None published",
+   "tag": "paper",
+   "unit": "g glycerol per g glucose",
+   "value": "0.013",
+   "verification_how": "Read in the full text on PubMed Central (PMC2887396) on 2026-10-19: the Methods, Table 3 and the Results sections quoted in the location.",
+   "verification_label": "Full text read",
+   "verification_level": "full_text",
+   "warning_label": "Aerated fed-batch"
+  },
+  {
+   "conditions": [
+    [
+     "Yeast",
+     "Not applicable (an assumption)"
+    ],
+    [
+     "Air",
+     "Not applicable"
+    ],
+    [
+     "How it was grown",
+     "Not applicable"
+    ],
+    [
+     "Medium",
+     "Not applicable"
+    ],
+    [
+     "Acidity (pH)",
+     "Not applicable"
+    ],
+    [
+     "Temperature",
+     "Not applicable"
+    ]
+   ],
+   "doi": null,
+   "key": "kd",
+   "label": "Yeast death rate (kd)",
+   "location": "Not applicable: no source",
+   "mismatch": "",
+   "note": "ASSUMPTION. No source read gives a death rate for this yeast in a closed batch. Zero means the model assumes no yeast die, which makes long batches look slightly better than they may be. A bounded search on 2026-10-19 (docs/research/engine1-modelling-choices-source-search.md) found papers showing that yeast do die in fermentations, in wine, in a paper-sludge process and in very fast fermentations, but none whose reachable text gives a rate for this yeast in this setting. You can enter your own death rate in the form; the page then labels the run as using your setting.",
+   "source": "No source; the value is zero, which assumes yeast do not die during a batch.",
+   "spread": "None published",
+   "tag": "choice",
+   "unit": "1/h",
+   "value": "0",
+   "verification_how": "No source exists to check: the value is an assumption.",
+   "verification_label": "No source",
+   "verification_level": "no_source",
+   "warning_label": "Check the conditions"
+  }
+ ],
+ "result": {
+  "comparison": null,
+  "conditions": {
+   "duration_h": 72.0,
+   "initial_sugar_g_L": 100.0,
+   "inoculum_g_L": 0.1,
+   "temperature_C": 30.0
+  },
+  "death_rate_is_yours": false,
+  "depleted": true,
+  "no_growth": false,
+  "outputs": [
+   {
+    "label": "Ethanol at the end of the run",
+    "meaning": "The ethanol concentration when the run stops. For a batch that finishes it follows from the sugar you supply and the cited yield.",
+    "tags": [
+     "setting",
+     "paper"
+    ],
+    "unit": "g/L",
+    "value": "43.0"
+   },
+   {
+    "label": "Ethanol when the sugar is used up",
+    "meaning": "What a harvest at the moment of depletion would collect.",
+    "tags": [
+     "setting",
+     "paper"
+    ],
+    "unit": "g/L",
+    "value": "42.6"
+   },
+   {
+    "label": "Time until the sugar is used up (at or below 1 g/L)",
+    "meaning": "How long the batch takes. The 1 g/L threshold is a definition taken from the team's prototype, not a measurement.",
+    "tags": [
+     "setting",
+     "paper",
+     "choice"
+    ],
+    "unit": "h",
+    "value": "26.2"
+   },
+   {
+    "label": "Ethanol made per gram of sugar used",
+    "meaning": "Equal to the cited yield, because the model ties ethanol to sugar use. It is an input, not something the model found.",
+    "tags": [
+     "paper"
+    ],
+    "unit": "g/g",
+    "value": "0.430"
+   },
+   {
+    "label": "That yield as a share of the chemical limit",
+    "meaning": "The limit is 0.511 g of ethanol per gram of sugar (the Gay-Lussac limit).",
+    "tags": [
+     "paper"
+    ],
+    "unit": "%",
+    "value": "84.1"
+   },
+   {
+    "label": "Ethanol made per hour",
+    "meaning": "Ethanol made up to the time the sugar is used up (or the end of the run), divided by that time.",
+    "tags": [
+     "setting",
+     "paper",
+     "choice"
+    ],
+    "unit": "g/L/h",
+    "value": "1.62"
+   },
+   {
+    "label": "Sugar left at the end",
+    "meaning": "More than the threshold means the sugar was not used up in this run.",
+    "tags": [
+     "setting",
+     "paper",
+     "choice"
+    ],
+    "unit": "g/L",
+    "value": "0.0"
+   },
+   {
+    "label": "Yeast at the end",
+    "meaning": "Dry weight of yeast per litre, the biomass.",
+    "tags": [
+     "setting",
+     "paper",
+     "choice"
+    ],
+    "unit": "g/L",
+    "value": "9.1"
+   },
+   {
+    "label": "Glycerol at the end",
+    "meaning": "A by-product the yeast makes alongside ethanol. Its yield is the least certain cited number.",
+    "tags": [
+     "setting",
+     "paper"
+    ],
+    "unit": "g/L",
+    "value": "1.30"
+   }
+  ],
+  "sensitivity": {
+   "ethanol_yield": "0.43",
+   "high_pct": "120",
+   "kd_is_yours": false,
+   "low_pct": "80",
+   "pct": "20%",
+   "rows": [
+    {
+     "base": "26.2",
+     "choice": "Sugar level at which sugar starts to slow growth (Ki,S)",
+     "high": "25.0",
+     "low": "28.0",
+     "moved": "150 g/L, moved to 120 and 180 g/L (80% and 120%)",
+     "read": "Time until the sugar is used up (1 g/L or less)",
+     "reason": "",
+     "tags": [
+      "choice"
+     ],
+     "unit": "h"
+    },
+    {
+     "base": "43.0",
+     "choice": "Ki,S, continued",
+     "high": "43.0",
+     "low": "43.0",
+     "moved": "",
+     "read": "Ethanol at the end of the run",
+     "reason": "",
+     "tags": [],
+     "unit": "g/L"
+    },
+    {
+     "base": "9.1",
+     "choice": "Ki,S, continued",
+     "high": "9.1",
+     "low": "9.1",
+     "moved": "",
+     "read": "Yeast at the end of the run",
+     "reason": "",
+     "tags": [],
+     "unit": "g/L"
+    },
+    {
+     "base": "26.2",
+     "choice": "How sharply ethanol slows growth (nx)",
+     "high": "27.1",
+     "low": "25.4",
+     "moved": "1, moved to 0.8 and 1.2 (80% and 120%)",
+     "read": "Time until the sugar is used up (1 g/L or less)",
+     "reason": "",
+     "tags": [
+      "choice"
+     ],
+     "unit": "h"
+    },
+    {
+     "base": "43.0",
+     "choice": "nx, continued",
+     "high": "43.0",
+     "low": "43.0",
+     "moved": "",
+     "read": "Ethanol at the end of the run",
+     "reason": "",
+     "tags": [],
+     "unit": "g/L"
+    },
+    {
+     "base": "9.1",
+     "choice": "nx, continued",
+     "high": "9.1",
+     "low": "9.1",
+     "moved": "",
+     "read": "Yeast at the end of the run",
+     "reason": "",
+     "tags": [],
+     "unit": "g/L"
+    },
+    {
+     "base": "26.2",
+     "choice": "How sharply ethanol slows the sugar used for upkeep (np)",
+     "high": "26.2",
+     "low": "26.2",
+     "moved": "1, moved to 0.8 and 1.2 (80% and 120%)",
+     "read": "Time until the sugar is used up (1 g/L or less)",
+     "reason": "",
+     "tags": [
+      "choice"
+     ],
+     "unit": "h"
+    },
+    {
+     "base": "43.0",
+     "choice": "np, continued",
+     "high": "43.0",
+     "low": "43.0",
+     "moved": "",
+     "read": "Ethanol at the end of the run",
+     "reason": "",
+     "tags": [],
+     "unit": "g/L"
+    },
+    {
+     "base": "9.1",
+     "choice": "np, continued",
+     "high": "9.1",
+     "low": "9.1",
+     "moved": "",
+     "read": "Yeast at the end of the run",
+     "reason": "",
+     "tags": [],
+     "unit": "g/L"
+    },
+    {
+     "base": "nothing to compare",
+     "choice": "Yeast death rate (kd)",
+     "high": "not computed",
+     "low": "not computed",
+     "moved": "0 1/h has no 20% to move",
+     "read": "All three results",
+     "reason": "A change of 20% of zero is zero, so there is nothing to move. The model's death rate is zero because no source gives one. Enter a death rate above zero in the form and predict the batch again to see how much it matters.",
+     "tags": [
+      "choice"
+     ],
+     "unit": ""
+    }
+   ],
+   "summary": [
+    "Of the choices that could be moved, the sugar level at which sugar starts to slow growth (Ki,S) changes the time until the sugar is used up the most in this run: 28.0 h with it 20% lower and 25.0 h with it 20% higher, against 26.2 h as run, a difference of 3.0 h between those two.",
+    "The yeast death rate is not computed, because it is zero and 20% of zero is zero. Enter a death rate in the form to see it."
+   ],
+   "yeast_yield": "0.093"
+  },
+  "summary": [
+   "With 100.0 g/L of sugar and 0.10 g/L of yeast at the start, at 30.0 \u00b0C for 72.0 h, the model predicts that the sugar is used up after 26.2 h, with 42.6 g/L of ethanol made by then.",
+   "By the end of the run the ethanol is 43.0 g/L."
+  ],
+  "tc": {
+   "axis_y": 430,
+   "band_columns": [
+    {
+     "key": "time_hours",
+     "label": "Time (h)"
+    },
+    {
+     "key": "sugar_g_per_l",
+     "label": "Sugar 5th to 95th percentile (g/L)"
+    },
+    {
+     "key": "ethanol_g_per_l",
+     "label": "Ethanol 5th to 95th percentile (g/L)"
+    },
+    {
+     "key": "glycerol_g_per_l",
+     "label": "Glycerol 5th to 95th percentile (g/L)"
+    },
+    {
+     "key": "biomass_g_per_l",
+     "label": "Biomass 5th to 95th percentile (g/L)"
+    }
+   ],
+   "band_rows": [
+    {
+     "cells": {
+      "biomass_g_per_l": "0.1 to 0.1",
+      "ethanol_g_per_l": "0.0 to 0.0",
+      "glycerol_g_per_l": "0.00 to 0.00",
+      "sugar_g_per_l": "100.0 to 100.0",
+      "time_hours": "0.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "0.2 to 0.2",
+      "ethanol_g_per_l": "0.4 to 0.6",
+      "glycerol_g_per_l": "0.01 to 0.02",
+      "sugar_g_per_l": "98.7 to 99.0",
+      "time_hours": "3.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "0.4 to 0.5",
+      "ethanol_g_per_l": "1.2 to 1.8",
+      "glycerol_g_per_l": "0.04 to 0.06",
+      "sugar_g_per_l": "95.8 to 97.1",
+      "time_hours": "7.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "0.7 to 1.0",
+      "ethanol_g_per_l": "2.8 to 4.4",
+      "glycerol_g_per_l": "0.08 to 0.13",
+      "sugar_g_per_l": "89.7 to 93.5",
+      "time_hours": "10.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "1.3 to 2.2",
+      "ethanol_g_per_l": "5.8 to 10.1",
+      "glycerol_g_per_l": "0.18 to 0.30",
+      "sugar_g_per_l": "76.8 to 86.5",
+      "time_hours": "14.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "2.5 to 4.5",
+      "ethanol_g_per_l": "11.4 to 21.1",
+      "glycerol_g_per_l": "0.34 to 0.62",
+      "sugar_g_per_l": "52.0 to 73.7",
+      "time_hours": "18.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "4.4 to 8.0",
+      "ethanol_g_per_l": "21.2 to 37.5",
+      "glycerol_g_per_l": "0.64 to 1.11",
+      "sugar_g_per_l": "14.6 to 50.9",
+      "time_hours": "21.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "7.2 to 9.5",
+      "ethanol_g_per_l": "35.0 to 43.4",
+      "glycerol_g_per_l": "1.06 to 1.30",
+      "sugar_g_per_l": "0.1 to 18.3",
+      "time_hours": "25.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.0 to 43.9",
+      "glycerol_g_per_l": "1.29 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.6",
+      "time_hours": "28.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "32.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "36.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "39.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "43.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "46.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "50.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "54.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "57.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "61.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "64.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "68.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.0 to 10.0",
+      "ethanol_g_per_l": "42.1 to 43.9",
+      "glycerol_g_per_l": "1.30 to 1.30",
+      "sugar_g_per_l": "0.0 to 0.0",
+      "time_hours": "72.0"
+     }
+    }
+   ],
+   "clip_width": 740,
+   "duration": 72.0,
+   "final": {
+    "biomass_g_per_l": {
+     "band_path": "M56.0 429.3 L87.7 428.5 L119.4 426.8 L151.1 423.2 L182.8 415.5 L214.5 400.3 L246.2 376.6 L277.9 366.9 L309.6 363.5 L341.3 363.1 L373.0 363.1 L404.7 363.1 L436.4 363.1 L468.1 363.1 L499.8 363.1 L531.5 363.1 L563.2 363.1 L594.9 363.1 L626.6 363.1 L658.3 363.1 L690.0 363.1 L690.0 376.7 L658.3 376.7 L626.6 376.7 L594.9 376.7 L563.2 376.7 L531.5 376.7 L499.8 376.7 L468.1 376.7 L436.4 376.7 L404.7 376.7 L373.0 376.7 L341.3 376.7 L309.6 376.8 L277.9 382.0 L246.2 400.4 L214.5 413.5 L182.8 421.2 L151.1 425.3 L119.4 427.6 L87.7 428.7 L56.0 429.3 Z",
+     "end_value": "9.1",
+     "end_y": 373.3,
+     "key": "biomass_g_per_l",
+     "label": "Biomass",
+     "marker": "triangle",
+     "markers": [
+      {
+       "x": 56.0,
+       "y": 429.3
+      },
+      {
+       "x": 182.8,
+       "y": 419.0
+      },
+      {
+       "x": 309.6,
+       "y": 369.3
+      },
+      {
+       "x": 436.4,
+       "y": 369.3
+      },
+      {
+       "x": 563.2,
+       "y": 369.3
+      },
+      {
+       "x": 690.0,
+       "y": 369.3
+      }
+     ],
+     "name": "biomass",
+     "path": "M56.0 429.3 L87.7 428.6 L119.4 427.3 L151.1 424.5 L182.8 419.0 L214.5 408.6 L246.2 390.6 L277.9 371.6 L309.6 369.3 L341.3 369.3 L373.0 369.3 L404.7 369.3 L436.4 369.3 L468.1 369.3 L499.8 369.3 L531.5 369.3 L563.2 369.3 L594.9 369.3 L626.6 369.3 L658.3 369.3 L690.0 369.3"
+    },
+    "ethanol_g_per_l": {
+     "band_path": "M56.0 290.0 L87.7 288.4 L119.4 285.1 L151.1 278.0 L182.8 262.8 L214.5 233.1 L246.2 188.8 L277.9 172.8 L309.6 171.4 L341.3 171.4 L373.0 171.4 L404.7 171.4 L436.4 171.4 L468.1 171.4 L499.8 171.4 L531.5 171.4 L563.2 171.4 L594.9 171.4 L626.6 171.4 L658.3 171.4 L690.0 171.4 L690.0 176.3 L658.3 176.3 L626.6 176.3 L594.9 176.3 L563.2 176.3 L531.5 176.3 L499.8 176.3 L468.1 176.3 L436.4 176.3 L404.7 176.3 L373.0 176.3 L341.3 176.3 L309.6 176.6 L277.9 195.6 L246.2 232.8 L214.5 259.2 L182.8 274.2 L151.1 282.4 L119.4 286.7 L87.7 288.9 L56.0 290.0 Z",
+     "end_value": "43.0",
+     "end_y": 177.9,
+     "key": "ethanol_g_per_l",
+     "label": "Ethanol",
+     "marker": "square",
+     "markers": [
+      {
+       "x": 56.0,
+       "y": 290.0
+      },
+      {
+       "x": 182.8,
+       "y": 270.0
+      },
+      {
+       "x": 309.6,
+       "y": 173.9
+      },
+      {
+       "x": 436.4,
+       "y": 173.9
+      },
+      {
+       "x": 563.2,
+       "y": 173.9
+      },
+      {
+       "x": 690.0,
+       "y": 173.9
+      }
+     ],
+     "name": "ethanol",
+     "path": "M56.0 290.0 L87.7 288.7 L119.4 286.0 L151.1 280.6 L182.8 270.0 L214.5 249.7 L246.2 215.0 L277.9 178.2 L309.6 173.9 L341.3 173.9 L373.0 173.9 L404.7 173.9 L436.4 173.9 L468.1 173.9 L499.8 173.9 L531.5 173.9 L563.2 173.9 L594.9 173.9 L626.6 173.9 L658.3 173.9 L690.0 173.9"
+    },
+    "glycerol_g_per_l": {
+     "band_path": "M56.0 290.0 L87.7 290.0 L119.4 289.9 L151.1 289.6 L182.8 289.2 L214.5 288.3 L246.2 287.0 L277.9 286.5 L309.6 286.5 L341.3 286.5 L373.0 286.5 L404.7 286.5 L436.4 286.5 L468.1 286.5 L499.8 286.5 L531.5 286.5 L563.2 286.5 L594.9 286.5 L626.6 286.5 L658.3 286.5 L690.0 286.5 L690.0 286.5 L658.3 286.5 L626.6 286.5 L594.9 286.5 L563.2 286.5 L531.5 286.5 L499.8 286.5 L468.1 286.5 L436.4 286.5 L404.7 286.5 L373.0 286.5 L341.3 286.5 L309.6 286.5 L277.9 287.1 L246.2 288.3 L214.5 289.1 L182.8 289.5 L151.1 289.8 L119.4 289.9 L87.7 290.0 L56.0 290.0 Z",
+     "end_value": "1.30",
+     "end_y": 290.5,
+     "key": "glycerol_g_per_l",
+     "label": "Glycerol",
+     "marker": "plus",
+     "markers": [
+      {
+       "x": 56.0,
+       "y": 290.0
+      },
+      {
+       "x": 182.8,
+       "y": 289.4
+      },
+      {
+       "x": 309.6,
+       "y": 286.5
+      },
+      {
+       "x": 436.4,
+       "y": 286.5
+      },
+      {
+       "x": 563.2,
+       "y": 286.5
+      },
+      {
+       "x": 690.0,
+       "y": 286.5
+      }
+     ],
+     "name": "glycerol",
+     "path": "M56.0 290.0 L87.7 290.0 L119.4 289.9 L151.1 289.7 L182.8 289.4 L214.5 288.8 L246.2 287.7 L277.9 286.6 L309.6 286.5 L341.3 286.5 L373.0 286.5 L404.7 286.5 L436.4 286.5 L468.1 286.5 L499.8 286.5 L531.5 286.5 L563.2 286.5 L594.9 286.5 L626.6 286.5 L658.3 286.5 L690.0 286.5"
+    },
+    "sugar_g_per_l": {
+     "band_path": "M56.0 20.0 L87.7 22.6 L119.4 27.7 L151.1 37.6 L182.8 56.4 L214.5 91.1 L246.2 152.5 L277.9 240.7 L309.6 288.5 L341.3 290.0 L373.0 290.0 L404.7 290.0 L436.4 290.0 L468.1 290.0 L499.8 290.0 L531.5 290.0 L563.2 290.0 L594.9 290.0 L626.6 290.0 L658.3 290.0 L690.0 290.0 L690.0 290.0 L658.3 290.0 L626.6 290.0 L594.9 290.0 L563.2 290.0 L531.5 290.0 L499.8 290.0 L468.1 290.0 L436.4 290.0 L404.7 290.0 L373.0 290.0 L341.3 290.0 L309.6 290.0 L277.9 289.7 L246.2 250.7 L214.5 149.5 L182.8 82.5 L151.1 47.7 L119.4 31.5 L87.7 23.6 L56.0 20.0 Z",
+     "end_value": "0.0",
+     "end_y": 306.5,
+     "key": "sugar_g_per_l",
+     "label": "Sugar",
+     "marker": "circle",
+     "markers": [
+      {
+       "x": 56.0,
+       "y": 20.0
+      },
+      {
+       "x": 182.8,
+       "y": 66.6
+      },
+      {
+       "x": 309.6,
+       "y": 290.0
+      },
+      {
+       "x": 436.4,
+       "y": 290.0
+      },
+      {
+       "x": 563.2,
+       "y": 290.0
+      },
+      {
+       "x": 690.0,
+       "y": 290.0
+      }
+     ],
+     "name": "sugar",
+     "path": "M56.0 20.0 L87.7 23.1 L119.4 29.4 L151.1 41.9 L182.8 66.6 L214.5 113.7 L246.2 194.5 L277.9 280.0 L309.6 290.0 L341.3 290.0 L373.0 290.0 L404.7 290.0 L436.4 290.0 L468.1 290.0 L499.8 290.0 L531.5 290.0 L563.2 290.0 L594.9 290.0 L626.6 290.0 L658.3 290.0 L690.0 290.0"
+    }
+   },
+   "final_time": "72.0",
+   "final_values": {
+    "biomass_g_per_l": "9.1",
+    "ethanol_g_per_l": "43.0",
+    "glycerol_g_per_l": "1.30",
+    "sugar_g_per_l": "0.0"
+   },
+   "height": 480,
+   "lower": {
+    "bottom": 430,
+    "series": [
+     {
+      "band_path": "M56.0 429.3 L87.7 428.5 L119.4 426.8 L151.1 423.2 L182.8 415.5 L214.5 400.3 L246.2 376.6 L277.9 366.9 L309.6 363.5 L341.3 363.1 L373.0 363.1 L404.7 363.1 L436.4 363.1 L468.1 363.1 L499.8 363.1 L531.5 363.1 L563.2 363.1 L594.9 363.1 L626.6 363.1 L658.3 363.1 L690.0 363.1 L690.0 376.7 L658.3 376.7 L626.6 376.7 L594.9 376.7 L563.2 376.7 L531.5 376.7 L499.8 376.7 L468.1 376.7 L436.4 376.7 L404.7 376.7 L373.0 376.7 L341.3 376.7 L309.6 376.8 L277.9 382.0 L246.2 400.4 L214.5 413.5 L182.8 421.2 L151.1 425.3 L119.4 427.6 L87.7 428.7 L56.0 429.3 Z",
+      "end_value": "9.1",
+      "end_y": 373.3,
+      "key": "biomass_g_per_l",
+      "label": "Biomass",
+      "marker": "triangle",
+      "markers": [
+       {
+        "x": 56.0,
+        "y": 429.3
+       },
+       {
+        "x": 182.8,
+        "y": 419.0
+       },
+       {
+        "x": 309.6,
+        "y": 369.3
+       },
+       {
+        "x": 436.4,
+        "y": 369.3
+       },
+       {
+        "x": 563.2,
+        "y": 369.3
+       },
+       {
+        "x": 690.0,
+        "y": 369.3
+       }
+      ],
+      "name": "biomass",
+      "path": "M56.0 429.3 L87.7 428.6 L119.4 427.3 L151.1 424.5 L182.8 419.0 L214.5 408.6 L246.2 390.6 L277.9 371.6 L309.6 369.3 L341.3 369.3 L373.0 369.3 L404.7 369.3 L436.4 369.3 L468.1 369.3 L499.8 369.3 L531.5 369.3 L563.2 369.3 L594.9 369.3 L626.6 369.3 L658.3 369.3 L690.0 369.3"
+     }
+    ],
+    "ticks": [
+     {
+      "text": "0",
+      "y": 430.0
+     },
+     {
+      "text": "5",
+      "y": 396.7
+     },
+     {
+      "text": "10",
+      "y": 363.3
+     },
+     {
+      "text": "15",
+      "y": 330.0
+     }
+    ],
+    "top": 330
+   },
+   "plot_left": 56,
+   "plot_right": 690,
+   "sample_count": 21,
+   "summary": "Sugar falls from 100.0 to 0.0 g/L and ethanol rises from 0.0 to 43.0 g/L over 72 hours. Glycerol rises to 1.30 g/L and biomass from 0.1 to 9.1 g/L. These are model predictions, not measurements.",
+   "twin_columns": [
+    {
+     "key": "time_hours",
+     "label": "Time (h)"
+    },
+    {
+     "key": "sugar_g_per_l",
+     "label": "Sugar (g/L)"
+    },
+    {
+     "key": "ethanol_g_per_l",
+     "label": "Ethanol (g/L)"
+    },
+    {
+     "key": "glycerol_g_per_l",
+     "label": "Glycerol (g/L)"
+    },
+    {
+     "key": "biomass_g_per_l",
+     "label": "Biomass (g/L)"
+    }
+   ],
+   "twin_rows": [
+    {
+     "cells": {
+      "biomass_g_per_l": "0.1",
+      "ethanol_g_per_l": "0.0",
+      "glycerol_g_per_l": "0.00",
+      "sugar_g_per_l": "100.0",
+      "time_hours": "0.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "0.2",
+      "ethanol_g_per_l": "0.5",
+      "glycerol_g_per_l": "0.01",
+      "sugar_g_per_l": "98.9",
+      "time_hours": "3.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "0.4",
+      "ethanol_g_per_l": "1.5",
+      "glycerol_g_per_l": "0.05",
+      "sugar_g_per_l": "96.5",
+      "time_hours": "7.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "0.8",
+      "ethanol_g_per_l": "3.5",
+      "glycerol_g_per_l": "0.11",
+      "sugar_g_per_l": "91.9",
+      "time_hours": "10.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "1.6",
+      "ethanol_g_per_l": "7.4",
+      "glycerol_g_per_l": "0.22",
+      "sugar_g_per_l": "82.7",
+      "time_hours": "14.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "3.2",
+      "ethanol_g_per_l": "14.9",
+      "glycerol_g_per_l": "0.45",
+      "sugar_g_per_l": "65.3",
+      "time_hours": "18.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "5.9",
+      "ethanol_g_per_l": "27.8",
+      "glycerol_g_per_l": "0.84",
+      "sugar_g_per_l": "35.4",
+      "time_hours": "21.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "8.8",
+      "ethanol_g_per_l": "41.4",
+      "glycerol_g_per_l": "1.25",
+      "sugar_g_per_l": "3.7",
+      "time_hours": "25.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "28.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "32.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "36.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "39.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "43.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "46.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "50.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "54.0"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "57.6"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "61.2"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "64.8"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "68.4"
+     }
+    },
+    {
+     "cells": {
+      "biomass_g_per_l": "9.1",
+      "ethanol_g_per_l": "43.0",
+      "glycerol_g_per_l": "1.30",
+      "sugar_g_per_l": "0.0",
+      "time_hours": "72.0"
+     }
+    }
+   ],
+   "upper": {
+    "bottom": 290,
+    "series": [
+     {
+      "band_path": "M56.0 290.0 L87.7 288.4 L119.4 285.1 L151.1 278.0 L182.8 262.8 L214.5 233.1 L246.2 188.8 L277.9 172.8 L309.6 171.4 L341.3 171.4 L373.0 171.4 L404.7 171.4 L436.4 171.4 L468.1 171.4 L499.8 171.4 L531.5 171.4 L563.2 171.4 L594.9 171.4 L626.6 171.4 L658.3 171.4 L690.0 171.4 L690.0 176.3 L658.3 176.3 L626.6 176.3 L594.9 176.3 L563.2 176.3 L531.5 176.3 L499.8 176.3 L468.1 176.3 L436.4 176.3 L404.7 176.3 L373.0 176.3 L341.3 176.3 L309.6 176.6 L277.9 195.6 L246.2 232.8 L214.5 259.2 L182.8 274.2 L151.1 282.4 L119.4 286.7 L87.7 288.9 L56.0 290.0 Z",
+      "end_value": "43.0",
+      "end_y": 177.9,
+      "key": "ethanol_g_per_l",
+      "label": "Ethanol",
+      "marker": "square",
+      "markers": [
+       {
+        "x": 56.0,
+        "y": 290.0
+       },
+       {
+        "x": 182.8,
+        "y": 270.0
+       },
+       {
+        "x": 309.6,
+        "y": 173.9
+       },
+       {
+        "x": 436.4,
+        "y": 173.9
+       },
+       {
+        "x": 563.2,
+        "y": 173.9
+       },
+       {
+        "x": 690.0,
+        "y": 173.9
+       }
+      ],
+      "name": "ethanol",
+      "path": "M56.0 290.0 L87.7 288.7 L119.4 286.0 L151.1 280.6 L182.8 270.0 L214.5 249.7 L246.2 215.0 L277.9 178.2 L309.6 173.9 L341.3 173.9 L373.0 173.9 L404.7 173.9 L436.4 173.9 L468.1 173.9 L499.8 173.9 L531.5 173.9 L563.2 173.9 L594.9 173.9 L626.6 173.9 L658.3 173.9 L690.0 173.9"
+     },
+     {
+      "band_path": "M56.0 290.0 L87.7 290.0 L119.4 289.9 L151.1 289.6 L182.8 289.2 L214.5 288.3 L246.2 287.0 L277.9 286.5 L309.6 286.5 L341.3 286.5 L373.0 286.5 L404.7 286.5 L436.4 286.5 L468.1 286.5 L499.8 286.5 L531.5 286.5 L563.2 286.5 L594.9 286.5 L626.6 286.5 L658.3 286.5 L690.0 286.5 L690.0 286.5 L658.3 286.5 L626.6 286.5 L594.9 286.5 L563.2 286.5 L531.5 286.5 L499.8 286.5 L468.1 286.5 L436.4 286.5 L404.7 286.5 L373.0 286.5 L341.3 286.5 L309.6 286.5 L277.9 287.1 L246.2 288.3 L214.5 289.1 L182.8 289.5 L151.1 289.8 L119.4 289.9 L87.7 290.0 L56.0 290.0 Z",
+      "end_value": "1.30",
+      "end_y": 290.5,
+      "key": "glycerol_g_per_l",
+      "label": "Glycerol",
+      "marker": "plus",
+      "markers": [
+       {
+        "x": 56.0,
+        "y": 290.0
+       },
+       {
+        "x": 182.8,
+        "y": 289.4
+       },
+       {
+        "x": 309.6,
+        "y": 286.5
+       },
+       {
+        "x": 436.4,
+        "y": 286.5
+       },
+       {
+        "x": 563.2,
+        "y": 286.5
+       },
+       {
+        "x": 690.0,
+        "y": 286.5
+       }
+      ],
+      "name": "glycerol",
+      "path": "M56.0 290.0 L87.7 290.0 L119.4 289.9 L151.1 289.7 L182.8 289.4 L214.5 288.8 L246.2 287.7 L277.9 286.6 L309.6 286.5 L341.3 286.5 L373.0 286.5 L404.7 286.5 L436.4 286.5 L468.1 286.5 L499.8 286.5 L531.5 286.5 L563.2 286.5 L594.9 286.5 L626.6 286.5 L658.3 286.5 L690.0 286.5"
+     },
+     {
+      "band_path": "M56.0 20.0 L87.7 22.6 L119.4 27.7 L151.1 37.6 L182.8 56.4 L214.5 91.1 L246.2 152.5 L277.9 240.7 L309.6 288.5 L341.3 290.0 L373.0 290.0 L404.7 290.0 L436.4 290.0 L468.1 290.0 L499.8 290.0 L531.5 290.0 L563.2 290.0 L594.9 290.0 L626.6 290.0 L658.3 290.0 L690.0 290.0 L690.0 290.0 L658.3 290.0 L626.6 290.0 L594.9 290.0 L563.2 290.0 L531.5 290.0 L499.8 290.0 L468.1 290.0 L436.4 290.0 L404.7 290.0 L373.0 290.0 L341.3 290.0 L309.6 290.0 L277.9 289.7 L246.2 250.7 L214.5 149.5 L182.8 82.5 L151.1 47.7 L119.4 31.5 L87.7 23.6 L56.0 20.0 Z",
+      "end_value": "0.0",
+      "end_y": 306.5,
+      "key": "sugar_g_per_l",
+      "label": "Sugar",
+      "marker": "circle",
+      "markers": [
+       {
+        "x": 56.0,
+        "y": 20.0
+       },
+       {
+        "x": 182.8,
+        "y": 66.6
+       },
+       {
+        "x": 309.6,
+        "y": 290.0
+       },
+       {
+        "x": 436.4,
+        "y": 290.0
+       },
+       {
+        "x": 563.2,
+        "y": 290.0
+       },
+       {
+        "x": 690.0,
+        "y": 290.0
+       }
+      ],
+      "name": "sugar",
+      "path": "M56.0 20.0 L87.7 23.1 L119.4 29.4 L151.1 41.9 L182.8 66.6 L214.5 113.7 L246.2 194.5 L277.9 280.0 L309.6 290.0 L341.3 290.0 L373.0 290.0 L404.7 290.0 L436.4 290.0 L468.1 290.0 L499.8 290.0 L531.5 290.0 L563.2 290.0 L594.9 290.0 L626.6 290.0 L658.3 290.0 L690.0 290.0"
+     }
+    ],
+    "ticks": [
+     {
+      "text": "0",
+      "y": 290.0
+     },
+     {
+      "text": "25",
+      "y": 222.5
+     },
+     {
+      "text": "50",
+      "y": 155.0
+     },
+     {
+      "text": "75",
+      "y": 87.5
+     },
+     {
+      "text": "100",
+      "y": 20.0
+     }
+    ],
+    "top": 20
+   },
+   "width": 800,
+   "x_label_y": 474,
+   "x_ticks": [
+    {
+     "text": "0",
+     "x": 56.0
+    },
+    {
+     "text": "20",
+     "x": 232.1
+    },
+    {
+     "text": "40",
+     "x": 408.2
+    },
+    {
+     "text": "60",
+     "x": 584.3
+    }
+   ]
+  },
+  "uncertainty": {
+   "ends": [
+    {
+     "as_run": "26.2",
+     "high": "28.4",
+     "label": "Time until the sugar is used up (1 g/L or less)",
+     "low": "23.9",
+     "median": "26.4",
+     "reached": "100 of 100",
+     "tags": [
+      "setting",
+      "paper"
+     ],
+     "unit": "h"
+    },
+    {
+     "as_run": "43.0",
+     "high": "43.9",
+     "label": "Ethanol at the end of the run",
+     "low": "42.1",
+     "median": "43.0",
+     "reached": "100 of 100",
+     "tags": [
+      "setting",
+      "paper"
+     ],
+     "unit": "g/L"
+    },
+    {
+     "as_run": "9.1",
+     "high": "10.0",
+     "label": "Yeast at the end of the run",
+     "low": "8.0",
+     "median": "9.1",
+     "reached": "100 of 100",
+     "tags": [
+      "setting",
+      "paper"
+     ],
+     "unit": "g/L"
+    }
+   ],
+   "held": [
+    {
+     "label": "Sugar level at which sugar starts to slow growth (Ki,S)",
+     "tag": "choice",
+     "unit": "g/L",
+     "value": "150",
+     "why": "No spread is published for this value, so it is the same in every draw."
+    },
+    {
+     "label": "How sharply ethanol slows growth (nx)",
+     "tag": "choice",
+     "unit": "no unit (a plain number)",
+     "value": "1",
+     "why": "No spread is published for this value, so it is the same in every draw."
+    },
+    {
+     "label": "Sugar used just to stay alive (ms)",
+     "tag": "paper",
+     "unit": "g glucose per g dry yeast per hour",
+     "value": "0.0901",
+     "why": "No spread is published for this value, so it is the same in every draw."
+    },
+    {
+     "label": "Ethanol level that stops ethanol production (Pmax,p)",
+     "tag": "paper",
+     "unit": "g/L",
+     "value": "115",
+     "why": "No spread is published for this value, so it is the same in every draw."
+    },
+    {
+     "label": "How sharply ethanol slows the sugar used for upkeep (np)",
+     "tag": "choice",
+     "unit": "no unit (a plain number)",
+     "value": "1",
+     "why": "No spread is published for this value, so it is the same in every draw."
+    },
+    {
+     "label": "Glycerol made per gram of sugar (Ygs)",
+     "tag": "paper",
+     "unit": "g glycerol per g glucose",
+     "value": "0.013",
+     "why": "No spread is published for this value, so it is the same in every draw."
+    },
+    {
+     "label": "Yeast death rate (kd)",
+     "tag": "choice",
+     "unit": "1/h",
+     "value": "0",
+     "why": "No spread is published for this value, so it is the same in every draw."
+    }
+   ],
+   "held_choices": 4,
+   "ks_note": "The line is drawn with the paper's first value of Ks, 11.4 g/L, the low end of its reported range; the draws spread evenly across the whole range.",
+   "left_out": 0,
+   "left_out_reason": "",
+   "max_draws": 200,
+   "min_draws": 20,
+   "requested": 100,
+   "seed": 2026,
+   "statement": "These bands understate the real uncertainty. They vary only the values whose source prints a spread. Every value with no published spread is held at its single value in every draw, and the list below names them, so the true range of what could happen is wider than the shaded band.",
+   "used": 100,
+   "varied": [
+    {
+     "how": "A normal distribution centred on 0.35 1/h with a standard deviation of 0.02 1/h",
+     "label": "Maximum growth rate (\u00b5max)",
+     "tag": "paper",
+     "unit": "1/h"
+    },
+    {
+     "how": "Any value from 11.4 to 11.7 g/L, equally likely",
+     "label": "Sugar level for half-speed growth (Ks)",
+     "tag": "paper",
+     "unit": "g/L"
+    },
+    {
+     "how": "A normal distribution centred on 87 g/L with a standard deviation of 3 g/L",
+     "label": "Ethanol level that stops growth (Pmax,x)",
+     "tag": "paper",
+     "unit": "g/L"
+    },
+    {
+     "how": "A normal distribution centred on 0.093 g dry yeast per g glucose with a standard deviation of 0.006 g dry yeast per g glucose",
+     "label": "Yeast made per gram of sugar (Yxs)",
+     "tag": "paper",
+     "unit": "g dry yeast per g glucose"
+    },
+    {
+     "how": "A normal distribution centred on 0.43 g ethanol per g glucose with a standard deviation of 0.005 g ethanol per g glucose",
+     "label": "Ethanol made per gram of sugar (Yps)",
+     "tag": "paper",
+     "unit": "g ethanol per g glucose"
+    },
+    {
+     "how": "A normal distribution centred on 3.08 \u00b0C with a standard deviation of 0.92 \u00b0C",
+     "label": "Lowest temperature with growth (Tmin)",
+     "tag": "paper",
+     "unit": "\u00b0C"
+    },
+    {
+     "how": "A normal distribution centred on 30.03 \u00b0C with a standard deviation of 0.85 \u00b0C",
+     "label": "Best temperature for growth (Topt)",
+     "tag": "paper",
+     "unit": "\u00b0C"
+    },
+    {
+     "how": "A normal distribution centred on 41.21 \u00b0C with a standard deviation of 0.81 \u00b0C",
+     "label": "Highest temperature with growth (Tmax)",
+     "tag": "paper",
+     "unit": "\u00b0C"
+    }
+   ]
+  },
+  "yield_is_yours": false
+ },
+ "values": {
+  "b_duration_hours": "",
+  "b_initial_sugar_g_per_l": "",
+  "b_inoculum_g_per_l": "",
+  "b_temperature_c": "",
+  "death_rate_per_h": "",
+  "draws": "100",
+  "duration_hours": "72",
+  "ethanol_yield_g_per_g": "",
+  "initial_sugar_g_per_l": "100",
+  "inoculum_g_per_l": "0.1",
+  "opt_draws": "100",
+  "opt_duration_hours": "72",
+  "opt_inoculum_high": "5",
+  "opt_inoculum_low": "0.05",
+  "opt_max_residual": "1",
+  "opt_objective": "titre",
+  "opt_seed": "2026",
+  "opt_sugar_high": "300",
+  "opt_sugar_low": "50",
+  "opt_temperature_high": "40",
+  "opt_temperature_low": "12",
+  "seed": "2026",
+  "temperature_c": "30"
+ }
+}

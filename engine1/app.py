@@ -27,7 +27,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import StrictUndefined
-from engine1 import strain_view, view
+from engine1 import example_cache, strain_view, view
 from engine1 import strain_condition
 from engine1.parameters import Refusal
 from typography import typeset_keeping_identifiers
@@ -173,6 +173,7 @@ def _page(
     searched: view.OptimizerRun | None = None,
     refusal: Refusal | None = None,
     searching: bool = False,
+    stored_example: dict[str, Any] | None = None,
     strain_outcome: strain_condition.StrainRun | None = None,
     strain_values: dict[str, str] | None = None,
     strain_open: bool = False,
@@ -180,7 +181,8 @@ def _page(
     status_code: int = 200,
 ) -> HTMLResponse:
     values = {**view.DEFAULT_VALUES, **values}
-    parameters = view.parameter_rows(outcome)
+    # The fixed example arrives already run (engine1/example_cache.py); any other run is read from `outcome`.
+    parameters = stored_example["parameters"] if stored_example is not None else view.parameter_rows(outcome)
     environment = view.environment_rows()
     context: dict[str, Any] = {
         "finding": retirement_findings(),
@@ -190,7 +192,7 @@ def _page(
         "parameters": parameters,
         "records_summary": view.records_summary(parameters + environment),
         "environment": environment,
-        "result": view.result_view(outcome) if outcome is not None else None,
+        "result": stored_example["result"] if stored_example is not None else (view.result_view(outcome) if outcome is not None else None),
         "choices": view.modelling_choices(),
         "searching": searching,
         "opt": view.optimizer_form(),
@@ -218,6 +220,10 @@ def index(
     if mountpoint.presenting() and lab is None:
         # Presentation mode opens with the starting values already run (30 °C, 100 g/L sugar,
         # 0.1 g/L yeast, 72 h), so a presenter types nothing. Same run as pressing the button.
+        # The result is stored (it never changes), so nothing is computed here; without the file the model runs as before.
+        stored_example = example_cache.load()
+        if stored_example is not None:
+            return _page(request, stored_example["values"], stored_example=stored_example)
         example_values = dict(view.DEFAULT_VALUES)
         example_outcome = view.run(example_values)
         return _page(request, example_values, outcome=example_outcome)

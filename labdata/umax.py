@@ -34,11 +34,13 @@ import csv
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.interpolate import BSpline
+
+if TYPE_CHECKING:
+    from scipy.interpolate import BSpline
 
 SPAR_FIRST_CULTIVATION = 0.7
 NO_GROWTH_R2 = 0.985
@@ -100,6 +102,8 @@ def knot_count(n_points: int) -> int:
 
 def _second_derivative_penalty(knots: NDArray[np.float64], n_basis: int) -> NDArray[np.float64]:
     """Sigma[i, j] = integral of B''_i(t) B''_j(t) dt over the knot span, exact for cubic splines."""
+    from scipy.interpolate import BSpline  # here, not at the top: keeps scipy out of app start
+
     identity = BSpline(knots, np.eye(n_basis), 3)
     second = identity.derivative(2)
     # B'' is piecewise linear, so each product is piecewise quadratic: two Gauss points are exact.
@@ -177,6 +181,8 @@ def fit_umax(
     interior = x[chosen[1:-1]]
     knots = np.concatenate([np.zeros(4), interior, np.ones(4)])
     n_basis = len(knots) - 4
+
+    from scipy.interpolate import BSpline  # here, not at the top: keeps scipy out of app start
 
     design = BSpline.design_matrix(x, knots, 3).toarray()
     sigma = _second_derivative_penalty(knots, n_basis)

@@ -68,6 +68,13 @@
   method notes, where values come from, long caveats, and the page's one
   Sources list. Collapsed by default; nothing in it is a result.
 #}
+{% macro hosted_notice(what) -%}
+{#- Shown only on the hosted copy (mountpoint.hosted): a small shared computer, so a visitor's own run can be slow. -#}
+{%- if hosted() %}
+<p class="hosted-notice" role="note">This hosted copy runs on a small shared computer, so {{ what }} can be slow. The full tool runs on your own computer: <a href="https://github.com/ayham-engineering/synova#usage">how to run it</a>.</p>
+{%- endif %}
+{%- endmacro %}
+
 {% macro about(title="About this tool", open=false) -%}
 <details id="about-tool" class="about"{% if open or not presenting() %} open{% endif %}>
   <summary><h2>{{ title }}</h2></summary>

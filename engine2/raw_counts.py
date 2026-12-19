@@ -15,8 +15,6 @@ import csv
 import io
 
 import pandas as pd
-from pydeseq2.dds import DeseqDataSet
-from pydeseq2.ds import DeseqStats
 
 from engine2.schemas import DERow, InputPath, NormalizedResult, ProvenanceRecord, SampleRole
 
@@ -100,6 +98,13 @@ def run_raw_counts_deseq2(
     (fewer than `LOW_COUNT_THRESHOLD` total reads) is applied here, on the
     raw-counts path, per ADR-0002.
     """
+    # Imported here, not at the top: pydeseq2 and what it pulls in (scikit-learn,
+    # matplotlib, anndata) take about 100 MB, and only this route needs them.
+    # n_cpus=1 below: by default pydeseq2 starts one worker process per CPU it sees, which on a small
+    # shared host (the hosted copy) costs more memory and time than it saves. It changes nothing in the result.
+    from pydeseq2.dds import DeseqDataSet
+    from pydeseq2.ds import DeseqStats
+
     kept_samples = [s for s, role in sample_roles.items() if role != SampleRole.EXCLUDED]
     kept_counts = counts[kept_samples]
 
@@ -120,9 +125,10 @@ def run_raw_counts_deseq2(
         metadata=metadata,
         design="~condition",
         quiet=True,
+        n_cpus=1,  # pydeseq2 starts one worker process per CPU it sees; the result is the same with one
     )
     dds.deseq2()
-    stats = DeseqStats(dds, contrast=["condition", "test", "reference"], quiet=True)
+    stats = DeseqStats(dds, contrast=["condition", "test", "reference"], quiet=True, n_cpus=1)
     stats.summary()
     results = stats.results_df
 
