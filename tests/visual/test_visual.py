@@ -31,8 +31,8 @@ PAGES = {
 PIXEL_REFERENCES = [
     ("landing", "/", None, 1280),
     ("landing", "/", None, 360),
-    ("engine1-hero", "/engine1/", ".hero-split", 1280),
-    ("engine1-hero", "/engine1/", ".hero-split", 360),
+    ("engine1-hero", "/engine1/", ".page-title", 1280),
+    ("engine1-hero", "/engine1/", ".page-title", 360),
     ("engine2", "/engine2/", None, 1280),
     ("strain-comparison", "/strain-comparison/", None, 1280),
 ]
@@ -181,16 +181,17 @@ def test_no_page_scrolls_horizontally_at_360_px(browser: Any, live_server: str) 
         context.close()
 
 
-def test_the_whole_engine1_notice_is_visible_without_scrolling_at_1280_by_800(
+def test_engine1_inputs_and_predict_button_are_visible_without_scrolling_at_1440_by_900(
     browser: Any, live_server: str
 ) -> None:
-    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
     try:
         page = context.new_page()
         page.goto(live_server + "/engine1/")
-        box = page.locator("#engine1-notice").bounding_box()
-        assert box is not None
-        assert box["y"] >= 0 and box["y"] + box["height"] <= 800, box
+        for selector in ("#temperature_c", "#duration_hours", "#batch-form button[type=submit]"):
+            box = page.locator(selector).bounding_box()
+            assert box is not None
+            assert box["y"] >= 0 and box["y"] + box["height"] <= 900, (selector, box)
     finally:
         context.close()
 

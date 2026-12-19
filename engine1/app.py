@@ -215,6 +215,12 @@ def index(
         lab = strain_view.lab_view(lab_name, lab_ratios, lab_reference_ratios)
     except Refusal as refusal:
         return _page(request, dict(view.DEFAULT_VALUES), refusal=refusal, strain_open=True, status_code=400)
+    if mountpoint.presenting() and lab is None:
+        # Presentation mode opens with the starting values already run (30 °C, 100 g/L sugar,
+        # 0.1 g/L yeast, 72 h), so a presenter types nothing. Same run as pressing the button.
+        example_values = dict(view.DEFAULT_VALUES)
+        example_outcome = view.run(example_values)
+        return _page(request, example_values, outcome=example_outcome)
     return _page(request, dict(view.DEFAULT_VALUES), lab=lab, strain_open=lab is not None)
 
 

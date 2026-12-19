@@ -5,21 +5,25 @@
   no page - and no result - can render without it.
 #}
 {% extends "base.html" %}
+{% from "_components.html" import about %}
 {% set nav_current = "strain-comparison" %}
 
 {% block evidence_label %}
-<p id="strain-comparison-evidence-label" class="evidence-label evidence-measured"><span>{{ evidence_label }} (<a href="{{ doi_url }}">DOI {{ doi }}</a>)</span></p>
+<p id="strain-comparison-evidence-label" class="evidence-label evidence-measured"><span>Measured evidence</span></p>
 {% endblock %}
 
 {% block content %}
-<section class="page-head">
-  <h1 data-rise>Strain comparison</h1>
-  <p class="lead" data-rise>How {{ counts.strains }} yeast strains grew under {{ counts.conditions }} inhibitor and sugar conditions, read from the published phenotype table. Every value is a measured replicate; nothing here is modelled.</p>
-  <p id="code-key" class="aside-note">How to read the codes. Each condition is a chemical added to the growth medium, or a different sugar, and the number is its concentration in g/L: HMF is hydroxymethylfurfural, NaCl is table salt, AcAcid acetic acid, Ara arabinose, EtOH ethanol, FrAcid formic acid, Furf furfural, Gal galactose, Glu glucose, LacAcid lactic acid, LevAcid levulinic acid, Man mannose, Van vanillin and Xyl xylose (the chemicals that slow yeast are ones released when plant waste is broken down). The strains are named as in the published table: CENPK7D and S288C are laboratory strains, ETRED (Ethanol Red), PE2, Redstar and Thermosacc are industrial strains, and the LBCM strains were isolated from sugarcane-spirit (cachaça) plants. The five traits are CDW (the dry weight of the yeast grown, in g/L), Yx (the yield of yeast per sugar used, in g/g), Yp (the yield of ethanol per sugar used, in g/g), µmax (the maximum specific growth rate, how fast the yeast grew at its fastest, per hour, 1/h) and lag (the time before growth started, in hours), in the units of the published paper (Trivellin et al. 2023, Figures S1 and S6 to S10). &ldquo;NG&rdquo; means no growth.</p>
+<section class="page-title" data-present>
+  <h1>Strain comparison</h1>
+  <p class="lead">How {{ counts.strains }} yeast strains grew under {{ counts.conditions }} inhibitor and sugar conditions, read from a published table of measured replicates.</p>
 </section>
+{% block results_content %}{% endblock %}
 
-<section id="disclosure-panel" class="panel prose" aria-label="Dataset limits">
-  <h2 class="panel-title caps">What this dataset cannot tell you</h2>
+{% call about() %}
+  <p id="code-key">How to read the codes. Each condition is a chemical added to the growth medium, or a different sugar, and the number is its concentration in g/L: HMF is hydroxymethylfurfural, NaCl is table salt, AcAcid acetic acid, Ara arabinose, EtOH ethanol, FrAcid formic acid, Furf furfural, Gal galactose, Glu glucose, LacAcid lactic acid, LevAcid levulinic acid, Man mannose, Van vanillin and Xyl xylose (the chemicals that slow yeast are ones released when plant waste is broken down). The strains are named as in the published table: CENPK7D and S288C are laboratory strains, ETRED (Ethanol Red), PE2, Redstar and Thermosacc are industrial strains, and the LBCM strains were isolated from sugarcane-spirit (cachaça) plants. The five traits are CDW (the dry weight of the yeast grown, in g/L), Yx (the yield of yeast per sugar used, in g/g), Yp (the yield of ethanol per sugar used, in g/g), µmax (the maximum specific growth rate, how fast the yeast grew at its fastest, per hour, 1/h) and lag (the time before growth started, in hours), in the units of the published paper. &ldquo;NG&rdquo; means no growth.</p>
+  <p>Every value is a measured replicate; nothing here is modelled.</p>
+<section id="disclosure-panel" class="about-part" aria-labelledby="limits-heading">
+  <h3 id="limits-heading">What this dataset cannot tell you</h3>
   <ul class="limits-list">
     {% for limit in dataset_limits %}<li>{{ limit }}</li>{% endfor %}
   </ul>
@@ -27,7 +31,7 @@
   {% if profile_status %}<p id="disclosure-profile">Process profile: {{ profile_label }} — {{ profile_status }}.</p>{% endif %}
   {% if gaps %}
   <div id="gap-statements">
-    <h3>Gap statements</h3>
+    <h4>Gap statements</h4>
     {% if gaps.basis %}
     <p id="gap-basis">{{ gaps.basis }}</p>
     <p id="gap-sugar">{{ gaps.sugar_clause }}</p>
@@ -38,5 +42,9 @@
   </div>
   {% endif %}
 </section>
-{% block results_content %}{% endblock %}
+  <h3>Sources</h3>
+  <ul class="sources">
+    <li>The phenotype table ({{ evidence_label }}): <a href="{{ doi_url }}">doi:{{ doi }}</a>. The codes and the five traits are as in its Figures S1 and S6 to S10.</li>
+  </ul>
+{% endcall %}
 {% endblock %}

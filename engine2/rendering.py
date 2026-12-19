@@ -289,7 +289,7 @@ def render_confirm_reference_html(
     )
 
 
-def render_result_html(result: NormalizedResult, analysis: AnalysisResult) -> str:
+def render_result_html(result: NormalizedResult, analysis: AnalysisResult, example: bool = False) -> str:
     provenance = result.provenance
 
     excluded = sorted(
@@ -313,6 +313,7 @@ def render_result_html(result: NormalizedResult, analysis: AnalysisResult) -> st
         empty_message=RANKED_GENE_EMPTY_MESSAGE,
         layer_notes=analysis.layer_notes,
         fold=fold_change_figure(analysis.rows),
+        example=example,
     )
 
 

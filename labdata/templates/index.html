@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set nav_current = "lab-data" %}
 {% from "_results_table.html" import results_table, status_label %}
-{% from "_components.html" import evidence_label, provenance_tag, term %}
+{% from "_components.html" import evidence_label, provenance_tag, term, about %}
 
 {% block title %}Lab data &mdash; compare your run with the model{% endblock %}
 
@@ -14,41 +14,30 @@
 {%- endmacro %}
 
 {% block content %}
-<section class="hero-split">
-  <div class="intro">
-    <h1 data-rise>Lab data</h1>
-    <p id="labdata-summary" class="lead">Lab data is where a lab&rsquo;s own measurements are kept apart from the model&rsquo;s predictions. You download a template, fill in a {{ term("Fermentation run", "fermentation run") }} (how much yeast, sugar and ethanol you measured at each time), upload it, and the page works out what {{ term("Engine 1", "Engine 1") }}&rsquo;s model predicts for the same conditions and shows how far apart the two are at each time. Your numbers are labelled as your lab&rsquo;s own {{ term("Lab measurement", "measurements") }} and never change a prediction.</p>
-    <p id="labdata-no-fitting" class="aside-note">The page only compares. It does not adjust the model to fit your data, which would be {{ term("Calibration", "calibration") }}. Calibration done properly needs a plan written down before anyone looks at the data, with some of the data kept back to test the result, and that is future work. Engine 1&rsquo;s model has so far failed its one test against a fermentation measured by someone else (it made far less ethanol than was measured), so a large difference is expected and does not by itself mean your run is wrong.</p>
-  </div>
+<section class="page-title" data-present>
+  <h1>Lab data</h1>
+  <p id="labdata-summary" class="lead">Lab data works out results from your own measurements and keeps them apart from the model&rsquo;s predictions.</p>
+  <ul id="labdata-uploads" class="upload-list" aria-label="What you can upload">
+    <li><a href="#run-heading">Fermentation run</a> <span>CSV</span></li>
+    <li><a href="#growth-heading">Growth curves</a> <span>CSV</span></li>
+    <li><a href="#qpcr-heading">RT-qPCR Ct values</a> <span>CSV</span></li>
+    <li><a href="#sequences-heading">Primers and isolate sequences</a> <span>text and FASTA</span></li>
+  </ul>
 </section>
 
 <section class="band" aria-labelledby="run-heading">
-  <div class="band-head"><h2 id="run-heading" class="band-title">Compare a fermentation run with the model</h2></div>
-  <ol class="plain-list">
-    <li><a id="template-link" href="{{ mount() }}/fermentation-run-template.csv">Download the fermentation run template</a>, a plain CSV file that any spreadsheet program opens.</li>
-    <li>Fill in the conditions and methods at the top (the lines that start with #) and one line of measurements for each sample below them. Nothing in the template is specific to one lab: you name your own strain, medium and methods.</li>
-    <li>Upload the file below.</li>
-  </ol>
+  <h2 id="run-heading">Compare a fermentation run with the model</h2>
+  <p>Upload a run made from the <a id="template-link" href="{{ mount() }}/fermentation-run-template.csv">fermentation run template</a> to see it beside Engine&nbsp;1&rsquo;s simulation.</p>
 
-  <h3>What the template asks for</h3>
-  {% set field_rows = [] %}
-  {% for key, meaning, unit, required in condition_fields + method_fields %}
-  {% set _ = field_rows.append({"cells": {"key": key, "meaning": meaning, "unit": unit, "required": "Required" if required else "Optional"}}) %}
-  {% endfor %}
-  {{ results_table("template-fields", [
-    {"key": "key", "label": "Line starting with #"},
-    {"key": "meaning", "label": "What to write"},
-    {"key": "unit", "label": "Unit or form"},
-    {"key": "required", "label": "Required?"},
-  ], field_rows, "") }}
-  <p class="aside-note">The table of measurements has one column called time_h (hours since the start of the run) and the columns biomass_g_per_l, sugar_g_per_l and ethanol_g_per_l, each in grams per litre of culture, and optionally glycerol_g_per_l. Leave a cell empty where you did not measure. The model starts with no ethanol and no glycerol (a by-product of fermentation that yeast also make), so if your culture already held ethanol at time 0 (for example from a starter culture), write it in the optional line and it is taken off every measured ethanol value before comparing; the page says so beside the result.</p>
+
+
+
 
   <form id="run-form" method="post" action="fermentation-run#result" enctype="multipart/form-data" novalidate>
     <div id="file-field" class="condition">
-      <label class="field" for="file"><span class="var-name">Your fermentation run</span> <span class="var-unit">a CSV file made from the template</span>
+      <label class="field" for="file"><span class="var-name">Your fermentation run (CSV)</span>
         <input type="file" id="file" name="file" accept=".csv,text/csv,text/plain">
       </label>
-      <p class="tag-line">{{ tags(["data"]) }}</p>
     </div>
     {% if problem %}
     <div id="run-error" class="field-error" role="alert">
@@ -99,7 +88,7 @@
       {"key": "relative", "label": "Difference as a share of measured"},
       {"key": "tags", "label": "Where the measured number comes from"},
     ], rows, "") }}
-    <p class="aside-note">For {{ table.label|lower }}, the mean size of the difference (ignoring whether it is above or below) over the {{ table.n }} samples is {{ table.mean_absolute_error }}&nbsp;g/L. A share of measured can look large where the measured value is small. The model&rsquo;s column is a prediction, and the measured column is your lab&rsquo;s own measurement.</p>
+    <p class="aside-note" data-detail>For {{ table.label|lower }}, the mean size of the difference (ignoring whether it is above or below) over the {{ table.n }} samples is {{ table.mean_absolute_error }}&nbsp;g/L. A share of measured can look large where the measured value is small. The model&rsquo;s column is a prediction, and the measured column is your lab&rsquo;s own measurement.</p>
   </section>
   {% endfor %}
   <dl id="result-reading" class="kv reading">
@@ -113,28 +102,18 @@
 {% endif %}
 
 <section id="growth-curves" class="band" aria-labelledby="growth-heading">
-  <div class="band-head"><h2 id="growth-heading" class="band-title">Work out a growth ratio from growth curves</h2></div>
-  <p id="growth-summary" class="lead">A growth curve is a plate reader&rsquo;s signal over time for a well of yeast. From the curves of your strain and of a reference strain grown on the same plate, this page works out each well&rsquo;s {{ term("Maximum specific growth rate", "maximum growth rate") }} the way Trivellin et al. (2023), a published study of 24 yeast strains in 29 growth conditions, did, and divides the strain&rsquo;s by the reference&rsquo;s to give a {{ term("Growth ratio", "growth ratio") }}. A ratio between two strains grown together under one protocol is meaningful even if that protocol differs from Trivellin et al.&rsquo;s, because both strains met the same conditions; the raw rates of such a plate are not comparable with theirs.</p>
-  <ol class="plain-list">
-    <li><a id="growth-template-link" href="{{ mount() }}/growth-curves-template.csv">Download the growth curve template</a>.</li>
-    <li>Fill in the protocol lines at the top (the lines that start with #) and one column of readings for each well, named lab_1, lab_2 and so on for your strain and reference_1, reference_2 and so on for the reference strain. An optional blank_1 column is an empty-medium well.</li>
-    <li>Upload the file below.</li>
-  </ol>
-  {% set meta_rows = [] %}
-  {% for key, meaning, unit in meta_fields %}
-  {% set _ = meta_rows.append({"cells": {"key": key, "meaning": meaning, "unit": unit}}) %}
-  {% endfor %}
-  {{ results_table("growth-template-fields", [
-    {"key": "key", "label": "Line starting with #"}, {"key": "meaning", "label": "What to write"}, {"key": "unit", "label": "Unit or form"},
-  ], meta_rows, "") }}
-  <p class="aside-note">The reference strain should be one you also grew on the plate; CEN.PK113-7D is a laboratory yeast strain that Engine 1&rsquo;s model is built on. Trivellin et al. used {% for label, words in trivellin %}{{ label }}: {{ words }}{% if not loop.last %}; {% endif %}{% endfor %}, and a smoothing spline of parameter 0.7 on the logarithm of the signal. A smoothing spline is a smooth curve drawn through the readings, and taking the logarithm first makes steady growth show as a straight rise. A well is called no growth when the curve fits its readings with an r² below 0.985 (r² says how closely the curve follows the readings, 1 being perfect). The setting 0.7 and the cut-off 0.985 are the ones Trivellin et al. chose, and this page uses them so that your numbers are worked out the same way. The green value is the Growth Profiler&rsquo;s measure of how much light the cells scatter, which rises with the amount of yeast; Delft medium is a standard recipe of known chemicals; a blank is a well with medium and no yeast, which shows the plate&rsquo;s own background, and subtracting it changes the shape of every curve. The page records your protocol next to theirs and says when they differ; it never changes your numbers to match.</p>
+  <h2 id="growth-heading">Work out a growth ratio from growth curves</h2>
+  <p>Upload plate-reader curves made from the <a id="growth-template-link" href="{{ mount() }}/growth-curves-template.csv">growth curve template</a> to compare your strain&rsquo;s growth rate with a reference strain&rsquo;s.</p>
+
+
+
+
 
   <form id="growth-form" method="post" action="growth-curves#growth-result" enctype="multipart/form-data" novalidate>
     <div id="growth-file-field" class="condition">
-      <label class="field" for="growth-file"><span class="var-name">Your growth curves</span> <span class="var-unit">a CSV file made from the template</span>
+      <label class="field" for="growth-file"><span class="var-name">Your growth curves (CSV)</span>
         <input type="file" id="growth-file" name="file" accept=".csv,text/csv,text/plain">
       </label>
-      <p class="tag-line">{{ tags(["data"]) }}</p>
     </div>
     {% if growth_problem %}
     <div id="growth-error" class="field-error" role="alert">
@@ -168,7 +147,7 @@
         {"key": "mu", "label": "Maximum growth rate (1/h)"}, {"key": "r2", "label": "Fit quality (r², no unit)"},
         {"key": "tags", "label": "Where it comes from"},
       ], well_rows, "") }}
-      <p class="aside-note">Mean maximum growth rate over the wells that grew: your strain: {{ o.lab.mean }}; reference: {{ o.reference.mean }}.</p>
+      <p class="aside-note" data-detail>Mean maximum growth rate over the wells that grew: your strain: {{ o.lab.mean }}; reference: {{ o.reference.mean }}.</p>
     </section>
     {% endfor %}
     {% if growth.both %}<p id="growth-both-note" class="aside-note">Both values are shown and labelled because you supplied a blank, and a well can show growth in one version and not in the other because subtracting the blank changes the shape of its curve. Trivellin et al. subtracted no blank, so the first value, with nothing subtracted, is the one to put beside their table.</p>{% endif %}
@@ -207,52 +186,45 @@
 
 
 <section id="qpcr" class="band" aria-labelledby="qpcr-heading">
-  <div class="band-head"><h2 id="qpcr-heading" class="band-title">Work out fold changes from RT-qPCR</h2></div>
-  <p id="qpcr-summary" class="lead">In an {{ term("RT-qPCR", "RT-qPCR") }} experiment the cycle at which each reaction&rsquo;s signal crosses a threshold (its Ct) says how much of a gene&rsquo;s message the sample held: a lower Ct means more. You upload the Ct of every reaction, name the reference genes (genes that should not change between your samples) and the calibrator (the sample the others are compared with), and this page works out each gene&rsquo;s {{ term("Fold change", "fold change") }} by three published methods, with quality checks. The results are your lab&rsquo;s own measurements and never change a prediction.</p>
-  <ol class="plain-list">
-    <li>Download the template: <a id="qpcr-template-link" href="{{ mount() }}/qpcr-template.csv">a blank one</a>, or <a id="qpcr-preset-link" href="{{ mount() }}/?preset=team#qpcr">start from this team&rsquo;s panel</a>.</li>
-    <li>Fill in the table: one line per reaction (sample type, sample, gene, replicate number, Ct), including the no-RT and no-template controls for each gene. Optional lines at the top give each primer pair&rsquo;s measured efficiency and each gene&rsquo;s systematic name.</li>
-    <li>Enter the reference genes and the calibrator below, and upload the file.</li>
-  </ol>
+  <h2 id="qpcr-heading">Work out fold changes from RT-qPCR</h2>
+  <p>Upload the Ct of every reaction, made from the template (<a id="qpcr-template-link" href="{{ mount() }}/qpcr-template.csv">blank</a> or <a id="qpcr-preset-link" href="{{ mount() }}/?preset=team#qpcr">this team&rsquo;s panel</a>), to get each gene&rsquo;s fold change by three published methods.</p>
+
+
   {% if qpcr_preset %}
   <div id="qpcr-preset" class="aside-note">
-    <p>This team&rsquo;s panel is offered as a starting point, not a limit: you can enter any genes. The reference genes ALG9, TAF10 and UBC6 are among the genes that Teste et al. (2009) report as stable in yeast. <a id="qpcr-preset-template-link" href="{{ mount() }}/qpcr-template.csv?preset={{ qpcr_preset.name }}">Download the template with these genes&rsquo; systematic names filled in</a>.</p>
+    <p>This team&rsquo;s panel is a starting point, not a limit: you can enter any genes. <a id="qpcr-preset-template-link" href="{{ mount() }}/qpcr-template.csv?preset={{ qpcr_preset.name }}">Download the template with these genes&rsquo; systematic names filled in</a>.</p>
     {% set preset_rows = [] %}
     {% for g in qpcr_preset.genes %}{% set _ = preset_rows.append({"cells": {"symbol": g.symbol, "systematic": g.systematic, "role": g.role}}) %}{% endfor %}
     {{ results_table("qpcr-preset-table", [{"key": "symbol", "label": "Gene"}, {"key": "systematic", "label": "Systematic name (R64)"}, {"key": "role", "label": "Role in the panel"}], preset_rows, "") }}
   </div>
   {% endif %}
-  <p class="aside-note">Efficiency is how much the product multiplies each cycle: 100% means every copy is copied again each cycle, so the amount doubles, which is written 2. ΔCt is a gene&rsquo;s Ct minus the reference gene&rsquo;s Ct in the same sample, and ΔΔCt is that difference in your sample minus the same difference in the calibrator; a fold change by 2<sup>&minus;ΔΔCt</sup> (Livak and Schmittgen 2001) takes every cycle to double the product, that is, it assumes 100% efficiency. The efficiency-corrected ratio (Pfaffl 2001) uses the efficiencies you give for the gene and for the first reference gene (the 2<sup>&minus;ΔΔCt</sup> method and this one use a single reference gene, the first you list, because each paper describes one), and is not computed without them. Normalising to several reference genes (Vandesompele et al. 2002) divides the gene&rsquo;s relative quantity (how much message there is compared with the calibrator, worked out from the Ct and the efficiency) by the geometric mean of the reference genes&rsquo; relative quantities (multiply them together and take the root, which treats ratios fairly); for any gene without a measured efficiency it assumes a doubling, and the page lists those genes. A fold change is a ratio of messages in your sample and your calibrator, not an absolute amount. We checked the efficiency-corrected ratio against the twelve ratios printed in Pfaffl&rsquo;s Table 3: ten agree within 0.1%, and we could not reproduce two, both at 4.0&nbsp;ng of the reference gene (TyrA: we get 62.316, the paper prints 62.102, 0.34% apart; PyrB: we get 0.040504, the paper prints 0.04031, 0.48% apart). With one reference gene and an efficiency given for both genes, the normalised fold change and the efficiency-corrected ratio are the same calculation, so they match; both differ from 2<sup>&minus;ΔΔCt</sup> only through the efficiencies. A no-RT control is a reaction with no reverse transcriptase (the enzyme that copies RNA into DNA): a signal there means DNA, not RNA, was amplified. A no-template control has water in place of your sample: a signal there means a reagent is contaminated. A systematic name, such as YHL020C, is a gene&rsquo;s standard name on the yeast genome.</p>
+
 
   <form id="qpcr-form" method="post" action="qpcr#qpcr-result" enctype="multipart/form-data" novalidate>
     <div id="qpcr-file-field" class="condition">
-      <label class="field" for="qpcr-file"><span class="var-name">Your Ct values</span> <span class="var-unit">a CSV file made from the template</span>
+      <label class="field" for="qpcr-file"><span class="var-name">Your Ct values (CSV)</span>
         <input type="file" id="qpcr-file" name="file" accept=".csv,text/csv,text/plain">
       </label>
-      <p class="tag-line">{{ tags(["data"]) }}</p>
     </div>
     <div class="condition-grid">
       <div id="qpcr-ref-field" class="condition">
-        <label class="field" for="reference_genes"><span class="var-name">Reference genes</span> <span class="var-unit">names as in the gene column, separated by commas</span>
+        <label class="field" for="reference_genes"><span class="var-name">Reference genes</span>
           <input type="text" id="reference_genes" name="reference_genes" value="{% if qpcr_preset and not qpcr_form.reference_genes %}{{ qpcr_preset.references }}{% else %}{{ qpcr_form.reference_genes }}{% endif %}">
         </label>
-        <p class="tag-line">{{ tags(["setting"]) }}</p>
       </div>
       <div id="qpcr-cal-field" class="condition">
-        <label class="field" for="calibrator"><span class="var-name">Calibrator sample</span> <span class="var-unit">the sample name every other sample is compared with</span>
+        <label class="field" for="calibrator"><span class="var-name">Calibrator sample</span>
           <input type="text" id="calibrator" name="calibrator" value="{{ qpcr_form.calibrator }}">
         </label>
-        <p class="tag-line">{{ tags(["setting"]) }}</p>
       </div>
     </div>
-    <p class="aside-note">The three quality checks below stay off until you give a limit, because no cited source gives one; leave a box empty to keep that check off. A reference gene missing from a sample, and a control that gave any Ct at all, are always flagged.</p>
+
     <div class="condition-grid">
-      {% for key, label, unit in (("max_replicate_sd", "Largest accepted spread between replicates", "cycles (standard deviation)"), ("max_ct", "Highest accepted Ct", "cycles"), ("min_control_gap", "Smallest accepted gap between a control and the samples", "cycles")) %}
+      {% for key, label, unit in (("max_replicate_sd", "Largest accepted spread between replicates", "cycles, standard deviation"), ("max_ct", "Highest accepted Ct", "cycles"), ("min_control_gap", "Smallest accepted gap between a control and the samples", "cycles")) %}
       <div id="qpcr-{{ key }}-field" class="condition">
-        <label class="field" for="{{ key }}"><span class="var-name">{{ label }}</span> <span class="var-unit">{{ unit }}, optional</span>
-          <input type="number" step="any" id="{{ key }}" name="{{ key }}" value="{{ qpcr_form[key] }}">
+        <label class="field" for="{{ key }}"><span class="var-name">{{ label }} ({{ unit }})</span>
+          <input type="number" step="any" id="{{ key }}" name="{{ key }}" value="{{ qpcr_form[key] }}" placeholder="Off">
         </label>
-        <p class="tag-line">{{ tags(["setting"]) }}</p>
       </div>
       {% endfor %}
     </div>
@@ -321,7 +293,7 @@
     {% set st_rows = [] %}
     {% for s in qpcr.stability %}{% set _ = st_rows.append({"cells": {"gene": s.gene, "m": s.m, "rank": s.rank}}) %}{% endfor %}
     {{ results_table("qpcr-stability", [{"key": "gene", "label": "Reference gene"}, {"key": "m", "label": "M (a lower value is more stable; no unit)"}, {"key": "rank", "label": "Order, most stable first"}], st_rows, "") }}
-    <p class="aside-note">M is the average, over the other reference genes, of the standard deviation across samples of the log of the ratio of the two genes (Vandesompele et al. 2002); the last two genes in the order cannot be told apart, because only their ratio is measured.</p>
+    <p class="aside-note" data-detail>M is the average, over the other reference genes, of the standard deviation across samples of the log of the ratio of the two genes (Vandesompele et al. 2002); the last two genes in the order cannot be told apart, because only their ratio is measured.</p>
     {% endif %}
     {% if qpcr.v %}<ul id="qpcr-v" class="plain-list">{% for v in qpcr.v %}<li>V({{ v.n }}/{{ v.n + 1 }}) = {{ v.v }} (no unit)</li>{% endfor %}</ul>{% endif %}
     {% if qpcr.stability_reason %}<p id="qpcr-stability-note" class="aside-note">{{ qpcr.stability_reason }}</p>{% endif %}
@@ -347,41 +319,38 @@
 
 
 <section id="sequences" class="band" aria-labelledby="sequences-heading">
-  <div class="band-head"><h2 id="sequences-heading" class="band-title">Check primers and isolate sequences</h2></div>
-  <p id="sequences-summary" class="lead">A primer is a short piece of DNA that starts the copying of one gene in a {{ term("PCR", "PCR") }} (a lab method that copies a chosen piece of DNA many times). This page checks whether each of your primers binds its own gene, where else in the yeast genome it could bind (an {{ term("Off-target site", "off-target site") }}, where it could start copying the wrong gene and give a false signal of the wrong gene&rsquo;s message), and which mismatches (letters that do not pair) sit near the primer&rsquo;s 3&prime; end. A primer is read from its 5&prime; end to its 3&prime; end, and the 3&prime; end is the end the copying starts from, so a mismatch there is the likeliest to stop it. If you give the sequences of your own yeast isolate (a strain you sequenced), it also lines them up with the reference (the published yeast genome sequence they are compared with), lists the differences and says what each does to the protein. These are checks on sequences and never change a prediction.</p>
+  <h2 id="sequences-heading">Check primers and isolate sequences</h2>
+  <p>Check where each primer binds in the yeast genome and how your isolate&rsquo;s genes differ from the reference.</p>
+
   <div id="reference-status" class="aside-note">
     {% if reference_status.installed %}
-    <p>Reference installed: the coding sequences of <em>Saccharomyces cerevisiae</em> (assembly {{ reference_status.assembly }}), {{ reference_status.count }} genes, from {{ reference_status.release }}, checked against the pinned SHA-256 beginning {{ reference_status.sha }}. The SHA-256 is a fingerprint of the file that shows it is exactly the intended release. Only coding sequence (the part of a gene that is read to make a protein) is searched, so binding in a promoter (where a gene is switched on), an untranslated region (the parts of a gene&rsquo;s message that are not read) or between genes is not seen. The count above is the number of genes in the installed reference; a full install holds about 6,600.</p>
+    <p>Reference installed: {{ reference_status.count }} coding sequences of <em>Saccharomyces cerevisiae</em> ({{ reference_status.assembly }}).</p>
     {% else %}
     <p id="reference-missing">{{ status_label({"kind": "flagged", "label": "Reference not installed"}) }} {{ reference_status.message }}</p>
     {% endif %}
   </div>
-  <p class="aside-note">The gene list is optional: if you leave it empty, the genes named in your primer list are used. Any gene of the reference can be named, by its common name (such as ADH1) or its systematic name (such as YOL086C). A primer with a mismatch among its last five bases from the 3&prime; end is flagged as likely to stop copying; five bases is the choice of synova-v7, the browser tool this team built first, and not a figure from a paper. A primer is marked Clean when it binds its own gene with no mismatch and no other site is found within your limit, and Check otherwise, whether or not the other site is near the 3&prime; end. &ldquo;Base 503&rdquo; counts from the first base of the gene&rsquo;s coding sequence. &ldquo;Same strand reading&rdquo; means the primer reads like the gene&rsquo;s own sequence (as a forward primer does) and &ldquo;opposite&rdquo; that its reverse complement does (as a reverse primer does). The most mismatches to look for has no built-in value, because the right limit depends on your reaction: a larger number finds more weak sites.</p>
+
   <form id="sequence-form" method="post" action="sequences#sequence-result" enctype="multipart/form-data" novalidate>
     <div class="condition-grid">
       <div id="seq-genes-field" class="condition">
-        <label class="field" for="genes"><span class="var-name">Genes</span> <span class="var-unit">names separated by commas, optional</span>
+        <label class="field" for="genes"><span class="var-name">Genes (optional, separated by commas)</span>
           <textarea id="genes" name="genes" rows="2">{{ seq_form.genes }}</textarea>
         </label>
-        <p class="tag-line">{{ tags(["setting"]) }}</p>
       </div>
       <div id="seq-primers-field" class="condition">
-        <label class="field" for="primers"><span class="var-name">Primer pairs</span> <span class="var-unit">one per line: gene, forward primer, reverse primer</span>
+        <label class="field" for="primers"><span class="var-name">Primer pairs (one per line: gene, forward, reverse)</span>
           <textarea id="primers" name="primers" rows="5">{{ seq_form.primers }}</textarea>
         </label>
-        <p class="tag-line">{{ tags(["data"]) }}</p>
       </div>
       <div id="seq-mm-field" class="condition">
-        <label class="field" for="max_mismatches"><span class="var-name">Most mismatches to look for</span> <span class="var-unit">a whole number from 0 to 6</span>
+        <label class="field" for="max_mismatches"><span class="var-name">Most mismatches to look for (0&ndash;6)</span>
           <input type="number" step="1" id="max_mismatches" name="max_mismatches" value="{{ seq_form.max_mismatches }}">
         </label>
-        <p class="tag-line">{{ tags(["setting"]) }}</p>
       </div>
       <div id="seq-file-field" class="condition">
-        <label class="field" for="isolate-file"><span class="var-name">Your isolate&rsquo;s sequences</span> <span class="var-unit">a FASTA file (a plain text file of named sequences) of genes or of an assembly (a genome put together from sequencing reads), optional</span>
+        <label class="field" for="isolate-file"><span class="var-name">Your isolate&rsquo;s sequences (FASTA, optional)</span>
           <input type="file" id="isolate-file" name="file" accept=".fa,.fasta,.fna,.txt,text/plain">
         </label>
-        <p class="tag-line">{{ tags(["data"]) }}</p>
       </div>
     </div>
     {% if seq_problem %}
@@ -397,7 +366,7 @@
   <section id="sequence-unavailable" class="twin" aria-labelledby="sequence-unavailable-heading">
     <h3 id="sequence-unavailable-heading">What was read, and what could not be checked</h3>
     <p class="lead">{{ seq_unavailable.primers_read }} primers were read from your list. None of them could be checked, because the reference (the published yeast genome sequence they are compared with) could not be read. {{ seq_unavailable.message }}</p>
-    <p class="aside-note">These checks need the reference and were not done: whether each primer binds its own gene, where else in the yeast genome it could bind, and the comparison of your isolate&rsquo;s sequences with the reference genes. Nothing was guessed in their place. Your list itself was read and is shown below exactly as you gave it, so you can correct it now and run the checks once the reference is installed.</p>
+    <p class="aside-note" data-detail>These checks need the reference and were not done: whether each primer binds its own gene, where else in the yeast genome it could bind, and the comparison of your isolate&rsquo;s sequences with the reference genes. Nothing was guessed in their place. Your list itself was read and is shown below exactly as you gave it, so you can correct it now and run the checks once the reference is installed.</p>
     <ul id="sequence-unavailable-list">
       {% for pair in seq_unavailable.pairs %}
       <li><span class="var-name">{{ pair.gene }}</span> &mdash; forward {{ pair.forward }} ({{ pair.forward|length }} bases), reverse {{ pair.reverse }} ({{ pair.reverse|length }} bases)</li>
@@ -428,7 +397,7 @@
       {"key": "gene", "label": "Gene"}, {"key": "where", "label": "Where"}, {"key": "mm", "label": "Mismatches"},
       {"key": "three", "label": "Distance of each mismatch from the 3′ end (1 is the last base)"}, {"key": "crit", "label": "A mismatch within five bases of the 3′ end?"},
     ], hit_rows, "") }}
-    {% if p.truncated %}<p class="aside-note">More sites were found than are listed; lower the number of mismatches to see the closest ones.</p>{% endif %}
+    {% if p.truncated %}<p class="aside-note" data-detail>More sites were found than are listed; lower the number of mismatches to see the closest ones.</p>{% endif %}
     {% endfor %}
 
     {% if seq.isolate %}
@@ -450,8 +419,8 @@
     {% endfor %}
     {% else %}<p>No gene of your list was found in the sequences you supplied.</p>{% endif %}
     {% if seq.isolate.missing %}<p id="isolate-missing" class="aside-note">Genes of your list that no sequence in your isolate file matched: {{ seq.isolate.missing|join(", ") }}.</p>{% endif %}
-    {% for u in seq.isolate.unmatched %}<p class="aside-note">The record {{ u.id }} ({{ u.length }} bases) was set aside: {{ u.reason }}.</p>{% endfor %}
-    {% for g in seq.isolate.ghosts %}<p class="aside-note">{{ g.gene }} was not reported as a second gene: the stretch of your assembly that resembled it matched {{ g.better }} better, and the two are related genes.</p>{% endfor %}
+    {% for u in seq.isolate.unmatched %}<p class="aside-note" data-detail>The record {{ u.id }} ({{ u.length }} bases) was set aside: {{ u.reason }}.</p>{% endfor %}
+    {% for g in seq.isolate.ghosts %}<p class="aside-note" data-detail>{{ g.gene }} was not reported as a second gene: the stretch of your assembly that resembled it matched {{ g.better }} better, and the two are related genes.</p>{% endfor %}
     </section>
     {% endif %}
     <p id="sequence-no-prediction" class="aside-note">These checks describe sequences. They never change a prediction in Engine 1 (this tool&rsquo;s fermentation model), and a sequence difference is not a measurement of how the yeast behaves.</p>
@@ -465,4 +434,65 @@
   {% endif %}
 </section>
 
+
+{% call about() %}
+  <p id="labdata-summary" class="lead">You download a template, fill in a {{ term("Fermentation run", "fermentation run") }} (how much yeast, sugar and ethanol you measured at each time), upload it, and the page works out what {{ term("Engine 1", "Engine 1") }}&rsquo;s model predicts for the same conditions and shows how far apart the two are at each time. Your numbers are labelled as your lab&rsquo;s own {{ term("Lab measurement", "measurements") }} and never change a prediction.</p>
+  <p id="labdata-no-fitting">The page only compares. It does not adjust the model to fit your data, which would be {{ term("Calibration", "calibration") }}. Calibration done properly needs a plan written down before anyone looks at the data, with some of the data kept back to test the result, and that is future work. Engine 1&rsquo;s model has so far failed its one test against a fermentation measured by someone else (it made far less ethanol than was measured), so a large difference is expected and does not by itself mean your run is wrong.</p>
+  <h3>Fermentation run</h3>
+  <ol class="plain-list">
+    <li><a id="template-link" href="{{ mount() }}/fermentation-run-template.csv">Download the fermentation run template</a>, a plain CSV file that any spreadsheet program opens.</li>
+    <li>Fill in the conditions and methods at the top (the lines that start with #) and one line of measurements for each sample below them. Nothing in the template is specific to one lab: you name your own strain, medium and methods.</li>
+    <li>Upload the file below.</li>
+  </ol>
+  <h4>What the template asks for</h4>
+  {% set field_rows = [] %}
+  {% for key, meaning, unit, required in condition_fields + method_fields %}
+  {% set _ = field_rows.append({"cells": {"key": key, "meaning": meaning, "unit": unit, "required": "Required" if required else "Optional"}}) %}
+  {% endfor %}
+  <div>{{ results_table("template-fields", [
+    {"key": "key", "label": "Line starting with #"},
+    {"key": "meaning", "label": "What to write"},
+    {"key": "unit", "label": "Unit or form"},
+    {"key": "required", "label": "Required?"},
+  ], field_rows, "") }}</div>
+  <p class="aside-note">The table of measurements has one column called time_h (hours since the start of the run) and the columns biomass_g_per_l, sugar_g_per_l and ethanol_g_per_l, each in grams per litre of culture, and optionally glycerol_g_per_l. Leave a cell empty where you did not measure. The model starts with no ethanol and no glycerol (a by-product of fermentation that yeast also make), so if your culture already held ethanol at time 0 (for example from a starter culture), write it in the optional line and it is taken off every measured ethanol value before comparing; the page says so beside the result.</p>
+  <h3>Growth curves</h3>
+  <p id="growth-summary" class="lead">A growth curve is a plate reader&rsquo;s signal over time for a well of yeast. From the curves of your strain and of a reference strain grown on the same plate, this page works out each well&rsquo;s {{ term("Maximum specific growth rate", "maximum growth rate") }} the way Trivellin et al. (2023), a published study of 24 yeast strains in 29 growth conditions, did, and divides the strain&rsquo;s by the reference&rsquo;s to give a {{ term("Growth ratio", "growth ratio") }}. A ratio between two strains grown together under one protocol is meaningful even if that protocol differs from Trivellin et al.&rsquo;s, because both strains met the same conditions; the raw rates of such a plate are not comparable with theirs.</p>
+  <ol class="plain-list">
+    <li><a id="growth-template-link" href="{{ mount() }}/growth-curves-template.csv">Download the growth curve template</a>.</li>
+    <li>Fill in the protocol lines at the top (the lines that start with #) and one column of readings for each well, named lab_1, lab_2 and so on for your strain and reference_1, reference_2 and so on for the reference strain. An optional blank_1 column is an empty-medium well.</li>
+    <li>Upload the file below.</li>
+  </ol>
+  {% set meta_rows = [] %}
+  {% for key, meaning, unit in meta_fields %}
+  {% set _ = meta_rows.append({"cells": {"key": key, "meaning": meaning, "unit": unit}}) %}
+  {% endfor %}
+  <div>{{ results_table("growth-template-fields", [
+    {"key": "key", "label": "Line starting with #"}, {"key": "meaning", "label": "What to write"}, {"key": "unit", "label": "Unit or form"},
+  ], meta_rows, "") }}</div>
+  <p class="aside-note">The reference strain should be one you also grew on the plate; CEN.PK113-7D is a laboratory yeast strain that Engine 1&rsquo;s model is built on. Trivellin et al. used {% for label, words in trivellin %}{{ label }}: {{ words }}{% if not loop.last %}; {% endif %}{% endfor %}, and a smoothing spline of parameter 0.7 on the logarithm of the signal. A smoothing spline is a smooth curve drawn through the readings, and taking the logarithm first makes steady growth show as a straight rise. A well is called no growth when the curve fits its readings with an r² below 0.985 (r² says how closely the curve follows the readings, 1 being perfect). The setting 0.7 and the cut-off 0.985 are the ones Trivellin et al. chose, and this page uses them so that your numbers are worked out the same way. The green value is the Growth Profiler&rsquo;s measure of how much light the cells scatter, which rises with the amount of yeast; Delft medium is a standard recipe of known chemicals; a blank is a well with medium and no yeast, which shows the plate&rsquo;s own background, and subtracting it changes the shape of every curve. The page records your protocol next to theirs and says when they differ; it never changes your numbers to match.</p>
+  <h3>RT-qPCR</h3>
+  <p id="qpcr-summary" class="lead">In an {{ term("RT-qPCR", "RT-qPCR") }} experiment the cycle at which each reaction&rsquo;s signal crosses a threshold (its Ct) says how much of a gene&rsquo;s message the sample held: a lower Ct means more. You upload the Ct of every reaction, name the reference genes (genes that should not change between your samples) and the calibrator (the sample the others are compared with), and this page works out each gene&rsquo;s {{ term("Fold change", "fold change") }} by three published methods, with quality checks. The results are your lab&rsquo;s own measurements and never change a prediction.</p>
+  <ol class="plain-list">
+    <li>Download the template: <a id="qpcr-template-link" href="{{ mount() }}/qpcr-template.csv">a blank one</a>, or <a id="qpcr-preset-link" href="{{ mount() }}/?preset=team#qpcr">start from this team&rsquo;s panel</a>.</li>
+    <li>Fill in the table: one line per reaction (sample type, sample, gene, replicate number, Ct), including the no-RT and no-template controls for each gene. Optional lines at the top give each primer pair&rsquo;s measured efficiency and each gene&rsquo;s systematic name.</li>
+    <li>Enter the reference genes and the calibrator below, and upload the file.</li>
+  </ol>
+  <p class="aside-note">Efficiency is how much the product multiplies each cycle: 100% means every copy is copied again each cycle, so the amount doubles, which is written 2. ΔCt is a gene&rsquo;s Ct minus the reference gene&rsquo;s Ct in the same sample, and ΔΔCt is that difference in your sample minus the same difference in the calibrator; a fold change by 2<sup>&minus;ΔΔCt</sup> (Livak and Schmittgen 2001) takes every cycle to double the product, that is, it assumes 100% efficiency. The efficiency-corrected ratio (Pfaffl 2001) uses the efficiencies you give for the gene and for the first reference gene (the 2<sup>&minus;ΔΔCt</sup> method and this one use a single reference gene, the first you list, because each paper describes one), and is not computed without them. Normalising to several reference genes (Vandesompele et al. 2002) divides the gene&rsquo;s relative quantity (how much message there is compared with the calibrator, worked out from the Ct and the efficiency) by the geometric mean of the reference genes&rsquo; relative quantities (multiply them together and take the root, which treats ratios fairly); for any gene without a measured efficiency it assumes a doubling, and the page lists those genes. A fold change is a ratio of messages in your sample and your calibrator, not an absolute amount. We checked the efficiency-corrected ratio against the twelve ratios printed in Pfaffl&rsquo;s Table 3: ten agree within 0.1%, and we could not reproduce two, both at 4.0&nbsp;ng of the reference gene (TyrA: we get 62.316, the paper prints 62.102, 0.34% apart; PyrB: we get 0.040504, the paper prints 0.04031, 0.48% apart). With one reference gene and an efficiency given for both genes, the normalised fold change and the efficiency-corrected ratio are the same calculation, so they match; both differ from 2<sup>&minus;ΔΔCt</sup> only through the efficiencies. A no-RT control is a reaction with no reverse transcriptase (the enzyme that copies RNA into DNA): a signal there means DNA, not RNA, was amplified. A no-template control has water in place of your sample: a signal there means a reagent is contaminated. A systematic name, such as YHL020C, is a gene&rsquo;s standard name on the yeast genome.</p>
+  <p class="aside-note">The three quality checks below stay off until you give a limit, because no cited source gives one; leave a box empty to keep that check off. A reference gene missing from a sample, and a control that gave any Ct at all, are always flagged.</p>
+  <p>The team panel&rsquo;s reference genes ALG9, TAF10 and UBC6 are among the genes that Teste et al. (2009) report as stable in yeast.</p>
+  <h3>Primers and isolate sequences</h3>
+  <p id="sequences-summary" class="lead">A primer is a short piece of DNA that starts the copying of one gene in a {{ term("PCR", "PCR") }} (a lab method that copies a chosen piece of DNA many times). This page checks whether each of your primers binds its own gene, where else in the yeast genome it could bind (an {{ term("Off-target site", "off-target site") }}, where it could start copying the wrong gene and give a false signal of the wrong gene&rsquo;s message), and which mismatches (letters that do not pair) sit near the primer&rsquo;s 3&prime; end. A primer is read from its 5&prime; end to its 3&prime; end, and the 3&prime; end is the end the copying starts from, so a mismatch there is the likeliest to stop it. If you give the sequences of your own yeast isolate (a strain you sequenced), it also lines them up with the reference (the published yeast genome sequence they are compared with), lists the differences and says what each does to the protein. These are checks on sequences and never change a prediction.</p>
+  <p class="aside-note">The gene list is optional: if you leave it empty, the genes named in your primer list are used. Any gene of the reference can be named, by its common name (such as ADH1) or its systematic name (such as YOL086C). A primer with a mismatch among its last five bases from the 3&prime; end is flagged as likely to stop copying; five bases is the choice of synova-v7, the browser tool this team built first, and not a figure from a paper. A primer is marked Clean when it binds its own gene with no mismatch and no other site is found within your limit, and Check otherwise, whether or not the other site is near the 3&prime; end. &ldquo;Base 503&rdquo; counts from the first base of the gene&rsquo;s coding sequence. &ldquo;Same strand reading&rdquo; means the primer reads like the gene&rsquo;s own sequence (as a forward primer does) and &ldquo;opposite&rdquo; that its reverse complement does (as a reverse primer does). The most mismatches to look for has no built-in value, because the right limit depends on your reaction: a larger number finds more weak sites.</p>
+  <p>{% if reference_status.installed %}The reference is the coding sequences of <em>Saccharomyces cerevisiae</em> (assembly {{ reference_status.assembly }}), {{ reference_status.count }} genes, from {{ reference_status.release }}, checked against the pinned SHA-256 beginning {{ reference_status.sha }}. The SHA-256 is a fingerprint of the file that shows it is exactly the intended release. {% endif %}Only coding sequence (the part of a gene that is read to make a protein) is searched, so binding in a promoter (where a gene is switched on), an untranslated region (the parts of a gene&rsquo;s message that are not read) or between genes is not seen. A full install holds about 6,600 genes.</p>
+  <h3>Sources</h3>
+  <ul class="sources">
+    <li>Growth rates and the growth-curve method: Trivellin et&nbsp;al. (2023).</li>
+    <li>2<sup>&minus;ΔΔCt</sup>: Livak and Schmittgen (2001).</li>
+    <li>The efficiency-corrected ratio: Pfaffl (2001).</li>
+    <li>Normalising to several reference genes, and the M and V stability measures: Vandesompele et&nbsp;al. (2002).</li>
+    <li>Stable yeast reference genes: Teste et&nbsp;al. (2009).</li>
+    <li>The reference genome: {% if reference_status.installed %}{{ reference_status.release }}{% else %}Ensembl (not installed){% endif %}.</li>
+  </ul>
+{% endcall %}
 {% endblock %}

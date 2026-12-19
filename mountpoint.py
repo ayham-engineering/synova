@@ -19,6 +19,14 @@ from typing import Any
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 _mount: ContextVar[str] = ContextVar("mount", default="")
+_present: ContextVar[bool] = ContextVar("present", default=False)
+
+
+def _asks_to_present(scope: Scope) -> bool:
+    """True when the address carries present=1 (presentation mode, DESIGN.md section 6)."""
+    query = scope.get("query_string", b"").decode("latin-1")
+    pairs = [part.split("=", 1) for part in query.split("&") if "=" in part]
+    return ["present", "1"] in pairs
 
 
 class MountMiddleware:
@@ -30,6 +38,19 @@ class MountMiddleware:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] in ("http", "websocket"):
             _mount.set(scope.get("root_path", "").rstrip("/"))
+            _present.set(_asks_to_present(scope))
+        await self.app(scope, receive, send)
+
+
+class PresentMiddleware:
+    """Records presentation mode for a page that has no mount path (the shell's own pages)."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] in ("http", "websocket"):
+            _present.set(_asks_to_present(scope))
         await self.app(scope, receive, send)
 
 
@@ -42,7 +63,12 @@ def in_shell() -> bool:
     return bool(_mount.get())
 
 
+def presenting() -> bool:
+    """True when this request asked for presentation mode with present=1."""
+    return _present.get()
+
+
 def install(app: Any, templates: Any) -> None:
-    """Make `mount()` and `in_shell()` available to an app's templates."""
+    """Make `mount()`, `in_shell()` and `presenting()` available to an app's templates."""
     app.add_middleware(MountMiddleware)
-    templates.env.globals.update(mount=mount, in_shell=in_shell)
+    templates.env.globals.update(mount=mount, in_shell=in_shell, presenting=presenting)

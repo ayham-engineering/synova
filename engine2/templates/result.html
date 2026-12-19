@@ -7,14 +7,13 @@
 {% block title %}Engine 2 result{% endblock %}
 
 {% block workspace %}
-<p id="example-note" class="example-note" role="note" hidden><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>Example data.</span> These results were computed here from real read counts published by Schurch et al. 2016 (doi:10.1261/rna.053959.115): yeast with the SNF2 gene deleted compared with normal yeast, using 200 of the 7,126 genes in the study&rsquo;s published count table. SGD describes SNF2 as involved in transcriptional regulation, which means it helps control which other genes are switched on. This is an example and not the project&rsquo;s own experiment, and it is too small to show how well the tool works, so it says nothing about how yeast copes with ethanol. The gene descriptions, Gene Ontology terms (standard labels for what a gene does) and catalogue entries beside each gene are real entries from SGD (the Saccharomyces Genome Database), the Gene Ontology Consortium and the project&rsquo;s catalogue of genes with a published ethanol or stress-tolerance experiment.</p>
+<p id="example-note" class="example-note" role="note"{% if not example %} hidden{% endif %}><span class="status-label status-flagged"><span class="status-mark" aria-hidden="true"></span>Example data.</span> Published read counts for yeast with the SNF2 gene deleted compared with normal yeast, 200 genes. This is not the project&rsquo;s own experiment.</p>
 
-<div class="band-head">
-  <h2 class="band-title">Ranked genes &middot; {{ test_group|typeset }} vs {{ reference_group|typeset }}</h2>
-  <span class="evidence-label evidence-measured">Measured evidence</span>
+<div class="result-head">
+  <h2>Ranked genes &middot; {{ test_group|typeset }} vs {{ reference_group|typeset }}</h2>
 </div>
 
-<section id="provenance" class="provenance" aria-label="Provenance">
+<section id="provenance" class="provenance" aria-label="Provenance" data-detail>
 <p>Input path: {{ input_path }}</p>
 <p>Reference group: {{ reference_group }}</p>
 <p>Test group: {{ test_group }}</p>
@@ -42,7 +41,7 @@
       {% endfor %}
     </g>
   </svg>
-  <figcaption class="figure-caption"><span class="fig-num">Figure 1.</span> Fold change of each ranked gene, read against the confirmed reference group. Bars left of zero went down; right went up; the sign is also written.{% if fold.any_unresolved %} A dashed bar is an identifier that did not resolve to a systematic name.{% endif %}{% if fold.total > fold.shown %} The {{ fold.shown }} top-ranked of {{ fold.total }} genes are drawn; all are in the table.{% endif %} Measured evidence; the table beneath is the figure&rsquo;s data, with each gene&rsquo;s adjusted p-value in its own column.</figcaption>
+  <figcaption class="figure-caption"><span class="fig-num">Figure 1.</span> Fold change of each ranked gene against the reference group: left of zero went down, right went up.{% if fold.any_unresolved %} A dashed bar is an identifier that did not resolve to a systematic name.{% endif %}{% if fold.total > fold.shown %} The {{ fold.shown }} top-ranked of {{ fold.total }} genes are drawn; all are in the table.{% endif %}</figcaption>
 </figure>
 {% endif %}
 
@@ -50,15 +49,21 @@
 {{ results_table("ranked-genes", columns, rows, empty_message) }}
 </div>
 
+<div class="actions" data-detail><a class="btn-ghost" href="{{ mount() }}/">Start again with another file</a></div>
+
+{% endblock %}
+
+{% block about_more %}
+<p>SGD describes SNF2 as involved in transcriptional regulation, which means it helps control which other genes are switched on. The example is too small to show how well the tool works, so it says nothing about how yeast copes with ethanol. The gene descriptions, Gene Ontology terms (standard labels for what a gene does) and catalogue entries beside each gene are real entries from the sources listed below.</p>
 <section id="layer-notes" class="layer-notes">
 <div class="col">
-<h3 class="caps">Significance rule</h3>
+<h3>Significance rule</h3>
 <p id="significance-rule" class="num">Significance rule: padj &lt; {{ layer_notes.padj_threshold }} and |log2FoldChange| &gt; {{ layer_notes.log2fc_threshold }}. {{ layer_notes.rationale|typeset }}</p>
 <p id="gene-counts" class="num">{{ layer_notes.tested_count }} genes tested, {{ layer_notes.not_testable_count }} not testable, {{ layer_notes.passed_count }} passed.</p>
 </div>
 
 <div class="col col-wide">
-<h3 class="caps">GO terms checked</h3>
+<h3>GO terms checked</h3>
 <p id="go-scope-note">{{ layer_notes.go_scope_note|typeset }}</p>
 <ul id="go-terms-checked-list">
 {% for term in layer_notes.go_terms_checked %}
@@ -68,12 +73,10 @@
 {% if layer_notes.go_unindexable_note %}
 <p id="go-unindexable-note">{{ layer_notes.go_unindexable_note|typeset }}</p>
 {% endif %}
-<h3 class="caps">Literature catalogue</h3>
+<h3>Literature catalogue</h3>
 <p id="catalog-notes">{{ layer_notes.catalog_size }}-entry catalogue. Inclusion bar: {{ layer_notes.catalog_inclusion_bar|typeset }}.</p>
 </div>
 </section>
-
-<div class="actions"><a class="btn-ghost" href="{{ mount() }}/">Start again with another file</a></div>
 {% endblock %}
 
 {% block scripts %}<script src="/static/engine2.js" defer></script>{% endblock %}

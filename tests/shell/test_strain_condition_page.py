@@ -50,7 +50,8 @@ def test_a_simulation_is_labelled_predicted_and_states_the_four_limits(client: T
     assert response.status_code == 200
     assert 'id="strain-condition-result"' in response.text
     section = response.text.split('id="strain-condition"')[1]
-    assert 'evidence-label' in section.split('id="strain-condition-summary"')[0] and "predicted" in section.lower()
+    assert "predicted" in section.lower()
+    assert "Engine 1 · Predicted" in response.text.replace("&middot;", "·").replace("&nbsp;", " ") or 'id="engine1-evidence-label"' in response.text
     assert "a modelling choice of the team and is not an established step" in text
     assert "only the speed of a batch changes between conditions, and never the amount of ethanol" in text
     assert "The stressor itself" in text and "is not in the model" in text

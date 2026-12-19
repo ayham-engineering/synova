@@ -21,3 +21,6 @@ node_modules/
 .claude/skills/
 skills-lock.json
 spike/
+
+# Design-direction and redesign screenshots (local review only)
+design-directions/screenshots/

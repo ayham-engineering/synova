@@ -1,0 +1,12 @@
+.git
+venv
+node_modules
+Data
+tests
+design-directions
+__pycache__
+*.pyc
+.scratch
+.claude
+docs/*
+!docs/CONTEXT.md

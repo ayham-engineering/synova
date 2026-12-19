@@ -25,7 +25,7 @@ def test_the_standalone_engine_serves_everything_its_own_pages_load():
     assert "/static/styles.css" in loaded and "/static/engine2.js" in loaded
     for path in loaded:
         assert client.get(path).status_code == 200, path
-    assert client.get("/static/fonts/Fraunces-latin.woff2").status_code == 200
+    assert client.get("/static/fonts/Chivo-latin.woff2").status_code == 200
 
 
 def test_the_example_files_are_served_by_the_standalone_engine_byte_for_byte():

@@ -71,10 +71,31 @@ def health() -> dict[str, str]:
 
 
 @app.get("/", response_class=HTMLResponse)
-def index() -> str:
+def index() -> Response:
     """Engine 2's entry page, so that the shell's navigation reaches this
-    engine at its own address rather than an empty one."""
-    return render_index_html()
+    engine at its own address rather than an empty one. In presentation mode
+    it opens on the ranked genes of the built-in example file instead."""
+    if mountpoint.presenting():
+        return _example_result()
+    return HTMLResponse(render_index_html())
+
+
+EXAMPLE_FILE = Path(__file__).resolve().parent.parent / "shell" / "static" / "examples" / "schurch2016_deseq2_snf2_vs_wt_200genes.csv"
+
+
+def _example_result() -> HTMLResponse:
+    """The built-in DESeq2 example taken through the same steps as the upload flow: read the file, take its one
+    contrast, confirm the reference group the column name gives, rank. The page says it is example data."""
+    table = parse_wide_multicontrast_input(EXAMPLE_FILE.read_bytes())
+    contrasts = enumerate_contrasts(table)
+    validate_contrasts_found(contrasts)
+    contrast = contrasts[0]
+    result = extract_contrast(table, contrast, implied_reference_group(contrast))
+    try:
+        analysis = analyze(result)
+    except ReferenceDataError as exc:
+        return HTMLResponse(render_rejection_html(500, str(exc)), status_code=500)
+    return HTMLResponse(render_result_html(result, analysis, example=True))
 
 
 @app.get("/lab-genes", response_class=HTMLResponse)

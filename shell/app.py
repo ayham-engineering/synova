@@ -27,6 +27,7 @@ from labdata.app import app as labdata_app
 from shell.landing import strain_counts
 from strain_comparison.app import app as strain_comparison_app
 import components
+import mountpoint
 from typography import typeset
 
 HERE = Path(__file__).resolve().parent
@@ -43,7 +44,10 @@ templates.env.undefined = StrictUndefined
 templates.env.filters["typeset"] = typeset
 components.install(templates)
 # The shell's own pages are always the shell: nothing is mounted under them.
-templates.env.globals.update(mount=lambda: "", in_shell=lambda: True)
+templates.env.globals.update(mount=lambda: "", in_shell=lambda: True, presenting=mountpoint.presenting)
+
+# Presentation mode (present=1 in the address) for the shell's own pages; each app records it for its own.
+app.add_middleware(mountpoint.PresentMiddleware)
 
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 app.mount("/engine1", engine1_app)

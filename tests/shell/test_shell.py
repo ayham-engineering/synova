@@ -228,16 +228,15 @@ def test_each_font_is_declared_with_a_real_fallback_stack(client: TestClient) ->
             )
 
 
-def test_reading_settings_match_the_wiki(client: TestClient) -> None:
-    """17px body, 1.45 line-height, 60ch prose measure, 45ch lead measure."""
+def test_reading_settings_match_the_design_notes(client: TestClient) -> None:
+    """18px body, 1.4 line-height, 65ch prose measure (DESIGN.md section 2)."""
     sheets = "".join(
         with_custom_properties_resolved(sheet) for sheet in served_stylesheets(client).values()
     )
 
-    assert re.search(r"font-size\s*:\s*17px", sheets)
-    assert re.search(r"line-height\s*:\s*1\.45", sheets)
-    assert re.search(r"max-width\s*:\s*60ch", sheets)
-    assert re.search(r"max-width\s*:\s*45ch", sheets)
+    assert re.search(r"font-size\s*:\s*18px", sheets)
+    assert re.search(r"line-height\s*:\s*1\.4\b", sheets)
+    assert re.search(r"max-width\s*:\s*65ch", sheets)
 
 
 def test_prose_and_lead_measures_are_applied_to_rendered_content(client: TestClient) -> None:
@@ -403,7 +402,7 @@ def test_landing_strain_comparison_numbers_match_the_committed_table(
     assert f"{table['strain'].nunique()} " in text
     assert f"{table['condition'].nunique()} conditions" in text
     numbers = {int(n) for n in re.findall(r"\b\d+\b", text)}
-    assert numbers == {table["strain"].nunique(), table["condition"].nunique(), 2023}
+    assert numbers == {table["strain"].nunique(), table["condition"].nunique()}
 
 
 # Shared chrome (#45)
@@ -425,13 +424,14 @@ def test_each_app_marks_its_own_navigation_link_as_current_and_other_pages_mark_
         assert marked == ([current] if current else []), page
 
 
-def test_footer_covers_all_three_apps_and_states_measured_and_predicted(client: TestClient) -> None:
-    footer = re.search(r'<footer id="site-footer">(.*?)</footer>', client.get("/").text, re.S)
+def test_footer_credits_the_team_and_leaves_measured_and_predicted_to_the_landing_page(client: TestClient) -> None:
+    """Measured against predicted is explained once, on the landing page; the
+    footer carries only the team credit."""
+    footer = re.search(r'<footer id="site-footer"[^>]*>(.*?)</footer>', client.get("/").text, re.S)
     assert footer
     text = footer.group(1).replace("&nbsp;", " ").replace("&#8209;", "-")
-    assert "The two" not in text
-    assert "strain comparison report measured evidence" in text
-    assert "Engine 1 reports predicted evidence" in text
+    assert "iGEM Team Al-Nahrain-IRAQ 2026" in text
+    assert "predicted" not in text.lower()
 
 
 def test_disclosure_components_have_no_close_control_or_collapsed_state() -> None:

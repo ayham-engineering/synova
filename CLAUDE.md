@@ -26,3 +26,18 @@ how to install/use the tool, and the license.
 
 ## Responsible & honest use
 @.claude/RESPONSIBLE_AI_USE.md
+## Code and typography rules
+
+Code
+- No abstraction until the third duplicate. Plain repetition beats a clever shared helper.
+- No speculative features, config options or "future-proofing".
+- Keep markup, style and behavior for a component in one place.
+- Make the smallest change that completes the task. Don't touch unrelated code or styling.
+- Prefer named intermediate values over dense one-liners.
+
+Typography (from Butterick's Practical Typography)
+- Body text 18px desktop, 16px minimum mobile. Line height 1.4 body, 1.1-1.2 headings.
+- Line length 60-75 characters (max-width ~65ch on text).
+- Two typefaces at most. No more than 4 heading sizes, stepped by a clear ratio.
+- Curly quotes and apostrophes, en dashes for ranges. Bold or italic for emphasis, never both.
+- No underlines except links. All-caps only for short labels, with letter-spacing.

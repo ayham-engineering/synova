@@ -59,7 +59,8 @@ def test_the_precomputed_example_runs_through_every_step_to_a_ranked_table(page:
     # The example is flagged as example data from a published study, in words.
     assert page.is_visible("#example-note")
     note = page.inner_text("#example-note")
-    assert "Example data" in note and "Schurch et al. 2016" in note and "not the project" in note
+    assert "Example data" in note and "not the project" in note
+    assert "Schurch" not in note, "the citation sits in the Sources list, not in the page text"
 
 
 def test_the_raw_counts_example_needs_every_role_chosen_by_the_reader(page: Any) -> None:

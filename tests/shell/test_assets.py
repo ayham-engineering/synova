@@ -20,14 +20,13 @@ def test_motion_uses_no_animation_library(client: TestClient) -> None:
         assert all(src.startswith("/static/") and "vendor" not in src for src in re.findall(r'<script[^>]*src="([^"]+)"', body))
     package = json.loads((ROOT / "package.json").read_text())
     assert set(package["dependencies"]) == {
-        "@fontsource-variable/fraunces",
-        "@fontsource-variable/ibm-plex-sans",
-        "@fontsource-variable/source-serif-4",
+        "@fontsource-variable/chivo",
+        "@fontsource-variable/source-code-pro",
     }
     assert not (ROOT / "shell/static/vendor").exists()
     for script in (ROOT / "shell/static").glob("*.js"):
         assert "gsap" not in script.read_text().lower()
-        assert ".animate(" in script.read_text() or script.name in {"engine2.js", "profile-hints.js", "terms.js"}
+        assert ".animate(" in script.read_text() or script.name in {"engine2.js", "profile-hints.js", "terms.js", "present.js", "theme.js"}
 
 
 def test_every_font_is_pinned_exactly_in_the_lockfile() -> None:
@@ -38,9 +37,9 @@ def test_every_font_is_pinned_exactly_in_the_lockfile() -> None:
         assert lock["packages"][f"node_modules/{name}"]["version"] == version
 
 
-def test_the_three_families_are_declared_and_each_file_is_served(client: TestClient) -> None:
+def test_the_two_families_are_declared_and_each_file_is_served(client: TestClient) -> None:
     sheet = client.get("/static/styles.css").text
-    for family in ("Fraunces", "Source Serif 4", "IBM Plex Sans"):
+    for family in ("Chivo", "Source Code Pro"):
         assert f'font-family: "{family}";' in sheet
     for url in re.findall(r'url\("(/static/fonts/[^"]+\.woff2)"\)', sheet):
         assert client.get(url).status_code == 200
@@ -48,7 +47,7 @@ def test_the_three_families_are_declared_and_each_file_is_served(client: TestCli
 
 def test_every_font_has_its_licence_beside_it() -> None:
     names = {p.name for p in (ROOT / "shell/static/fonts").iterdir()}
-    for family in ("Fraunces", "SourceSerif4", "IBMPlexSans"):
+    for family in ("Chivo", "SourceCodePro"):
         assert f"{family}-OFL.txt" in names
 
 

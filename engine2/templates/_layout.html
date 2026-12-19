@@ -20,7 +20,7 @@
   files, and it is empty when the full files are installed.
 #}
 {% extends "base.html" %}
-{% from "_components.html" import term %}
+{% from "_components.html" import term, about %}
 {% set nav_current = "engine2" %}
 
 {% block evidence_label %}
@@ -28,15 +28,10 @@
 {% endblock %}
 
 {% block content %}
-<section class="page-head">
-  <h1 data-rise>Candidate genes</h1>
-  <p class="lead" data-rise>Engine&nbsp;2 is the part of SYNOVA (the project&rsquo;s software, alongside Engine&nbsp;1, Strain comparison and Lab data) that looks for genes worth investigating. You bring an {{ term("RNA-seq", "RNA-seq") }} experiment, which measures how active each gene was in each sample; you say which samples are the {{ term("Reference group", "reference group") }}, because Engine&nbsp;2 never guesses it; and it ranks the genes whose activity changed most, by the size of the change, as {{ term("Candidate gene", "candidate genes") }}, with what is already known about each. Everything it shows is measured evidence: it reads counts that someone measured, and what it calculates from them is a comparison of those measurements, not a prediction.</p>
+<section class="page-title" data-present>
+  <h1>Engine&nbsp;2: candidate genes</h1>
+  <p class="lead">Engine&nbsp;2 ranks the genes whose activity changed most between two groups of {{ term("RNA-seq", "RNA-seq") }} samples.</p>
 </section>
-
-{% set reference_notice = reference_data_notice() %}
-{% if reference_notice %}
-<p id="engine2-reference-fallback" class="aside-note" role="note">{{ reference_notice|typeset }}</p>
-{% endif %}
 
 {% block progress %}
 {% if steps %}
@@ -50,7 +45,23 @@
 {% endif %}
 {% endblock %}
 
-<section class="workspace"{% if panel_motion | default(true) %} data-panel{% endif %}>
+<section class="workspace"{% if panel_motion | default(true) %} data-panel{% endif %} data-present>
 {% block workspace %}{% endblock %}
 </section>
+
+{% call about() %}
+  <p>Engine&nbsp;2 is the part of SYNOVA that looks for genes worth investigating. You bring an RNA-seq experiment, which measures how active each gene was in each sample; you say which samples are the {{ term("Reference group", "reference group") }}, because Engine&nbsp;2 never guesses it; and it ranks the genes whose activity changed most, by the size of the change, as {{ term("Candidate gene", "candidate genes") }}, with what is already known about each. Everything it shows is measured evidence: it reads counts that someone measured, and what it calculates from them is a comparison of those measurements, not a prediction.</p>
+  {% set reference_notice = reference_data_notice() %}
+  {% if reference_notice %}
+  <p id="engine2-reference-fallback" class="aside-note" role="note">{{ reference_notice|typeset }}</p>
+  {% endif %}
+  {% block about_more %}{% endblock %}
+  <h3>Sources</h3>
+  <ul class="sources">
+    <li>The example files: read counts published by Schurch et&nbsp;al. 2016, <em>RNA</em> 22(6):839&ndash;851, doi:10.1261/rna.053959.115 (200 of the 7,126 genes in the study&rsquo;s published count table).</li>
+    <li>Gene descriptions: SGD, the Saccharomyces Genome Database.</li>
+    <li>Gene Ontology terms: the Gene Ontology Consortium.</li>
+    <li>The literature catalogue: the project&rsquo;s catalogue of genes with a published ethanol or stress-tolerance experiment.</li>
+  </ul>
+{% endcall %}
 {% endblock %}

@@ -39,13 +39,13 @@ def test_every_font_family_shipped_is_named_in_the_readme_and_the_design_notes_a
         for path in FONTS.iterdir()
         if path.suffix in {".woff2", ".txt"}
     }
-    names = {"Fraunces": "Fraunces", "IBMPlexSans": "IBM Plex Sans", "SourceSerif4": "Source Serif 4"}
+    names = {"Chivo": "Chivo", "SourceCodePro": "Source Code Pro"}
     assert shipped == set(names), shipped
     for family in names.values():
         assert family in README, family
         assert family in DESIGN, family
     assert "**Inter**" not in README, "the README once named Inter, which is not shipped"
-    for family in ("Fraunces", "IBMPlexSans", "SourceSerif4"):
+    for family in ("Chivo", "SourceCodePro"):
         assert (FONTS / f"{family}-OFL.txt").is_file(), f"{family} has no licence file"
     assert "SIL Open Font License" in README
 

@@ -4,20 +4,22 @@
   Autoescaping is on, so third-party text (a gene description from the
   reference annotation, an error detail) cannot inject markup.
 #}<!doctype html>
-<html lang="en">
+<html lang="en"{% if presenting() %} class="present"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Al-Nahrain-IRAQ 2026{% endblock %}</title>
 <link rel="stylesheet" href="/static/styles.css">
+<script src="/static/theme.js"></script>
 <script src="/static/motion.js"></script>
 <script src="/static/figures.js" defer></script>
 <script src="/static/terms.js" defer></script>
+<script src="/static/present.js" defer></script>
 </head>
 <body>
 <header id="site-header">
   <div class="header-inner">
-    <a id="site-brand" href="/"><span class="wordmark">SYNOVA</span><span class="caps brand-team">Al-Nahrain-IRAQ&nbsp;&middot; iGEM&nbsp;2026</span></a>
+    <a id="site-brand" href="/{% if presenting() %}?present=1{% endif %}"><span class="wordmark">SYNOVA</span><span class="brand-team">Al-Nahrain-IRAQ&nbsp;&middot; iGEM&nbsp;2026</span></a>
     {%- set here = nav_current | default("") %}
     {%- if in_shell() %}
     <nav id="site-navigation" aria-label="Instruments">
@@ -30,7 +32,7 @@
         ("strain-comparison", "/strain-comparison/", "Strain comparison"),
         ("lab-data", "/lab-data/", "Lab data"),
       ] %}
-      <a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %} data-app="{{ key }}">{{ label }}</a>
+      <a href="{{ href }}{% if presenting() %}?present=1{% endif %}"{% if here == key %} aria-current="page"{% endif %} data-app="{{ key }}">{{ label }}</a>
       {%- endfor %}
     </nav>
     {%- else %}
@@ -40,6 +42,7 @@
       <span class="app-name" aria-current="page" data-app="{{ here }}">{{ {"engine1": "Engine 1", "engine2": "Engine 2", "strain-comparison": "Strain comparison", "lab-data": "Lab data"}.get(here, "") }}</span>
     </nav>
     {%- endif %}
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
   </div>
   {%- if not in_shell() %}
   <p class="standalone-note"><span class="ui">This app is running on its own.</span> The full tool runs the three apps together through the shell: <code>uvicorn shell.app:app --reload</code></p>
@@ -53,11 +56,17 @@
    an app page fills it with the kind of evidence that page gives, read from
    the app's own response rather than fixed here. #}
 <div id="evidence-label-slot">{% block evidence_label %}{% endblock %}</div>
+{%- if presenting() and in_shell() %}
+{#- Presentation mode (DESIGN.md section 6): five screens in a fixed order, moved through with the arrow keys
+    (present.js). The counter is the only thing it adds to a page. #}
+{%- set screen = {"engine1": 2, "engine2": 3, "strain-comparison": 4, "lab-data": 5}.get(nav_current | default(""), 1) %}
+<p id="present-counter" data-screen="{{ screen }}" aria-label="Screen {{ screen }} of 5">{{ screen }}&nbsp;/&nbsp;5</p>
+{%- endif %}
 {% block content %}{% endblock %}
 </main>
 
 <footer id="site-footer">
-  <p>iGEM Team Al-Nahrain&#8209;IRAQ 2026. Engine&nbsp;2 and the strain comparison report measured evidence; Engine&nbsp;1 reports predicted evidence. Measured and predicted evidence are never combined into one number.</p>
+  <p>SYNOVA was made by iGEM Team Al-Nahrain&#8209;IRAQ 2026.</p>
 </footer>
 {% block scripts %}{% endblock %}
 </body>

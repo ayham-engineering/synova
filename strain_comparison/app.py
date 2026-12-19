@@ -114,7 +114,9 @@ def _resolve(
         lab = lab_row.parse(dict(request.query_params))
     except ValueError as exc:
         return answer(str(exc))
-    if problem := query_problem(request.query_params.multi_items()):
+    # present=1 asks for presentation mode, a way of showing the page and not part of the view.
+    view_items = [(name, value) for name, value in request.query_params.multi_items() if name != "present"]
+    if problem := query_problem(view_items):
         return answer(problem)
     if not phenotype and not conditions and not process_error:
         return answer()

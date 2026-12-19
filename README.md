@@ -21,7 +21,7 @@ the competition's requirements for software projects are on the [Software Projec
   - Chen et al. 2025, *Biotechnol Biofuels Bioprod* 18:50 — DOI: [10.1186/s13068-025-02653-2](https://doi.org/10.1186/s13068-025-02653-2)
   - Wang et al. 2022, *Biotechnol Biofuels Bioprod* 15:11 — DOI: [10.1186/s13068-022-02109-x](https://doi.org/10.1186/s13068-022-02109-x)
   - Tsegaye et al. 2024, *Front Bioeng Biotechnol* 12:1466644 — DOI: [10.3389/fbioe.2024.1466644](https://doi.org/10.3389/fbioe.2024.1466644)
-- **Fraunces**, **Source Serif 4** and **IBM Plex Sans** (`shell/static/fonts/`) — the three typefaces the interface is set in (headings, body text, and labels and tables), all under the SIL Open Font License 1.1 and all self-hosted so the tool makes no third-party request. They come from the `@fontsource-variable` packages pinned in `package.json`, subsetted to the Latin range; the licences are kept alongside them (see "Front-end assets").
+- **Chivo** and **Source Code Pro** (`shell/static/fonts/`) — the two typefaces the interface is set in (Chivo for all text, Source Code Pro for numbers), both under the SIL Open Font License 1.1 and all self-hosted so the tool makes no third-party request. They come from the `@fontsource-variable` packages pinned in `package.json`, subsetted to the Latin range; the licences are kept alongside them (see "Front-end assets").
 - **Colab notebooks (`experiments/`)** — exploratory data analysis notebooks (`experiment_2_data_eda.ipynb`, `experiment_3_engine2.ipynb`, `experiment_4_standarizing.ipynb`), originally run in Google Colab against data in a Drive folder. Used for early EDA, DE/annotation merging, and cross-study normalization ahead of Engine 2's implementation; see [docs/DATA.md](docs/DATA.md) for the pipeline they form.
 
 All data files above are kept out of git per this repo's size/data constraints (see [CLAUDE.md](CLAUDE.md)) and are archived on Zenodo only in part (see "Data and large files" below), with one documented exception: the test fixtures and example files are small real subsets of the sources above, committed with the script that built them ([ADR-0009](docs/adr/0009-test-fixtures-are-small-real-subsets.md)).
@@ -142,8 +142,8 @@ tools read only files that are committed, so they are complete from the start. T
 Run the tests and the type check with `make test` (or `pytest`, then `mypy`).
 
 ## Front-end assets
-The interface uses three bundled OFL fonts (Fraunces, Source Serif 4, IBM
-Plex Sans). They come from npm, are pinned in `package.json` and
+The interface uses two bundled OFL fonts (Chivo and Source Code
+Pro). They come from npm, are pinned in `package.json` and
 `package-lock.json`, and are copied into `shell/static/fonts/` by
 `npm ci && npm run vendor`; the copies are committed, so running the app
 needs no Node and no network. Motion uses the browser's own Web Animations

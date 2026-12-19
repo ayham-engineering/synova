@@ -32,10 +32,13 @@
 #}
 
 {% macro explained(trigger_class, text, body, element_id=none) -%}
-{% set explain_ref = explain_id() %}
+{% set explain_ref = explain_id() -%}
 <span class="explain" data-explain>
+  {#- No whitespace inside the wrapper: a term sits inline in its sentence. -#}
   <button type="button"{% if element_id %} id="{{ element_id }}"{% endif %} class="explain-trigger {{ trigger_class }}" aria-describedby="{{ explain_ref }}">{{ text }}</button>
+  {#- -#}
   <span role="tooltip" id="{{ explain_ref }}" class="explain-body">{{ body }}</span>
+  {#- -#}
 </span>
 {%- endmacro %}
 
@@ -56,4 +59,20 @@
 {#- A scientific term, defined from docs/CONTEXT.md at first use. -#}
 {% macro term(name, text=none) -%}
 {{ explained("term", text or name, term_definition(name)) }}
+{%- endmacro %}
+
+
+{#
+  "About this tool" (DESIGN.md section 3): the one collapsed section at the
+  bottom of each page. It holds what the page's working part does not need:
+  method notes, where values come from, long caveats, and the page's one
+  Sources list. Collapsed by default; nothing in it is a result.
+#}
+{% macro about(title="About this tool", open=false) -%}
+<details id="about-tool" class="about"{% if open %} open{% endif %}>
+  <summary><h2>{{ title }}</h2></summary>
+  <div class="about-body">
+  {{ caller() }}
+  </div>
+</details>
 {%- endmacro %}

@@ -5,17 +5,16 @@
 {% block title %}Strain comparison{% endblock %}
 
 {% block results_content %}
-<section id="strain-heatmap" class="band" aria-labelledby="heatmap-heading">
+<section id="strain-heatmap" class="band" aria-labelledby="heatmap-heading" data-present>
   <figure class="hm-figure figure-measured" data-reveal>
     {% for panel in heatmap.panels %}
     <input class="hm-tab" type="radio" name="hm-phenotype" id="hm-tab-{{ panel.phenotype }}" aria-label="{{ panel.label }}">
     {% endfor %}
     <div class="band-head">
       <h2 id="heatmap-heading" class="band-title">Every strain &times; every condition</h2>
-      <span class="aside-note">Median of replicates</span>
     </div>
     <div class="hm-controls">
-      <p class="caps panel-title">Phenotype</p>
+      <p class="panel-title">Phenotype</p>
       <div class="seg-row">
         {% for panel in heatmap.panels %}<label class="seg" for="hm-tab-{{ panel.phenotype }}">{{ panel.label }}</label>{% endfor %}
       </div>
@@ -42,14 +41,15 @@
           {% if panel.has_no_growth %}<span><b>NG</b> no growth in every replicate</span>{% endif %}
           {% if panel.has_none %}<span><b>&ndash;</b> no data</span>{% endif %}
         </div>
-        <p class="figure-caption caption-below"><span class="fig-num">Figure 1.</span> Measured {{ panel.label }} for each strain and condition, from Trivellin et&nbsp;al. (2023): the median of each cell&rsquo;s replicate wells, to {{ panel.places }} decimal place{{ '' if panel.places == 1 else 's' }}. Each cell prints its value; colour only repeats it. Hover or focus a cell for its replicate count. Measured evidence; the comparison below gives every cell&rsquo;s mean, spread and replicate count.</p>
+        <p class="figure-caption caption-below"><span class="fig-num">Figure 1.</span> Measured {{ panel.label }}: the median of each cell&rsquo;s replicate wells, to {{ panel.places }} decimal place{{ '' if panel.places == 1 else 's' }}. Hover or focus a cell for its replicate count.</p>
       </div>
       {% endfor %}
     </div>
   </figure>
 </section>
 
-<h2 class="band-title compare-title">Compare strains on chosen conditions</h2>
+<section id="strain-compare" class="tool" aria-labelledby="compare-heading">
+<h2 id="compare-heading" class="compare-title">Compare strains on chosen conditions</h2>
 {% if notice %}<p id="profile-notice" class="status-label status-flagged" role="status"><span class="status-mark" aria-hidden="true"></span>{{ notice }}</p>{% endif %}
 {% if error %}<p id="comparison-error" class="field-error status-label status-flagged" role="alert"><span class="status-mark" aria-hidden="true"></span>{{ error }}</p>{% endif %}
 
@@ -121,9 +121,9 @@
   </div>
   <p id="lab-row-summary" class="lead">{{ lab_row.name }} grew at {{ "%.2f"|format(lab_row.ratio) }} times the rate of {{ lab_row.reference }} on your lab&rsquo;s plate (a {{ term("Growth ratio", "growth ratio") }}, no unit, {{ provenance_tag("data") }}), measured in {{ lab_row.n }} wells, {{ lab_row.k }} of which did not grow. This is your lab&rsquo;s own measurement, handed over by Lab data. It is shown here beside the ranked table and is left out of the average rank and of the robustness number (the page&rsquo;s two summaries of how a strain does across conditions), so it does not change the published ranking.</p>
   {% if lab_row.differs %}
-  <p id="lab-row-protocol" class="lead">{{ status_label({"kind": "flagged", "label": "Different protocol, not directly comparable"}) }} Your plate&rsquo;s protocol differs from Trivellin et al.&rsquo;s, so do not set your raw growth rates beside the table&rsquo;s. The ratio is still internally consistent, because both strains were grown together under your protocol; Lab data lists the differences.</p>
+  <p id="lab-row-protocol" class="lead">{{ status_label({"kind": "flagged", "label": "Different protocol, not directly comparable"}) }} Your plate&rsquo;s protocol differs from the published table&rsquo;s, so do not set your raw growth rates beside the table&rsquo;s. The ratio is still internally consistent, because both strains were grown together under your protocol; Lab data lists the differences.</p>
   {% else %}
-  <p id="lab-row-protocol" class="lead">Every protocol field you recorded matches the one Trivellin et al. used, so your ratio can be read beside theirs, with the usual care for a different laboratory.</p>
+  <p id="lab-row-protocol" class="lead">Every protocol field you recorded matches the one the published table used, so your ratio can be read beside theirs, with the usual care for a different laboratory.</p>
   {% endif %}
   <dl id="lab-row-reading" class="kv reading">
     <dt>What this means</dt>
@@ -133,6 +133,7 @@
   </dl>
 </section>
 {% endif %}
+</section>
 {% endblock %}
 {% block scripts %}
 <script src="/static/profile-hints.js" defer></script>

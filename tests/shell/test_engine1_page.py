@@ -366,12 +366,15 @@ def test_an_input_the_model_cannot_run_is_refused_with_a_reason_beside_its_field
     assert "result-summary" not in page
 
 
-def test_the_page_says_in_plain_words_what_predicted_evidence_is_against_measured_evidence(client: TestClient) -> None:
-    text = _text(client.get("/engine1/").text).replace("\xa0", " ")
-    text = re.sub(r" ([,.])", r"\1", text)
+def test_measured_against_predicted_is_explained_on_the_landing_page_and_not_repeated_here(client: TestClient) -> None:
+    """The distinction is explained once, on the landing page; this page shows
+    only its evidence tag, whose own explanation opens beside it."""
+    engine1 = _text(client.get("/engine1/").text)
+    landing = _text(client.get("/").text)
 
-    assert "Predicted evidence is what a model calculates from its inputs" in text
-    assert "Measured evidence, which Engine 2 reports, is what someone recorded in an experiment" in text
+    assert "Measured and predicted evidence" in landing and "computed by a model" in landing
+    assert "Measured evidence, which Engine 2 reports" not in engine1
+    assert "A model worked this out; nobody measured it" in client.get("/engine1/").text
 
 
 def test_a_row_that_carries_both_a_source_and_the_modelling_choice_tag_is_explained(client: TestClient) -> None:

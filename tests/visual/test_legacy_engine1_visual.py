@@ -99,16 +99,16 @@ def test_the_retired_page_lays_out_without_overflow_clipping_or_small_targets(
 
 
 @pytest.mark.parametrize("name", RETIRED_PAGES)
-def test_the_whole_retired_notice_is_visible_without_scrolling_at_1280_by_800(
+def test_the_whole_retired_notice_is_visible_without_scrolling_at_1440_by_900(
     browser: Any, retired_server: str, name: str
 ) -> None:
-    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
     try:
         page = context.new_page()
         open_retired_page(page, retired_server, RETIRED_PAGES[name])
         box = page.locator("#engine1-notice").bounding_box()
         assert box is not None
-        assert box["y"] >= 0 and box["y"] + box["height"] <= 800, box
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 900, box
     finally:
         context.close()
 
