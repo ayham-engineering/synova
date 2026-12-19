@@ -69,7 +69,7 @@
   Sources list. Collapsed by default; nothing in it is a result.
 #}
 {% macro about(title="About this tool", open=false) -%}
-<details id="about-tool" class="about"{% if open %} open{% endif %}>
+<details id="about-tool" class="about"{% if open or not presenting() %} open{% endif %}>
   <summary><h2>{{ title }}</h2></summary>
   <div class="about-body">
   {{ caller() }}

@@ -9,11 +9,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Al-Nahrain-IRAQ 2026{% endblock %}</title>
-<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/styles.css?v=4">
 <script src="/static/theme.js"></script>
 <script src="/static/motion.js"></script>
 <script src="/static/figures.js" defer></script>
 <script src="/static/terms.js" defer></script>
+{%- if presenting() %}
+<script src="/static/vendor/gsap.min.js" defer></script>
+{%- endif %}
 <script src="/static/present.js" defer></script>
 </head>
 <body>
@@ -42,7 +45,12 @@
       <span class="app-name" aria-current="page" data-app="{{ here }}">{{ {"engine1": "Engine 1", "engine2": "Engine 2", "strain-comparison": "Strain comparison", "lab-data": "Lab data"}.get(here, "") }}</span>
     </nav>
     {%- endif %}
-    <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+    <div class="header-tools">
+      {%- if in_shell() %}
+      <a id="present-link" href="?present=1" title="Also: press P">Present</a>
+      {%- endif %}
+      <button id="theme-toggle" type="button" aria-pressed="false"><span class="switch" aria-hidden="true"></span>Dark mode</button>
+    </div>
   </div>
   {%- if not in_shell() %}
   <p class="standalone-note"><span class="ui">This app is running on its own.</span> The full tool runs the three apps together through the shell: <code>uvicorn shell.app:app --reload</code></p>
@@ -61,12 +69,17 @@
     (present.js). The counter is the only thing it adds to a page. #}
 {%- set screen = {"engine1": 2, "engine2": 3, "strain-comparison": 4, "lab-data": 5}.get(nav_current | default(""), 1) %}
 <p id="present-counter" data-screen="{{ screen }}" aria-label="Screen {{ screen }} of 5">{{ screen }}&nbsp;/&nbsp;5</p>
+<ol id="present-progress" aria-hidden="true">
+  {%- for name in ["Overview", "Engine 1", "Engine 2", "Strain comparison", "Lab data"] %}
+  <li class="{{ 'now' if loop.index == screen else ('done' if loop.index < screen else '') }}"><i></i>{{ name }}</li>
+  {%- endfor %}
+</ol>
 {%- endif %}
 {% block content %}{% endblock %}
 </main>
 
 <footer id="site-footer">
-  <p>SYNOVA was made by iGEM Team Al-Nahrain&#8209;IRAQ 2026.</p>
+  <p>SYNOVA was made by iGEM Team Al-Nahrain&#8209;IRAQ 2026, the first iGEM team from Iraq, as its entry in the Software and AI Village. <a href="https://2026.igem.wiki/al-nahrain-iraq/">Read the team&rsquo;s wiki</a>.</p>
 </footer>
 {% block scripts %}{% endblock %}
 </body>

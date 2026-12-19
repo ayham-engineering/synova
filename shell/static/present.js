@@ -22,6 +22,49 @@
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
   }
 
+  // GSAP (vendored, loaded only in this mode) brings the first screen in.
+  // With reduced motion, or without GSAP, it just appears.
+  var gsap = window.gsap;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The entrance plays once, on the first screen of a presentation; the
+  // later screens appear at once. Leaving the mode resets it.
+  var seen = false;
+  try { seen = sessionStorage.getItem("synova-stage-seen") === "1"; } catch (error) { /* not kept */ }
+  var moving = presenting && gsap && !still && !seen;
+  try {
+    if (presenting) sessionStorage.setItem("synova-stage-seen", "1");
+    else sessionStorage.removeItem("synova-stage-seen");
+  } catch (error) { /* not kept */ }
+
+  function enter() {
+    var panel = "#result, .workspace, #strain-heatmap";
+    var tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 0.7 } });
+    tl.from("#present-progress .now i", { scaleX: 0, transformOrigin: "left center", duration: 0.8 }, 0)
+      .from(".page-title h1", { y: 56, opacity: 0, duration: 0.8 }, 0.05)
+      .from(".page-title > :not(h1)", { y: 24, opacity: 0, stagger: 0.08 }, 0.25);
+    if (document.querySelector(".tool-row")) {
+      tl.from(".tool-row", { x: -48, opacity: 0, stagger: 0.12 }, 0.4);
+    }
+    if (document.querySelector(panel)) {
+      tl.from(panel, { y: 72, opacity: 0, scale: 0.97, duration: 0.8 }, 0.35);
+    }
+    if (document.querySelector("#ranked-genes tbody tr")) {
+      tl.from("#ranked-genes tbody tr", { x: 40, opacity: 0, stagger: 0.07 }, 0.8);
+    }
+    if (document.querySelector(".hm .hc")) {
+      tl.from(".hm .hc", { opacity: 0, scale: 0.4, stagger: { grid: "auto", from: "start", amount: 1 } }, 0.7);
+    }
+    if (document.querySelector(".upload-list li")) {
+      tl.from(".upload-list li", { y: 32, opacity: 0, stagger: 0.1 }, 0.45);
+    }
+  }
+
+  if (moving) {
+    gsap.set("#page-content", { opacity: 1 });
+    enter();
+  }
+  root.classList.remove("stage-pending");
+
   function go(path, present) {
     var url = new URL(path, window.location.origin);
     if (present) url.searchParams.set("present", "1");
@@ -29,6 +72,7 @@
   }
 
   function leave() {
+    try { sessionStorage.removeItem("synova-stage-seen"); } catch (error) { /* not kept */ }
     var url = new URL(window.location.href);
     url.searchParams.delete("present");
     url.hash = "";

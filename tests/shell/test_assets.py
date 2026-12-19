@@ -11,21 +11,26 @@ from fastapi.testclient import TestClient
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def test_motion_uses_no_animation_library(client: TestClient) -> None:
-    """Motion is the browser's Web Animations API (DESIGN.md section 4)."""
+def test_gsap_is_loaded_only_in_presentation_mode(client: TestClient) -> None:
+    """Normal pages animate with the Web Animations API; GSAP is vendored and
+    loaded only when presenting (DESIGN.md sections 4 and 6)."""
     for page in ("/", "/engine1/", "/engine2/", "/strain-comparison/"):
         body = client.get(page).text
         assert "gsap" not in body.lower()
         assert re.findall(r'<script[^>]*src="([^"]+)"', body)  # the page scripts are there
-        assert all(src.startswith("/static/") and "vendor" not in src for src in re.findall(r'<script[^>]*src="([^"]+)"', body))
+        presenting = client.get(page + "?present=1").text
+        assert '<script src="/static/vendor/gsap.min.js" defer></script>' in presenting
     package = json.loads((ROOT / "package.json").read_text())
     assert set(package["dependencies"]) == {
         "@fontsource-variable/chivo",
         "@fontsource-variable/source-code-pro",
+        "gsap",
     }
-    assert not (ROOT / "shell/static/vendor").exists()
+    assert package["dependencies"]["gsap"] == "3.15.1"
+    assert (ROOT / "shell/static/vendor/gsap.min.js").exists()
     for script in (ROOT / "shell/static").glob("*.js"):
-        assert "gsap" not in script.read_text().lower()
+        uses_gsap = "gsap" in script.read_text().lower()
+        assert not uses_gsap or script.name == "present.js"
         assert ".animate(" in script.read_text() or script.name in {"engine2.js", "profile-hints.js", "terms.js", "present.js", "theme.js"}
 
 

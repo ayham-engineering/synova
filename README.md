@@ -147,7 +147,8 @@ Pro). They come from npm, are pinned in `package.json` and
 `package-lock.json`, and are copied into `shell/static/fonts/` by
 `npm ci && npm run vendor`; the copies are committed, so running the app
 needs no Node and no network. Motion uses the browser's own Web Animations
-API; there is no animation library.
+API, except presentation mode, which uses GSAP 3.15.1 (pinned the same way,
+copied to `shell/static/vendor/`, under the GSAP standard no-charge licence).
 
 ## Visual tests
 A real browser drives the shell. Every page is checked at 360 and 1280 px, in

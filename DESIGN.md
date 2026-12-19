@@ -185,8 +185,10 @@ the highlighter and the heatmap.
 
 Motion explains; it does not decorate.
 
-- **Web Animations API, no animation library.** Scripts are same-origin files
-  in `shell/static/`; there is no inline script and no CDN.
+- **Web Animations API on normal pages; GSAP in presentation mode only.**
+  GSAP 3.15.1 is vendored to `shell/static/vendor/gsap.min.js` and loaded only
+  when presenting; `present.js` is the one script that uses it. Scripts are
+  same-origin files in `shell/static/`; there is no inline script and no CDN.
 - **Reduced motion shows the final state at once.** All JavaScript motion
   runs only when `(prefers-reduced-motion: no-preference)` matches.
 - **Allowed:** reading-order reveals on arrival, a chart's lines drawing in

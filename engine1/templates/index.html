@@ -88,7 +88,7 @@
       {% endfor %}
     </div>
 
-    <details id="more-settings" class="more"{% if more.open %} open{% endif %}>
+    <details id="more-settings" class="more"{% if more.open or not presenting() %} open{% endif %}>
       <summary>More settings (optional)</summary>
       <div class="condition-grid">
         <div id="{{ form.yield_field.key }}-field" class="condition">
@@ -200,7 +200,7 @@
   </div>
 
 
-  <details id="run-details" class="more" data-detail>
+  <details id="run-details" class="more" data-detail{% if not presenting() %} open{% endif %}>
   <summary>All numbers for this run</summary>
   <dl id="result-reading" class="kv reading" data-detail>
     <dt>What this means</dt>
@@ -378,7 +378,7 @@
 </div>
 {%- endmacro %}
 
-<details id="optimizer" class="tool-more"{% if optimum or searching %} open{% endif %}>
+<details id="optimizer" class="tool-more"{% if optimum or searching or not presenting() %} open{% endif %}>
   <summary><h2 id="optimizer-heading">Find better conditions</h2></summary>
   <p id="optimizer-summary" class="lead">The {{ term("Conditions optimizer", "conditions optimizer") }} tries many combinations of temperature, sugar at the start and yeast at the start, works the batch out for each, and ranks the best ones for the goal you choose. Its answer is a {{ term("Relative ranking", "relative ranking") }}: which conditions the model puts above which, and not an amount to expect. The model failed its one comparison with a real fermentation, so the ranking holds only as far as the model does.</p>
   <p id="optimizer-limit" class="aside-note">One search works the batch out at most {{ opt.max_simulations }} times: a grid of {{ opt.grid_words }} ({{ opt.grid_total }} combinations), then a refine step that nudges the best combination up or down, one condition at a time, for as long as that keeps improving it (at most {{ opt.max_refine }} more runs, so {{ opt.max_simulations }} in all). The search and the bands for its top result share one clock: a request that takes longer than {{ opt.max_seconds }}&nbsp;s in all is stopped, and the page says so instead of giving an answer. The same request always gives the same answer. The uncertainty bands are worked out for the top result only.</p>
@@ -516,7 +516,7 @@
   {% endif %}
 </details>
 
-<details id="strain-condition" class="tool-more"{% if sc_open or lab %} open data-open{% endif %}>
+<details id="strain-condition" class="tool-more"{% if sc_open or lab %} open data-open{% elif not presenting() %} open{% endif %}>
   <summary><h2 id="strain-condition-heading">Simulate a measured strain</h2></summary>
   <p id="strain-condition-summary" class="lead">A {{ term("Strain-condition simulation", "strain-condition simulation") }} takes one yeast strain and one growth condition from the measured strain table, and asks how fast a batch of that strain would finish if the model&rsquo;s yeast grew as much faster or slower as that strain measured. You pick the strain and the condition and it draws a prediction. It is a prediction, kept apart from the measured numbers in Strain comparison, which it never changes.</p>
   <p id="strain-condition-method" class="aside-note">The {{ term("Growth ratio", "growth ratio") }} is the strain&rsquo;s maximum growth rate under the condition, measured in a plate of small cultures, divided by CEN.PK113-7D&rsquo;s on 20&nbsp;g/L of glucose; the model&rsquo;s maximum growth rate is multiplied by it. Carrying a ratio measured in a plate into a simulated tank is a modelling choice of the team and is not an established step.</p>

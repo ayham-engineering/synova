@@ -171,10 +171,11 @@ def test_unknown_address_returns_a_branded_page_with_navigation(client: TestClie
 def test_no_page_requests_a_third_party_resource(client: TestClient) -> None:
     """Self-hosted under all circumstances: no CDN, no font service, no
     analytics - the tool works with no network at all. One off-origin
-    href is allowed: Strain comparison's citation link to the paper's DOI,
-    which the visitor may follow but no page loads."""
+    hrefs are allowed, links the visitor may follow but no page loads:
+    Strain comparison's citation link to the paper's DOI, and the team wiki."""
     for page in ALL_PAGES:
         body = client.get(page).text.replace(f'href="{STRAIN_COMPARISON_DOI_URL}"', "")
+        body = body.replace('href="https://2026.igem.wiki/al-nahrain-iraq/"', "")
         assert not re.search(r'(href|src)="https?://', body), f"{page} reaches off-origin"
     for href, sheet in served_stylesheets(client).items():
         assert not re.search(r"url\(\s*['\"]?https?://", sheet), f"{href} reaches off-origin"
